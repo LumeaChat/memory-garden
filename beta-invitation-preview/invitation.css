@@ -83,12 +83,28 @@
   --invite-offer-gold: #ffd18f;
   --invite-offer-button: #c5ddd0;
   min-height: 100vh;
-  background:
-    var(--invite-sprig-pattern) 0 0 / clamp(280px, 42vw, 600px) repeat,
-    var(--invite-paper-grain) 0 0 / 224px 224px repeat,
-    var(--invite-paper);
+  isolation: isolate;
+  background: var(--invite-paper);
   color: var(--invite-ink);
   font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.beta-invitation::before,
+.beta-invitation::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.beta-invitation::before {
+  background: var(--invite-paper-grain) 0 0 / 224px 224px repeat;
+}
+
+.beta-invitation::after {
+  background: var(--invite-sprig-pattern) 0 0 / clamp(280px, 42vw, 600px) repeat;
+  opacity: .55;
 }
 
 .beta-invitation[data-theme="dark"] {
