@@ -264,6 +264,7 @@
 
 .beta-invitation__offer p { max-width: 62ch; }
 .beta-invitation__offer strong { color: var(--invite-offer-gold); font-size: 1.24em; font-weight: 750; }
+.beta-invitation__offer .beta-invitation__regular-price { color: inherit; font-size: inherit; }
 .beta-invitation__status {
   width: min(800px, 100%);
   margin: 14px auto 0;
