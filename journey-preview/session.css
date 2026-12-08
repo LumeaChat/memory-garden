@@ -812,24 +812,25 @@
   }
 }
 
-/* Fade only the photo and its text scrim, keeping content and layout intact. */
+/* Put the edge wash above the photo and its scrim, below all copy. */
 .journey-page :is(.journey-hero, .journey-photo-break--full, .journey-offer) {
-  --journey-image-fade: clamp(32px, 12%, 96px);
-  --journey-image-mask: linear-gradient(
-    to bottom,
-    transparent,
-    #000 var(--journey-image-fade),
-    #000 calc(100% - var(--journey-image-fade)),
-    transparent
-  );
+  position: relative;
   background-color: var(--journey-paper);
 }
 
-.journey-page :is(.journey-hero, .journey-offer) > .journey-section-image,
-.journey-page .journey-photo-break--full > img,
-.journey-page :is(.journey-hero, .journey-offer)::before {
-  -webkit-mask-image: var(--journey-image-mask);
-  mask-image: var(--journey-image-mask);
+.journey-page :is(.journey-hero, .journey-photo-break--full, .journey-offer)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--journey-paper), transparent clamp(54px, 24%, 160px)),
+    linear-gradient(to top, var(--journey-paper), transparent clamp(54px, 24%, 160px));
+}
+
+.journey-page .journey-hero-content {
+  z-index: 2;
 }
 
 /* Match the adjoining paper texture to the same color at each seam. */
