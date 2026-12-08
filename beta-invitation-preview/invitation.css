@@ -68,6 +68,12 @@
   --invite-button: #643173;
   --invite-button-ink: #fff6e7;
   --invite-rule: #cbbbb0;
+  --invite-art-edge: #e6e9d8;
+  --invite-art-glow: #ffe4a8;
+  --invite-art-chip: #fff8e9;
+  --invite-art-sage: #e1ebdf;
+  --invite-art-gold: #9c621d;
+  --invite-art-orbit: #9b723d80;
   min-height: 100vh;
   background: var(--invite-paper);
   color: var(--invite-ink);
@@ -83,6 +89,12 @@
   --invite-button: var(--session-sage);
   --invite-button-ink: #261b2b;
   --invite-rule: #8d7094;
+  --invite-art-edge: #35163f;
+  --invite-art-glow: #744f5e;
+  --invite-art-chip: #4a2d50;
+  --invite-art-sage: #344a45;
+  --invite-art-gold: #ffcd7a;
+  --invite-art-orbit: #e4b97996;
 }
 
 .beta-invitation *, .beta-invitation *::before { box-sizing: border-box; }
@@ -130,7 +142,79 @@
 }
 
 .beta-invitation__eyebrow { color: var(--invite-accent); font-size: .9rem; font-weight: 700; }
-.beta-invitation__photo { display: block; width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center; }
+.beta-invitation__illustration {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 46%, var(--invite-art-glow), var(--invite-art-edge) 73%);
+}
+
+.beta-invitation__illustration-art {
+  position: relative;
+  width: min(96%, 510px);
+  aspect-ratio: 1.12;
+  isolation: isolate;
+}
+
+.beta-invitation__orbit {
+  position: absolute;
+  inset: 20% 12%;
+  border: 1px solid var(--invite-art-orbit);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+
+.beta-invitation__orbit::before,
+.beta-invitation__orbit::after {
+  content: "✦";
+  position: absolute;
+  color: var(--invite-art-gold);
+  font-size: clamp(13px, 4cqi, 25px);
+}
+
+.beta-invitation__orbit::before { top: 0; right: 18%; }
+.beta-invitation__orbit::after { bottom: 1%; left: 18%; }
+
+.beta-invitation__avatar {
+  position: absolute;
+  inset: 45% auto auto 50%;
+  width: 45%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+}
+
+.beta-invitation__detail {
+  position: absolute;
+  top: var(--detail-y);
+  left: var(--detail-x);
+  transform: translate(-50%, -50%) rotate(var(--detail-tilt, 0deg));
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(3px, 1cqi, 6px);
+  padding: clamp(4px, 1.2cqi, 7px) clamp(5px, 1.7cqi, 10px);
+  border: 1px solid var(--invite-art-orbit);
+  border-radius: 999px;
+  background: var(--invite-art-chip);
+  color: var(--invite-ink);
+  font-size: clamp(10px, 2.85cqi, 14px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.beta-invitation__detail svg { flex: none; width: clamp(11px, 3.4cqi, 17px); height: auto; color: var(--invite-art-gold); }
+.beta-invitation__detail:nth-of-type(even) { background: var(--invite-art-sage); }
+.beta-invitation__detail:nth-of-type(1) { --detail-x: 17%; --detail-y: 26%; --detail-tilt: -7deg; }
+.beta-invitation__detail:nth-of-type(2) { --detail-x: 49%; --detail-y: 12%; --detail-tilt: -3deg; }
+.beta-invitation__detail:nth-of-type(3) { --detail-x: 82%; --detail-y: 25%; --detail-tilt: 7deg; }
+.beta-invitation__detail:nth-of-type(4) { --detail-x: 17%; --detail-y: 49%; --detail-tilt: 4deg; }
+.beta-invitation__detail:nth-of-type(5) { --detail-x: 83%; --detail-y: 48%; --detail-tilt: -5deg; }
+.beta-invitation__detail:nth-of-type(6) { --detail-x: 17%; --detail-y: 70%; --detail-tilt: -5deg; }
+.beta-invitation__detail:nth-of-type(7) { --detail-x: 81%; --detail-y: 70%; --detail-tilt: 5deg; }
+.beta-invitation__detail:nth-of-type(8) { --detail-x: 35%; --detail-y: 85%; --detail-tilt: 4deg; }
+.beta-invitation__detail:nth-of-type(9) { --detail-x: 65%; --detail-y: 87%; --detail-tilt: -5deg; }
 .beta-invitation .beta-invitation__button { margin-top: 6px; min-height: 44px; padding: 10px 20px; border-radius: 99px; background: var(--invite-button); color: var(--invite-button-ink); font-weight: 680; text-decoration: none; }
 .beta-invitation .beta-invitation__button:hover { text-decoration: underline; }
 
@@ -154,6 +238,5 @@
 @media (max-width: 760px) {
   .beta-invitation :is(.beta-invitation__header, main, .beta-invitation__footer) { width: calc(100% - 32px); }
   .beta-invitation__hero, .beta-invitation__participation { grid-template-columns: 1fr; }
-  .beta-invitation__photo { min-height: 0; height: auto; aspect-ratio: 2 / 1; }
   .beta-invitation__participation { gap: 10px; padding-inline: 8px; }
 }
