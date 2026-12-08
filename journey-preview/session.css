@@ -819,7 +819,7 @@
   --journey-purple: var(--session-cream);
   --journey-sage: var(--session-sage);
   --journey-orange-deep: var(--session-amber);
-  --journey-photo-overlay: linear-gradient(180deg, #35163fe8, #35163fd1);
+  --journey-photo-overlay: linear-gradient(180deg, #35163ff0, #35163fc9 50%, #35163ff0);
 }
 
 .journey-page[data-theme="dark"] .journey-hero::before {
@@ -827,11 +827,15 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(ellipse at 50% 44%, #35163fe8 22%, #35163fc4 60%, #35163f55 100%);
+  background:
+    linear-gradient(180deg, var(--session-plum), transparent 16%, transparent 80%, var(--session-plum)),
+    radial-gradient(ellipse at 50% 44%, #35163fdf 25%, #35163fb3 62%, #35163f22);
 }
 
 .journey-page[data-theme="dark"] .journey-offer::before {
-  background: radial-gradient(ellipse at center, #35163feb 32%, #35163fcc 68%, #35163f70 100%);
+  background:
+    linear-gradient(180deg, var(--session-plum), transparent 14%, transparent 85%, var(--session-plum)),
+    radial-gradient(ellipse at center, #35163fe4 32%, #35163fbb 68%, #35163f44);
 }
 
 .journey-page[data-theme="dark"] :is(.journey-core-questions, .journey-takeaway-list, .journey-testimonials figure, .journey-includes-card) {

@@ -824,11 +824,11 @@
   background: #35163f;
 }
 
-.spark-session-page[data-theme="dark"] :is(.spark-session-hero, .spark-session-section--closing) {
+.spark-session-page[data-theme="dark"] :is(.spark-session-hero, .spark-session-section--image, .spark-session-section--journal, .spark-session-section--closing) {
   background: var(--session-plum);
 }
 
-.spark-session-page[data-theme="dark"] :is(.spark-session-section--image, .spark-session-section--faq, .spark-session-section--journal) {
+.spark-session-page[data-theme="dark"] .spark-session-section--faq {
   background: var(--session-surface);
 }
 
@@ -837,7 +837,7 @@
 }
 
 .spark-session-page[data-theme="dark"] .spark-session-section--image:not(.spark-session-section--mimi) .spark-session-split__image::before {
-  background: linear-gradient(90deg, var(--session-surface), #381b4188 25%, transparent 58%);
+  background: linear-gradient(90deg, var(--session-plum), #35163f88 25%, transparent 58%);
 }
 
 .spark-session-page[data-theme="dark"] :is(.spark-session-split__image, .spark-session-offer__image)::before {
