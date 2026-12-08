@@ -68,12 +68,13 @@
   --invite-button: #643173;
   --invite-button-ink: #fff6e7;
   --invite-rule: #cbbbb0;
-  --invite-art-edge: #e6e9d8;
-  --invite-art-glow: #ffe4a8;
-  --invite-art-chip: #fff8e9;
-  --invite-art-sage: #e1ebdf;
-  --invite-art-gold: #9c621d;
-  --invite-art-orbit: #9b723d80;
+  --invite-art-edge: #f9edd8;
+  --invite-art-glow: #f7d591;
+  --invite-art-note: #fff6e7;
+  --invite-art-sage: #e6ebda;
+  --invite-art-note-ink: #594039;
+  --invite-art-gold: #a16a35;
+  --invite-art-shadow: #77512821;
   min-height: 100vh;
   background: var(--invite-paper);
   color: var(--invite-ink);
@@ -90,11 +91,12 @@
   --invite-button-ink: #261b2b;
   --invite-rule: #8d7094;
   --invite-art-edge: #35163f;
-  --invite-art-glow: #744f5e;
-  --invite-art-chip: #4a2d50;
-  --invite-art-sage: #344a45;
-  --invite-art-gold: #ffcd7a;
-  --invite-art-orbit: #e4b97996;
+  --invite-art-glow: #785044;
+  --invite-art-note: #54364f;
+  --invite-art-sage: #424a3c;
+  --invite-art-note-ink: #fff0da;
+  --invite-art-gold: #e8ba79;
+  --invite-art-shadow: #28133059;
 }
 
 .beta-invitation *, .beta-invitation *::before { box-sizing: border-box; }
@@ -148,39 +150,41 @@
   place-items: center;
   width: 100%;
   margin: 0;
-  background: radial-gradient(ellipse at 50% 46%, var(--invite-art-glow), var(--invite-art-edge) 73%);
+  background: radial-gradient(ellipse at 50% 43%, var(--invite-art-glow), var(--invite-art-edge) 72%);
 }
 
 .beta-invitation__illustration-art {
   position: relative;
   width: min(96%, 510px);
-  aspect-ratio: 1.12;
+  aspect-ratio: 1.04;
   isolation: isolate;
 }
 
-.beta-invitation__orbit {
+.beta-invitation__botanical {
   position: absolute;
-  inset: 20% 12%;
-  border: 1px solid var(--invite-art-orbit);
-  border-radius: 50%;
-  transform: rotate(-12deg);
+  inset: auto 0 2% 0;
+  height: 12%;
+  background: url("./Journey-Divider-Short.png") center 48% / 64% auto no-repeat;
+  opacity: .8;
 }
 
-.beta-invitation__orbit::before,
-.beta-invitation__orbit::after {
-  content: "✦";
+.beta-invitation__illustration-art::before,
+.beta-invitation__illustration-art::after {
+  content: "✧";
   position: absolute;
   color: var(--invite-art-gold);
-  font-size: clamp(13px, 4cqi, 25px);
+  opacity: .75;
+  font-size: clamp(14px, 4.5cqi, 25px);
+  line-height: 1;
 }
 
-.beta-invitation__orbit::before { top: 0; right: 18%; }
-.beta-invitation__orbit::after { bottom: 1%; left: 18%; }
+.beta-invitation__illustration-art::before { top: 24%; left: 36%; }
+.beta-invitation__illustration-art::after { top: 62%; right: 30%; }
 
 .beta-invitation__avatar {
   position: absolute;
   inset: 45% auto auto 50%;
-  width: 45%;
+  width: 51%;
   aspect-ratio: 1;
   object-fit: contain;
   transform: translate(-50%, -50%);
@@ -191,21 +195,16 @@
   top: var(--detail-y);
   left: var(--detail-x);
   transform: translate(-50%, -50%) rotate(var(--detail-tilt, 0deg));
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(3px, 1cqi, 6px);
-  padding: clamp(4px, 1.2cqi, 7px) clamp(5px, 1.7cqi, 10px);
-  border: 1px solid var(--invite-art-orbit);
-  border-radius: 999px;
-  background: var(--invite-art-chip);
-  color: var(--invite-ink);
-  font-size: clamp(10px, 2.85cqi, 14px);
-  font-weight: 650;
+  padding: clamp(4px, 1.2cqi, 7px) clamp(6px, 1.9cqi, 11px);
+  border-radius: 12% 9% 12% 8% / 20% 12% 23% 13%;
+  background: var(--invite-art-note);
+  box-shadow: 0 3px 8px var(--invite-art-shadow);
+  color: var(--invite-art-note-ink);
+  font: normal clamp(11px, 3.15cqi, 16px)/1.2 Georgia, "Times New Roman", serif;
   white-space: nowrap;
 }
 
-.beta-invitation__detail svg { flex: none; width: clamp(11px, 3.4cqi, 17px); height: auto; color: var(--invite-art-gold); }
-.beta-invitation__detail:nth-of-type(even) { background: var(--invite-art-sage); }
+.beta-invitation__detail:nth-of-type(3n + 2) { background: var(--invite-art-sage); }
 .beta-invitation__detail:nth-of-type(1) { --detail-x: 17%; --detail-y: 26%; --detail-tilt: -7deg; }
 .beta-invitation__detail:nth-of-type(2) { --detail-x: 49%; --detail-y: 12%; --detail-tilt: -3deg; }
 .beta-invitation__detail:nth-of-type(3) { --detail-x: 82%; --detail-y: 25%; --detail-tilt: 7deg; }
@@ -213,8 +212,8 @@
 .beta-invitation__detail:nth-of-type(5) { --detail-x: 83%; --detail-y: 48%; --detail-tilt: -5deg; }
 .beta-invitation__detail:nth-of-type(6) { --detail-x: 17%; --detail-y: 70%; --detail-tilt: -5deg; }
 .beta-invitation__detail:nth-of-type(7) { --detail-x: 81%; --detail-y: 70%; --detail-tilt: 5deg; }
-.beta-invitation__detail:nth-of-type(8) { --detail-x: 35%; --detail-y: 85%; --detail-tilt: 4deg; }
-.beta-invitation__detail:nth-of-type(9) { --detail-x: 65%; --detail-y: 87%; --detail-tilt: -5deg; }
+.beta-invitation__detail:nth-of-type(8) { --detail-x: 35%; --detail-y: 81%; --detail-tilt: 4deg; }
+.beta-invitation__detail:nth-of-type(9) { --detail-x: 65%; --detail-y: 82%; --detail-tilt: -5deg; }
 .beta-invitation .beta-invitation__button { margin-top: 6px; min-height: 44px; padding: 10px 20px; border-radius: 99px; background: var(--invite-button); color: var(--invite-button-ink); font-weight: 680; text-decoration: none; }
 .beta-invitation .beta-invitation__button:hover { text-decoration: underline; }
 
