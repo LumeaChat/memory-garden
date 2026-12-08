@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="wash" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#91a795" stop-opacity=".85"/>
+      <stop offset=".72" stop-color="#c1c6a9" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#c1c6a9" stop-opacity=".27"/>
+    </linearGradient>
+    <g id="leaf">
+      <path d="M0 0C11-30 47-49 90-52 77-20 41 8 0 0Z" fill="url(#wash)"/>
+      <path d="M1 0Q41-21 77-44" fill="none" stroke="#91a795" stroke-opacity=".53" stroke-width="1.04"/>
+    </g>
+    <g id="sprig">
+      <path d="M-83 28C-46 25-16 7 11-11 38-28 59-33 86-36m-63 19c12 7 23 9 38 8m-73 16c-6-13-5-26 1-37" fill="none" stroke="#91a795" stroke-width="1.5" stroke-linecap="round"/>
+      <use href="#leaf" transform="translate(-51 20) rotate(-63) scale(.8)"/>
+      <use href="#leaf" transform="translate(-32 14) rotate(72) scale(.72)"/>
+      <use href="#leaf" transform="translate(0 -5) rotate(-43) scale(.79)"/>
+      <use href="#leaf" transform="translate(23 -18) rotate(52) scale(.71)"/>
+      <use href="#leaf" transform="translate(58 -32) rotate(3) scale(.52)"/>
+      <path d="M-67 24c6-11 3-25-3-37-9 12-10 25 3 37Z" fill="#b29ebd" fill-opacity=".41"/>
+      <g fill="#d6ae6e" fill-opacity=".76">
+        <circle cx="-11" cy="-30" r="3.1"/><circle cx="-7" cy="-36" r="2"/><circle cx="61" cy="-9" r="2.7"/><circle cx="68" cy="-13" r="1.8"/>
+      </g>
+    </g>
+  </defs>
+  <g opacity=".28">
+    <use href="#sprig" transform="translate(39 44) rotate(12) scale(0.89)"/>
+    <use href="#sprig" transform="translate(39 644) rotate(12) scale(0.89)"/>
+    <use href="#sprig" transform="translate(639 44) rotate(12) scale(0.89)"/>
+    <use href="#sprig" transform="translate(639 644) rotate(12) scale(0.89)"/>
+    <use href="#sprig" transform="translate(214 78) rotate(-50) scale(0.74)"/>
+    <use href="#sprig" transform="translate(214 678) rotate(-50) scale(0.74)"/>
+    <use href="#sprig" transform="translate(348 41) rotate(151) scale(0.91)"/>
+    <use href="#sprig" transform="translate(348 641) rotate(151) scale(0.91)"/>
+    <use href="#sprig" transform="translate(-99 90) rotate(35) scale(0.91)"/>
+    <use href="#sprig" transform="translate(-99 690) rotate(35) scale(0.91)"/>
+    <use href="#sprig" transform="translate(501 90) rotate(35) scale(0.91)"/>
+    <use href="#sprig" transform="translate(501 690) rotate(35) scale(0.91)"/>
+    <use href="#sprig" transform="translate(94 189) rotate(-33) scale(1.02)"/>
+    <use href="#sprig" transform="translate(694 189) rotate(-33) scale(1.02)"/>
+    <use href="#sprig" transform="translate(278 208) rotate(15) scale(0.9)"/>
+    <use href="#sprig" transform="translate(442 198) rotate(-66) scale(0.86)"/>
+    <use href="#sprig" transform="translate(-35 276) rotate(150) scale(0.84)"/>
+    <use href="#sprig" transform="translate(565 276) rotate(150) scale(0.84)"/>
+    <use href="#sprig" transform="translate(154 327) rotate(154) scale(0.98)"/>
+    <use href="#sprig" transform="translate(357 340) rotate(50) scale(0.92)"/>
+    <use href="#sprig" transform="translate(58 451) rotate(45) scale(0.84)"/>
+    <use href="#sprig" transform="translate(658 451) rotate(45) scale(0.84)"/>
+    <use href="#sprig" transform="translate(242 476) rotate(-46) scale(0.97)"/>
+    <use href="#sprig" transform="translate(469 457) rotate(160) scale(1.02)"/>
+    <use href="#sprig" transform="translate(-44 -43) rotate(-28) scale(0.91)"/>
+    <use href="#sprig" transform="translate(-44 557) rotate(-28) scale(0.91)"/>
+    <use href="#sprig" transform="translate(556 -43) rotate(-28) scale(0.91)"/>
+    <use href="#sprig" transform="translate(556 557) rotate(-28) scale(0.91)"/>
+    <use href="#sprig" transform="translate(312 -25) rotate(12) scale(0.8)"/>
+    <use href="#sprig" transform="translate(312 575) rotate(12) scale(0.8)"/>
+    <use href="#sprig" transform="translate(117 -41) rotate(175) scale(0.75)"/>
+    <use href="#sprig" transform="translate(117 559) rotate(175) scale(0.75)"/>
+  </g>
+</svg>
