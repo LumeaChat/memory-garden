@@ -8,10 +8,17 @@
     button.setAttribute("aria-pressed", String(theme === "dark"));
   }
 
-  try {
-    applyTheme(localStorage.getItem(storageKey) === "dark" ? "dark" : "light");
-  } catch {
-    applyTheme("light");
+  const plum = new URLSearchParams(window.location.search).get("plum");
+  if (plum === "original") page.dataset.plum = "original";
+
+  if (plum === "original" || plum === "rich") {
+    applyTheme("dark");
+  } else {
+    try {
+      applyTheme(localStorage.getItem(storageKey) === "dark" ? "dark" : "light");
+    } catch {
+      applyTheme("light");
+    }
   }
 
   button.addEventListener("click", () => {

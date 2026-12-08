@@ -43,6 +43,11 @@
   --home-primary-ink: #2d1935;
 }
 
+.personal-home[data-theme="dark"]:not([data-plum="original"]) {
+  --home-base: #35163f;
+  --home-hero-overlay: linear-gradient(90deg, #35163f 36%, #35163fed 48%, #35163f00 78%);
+}
+
 .personal-home *,
 .personal-home *::before,
 .personal-home *::after {
