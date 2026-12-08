@@ -70,11 +70,8 @@
   --invite-rule: #cbbbb0;
   --invite-art-edge: #f9edd8;
   --invite-art-glow: #f7d591;
-  --invite-art-note: #fff6e7;
-  --invite-art-sage: #e6ebda;
-  --invite-art-note-ink: #594039;
+  --invite-art-ink: #594039;
   --invite-art-gold: #a16a35;
-  --invite-art-shadow: #77512821;
   min-height: 100vh;
   background: var(--invite-paper);
   color: var(--invite-ink);
@@ -92,11 +89,8 @@
   --invite-rule: #8d7094;
   --invite-art-edge: #35163f;
   --invite-art-glow: #785044;
-  --invite-art-note: #54364f;
-  --invite-art-sage: #424a3c;
-  --invite-art-note-ink: #fff0da;
+  --invite-art-ink: #fff0da;
   --invite-art-gold: #e8ba79;
-  --invite-art-shadow: #28133059;
 }
 
 .beta-invitation *, .beta-invitation *::before { box-sizing: border-box; }
@@ -156,13 +150,13 @@
 .beta-invitation__illustration-art {
   position: relative;
   width: min(96%, 510px);
-  aspect-ratio: 1.04;
+  aspect-ratio: 1.12;
   isolation: isolate;
 }
 
 .beta-invitation__botanical {
   position: absolute;
-  inset: auto 0 2% 0;
+  inset: auto 0 3% 0;
   height: 12%;
   background: url("./Journey-Divider-Short.png") center 48% / 64% auto no-repeat;
   opacity: .8;
@@ -178,42 +172,48 @@
   line-height: 1;
 }
 
-.beta-invitation__illustration-art::before { top: 24%; left: 36%; }
-.beta-invitation__illustration-art::after { top: 62%; right: 30%; }
+.beta-invitation__illustration-art::before { top: 22%; left: 28%; }
+.beta-invitation__illustration-art::after { top: 65%; right: 23%; }
 
 .beta-invitation__avatar {
+  --invite-avatar-fade: radial-gradient(ellipse at 50% 41%, #000 38%, #000e 53%, #0005 66%, transparent 80%);
   position: absolute;
-  inset: 45% auto auto 50%;
-  width: 51%;
+  inset: 44% auto auto 50%;
+  width: 61%;
   aspect-ratio: 1;
   object-fit: contain;
   transform: translate(-50%, -50%);
+  -webkit-mask-image: var(--invite-avatar-fade);
+  mask-image: var(--invite-avatar-fade);
 }
 
-.beta-invitation__detail {
+.beta-invitation__details {
   position: absolute;
-  top: var(--detail-y);
-  left: var(--detail-x);
-  transform: translate(-50%, -50%) rotate(var(--detail-tilt, 0deg));
-  padding: clamp(4px, 1.2cqi, 7px) clamp(6px, 1.9cqi, 11px);
-  border-radius: 12% 9% 12% 8% / 20% 12% 23% 13%;
-  background: var(--invite-art-note);
-  box-shadow: 0 3px 8px var(--invite-art-shadow);
-  color: var(--invite-art-note-ink);
-  font: normal clamp(11px, 3.15cqi, 16px)/1.2 Georgia, "Times New Roman", serif;
+  z-index: 1;
+  display: grid;
+  gap: .55em;
+  color: var(--invite-art-ink);
+  font: italic clamp(11px, 3.2cqi, 16px)/1.2 Georgia, "Times New Roman", serif;
   white-space: nowrap;
 }
 
-.beta-invitation__detail:nth-of-type(3n + 2) { background: var(--invite-art-sage); }
-.beta-invitation__detail:nth-of-type(1) { --detail-x: 17%; --detail-y: 26%; --detail-tilt: -7deg; }
-.beta-invitation__detail:nth-of-type(2) { --detail-x: 49%; --detail-y: 12%; --detail-tilt: -3deg; }
-.beta-invitation__detail:nth-of-type(3) { --detail-x: 82%; --detail-y: 25%; --detail-tilt: 7deg; }
-.beta-invitation__detail:nth-of-type(4) { --detail-x: 17%; --detail-y: 49%; --detail-tilt: 4deg; }
-.beta-invitation__detail:nth-of-type(5) { --detail-x: 83%; --detail-y: 48%; --detail-tilt: -5deg; }
-.beta-invitation__detail:nth-of-type(6) { --detail-x: 17%; --detail-y: 70%; --detail-tilt: -5deg; }
-.beta-invitation__detail:nth-of-type(7) { --detail-x: 81%; --detail-y: 70%; --detail-tilt: 5deg; }
-.beta-invitation__detail:nth-of-type(8) { --detail-x: 35%; --detail-y: 81%; --detail-tilt: 4deg; }
-.beta-invitation__detail:nth-of-type(9) { --detail-x: 65%; --detail-y: 82%; --detail-tilt: -5deg; }
+.beta-invitation__details--people { top: 34%; left: 5%; text-align: left; }
+.beta-invitation__details--plans { top: 34%; right: 5%; text-align: right; }
+
+.beta-invitation__details--resources {
+  inset: auto 0 18%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .7em;
+}
+
+.beta-invitation__details--resources span + span::before {
+  content: "·";
+  margin-right: .7em;
+  color: var(--invite-art-gold);
+}
+
 .beta-invitation .beta-invitation__button { margin-top: 6px; min-height: 44px; padding: 10px 20px; border-radius: 99px; background: var(--invite-button); color: var(--invite-button-ink); font-weight: 680; text-decoration: none; }
 .beta-invitation .beta-invitation__button:hover { text-decoration: underline; }
 
