@@ -819,7 +819,7 @@
   --journey-purple: var(--session-cream);
   --journey-sage: var(--session-sage);
   --journey-orange-deep: var(--session-amber);
-  --journey-photo-overlay: linear-gradient(180deg, #35163fec, #35163fdf);
+  --journey-photo-overlay: linear-gradient(180deg, #35163fe8, #35163fd1);
 }
 
 .journey-page[data-theme="dark"] .journey-hero::before {
@@ -827,11 +827,11 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(ellipse at center, #35163ff0 28%, #35163fdc 66%, #35163f87);
+  background: radial-gradient(ellipse at 50% 44%, #35163fe8 22%, #35163fc4 60%, #35163f55 100%);
 }
 
 .journey-page[data-theme="dark"] .journey-offer::before {
-  background: radial-gradient(ellipse at center, #35163ff5 36%, #35163fdc 74%, #35163f9c);
+  background: radial-gradient(ellipse at center, #35163feb 32%, #35163fcc 68%, #35163f70 100%);
 }
 
 .journey-page[data-theme="dark"] :is(.journey-core-questions, .journey-takeaway-list, .journey-testimonials figure, .journey-includes-card) {
@@ -842,11 +842,12 @@
 }
 
 .journey-page[data-theme="dark"] .journey-chat-button {
-  background: #51315a;
+  background: #422549;
+  transition: none;
 }
 
 .journey-page[data-theme="dark"] .journey-chat-button:is(:hover, :focus-visible) {
-  background: #61406a;
+  background: #4b2b53;
   outline: 2px solid var(--session-sage);
   outline-offset: 3px;
 }
@@ -861,7 +862,7 @@
 
 .session-page-theme[data-theme="dark"] {
   --session-plum: #35163f;
-  --session-surface: #42264a;
+  --session-surface: #381b41;
   --session-cream: #fff6e7;
   --session-muted: #e7d6df;
   --session-sage: #b6d2c4;

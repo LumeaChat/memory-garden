@@ -837,7 +837,7 @@
 }
 
 .spark-session-page[data-theme="dark"] .spark-session-section--image:not(.spark-session-section--mimi) .spark-session-split__image::before {
-  background: linear-gradient(90deg, #42264a, #42264a88 25%, transparent 58%);
+  background: linear-gradient(90deg, var(--session-surface), #381b4188 25%, transparent 58%);
 }
 
 .spark-session-page[data-theme="dark"] :is(.spark-session-split__image, .spark-session-offer__image)::before {
@@ -872,7 +872,7 @@
 
 .session-page-theme[data-theme="dark"] {
   --session-plum: #35163f;
-  --session-surface: #42264a;
+  --session-surface: #381b41;
   --session-cream: #fff6e7;
   --session-muted: #e7d6df;
   --session-sage: #b6d2c4;
