@@ -822,11 +822,15 @@
   --journey-photo-overlay: linear-gradient(180deg, #35163ff0, #35163fc9 50%, #35163ff0);
 }
 
-.journey-page[data-theme="dark"] .journey-hero::before {
+.journey-hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
+  background: radial-gradient(ellipse at 50% 46%, #fff6e7d9 22%, #fff6e7b8 60%, #fff6e733);
+}
+
+.journey-page[data-theme="dark"] .journey-hero::before {
   background:
     linear-gradient(180deg, var(--session-plum), transparent 16%, transparent 80%, var(--session-plum)),
     radial-gradient(ellipse at 50% 44%, #35163fdf 25%, #35163fb3 62%, #35163f22);
