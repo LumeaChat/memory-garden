@@ -1,0 +1,920 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap");
+
+@font-face {
+  font-family: "Lumea Bloom Spark";
+  src: url("./LumeaBloom-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lumea Bloom Spark";
+  src: url("./LumeaBloom-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.lumea-app-main:has(.spark-session-page) {
+  padding: 0;
+}
+
+.spark-session-page {
+  --spark-cream: #f6f0e8;
+  --spark-cream-soft: #fbf7ef;
+  --spark-ink: #241f23;
+  --spark-muted: #554a50;
+  --spark-purple: #5c216d;
+  --spark-sage: #9db4a8;
+  --spark-sage-deep: #809d8f;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--spark-ink);
+  background: var(--spark-cream);
+  font-family: "Nunito Sans", "Avenir Next", "Trebuchet MS", sans-serif;
+  overflow-x: hidden;
+}
+
+.spark-session-page * {
+  box-sizing: border-box;
+}
+
+.spark-session-page :where(h1, p) {
+  margin: 0;
+}
+
+.spark-session-hero {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  padding: 0 clamp(20px, 5vw, 74px);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.44), transparent 34%),
+    linear-gradient(180deg, var(--spark-cream-soft), var(--spark-cream));
+}
+
+.spark-session-hero__inner {
+  position: relative;
+  width: min(100%, 1320px);
+  height: 100vh;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(460px, 1.08fr);
+  align-items: center;
+  isolation: isolate;
+}
+
+.spark-session-hero__copy {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 620px);
+  min-width: 0;
+  padding: clamp(64px, 8vh, 96px) 0;
+}
+
+.spark-session-hero h1 {
+  max-width: 620px;
+  color: var(--spark-purple);
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(46px, 4.3vw, 60px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.spark-session-hero__lead {
+  display: grid;
+  gap: clamp(14px, 2.4vh, 22px);
+  margin-top: clamp(30px, 4.8vh, 44px);
+  color: #332931;
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(23px, 1.95vw, 29px);
+  font-style: italic;
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.spark-session-hero__lead span {
+  min-width: 0;
+}
+
+.spark-session-hero__description {
+  max-width: 530px;
+  margin-top: clamp(54px, 7vh, 68px);
+  color: var(--spark-muted);
+  font-size: clamp(17px, 1.2vw, 19px);
+  line-height: 1.52;
+  overflow-wrap: break-word;
+}
+
+.spark-session-hero__price {
+  margin-top: 22px;
+  color: #3b3439;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.spark-session-hero__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 13px 28px;
+  border: 0;
+  border-radius: 999px;
+  color: #201c20;
+  background: var(--spark-sage);
+  box-shadow: 0 10px 22px rgba(60, 78, 69, 0.2);
+  cursor: default;
+  font: inherit;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.16;
+  text-align: center;
+  text-decoration: none;
+}
+
+.spark-session-hero__button:focus-visible {
+  outline: 3px solid rgba(92, 33, 109, 0.3);
+  outline-offset: 4px;
+}
+
+.spark-session-hero__image-wrap {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  right: min(-5vw, -24px);
+  width: min(66vw, 860px);
+  height: 100%;
+  min-height: 100%;
+  transform: none;
+  overflow: hidden;
+  border-radius: 0;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.03) 10%,
+    rgba(0, 0, 0, 0.22) 22%,
+    rgba(0, 0, 0, 0.7) 38%,
+    #000 52%
+  );
+}
+
+.spark-session-hero__image-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--spark-cream) 0%,
+      rgba(246, 240, 232, 0.98) 18%,
+      rgba(246, 240, 232, 0.86) 34%,
+      rgba(246, 240, 232, 0.36) 52%,
+      rgba(246, 240, 232, 0) 72%
+    ),
+    radial-gradient(circle at 13% 50%, rgba(246, 240, 232, 0.9), transparent 42%);
+  pointer-events: none;
+}
+
+.spark-session-hero__image-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.72) 42%, transparent 100%);
+}
+
+.spark-session-hero__image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.spark-session-section {
+  padding: clamp(48px, 5vw, 72px) clamp(22px, 5vw, 74px);
+  background: var(--spark-cream);
+}
+
+.spark-session-section--image,
+.spark-session-section--faq {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.34), transparent 32%),
+    #f9f4ec;
+}
+
+.spark-session-section--intro,
+.spark-session-section--offer {
+  background: var(--spark-cream);
+}
+
+.spark-session-section__inner {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.spark-session-section__inner--narrow {
+  width: min(100%, 760px);
+}
+
+.spark-session-section h2 {
+  max-width: 780px;
+  margin: 0;
+  color: var(--spark-purple);
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(38px, 3vw, 42px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.spark-session-flow {
+  display: grid;
+  gap: 11px;
+  margin-top: clamp(28px, 4vw, 44px);
+  color: var(--spark-muted);
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.68;
+}
+
+.spark-session-flow p {
+  max-width: 700px;
+}
+
+.spark-session-thought-group {
+  display: grid;
+  gap: 8px;
+  max-width: 700px;
+  margin-block: clamp(4px, 0.9vw, 10px);
+}
+
+.spark-session-thought-group--compact {
+  gap: 5px;
+}
+
+.spark-session-thought-group--question {
+  gap: clamp(7px, 0.8vw, 10px);
+  margin-top: clamp(12px, 1.8vw, 22px);
+  margin-bottom: 2px;
+}
+
+.spark-session-emphasis {
+  color: #332931;
+  font-weight: 700;
+}
+
+.spark-session-flow > .spark-session-emphasis {
+  margin-block: clamp(4px, 1vw, 10px);
+}
+
+.spark-session-question {
+  color: #332931;
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(27px, 2.1vw, 30px);
+  font-style: italic;
+  line-height: 1.14;
+}
+
+.spark-session-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.82fr);
+  gap: clamp(48px, 7vw, 92px);
+  align-items: center;
+}
+
+.spark-session-split--reverse {
+  grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1fr);
+}
+
+.spark-session-split--reverse .spark-session-split__copy {
+  grid-column: 2;
+}
+
+.spark-session-split--reverse .spark-session-split__image {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.spark-session-section--image:not(.spark-session-section--mimi)
+  .spark-session-split {
+  grid-template-columns: minmax(0, 0.96fr) minmax(440px, 1fr);
+  gap: clamp(34px, 4vw, 58px);
+}
+
+.spark-session-split__image,
+.spark-session-offer__image {
+  position: relative;
+}
+
+.spark-session-split__image::before,
+.spark-session-offer__image::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.54), transparent 68%);
+  pointer-events: none;
+}
+
+.spark-session-split__image img {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-height: 640px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 22px 54px rgba(72, 59, 51, 0.14);
+}
+
+.spark-session-section--image:not(.spark-session-section--mimi)
+  .spark-session-split__image
+  img {
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  object-position: center;
+  box-shadow: none;
+}
+
+.spark-session-section--image:not(.spark-session-section--mimi)
+  .spark-session-split__image {
+  width: min(100%, 620px);
+  justify-self: end;
+  overflow: hidden;
+}
+
+.spark-session-section--image:not(.spark-session-section--mimi)
+  .spark-session-split__image::before {
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(
+      90deg,
+      #f9f4ec 0%,
+      rgba(249, 244, 236, 0.9) 10%,
+      rgba(249, 244, 236, 0.54) 22%,
+      rgba(249, 244, 236, 0.18) 38%,
+      rgba(249, 244, 236, 0) 58%
+    );
+}
+
+.spark-session-section--mimi .spark-session-split {
+  grid-template-columns: 1fr;
+  gap: clamp(38px, 5vw, 58px);
+}
+
+.spark-session-section--mimi .spark-session-split__copy,
+.spark-session-section--mimi .spark-session-split__image {
+  grid-column: 1;
+}
+
+.spark-session-section--mimi .spark-session-split__image {
+  grid-row: 1;
+}
+
+.spark-session-section--mimi .spark-session-split__copy {
+  grid-row: 2;
+}
+
+.spark-session-section--mimi .spark-session-split__image {
+  width: min(100%, 520px);
+  justify-self: center;
+}
+
+.spark-session-section--mimi .spark-session-split__image::before {
+  display: none;
+}
+
+.spark-session-section--mimi .spark-session-split__image img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  box-shadow: none;
+}
+
+.spark-session-section--mimi .spark-session-split__copy {
+  width: min(100%, 820px);
+  justify-self: center;
+}
+
+.spark-session-section--journal {
+  background:
+    linear-gradient(180deg, rgba(246, 240, 232, 0.72), rgba(251, 247, 239, 0.94)),
+    var(--spark-cream-soft);
+}
+
+.spark-session-offer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(280px, 0.72fr);
+  gap: clamp(42px, 6vw, 84px);
+  align-items: center;
+}
+
+.spark-session-offer__copy {
+  position: relative;
+  z-index: 2;
+}
+
+.spark-session-offer__intro,
+.spark-session-offer__note {
+  max-width: 620px;
+  margin-top: clamp(22px, 3vw, 32px);
+  color: var(--spark-muted);
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.66;
+}
+
+.spark-session-includes {
+  display: grid;
+  gap: 14px;
+  margin-top: clamp(24px, 3vw, 34px);
+  color: var(--spark-muted);
+  font-size: clamp(18px, 1.35vw, 20px);
+  line-height: 1.58;
+}
+
+.spark-session-includes p {
+  color: #3b3439;
+  font-weight: 800;
+}
+
+.spark-session-includes ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.15em;
+}
+
+.spark-session-offer__price {
+  margin-top: clamp(24px, 3vw, 34px);
+  color: var(--spark-purple);
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(40px, 3.4vw, 44px);
+  line-height: 1;
+}
+
+.spark-session-offer__image {
+  justify-self: end;
+  width: min(100%, 420px);
+  opacity: 0.82;
+}
+
+.spark-session-offer__image img {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 18px 48px rgba(72, 59, 51, 0.12);
+}
+
+.spark-session-faq {
+  display: grid;
+  gap: 0;
+  margin-top: clamp(36px, 5vw, 60px);
+  border-top: 1px solid rgba(92, 33, 109, 0.16);
+}
+
+.spark-session-faq details {
+  border-bottom: 1px solid rgba(92, 33, 109, 0.16);
+}
+
+.spark-session-faq summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 24px 0;
+  color: #332931;
+  cursor: pointer;
+  font-size: clamp(19px, 1.55vw, 23px);
+  font-weight: 800;
+  line-height: 1.34;
+  list-style: none;
+}
+
+.spark-session-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.spark-session-faq summary:focus-visible {
+  outline: 3px solid rgba(92, 33, 109, 0.26);
+  outline-offset: 8px;
+}
+
+.spark-session-faq summary::after {
+  content: "+";
+  color: var(--spark-purple);
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.spark-session-faq details[open] summary::after {
+  content: "−";
+}
+
+.spark-session-faq__answer {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  padding: 0 0 28px;
+  color: var(--spark-muted);
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.66;
+}
+
+.spark-session-section--faq {
+  padding-bottom: clamp(28px, 3vw, 42px);
+}
+
+.spark-session-section--closing {
+  padding-top: clamp(26px, 3vw, 42px);
+  padding-bottom: clamp(48px, 6vw, 78px);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.5), transparent 46%),
+    var(--spark-cream);
+}
+
+.spark-session-closing {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.spark-session-closing p {
+  max-width: 660px;
+  color: var(--spark-purple);
+  font-family: "Lumea Bloom Spark", Georgia, serif;
+  font-size: clamp(38px, 5vw, 62px);
+  line-height: 1.04;
+}
+
+.spark-session-footer {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 0 22px clamp(24px, 3vw, 34px);
+  color: rgba(85, 74, 80, 0.82);
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  background: var(--spark-cream);
+}
+
+.spark-session-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.spark-session-footer a:hover {
+  color: var(--spark-purple);
+}
+
+.spark-session-footer a:focus-visible {
+  outline: 2px solid rgba(92, 33, 109, 0.38);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+  .spark-session-hero {
+    min-height: 100vh;
+    align-items: start;
+    padding: 38px 0 0;
+  }
+
+  .spark-session-hero__inner {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .spark-session-hero__copy {
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    margin: 0 24px;
+    padding: 18px 0 0;
+  }
+
+  .spark-session-hero h1 {
+    font-size: clamp(58px, 17vw, 82px);
+  }
+
+  .spark-session-hero__lead {
+    gap: 4px;
+    margin-top: clamp(24px, 4vw, 42px);
+    width: 100%;
+    max-width: min(100%, 10em);
+    min-width: 0;
+    font-size: clamp(29px, 8.2vw, 34px);
+    overflow-wrap: anywhere;
+  }
+
+  .spark-session-hero__lead span {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .spark-session-hero__description {
+    margin-top: clamp(24px, 3vw, 34px);
+    font-size: 19px;
+    max-width: min(100%, 27ch);
+    overflow-wrap: anywhere;
+  }
+
+  .spark-session-hero__button {
+    width: min(100%, 342px);
+    min-height: 54px;
+    padding-inline: 20px;
+  }
+
+  .spark-session-hero__image-wrap {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    height: clamp(330px, 54vh, 520px);
+    min-height: 0;
+    transform: none;
+    mask-image: none;
+  }
+
+  .spark-session-hero__image-wrap::before {
+    background:
+      linear-gradient(
+        180deg,
+        var(--spark-cream) 0%,
+        rgba(246, 240, 232, 0.82) 12%,
+        rgba(246, 240, 232, 0.18) 30%,
+        rgba(246, 240, 232, 0) 48%
+      );
+  }
+
+  .spark-session-hero__image-wrap::after {
+    display: none;
+  }
+
+  .spark-session-section {
+    padding: 34px 22px;
+  }
+
+  .spark-session-section--faq {
+    padding-bottom: 24px;
+  }
+
+  .spark-session-section--closing {
+    padding-top: 24px;
+    padding-bottom: 44px;
+  }
+
+  .spark-session-section h2 {
+    font-size: clamp(32px, 8vw, 38px);
+    line-height: 1.08;
+  }
+
+  .spark-session-flow {
+    gap: 10px;
+    margin-top: 22px;
+    font-size: 18px;
+    line-height: 1.66;
+  }
+
+  .spark-session-thought-group {
+    gap: 7px;
+    margin-block: 6px;
+  }
+
+  .spark-session-thought-group--compact {
+    gap: 5px;
+  }
+
+  .spark-session-thought-group--question {
+    gap: 7px;
+    margin-top: 12px;
+    margin-bottom: 1px;
+  }
+
+  .spark-session-flow > .spark-session-emphasis {
+    margin-block: 6px;
+  }
+
+  .spark-session-question {
+    font-size: clamp(21px, 5.8vw, 23px);
+    line-height: 1.22;
+  }
+
+  .spark-session-split,
+  .spark-session-split--reverse,
+  .spark-session-offer {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .spark-session-section--image:not(.spark-session-section--mimi)
+    .spark-session-split {
+    grid-template-columns: 1fr;
+  }
+
+  .spark-session-split--reverse .spark-session-split__copy,
+  .spark-session-split--reverse .spark-session-split__image {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .spark-session-section--mimi .spark-session-split__image {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .spark-session-section--mimi .spark-session-split__copy {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .spark-session-split__image img {
+    max-height: 430px;
+  }
+
+  .spark-session-section--image:not(.spark-session-section--mimi)
+    .spark-session-split__image {
+    width: min(100%, 500px);
+    justify-self: center;
+  }
+
+  .spark-session-offer__intro,
+  .spark-session-offer__note,
+  .spark-session-includes {
+    font-size: 18px;
+  }
+
+  .spark-session-offer__image {
+    justify-self: start;
+    width: min(100%, 340px);
+    opacity: 0.76;
+  }
+
+  .spark-session-faq summary {
+    padding: 22px 0;
+    font-size: 18px;
+  }
+
+  .spark-session-faq__answer {
+    font-size: 17px;
+  }
+
+  .spark-session-closing p {
+    font-size: clamp(36px, 11vw, 52px);
+  }
+}
+
+@media (max-width: 520px) {
+  .spark-session-hero__copy {
+    margin-inline: 20px;
+  }
+
+  .spark-session-hero h1 {
+    font-size: clamp(52px, 16vw, 68px);
+  }
+}
+
+.spark-session-page[data-theme="dark"] {
+  --spark-cream: var(--session-plum);
+  --spark-cream-soft: var(--session-surface);
+  --spark-ink: var(--session-cream);
+  --spark-muted: var(--session-muted);
+  --spark-purple: var(--session-cream);
+  --spark-sage: var(--session-sage);
+}
+
+.lumea-app-main:has(.spark-session-page[data-theme="dark"]) {
+  background: #35163f;
+}
+
+.spark-session-page[data-theme="dark"] :is(.spark-session-hero, .spark-session-section--closing) {
+  background: var(--session-plum);
+}
+
+.spark-session-page[data-theme="dark"] :is(.spark-session-section--image, .spark-session-section--faq, .spark-session-section--journal) {
+  background: var(--session-surface);
+}
+
+.spark-session-page[data-theme="dark"] .spark-session-hero__image-wrap::before {
+  background: linear-gradient(90deg, #35163f 5%, #35163fe8 32%, #35163f5c 55%, transparent 76%);
+}
+
+.spark-session-page[data-theme="dark"] .spark-session-section--image:not(.spark-session-section--mimi) .spark-session-split__image::before {
+  background: linear-gradient(90deg, #42264a, #42264a88 25%, transparent 58%);
+}
+
+.spark-session-page[data-theme="dark"] :is(.spark-session-split__image, .spark-session-offer__image)::before {
+  background: radial-gradient(circle, #ffba6826, transparent 68%);
+}
+
+.spark-session-page[data-theme="dark"] :is(.spark-session-hero__lead, .spark-session-hero__price, .spark-session-emphasis, .spark-session-question, .spark-session-offer__price, .spark-session-includes p, .spark-session-faq summary) {
+  color: var(--session-cream);
+}
+
+.spark-session-page[data-theme="dark"] .spark-session-footer {
+  color: var(--session-muted);
+}
+
+.spark-session-page[data-theme="dark"] :is(.spark-session-faq, .spark-session-faq details) {
+  border-color: var(--session-rule);
+}
+
+.spark-session-page[data-theme="dark"] .spark-session-faq summary:focus-visible {
+  outline-color: var(--session-sage);
+}
+
+@media (max-width: 900px) {
+  .spark-session-page[data-theme="dark"] .spark-session-hero__image-wrap::before {
+    background: linear-gradient(180deg, #35163f, #35163fd1 12%, #35163f30 30%, transparent 48%);
+  }
+}
+
+.session-page-theme {
+  position: relative;
+}
+
+.session-page-theme[data-theme="dark"] {
+  --session-plum: #35163f;
+  --session-surface: #42264a;
+  --session-cream: #fff6e7;
+  --session-muted: #e7d6df;
+  --session-sage: #b6d2c4;
+  --session-amber: #ffba68;
+  --session-rule: #a895a1;
+  color-scheme: dark;
+}
+
+.session-page-theme .session-page-theme__toggle:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 12px;
+  inset-inline-end: clamp(14px, 4vw, 48px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #86a59c;
+  border-radius: 50%;
+  background: #fff6e7;
+  color: #643173;
+  font: 1.4rem/1 system-ui, sans-serif;
+  font-variant-emoji: text;
+  cursor: pointer;
+}
+
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle {
+  background: var(--session-plum);
+  color: var(--session-cream);
+}
+
+.session-page-theme .session-page-theme__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.session-page-theme__toggle [data-icon="sun"],
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle [data-icon="moon"] {
+  display: none;
+}
+
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle [data-icon="sun"] {
+  display: inline;
+}
