@@ -61,6 +61,11 @@
 
 .beta-invitation {
   --invite-paper: #fff6e7;
+  --invite-botanical-width: clamp(280px, 42vw, 680px);
+  --invite-botanical-height: calc(var(--invite-botanical-width) * .59375);
+  --invite-botanical-upper: url("./invitation-botanicals-light-v1.svg#upper");
+  --invite-botanical-lower: url("./invitation-botanicals-light-v1.svg#lower");
+  --invite-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h224v224H0z' filter='url(%23grain)' opacity='.065'/%3E%3C/svg%3E");
   --invite-ink: #312434;
   --invite-heading: #643173;
   --invite-accent: #385e52;
@@ -81,13 +86,19 @@
   --invite-offer-gold: #ffd18f;
   --invite-offer-button: #c5ddd0;
   min-height: 100vh;
-  background: var(--invite-paper);
+  background:
+    var(--invite-botanical-upper) left top / var(--invite-botanical-width) var(--invite-botanical-height) no-repeat,
+    var(--invite-botanical-lower) right bottom / var(--invite-botanical-width) var(--invite-botanical-height) no-repeat,
+    var(--invite-paper-grain) left top / 224px 224px repeat,
+    var(--invite-paper);
   color: var(--invite-ink);
   font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .beta-invitation[data-theme="dark"] {
   --invite-paper: var(--session-plum);
+  --invite-botanical-upper: url("./invitation-botanicals-dark-v1.svg#upper");
+  --invite-botanical-lower: url("./invitation-botanicals-dark-v1.svg#lower");
   --invite-ink: var(--session-cream);
   --invite-heading: #f4e3ed;
   --invite-accent: var(--session-sage);
