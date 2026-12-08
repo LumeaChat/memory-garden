@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Lumea Bloom Personal";
+  src: url("./LumeaBloom-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .personal-home {
   --home-base: #100c17;
   --home-surface: #211629;
@@ -9,7 +17,7 @@
   --home-teal: #63d5c2;
   --home-green: #a9e66e;
   --home-rule: #60476c;
-  --home-display: Georgia, "Times New Roman", serif;
+  --home-display: "Lumea Bloom Personal", Georgia, "Times New Roman", serif;
   min-height: 100vh;
   color: var(--home-ink);
   background: radial-gradient(ellipse at 18% 0%, var(--home-purple), #2d173c 21rem, var(--home-base) 44rem);
@@ -24,7 +32,7 @@
 
 .personal-home :where(h1, h2, h3, p) { margin: 0; }
 .personal-home :where(h1, h2) { color: var(--home-ink); font-family: var(--home-display); font-weight: 400; }
-.personal-home h2 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.12; }
+.personal-home h2 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.18; }
 .personal-home h3 { font-size: clamp(1.48rem, 2.4vw, 2rem); line-height: 1.16; font-weight: 650; }
 .personal-home a { color: inherit; }
 .personal-home a:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 4px; }
@@ -95,7 +103,7 @@
 }
 
 .personal-home .personal-home__hero-copy { max-width: 660px; padding: 42px clamp(28px, 5vw, 72px); }
-.personal-home .personal-home__hero h1 { font-size: clamp(2.4rem, 4.1vw, 3.3rem); line-height: 1.03; }
+.personal-home .personal-home__hero h1 { font-size: clamp(2.55rem, 4.25vw, 3.6rem); line-height: 1.12; }
 .personal-home .personal-home__hero h1 span { display: block; color: var(--home-gold); }
 .personal-home .personal-home__hero-copy > p { max-width: 36ch; margin-top: 20px; font-size: clamp(1rem, 1.4vw, 1.17rem); }
 .personal-home .personal-home__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
