@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="540" viewBox="0 0 300 540">
+  <view id="sage" viewBox="0 0 300 180"/>
+  <view id="lavender" viewBox="0 180 300 180"/>
+  <view id="gold" viewBox="0 360 300 180"/>
+  <defs>
+    <linearGradient id="wash" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#799786" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#799786" stop-opacity=".20"/>
+    </linearGradient>
+    <linearGradient id="lavender-wash" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#9976a1" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#9976a1" stop-opacity=".18"/>
+    </linearGradient>
+    <g id="leaf">
+      <path d="M0 0C11-34 46-46 78-49 63-24 34-1 0 0Z" fill="url(#wash)"/>
+      <path d="M2-1Q33-20 66-40" fill="none" stroke="#799786" stroke-opacity=".46" stroke-width=".8"/>
+    </g>
+    <g id="narrow">
+      <path d="M0 0C10-21 34-32 62-34 46-14 25-2 0 0Z" fill="url(#lavender-wash)"/>
+      <path d="M2-1Q26-17 52-28" fill="none" stroke="#9976a1" stroke-opacity=".40" stroke-width=".8"/>
+    </g>
+  </defs>
+  <g opacity=".42">
+    <path d="M40 143C99 129 121 103 162 78c26-16 51-25 91-25m-122 45c-6-22 8-40 20-52m31 25c15 7 28 9 44 6m-138 50c-6-17-1-30 6-45" fill="none" stroke="#799786" stroke-width="1.25" stroke-linecap="round"/>
+    <use href="#leaf" transform="translate(87 125) rotate(-54) scale(.8)"/>
+    <use href="#leaf" transform="translate(105 112) rotate(66) scale(.79)"/>
+    <use href="#leaf" transform="translate(148 86) rotate(-34) scale(.9)"/>
+    <use href="#leaf" transform="translate(172 73) rotate(48) scale(.8)"/>
+    <use href="#leaf" transform="translate(226 56) rotate(16) scale(.65)"/>
+    <g fill="#b78949">
+      <circle cx="151" cy="45" r="3.3"/><circle cx="143" cy="51" r="2"/><circle cx="225" cy="77" r="2.8"/><circle cx="234" cy="72" r="1.9"/>
+    </g>
+  </g>
+  <g transform="translate(0 180)" opacity=".42">
+    <path d="M76 155C119 135 137 113 158 85q27-36 66-49m-81 67c-17-5-26-17-30-31m54 2c18 4 34 1 44-5" fill="none" stroke="#9976a1" stroke-width="1.2" stroke-linecap="round"/>
+    <use href="#narrow" transform="translate(114 131) rotate(-65) scale(.84)"/>
+    <use href="#leaf" transform="translate(128 118) rotate(59) scale(.53)"/>
+    <use href="#narrow" transform="translate(148 97) rotate(-51)"/>
+    <use href="#narrow" transform="translate(173 69) rotate(33) scale(.8)"/>
+    <use href="#leaf" transform="translate(193 51) rotate(-33) scale(.63)"/>
+    <g fill="#b78949">
+      <circle cx="113" cy="71" r="3"/><circle cx="108" cy="77" r="1.9"/><circle cx="213" cy="68" r="2.5"/><circle cx="221" cy="62" r="1.5"/>
+    </g>
+  </g>
+  <g transform="translate(0 360)" opacity=".42">
+    <path d="M26 112c42 2 76 8 122-4 38-10 73-36 109-65m-155 73c10-20 22-33 42-43m23 29c12 7 32 9 50 4" fill="none" stroke="#799786" stroke-width="1.1" stroke-linecap="round"/>
+    <use href="#narrow" transform="translate(64 113) rotate(-23) scale(.82)"/>
+    <use href="#leaf" transform="translate(101 117) rotate(70) scale(.69)"/>
+    <use href="#leaf" transform="translate(145 109) rotate(-26) scale(.92)"/>
+    <use href="#narrow" transform="translate(188 92) rotate(27) scale(.80)"/>
+    <use href="#leaf" transform="translate(215 74) rotate(-31) scale(.68)"/>
+    <g fill="#b78949">
+      <circle cx="143" cy="73" r="3.2"/><circle cx="138" cy="68" r="1.7"/><circle cx="218" cy="105" r="2.8"/><circle cx="225" cy="100" r="1.6"/>
+    </g>
+  </g>
+</svg>
