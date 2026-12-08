@@ -94,7 +94,6 @@
 .beta-invitation :where(h1, h2) { color: var(--invite-heading); font-family: "Lumea Bloom Invitation", Georgia, serif; font-weight: 400; }
 .beta-invitation h1 { font-size: clamp(2.5rem, 5vw, 4.65rem); line-height: 1.05; }
 .beta-invitation h2 { font-size: clamp(1.9rem, 3.2vw, 2.85rem); line-height: 1.16; }
-.beta-invitation h3 { font-size: 1.1rem; color: var(--invite-heading); }
 .beta-invitation a { color: inherit; }
 .beta-invitation :focus-visible { outline: 2px solid var(--invite-accent); outline-offset: 4px; }
 
@@ -153,25 +152,68 @@
 .beta-invitation .beta-invitation__button { margin-top: 6px; min-height: 44px; padding: 10px 20px; border-radius: 99px; background: var(--invite-button); color: var(--invite-button-ink); font-weight: 680; text-decoration: none; }
 .beta-invitation .beta-invitation__button:hover { text-decoration: underline; }
 
-.beta-invitation__participation {
+.beta-invitation__meet {
   display: grid;
-  grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
-  gap: 32px;
-  padding: clamp(38px, 6vw, 76px) clamp(0px, 4vw, 42px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(12px, 5vw, 66px);
+  margin: clamp(32px, 6vw, 76px) auto;
+  width: min(940px, 100%);
+  padding-inline: clamp(12px, 3vw, 32px);
+  scroll-margin-top: 20px;
 }
 
-.beta-invitation__divider { display: block; width: 220px; max-width: 90%; margin: -20px -35px -22px; pointer-events: none; }
-.beta-invitation__steps { display: grid; gap: 18px; }
-.beta-invitation__steps p { margin-top: 4px; }
+.beta-invitation__prose {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
 
-.beta-invitation__interest { display: grid; gap: 10px; padding: clamp(20px, 4vw, 42px); background: var(--invite-surface); border-radius: 14px; }
-.beta-invitation__interest p { max-width: 60ch; }
+.beta-invitation__vignette {
+  display: block;
+  width: min(100%, 380px);
+  height: auto;
+  margin-inline: auto;
+}
+
+.beta-invitation__stories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 6vw, 76px);
+  width: min(940px, 100%);
+  margin: 0 auto clamp(36px, 7vw, 90px);
+  padding: clamp(16px, 4vw, 44px) clamp(12px, 3vw, 32px) 0;
+  border-top: 1px solid var(--invite-rule);
+}
+
+.beta-invitation__stories .beta-invitation__vignette { width: min(100%, 320px); }
+
+.beta-invitation__offer {
+  width: min(800px, 100%);
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 56px);
+  background: var(--invite-surface);
+  border: 1px solid var(--invite-rule);
+  border-radius: 16px;
+}
+
+.beta-invitation__offer p { max-width: 62ch; }
+.beta-invitation__status {
+  width: min(800px, 100%);
+  margin: 14px auto 0;
+  padding-inline: 8px;
+  font-size: .925rem;
+}
 .beta-invitation__signature { color: var(--invite-heading); font-family: "Lumea Bloom Invitation", Georgia, serif; font-size: 1.35rem; }
 .beta-invitation__footer { margin-top: 42px; padding-block: 15px 26px; border-top: 1px solid var(--invite-rule); font-weight: 650; color: var(--invite-accent); }
 .beta-invitation__footer a { display: inline-flex; min-height: 44px; align-items: center; }
 
 @media (max-width: 760px) {
   .beta-invitation :is(.beta-invitation__header, main, .beta-invitation__footer) { width: calc(100% - 32px); }
-  .beta-invitation__hero, .beta-invitation__participation { grid-template-columns: 1fr; }
-  .beta-invitation__participation { gap: 10px; padding-inline: 8px; }
+  .beta-invitation__hero,
+  .beta-invitation__meet,
+  .beta-invitation__stories { grid-template-columns: 1fr; }
+  .beta-invitation__meet .beta-invitation__vignette { width: min(100%, 310px); }
+  .beta-invitation__stories section { display: flex; flex-direction: column-reverse; gap: 12px; }
+  .beta-invitation__stories .beta-invitation__vignette { width: min(100%, 280px); }
 }
