@@ -7,12 +7,17 @@
   <title>Mireille Lepelblad | Make room for more light</title>
   <link rel="stylesheet" href="./personal-home.css">
   <link rel="preload" as="image" href="./mimi-in-the-garden.webp" fetchPriority="high"/>
+  <script src="./personal-home-theme.js" defer></script>
 </head>
 <body style="margin:0">
-<div class="personal-home" id="personal-home-top">
+<div class="personal-home" id="personal-home-top" data-theme="light">
 <a class="personal-home__skip" href="#personal-home-content">Skip to content</a>
 <header class="personal-home__header personal-home__wrap">
 <a class="personal-home__brand" href="#personal-home-top">Mireille Lepelblad</a>
+<button class="personal-home__theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+<span data-icon="moon" aria-hidden="true">☾</span>
+<span data-icon="sun" aria-hidden="true">☀</span>
+</button>
 <nav aria-label="Main navigation">
 <a href="#personal-sessions">Sessions</a>
 <a href="#personal-about">About</a>
