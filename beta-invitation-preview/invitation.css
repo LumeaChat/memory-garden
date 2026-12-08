@@ -1,0 +1,159 @@
+.session-page-theme {
+  position: relative;
+}
+
+.session-page-theme[data-theme="dark"] {
+  --session-plum: #35163f;
+  --session-surface: #381b41;
+  --session-cream: #fff6e7;
+  --session-muted: #e7d6df;
+  --session-sage: #b6d2c4;
+  --session-amber: #ffba68;
+  --session-rule: #a895a1;
+  color-scheme: dark;
+}
+
+.session-page-theme .session-page-theme__toggle:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 12px;
+  inset-inline-end: clamp(14px, 4vw, 48px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #86a59c;
+  border-radius: 50%;
+  background: #fff6e7;
+  color: #643173;
+  font: 1.4rem/1 system-ui, sans-serif;
+  font-variant-emoji: text;
+  cursor: pointer;
+}
+
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle {
+  background: var(--session-plum);
+  color: var(--session-cream);
+}
+
+.session-page-theme .session-page-theme__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.session-page-theme__toggle [data-icon="sun"],
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle [data-icon="moon"] {
+  display: none;
+}
+
+.session-page-theme[data-theme="dark"] .session-page-theme__toggle [data-icon="sun"] {
+  display: inline;
+}
+
+@font-face {
+  font-family: "Lumea Bloom Invitation";
+  src: url("./LumeaBloom-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.beta-invitation {
+  --invite-paper: #fff6e7;
+  --invite-surface: #edeedf;
+  --invite-ink: #312434;
+  --invite-heading: #643173;
+  --invite-accent: #385e52;
+  --invite-button: #643173;
+  --invite-button-ink: #fff6e7;
+  --invite-rule: #cbbbb0;
+  min-height: 100vh;
+  background: var(--invite-paper);
+  color: var(--invite-ink);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.beta-invitation[data-theme="dark"] {
+  --invite-paper: var(--session-plum);
+  --invite-surface: #42264a;
+  --invite-ink: var(--session-cream);
+  --invite-heading: #f4e3ed;
+  --invite-accent: var(--session-sage);
+  --invite-button: var(--session-sage);
+  --invite-button-ink: #261b2b;
+  --invite-rule: #8d7094;
+}
+
+.beta-invitation *, .beta-invitation *::before { box-sizing: border-box; }
+.beta-invitation :where(h1, h2, h3, p) { margin: 0; }
+.beta-invitation :where(h1, h2) { color: var(--invite-heading); font-family: "Lumea Bloom Invitation", Georgia, serif; font-weight: 400; }
+.beta-invitation h1 { font-size: clamp(2.5rem, 5vw, 4.65rem); line-height: 1.05; }
+.beta-invitation h2 { font-size: clamp(1.9rem, 3.2vw, 2.85rem); line-height: 1.16; }
+.beta-invitation h3 { font-size: 1.1rem; color: var(--invite-heading); }
+.beta-invitation a { color: inherit; }
+.beta-invitation :focus-visible { outline: 2px solid var(--invite-accent); outline-offset: 4px; }
+
+.beta-invitation :is(.beta-invitation__header, main, .beta-invitation__footer) {
+  width: min(1120px, calc(100% - 44px));
+  margin-inline: auto;
+}
+
+.beta-invitation__skip { position: absolute; z-index: 5; top: 8px; left: 8px; padding: 8px 14px; background: var(--invite-paper); transform: translateY(-150%); }
+.beta-invitation__skip:focus { transform: none; }
+
+.beta-invitation__header {
+  position: relative;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  color: var(--invite-heading);
+}
+
+.beta-invitation__header > a { font: 1.5rem/1 "Lumea Bloom Invitation", Georgia, serif; text-decoration: none; }
+.beta-invitation .beta-invitation__header .session-page-theme__toggle { inset-inline-end: 0; inset-block-start: 14px; }
+
+.beta-invitation__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--invite-surface);
+}
+
+.beta-invitation__letter {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(22px, 5vw, 64px);
+}
+
+.beta-invitation__eyebrow { color: var(--invite-accent); font-size: .9rem; font-weight: 700; }
+.beta-invitation__photo { display: block; width: 100%; height: 100%; min-height: 340px; object-fit: cover; object-position: center; }
+.beta-invitation .beta-invitation__button { margin-top: 6px; min-height: 44px; padding: 10px 20px; border-radius: 99px; background: var(--invite-button); color: var(--invite-button-ink); font-weight: 680; text-decoration: none; }
+.beta-invitation .beta-invitation__button:hover { text-decoration: underline; }
+
+.beta-invitation__participation {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
+  gap: 32px;
+  padding: clamp(38px, 6vw, 76px) clamp(0px, 4vw, 42px);
+}
+
+.beta-invitation__divider { display: block; width: 220px; max-width: 90%; margin: -20px -35px -22px; pointer-events: none; }
+.beta-invitation__steps { display: grid; gap: 18px; }
+.beta-invitation__steps p { margin-top: 4px; }
+
+.beta-invitation__interest { display: grid; gap: 10px; padding: clamp(20px, 4vw, 42px); background: var(--invite-surface); border-radius: 14px; }
+.beta-invitation__interest p { max-width: 60ch; }
+.beta-invitation__signature { color: var(--invite-heading); font-family: "Lumea Bloom Invitation", Georgia, serif; font-size: 1.35rem; }
+.beta-invitation__footer { margin-top: 42px; padding-block: 15px 26px; border-top: 1px solid var(--invite-rule); font-weight: 650; color: var(--invite-accent); }
+.beta-invitation__footer a { display: inline-flex; min-height: 44px; align-items: center; }
+
+@media (max-width: 760px) {
+  .beta-invitation :is(.beta-invitation__header, main, .beta-invitation__footer) { width: calc(100% - 32px); }
+  .beta-invitation__hero, .beta-invitation__participation { grid-template-columns: 1fr; }
+  .beta-invitation__photo { min-height: 0; height: auto; aspect-ratio: 2 / 1; }
+  .beta-invitation__participation { gap: 10px; padding-inline: 8px; }
+}
