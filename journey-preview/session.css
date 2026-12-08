@@ -812,6 +812,12 @@
   }
 }
 
+/* Trim baked pale columns without moving the top and bottom fade layers. */
+.journey-page .journey-hero > .journey-section-image,
+.journey-page .journey-photo-break--full > img[src*="Journey-Image-Section02."] {
+  transform: scaleX(1.02);
+}
+
 /* Put the edge wash above the photo and its scrim, below all copy. */
 .journey-page :is(.journey-hero, .journey-photo-break--full, .journey-offer) {
   position: relative;
