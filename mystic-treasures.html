@@ -86,8 +86,223 @@ body[data-world=moon] .moon-cascade{display:block}
 .win-actions{display:flex;flex-direction:column;gap:12px}.win-actions .next{width:100%;font-size:17px;padding:13px 20px}.win-actions #winMenu{background:#ffffff12;color:#ffe7ae;border:1px solid #d6a957}
 body[data-world=moon] .win article{background:linear-gradient(#263d66,#101d39);border-color:#b9d1ff}body[data-world=moon] .win-actions #winMenu{color:#e1ecff;border-color:#b9d1ff}
 @media(prefers-reduced-motion:reduce){.moon-cascade{display:none!important}}
-.collection-home{display:block;width:fit-content;max-width:100%;color:#ffe5ad;background:#192637;border:1px solid #d7bc80;border-radius:24px;padding:12px 20px;text-decoration:none;font:600 16px system-ui,sans-serif;margin:0 auto 18px;position:relative;z-index:5}</style></head><body><section id="welcome" class="welcome" aria-labelledby="welcomeTitle"><div class="welcome-card"><a class="collection-home" href="./home.html">← Choose another game</a><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1 id="welcomeTitle">Mystic Treasures</h1><p class="welcome-sub">Discover a little world of wonder.</p><h2>Choose your sanctuary</h2><div class="sanctuary-options" role="group" aria-label="Sanctuary"><button type="button" data-world="forest" aria-pressed="true"><span>Enchanted Forest</span></button><button type="button" data-world="moon" aria-pressed="false"><span>Moon Sanctuary</span></button></div><h2>Choose your difficulty</h2><div class="mode-options" role="group" aria-label="Difficulty"><button type="button" data-mode="easy" aria-pressed="false"><strong>Easy</strong><small>4 spaces · More moves</small></button><button type="button" data-mode="medium" aria-pressed="false"><strong>Medium</strong><small>3 spaces · Balanced</small></button><button type="button" data-mode="hard" aria-pressed="false"><strong>Hard</strong><small>2 spaces · Fewer moves</small></button></div><h2>How to play</h2><ol><li>Drag treasures into empty spaces, even on the same shelf.</li><li>Match three identical treasures on one shelf to clear them.</li><li>Moving or matching treasures reveals those hidden behind them.</li><li>Clear all treasures before you run out of moves. Use Undo or Restart if needed.</li></ol><button id="startGame" class="welcome-start" type="button">Start playing</button><p class="welcome-note">No adverts. No timer.</p></div></section><main id="game" hidden><div class="cavern"><div class="scene-motion" aria-hidden="true"><div class="waterfall-flow"></div><div class="moon-cascade cascade-upper"></div><div class="moon-cascade cascade-middle"></div><div class="moon-cascade cascade-lower"></div><div class="moon-cascade cascade-distant"></div><div class="pool-ripple"></div><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><header class="cave-header"><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1>Mystic Treasures</h1><div class="theme">Enchanted Forest</div><div class="difficulty-label"><span id="difficultyReadout"></span><button type="button" id="menuButton" class="menu-button">Menu</button></div><div class="stats"><span id="level"></span><span id="moves"></span><span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div class="tools"><button id="undo" class="alt">Undo</button><button id="restart" class="alt">Restart level</button><button id="sound" class="alt">Sound: on</button></div><p>Play at your own pace. No adverts. No timer.</p></footer></div><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Forest treasures found!</h2><p id="result"></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><script>
-let names=['Tree','Lotus','Butterfly','Deer','Rabbit','Lantern','Leaf','Feather','Rose','Water lily'],emoji=['🌳','🪷','🦋','🦌','🐇','🏮','🍃','🪶','🌹','🌸'];const forestNames=names.slice(),forestEmoji=emoji.slice();const moonNames=['Crescent moon','Golden star','Moonstone crystal','White owl','Moon moth','Celestial lantern','Amethyst cluster','Silver feather','Moonflower','Crystal orb'],moonEmoji=['🌙','⭐','💎','🦉','🦋','🏮','🔮','🪶','🌸','🔮'];let world='forest',pendingWorld='forest';try{if(localStorage.getItem('mysticWorld')==='moon')world=pendingWorld='moon'}catch(e){}const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true,ctx,flash=-1;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+.collection-home{display:block;width:fit-content;max-width:100%;color:#ffe5ad;background:#192637;border:1px solid #d7bc80;border-radius:24px;padding:12px 20px;text-decoration:none;font:600 16px system-ui,sans-serif;margin:0 auto 18px;position:relative;z-index:5}
+/* The new gardens use the approved portraits with stationary treasure ledges. */
+:is(body[data-world="life"], .welcome[data-world="life"], .sanctuary-options [data-world="life"]) {
+  --garden-art: url('https://gcdn.picsart.com/pipeline-output/faac829e-e7bc-46a8-9b32-55203bf0a55a.png');
+  --garden-panel: #183728da;
+  --garden-edge: #d7bc7c;
+  --garden-ledge: linear-gradient(175deg,#b39957,#705835 34%,#3a3225 86%);
+  --leaf-mask: radial-gradient(ellipse 32% 14% at 75% 9%, #000 24%, transparent 95%),
+               radial-gradient(ellipse 24% 11% at 38% 8%, #000 18%, transparent 94%);
+  --water-mask: radial-gradient(ellipse 12% 5.5% at 67% 38%, #000 24%, transparent 92%);
+  --pool-mask: radial-gradient(ellipse 13% 4.7% at 78% 59%, #000 20%, transparent 91%);
+  --wings: #ffcd7a;
+}
+:is(body[data-world="tropical"], .welcome[data-world="tropical"], .sanctuary-options [data-world="tropical"]) {
+  --garden-art: url('https://gcdn.picsart.com/picsart-mcp/4dd1fc12-7c10-4e30-b26f-52793a6c4d0e.png');
+  --garden-panel: #123b3adb;
+  --garden-edge: #d8c592;
+  --garden-ledge: linear-gradient(174deg,#c7b17e,#947554 38%,#504638 88%);
+  --leaf-mask: radial-gradient(ellipse 18% 9% at 90% 4%, #000 25%, transparent 95%),
+               radial-gradient(ellipse 21% 9% at 15% 5%, #000 23%, transparent 94%);
+  --water-mask: radial-gradient(ellipse 12% 11% at 57% 32%, #000 27%, transparent 96%),
+                radial-gradient(ellipse 5% 7% at 25% 29%, #000 21%, transparent 95%),
+                radial-gradient(ellipse 5% 7% at 12% 38%, #000 20%, transparent 95%);
+  --pool-mask: radial-gradient(ellipse 28% 7.6% at 45% 49.5%, #000 26%, transparent 94%);
+  --wings: #ff986f;
+}
+.sanctuary-options button:is([data-world="life"],[data-world="tropical"]) {
+  background-image: linear-gradient(transparent 25%,#071521e8), var(--garden-art);
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #10251f;
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) .welcome-card {
+  position: relative;
+  z-index: 1;
+  background: var(--garden-panel);
+}
+.treasure-garden {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) .treasure-garden {
+  inset: 0 0 auto;
+  aspect-ratio: 928 / 1648;
+  display: block;
+  background: linear-gradient(transparent 50%, #10251f), var(--garden-art) center / 100% 100% no-repeat;
+}
+body:is([data-world="life"],[data-world="tropical"]) .cavern {
+  background-image: linear-gradient(#10251f50,transparent 35%,transparent 73%,#10251fce),var(--garden-art);
+  background-size: 100% 100%;
+}
+body:is([data-world="life"],[data-world="tropical"]) .cavern .scene-motion { display: none }
+body:is([data-world="life"],[data-world="tropical"]) .cavern .treasure-garden { display: block }
+body:is([data-world="life"],[data-world="tropical"]) .shelf {
+  background: radial-gradient(ellipse at 50% 80%, #182621b8, var(--garden-panel));
+  border: 1px solid #fff4bd50;
+  border-radius: 12px 12px 4px 4px;
+  box-shadow: inset 0 3px 13px #12281b8c;
+}
+body:is([data-world="life"],[data-world="tropical"]) .shelf::after {
+  display: block;
+  bottom: -3px;
+  height: 8%;
+  background: var(--garden-ledge);
+  box-shadow: none;
+  clip-path: polygon(0 10%,100% 0,97% 82%,3% 100%);
+}
+body:is([data-world="life"],[data-world="tropical"]) :is(.theme,.stats span,.tools button.alt,.menu-button,.win article) {
+  background: var(--garden-panel);
+  border-color: var(--garden-edge);
+}
+body:is([data-world="life"],[data-world="tropical"]) .shelf .slot.empty::before {
+  content: "";
+  position: absolute;
+  inset: 14% 10% 12%;
+  border: 1px dashed #ffe7b57d;
+  border-radius: 8px;
+  pointer-events: none;
+}
+body[data-world="life"] .art {
+  background-image: url('https://gcdn.picsart.com/pipeline-output/e0438b55-7a4a-44fc-8c98-e48972127730.png');
+}
+body[data-world="tropical"] .art {
+  background-image: url('https://gcdn.picsart.com/pipeline-output/2944e5c0-0fc8-4af5-a330-676bb3fd9c80.png');
+}
+body:is([data-world="life"],[data-world="tropical"]) :is(.shelf .slot .art,.rear-item .art,.dragghost .art) {
+  clip-path: inset(0 4%);
+}
+.treasure-garden-leaves,.treasure-garden-water,.treasure-garden-pool {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.treasure-garden-leaves {
+  -webkit-mask-image: var(--leaf-mask);
+  mask-image: var(--leaf-mask);
+}
+.treasure-garden-water {
+  -webkit-mask-image: var(--water-mask);
+  mask-image: var(--water-mask);
+}
+.treasure-garden-pool {
+  -webkit-mask-image: var(--pool-mask);
+  mask-image: var(--pool-mask);
+}
+.treasure-garden-leaves::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--garden-art) center / 100% 100% no-repeat;
+  animation: treasure-leaf-breeze 5.6s ease-in-out infinite;
+}
+@keyframes treasure-leaf-breeze {
+  0%, 100% { transform: translate(0,0); opacity: .14 }
+  33% { transform: translate(2.4px,1px); opacity: .7 }
+  69% { transform: translate(-1.9px,-.8px); opacity: .52 }
+}
+.treasure-garden-water::before,.treasure-garden-pool::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0;
+  background: repeating-linear-gradient(178deg,transparent 0 7px,#e6fff78c 11px,transparent 18px 32px);
+  animation: treasure-water-drift 3.2s linear infinite;
+}
+.treasure-garden-pool::before {
+  background: repeating-linear-gradient(177deg,transparent 0 5px,#d2fff16b 8px,transparent 12px 16px);
+  animation-duration: 5.5s;
+  animation-direction: reverse;
+}
+@keyframes treasure-water-drift {
+  from { transform: translateY(0); opacity: .43 }
+  50% { opacity: .81 }
+  to { transform: translateY(32px); opacity: .43 }
+}
+.treasure-garden-butterfly {
+  position: absolute;
+  left: -16px;
+  top: 24%;
+  width: 14px;
+  height: 10px;
+  animation: treasure-butterfly-flight 15s -3s linear infinite;
+}
+.treasure-garden-butterfly:last-child {
+  top: 74%;
+  animation-duration: 19s;
+  animation-delay: -12s;
+  animation-direction: reverse;
+}
+.treasure-garden-butterfly::before,.treasure-garden-butterfly::after {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  border-radius: 80% 47% 65% 48%;
+  transform-origin: 100% center;
+  background: linear-gradient(150deg,#fff1bc,var(--wings) 73%,#a3503c);
+  animation: treasure-wingbeat .63s ease-in-out infinite alternate;
+}
+.treasure-garden-butterfly::after { left: 50%; transform-origin: 0 center; animation-direction: alternate-reverse }
+@keyframes treasure-butterfly-flight {
+  0% { transform: translate(0,8px); opacity: 0 }
+  11%, 88% { opacity: .88 }
+  30% { transform: translate(min(31vw,190px),-9px) rotate(-8deg) }
+  64% { transform: translate(min(65vw,390px),12px) rotate(9deg) }
+  100% { transform: translate(calc(min(100vw,600px) + 32px),-17px); opacity: 0 }
+}
+@keyframes treasure-wingbeat { from { transform: scaleX(.24) } to { transform: scaleX(1) } }
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *,
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *::before,
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .treasure-garden > * { display: none }
+}
+</style></head><body><template id="treasure-garden-template"><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><div class="treasure-garden-water"></div><div class="treasure-garden-pool"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><section id="welcome" class="welcome" aria-labelledby="welcomeTitle"><div class="welcome-card"><a class="collection-home" href="./home.html">← Choose another game</a><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1 id="welcomeTitle">Mystic Treasures</h1><p class="welcome-sub">Discover a little world of wonder.</p><h2>Choose your sanctuary</h2><div class="sanctuary-options" role="group" aria-label="Sanctuary"><button type="button" data-world="forest" aria-pressed="true"><span>Enchanted Forest</span></button><button type="button" data-world="moon" aria-pressed="false"><span>Moon Sanctuary</span></button><button type="button" data-world="life" aria-pressed="false"><span>Tree of Life</span></button><button type="button" data-world="tropical" aria-pressed="false"><span>Tropical Paradise</span></button></div><h2>Choose your difficulty</h2><div class="mode-options" role="group" aria-label="Difficulty"><button type="button" data-mode="easy" aria-pressed="false"><strong>Easy</strong><small>4 spaces · More moves</small></button><button type="button" data-mode="medium" aria-pressed="false"><strong>Medium</strong><small>3 spaces · Balanced</small></button><button type="button" data-mode="hard" aria-pressed="false"><strong>Hard</strong><small>2 spaces · Fewer moves</small></button></div><h2>How to play</h2><ol><li>Drag treasures into empty spaces, even on the same shelf.</li><li>Match three identical treasures on one shelf to clear them.</li><li>Moving or matching treasures reveals those hidden behind them.</li><li>Clear all treasures before you run out of moves. Use Undo or Restart if needed.</li></ol><button id="startGame" class="welcome-start" type="button">Start playing</button><p class="welcome-note">No adverts. No timer.</p></div></section><main id="game" hidden><div class="cavern"><div class="scene-motion" aria-hidden="true"><div class="waterfall-flow"></div><div class="moon-cascade cascade-upper"></div><div class="moon-cascade cascade-middle"></div><div class="moon-cascade cascade-lower"></div><div class="moon-cascade cascade-distant"></div><div class="pool-ripple"></div><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><header class="cave-header"><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1>Mystic Treasures</h1><div class="theme">Enchanted Forest</div><div class="difficulty-label"><span id="difficultyReadout"></span><button type="button" id="menuButton" class="menu-button">Menu</button></div><div class="stats"><span id="level"></span><span id="moves"></span><span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div class="tools"><button id="undo" class="alt">Undo</button><button id="restart" class="alt">Restart level</button><button id="sound" class="alt">Sound: on</button></div><p>Play at your own pace. No adverts. No timer.</p></footer></div><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Forest treasures found!</h2><p id="result"></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><script>
+const sanctuaries = {
+  forest: {
+    title: 'Enchanted Forest', win: 'Forest treasures found!',
+    names: ['Tree','Lotus','Butterfly','Deer','Rabbit','Lantern','Leaf','Feather','Rose','Water lily'],
+    emoji: ['🌳','🪷','🦋','🦌','🐇','🏮','🍃','🪶','🌹','🌸'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/7e620427-c542-44fc-b10a-8d334f6fa737.png'
+  },
+  moon: {
+    title: 'Moon Sanctuary', win: 'Moon treasures found!',
+    names: ['Crescent moon','Golden star','Moonstone crystal','White owl','Moon moth','Celestial lantern','Amethyst cluster','Silver feather','Moonflower','Crystal orb'],
+    emoji: ['🌙','⭐','💎','🦉','🦋','🏮','🔮','🪶','🌸','🔮'],
+    sheet: 'https://gcdn.picsart.com/cloud-storage/e811232b-c4c1-428e-8be1-b015f7ced6f9.png'
+  },
+  life: {
+    title: 'Tree of Life', win: 'Tree of Life treasures found!',
+    names: ['Tree','Lotus','Sunflower','Olive branch','Seedling','Water lily','Golden apple','Fern','Rose','Dragonfly'],
+    emoji: ['🌳','🪷','🌻','🫒','🌱','🌸','🍏','🌿','🌹','🪽'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/e0438b55-7a4a-44fc-8c98-e48972127730.png'
+  },
+  tropical: {
+    title: 'Tropical Paradise', win: 'Tropical treasures found!',
+    names: ['Parrot','Hibiscus','Palm tree','Seashell','Temple','Pineapple','Turtle','Starfish','Coconut','Orchid'],
+    emoji: ['🦜','🌺','🌴','🐚','🛕','🍍','🐢','⭐','🥥','🪻'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/2944e5c0-0fc8-4af5-a330-676bb3fd9c80.png'
+  }
+};
+let world = 'forest';
+try {
+  const saved = localStorage.getItem('mysticWorld');
+  if (Object.hasOwn(sanctuaries, saved)) world = saved;
+} catch {}
+let pendingWorld = world;
+let {names, emoji} = sanctuaries[world];
+const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true,ctx,flash=-1;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const settings={easy:{holes:4,types:4,base:4,extra:.5,scramble:1},medium:{holes:3,types:6,base:6,extra:.25,scramble:2},hard:{holes:2,types:10,base:10,extra:.1,scramble:4}};
 let moveLimit=0;let difficulty='easy';try{if(settings[localStorage.getItem('mysticDifficulty')])difficulty=localStorage.getItem('mysticDifficulty')}catch(e){}
 function validSolution(piles,solution){let p=clone(piles);let clear=()=>{for(let g=0;g<12;g+=3){while(p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]){for(let k=0;k<3;k++)p[g+k].shift()}}};if([0,3,6,9].some(g=>p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]))return false;for(let [a,b] of solution){if(!p.some(q=>q.length))return true;if(!p[a].length||p[b].length)return false;p[b].unshift(p[a].shift());clear()}return p.every(q=>!q.length)}
@@ -146,5 +361,38 @@ window.addEventListener('pointermove',dragMove);window.addEventListener('pointer
 function reveal(i,j){let s=shelves[i];if(s.front[j]===null&&s.back[j].length){s.front[j]=s.back[j].shift();revealed.add(i*3+j)}}
 function settleMatches(){let cleared=0;for(let i=0;i<shelves.length;i++){let row=shelves[i].front;while(row[0]!==null&&row.every(x=>x===row[0])){shelves[i].front=[null,null,null];matched++;cleared++;flash=i;for(let k=0;k<3;k++)reveal(i,k);row=shelves[i].front}}return cleared}
 function tap(i,j){if(moves>=moveLimit||matched===total)return;let v=shelves[i].front[j];if(v!==null){if(selected&&selected[0]===i&&selected[1]===j){selected=null;render('Selection cleared.');return}selected=[i,j];render('Choose an empty space for '+names[v].toLowerCase()+'.');return}if(!selected){render('Select a treasure first.');return}let [a,b]=selected;history.push({shelves:clone(shelves),moves,matched});shelves[i].front[j]=shelves[a].front[b];shelves[a].front[b]=null;selected=null;moves++;reveal(a,b);let match=settleMatches()>0;playNote(match);render(match?'Beautiful match! ✧':'');if(matched===total){$('result').textContent='You matched '+total+' trios in '+moves+' moves.';$('win').hidden=false;return}if(moves>=moveLimit)render('No moves left. Undo or restart to try again.');else if(!shelves.some(s=>s.front.includes(null)))render('No empty spaces left. Undo a move to continue.')}
-const worldButtons=[...document.querySelectorAll('.sanctuary-options button')];function syncWorld(){worldButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.world===pendingWorld)))}worldButtons.forEach(b=>b.onclick=()=>{pendingWorld=b.dataset.world;syncWorld()});syncWorld();function applyWorld(){names=world==='moon'?moonNames:forestNames;emoji=world==='moon'?moonEmoji:forestEmoji;document.body.dataset.world=world;document.querySelector('.cavern .theme').textContent=world==='moon'?'Moon Sanctuary':'Enchanted Forest';document.querySelector('.win h2').textContent=world==='moon'?'Moon treasures found!':'Forest treasures found!';document.body.classList.remove('no-art');let check=new Image(),chosen=world;check.onerror=()=>{if(world===chosen)document.body.classList.add('no-art')};check.src=world==='moon'?'https://gcdn.picsart.com/cloud-storage/e811232b-c4c1-428e-8be1-b015f7ced6f9.png':'https://gcdn.picsart.com/pipeline-output/7e620427-c542-44fc-b10a-8d334f6fa737.png';}let pendingMode=difficulty;const modeButtons=[...document.querySelectorAll('.mode-options button')];function syncMode(){modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===pendingMode)))}modeButtons.forEach(b=>b.onclick=()=>{pendingMode=b.dataset.mode;syncMode()});$('startGame').onclick=()=>{difficulty=pendingMode;world=pendingWorld;applyWorld();try{localStorage.setItem('mysticWorld',world);localStorage.setItem('mysticDifficulty',difficulty)}catch(e){}level=1;start();$('welcome').hidden=true;$('game').hidden=false;window.scrollTo(0,0)};function returnToMenu(){if(drag)return;$('win').hidden=true;pendingMode=difficulty;pendingWorld=world;syncMode();syncWorld();$('game').hidden=true;$('welcome').hidden=false;window.scrollTo(0,0)}$('menuButton').onclick=returnToMenu;$('winMenu').onclick=returnToMenu;syncMode();$('undo').onclick=()=>{let h=history.pop();if(!h)return;shelves=h.shelves;moves=h.moves;matched=h.matched;selected=null;render('Move undone.')};$('restart').onclick=()=>{shelves=clone(initial);moves=matched=0;selected=null;history=[];render('A fresh start.')};$('next').onclick=()=>{level++;start()};$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Sound: '+(sound?'on':'off')};
+const worldButtons = [...document.querySelectorAll('.sanctuary-options button')];
+const gardenTemplate = $('treasure-garden-template');
+for (const screen of [$('welcome'), document.querySelector('.cavern')]) {
+  screen.prepend(gardenTemplate.content.cloneNode(true));
+}
+function syncWorld() {
+  $('welcome').dataset.world = pendingWorld;
+  worldButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.world === pendingWorld)));
+}
+worldButtons.forEach(button => {
+  button.onclick = () => { pendingWorld = button.dataset.world; syncWorld(); };
+});
+syncWorld();
+let artCheck;
+function applyWorld() {
+  const sanctuary = sanctuaries[world];
+  ({names, emoji} = sanctuary);
+  document.body.dataset.world = world;
+  document.querySelector('.cavern .theme').textContent = sanctuary.title;
+  document.querySelector('.win h2').textContent = sanctuary.win;
+  document.body.classList.remove('no-art');
+  const check = new Image();
+  artCheck = check;
+  check.onerror = () => {
+    if (artCheck === check) document.body.classList.add('no-art');
+  };
+  check.src = sanctuary.sheet;
+}
+function syncTreasureMotion() {
+  document.body.classList.toggle('treasure-tab-hidden', document.hidden);
+}
+document.addEventListener('visibilitychange', syncTreasureMotion);
+syncTreasureMotion();
+let pendingMode=difficulty;const modeButtons=[...document.querySelectorAll('.mode-options button')];function syncMode(){modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===pendingMode)))}modeButtons.forEach(b=>b.onclick=()=>{pendingMode=b.dataset.mode;syncMode()});$('startGame').onclick=()=>{difficulty=pendingMode;world=pendingWorld;applyWorld();try{localStorage.setItem('mysticWorld',world);localStorage.setItem('mysticDifficulty',difficulty)}catch(e){}level=1;start();$('welcome').hidden=true;$('game').hidden=false;window.scrollTo(0,0)};function returnToMenu(){if(drag)return;$('win').hidden=true;pendingMode=difficulty;pendingWorld=world;syncMode();syncWorld();$('game').hidden=true;$('welcome').hidden=false;window.scrollTo(0,0)}$('menuButton').onclick=returnToMenu;$('winMenu').onclick=returnToMenu;syncMode();$('undo').onclick=()=>{let h=history.pop();if(!h)return;shelves=h.shelves;moves=h.moves;matched=h.matched;selected=null;render('Move undone.')};$('restart').onclick=()=>{shelves=clone(initial);moves=matched=0;selected=null;history=[];render('A fresh start.')};$('next').onclick=()=>{level++;start()};$('sound').onclick=()=>{sound=!sound;$('sound').textContent='Sound: '+(sound?'on':'off')};
 </script></body></html>
