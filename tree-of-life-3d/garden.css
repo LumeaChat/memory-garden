@@ -1,0 +1,173 @@
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#387d70,#123b36 75%);color:#fff4d9;font:16px system-ui;min-height:100dvh}main{max-width:520px;margin:auto;padding:18px 16px 28px}h1{font:normal 34px Georgia;text-align:center;margin:4px 0}header p{text-align:center;color:#cce1c8;font-size:13px;margin:6px 0 14px}canvas{width:100%;display:block;aspect-ratio:2.1;border-radius:19px;box-shadow:0 8px 25px #092c2866;background:#b4e5d2}.stats{display:flex;gap:8px;margin:13px 0}.stat{flex:1;text-align:center;background:#ffffff0c;border:1px solid #ffffff20;border-radius:12px;padding:8px}.stat small{display:block;font-size:10px;letter-spacing:1px;color:#cde1c8}.stat strong{font-size:23px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;position:relative}.tile{border:0;padding:0;background:none;aspect-ratio:1.1;cursor:pointer;perspective:600px;position:relative;-webkit-tap-highlight-color:transparent}.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s}.open .inner{transform:rotateY(180deg)}.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:13px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(24px,8vw,40px);border:1px solid #ffffff66;box-shadow:0 5px 0 #133e32,0 8px 8px #082c2755,inset 0 3px 2px #ffffff50}.back{background:linear-gradient(145deg,#94caa3,#37836b);color:#f0e4ac}.front{transform:rotateY(180deg);background:linear-gradient(145deg,#fffdf1,#f1dfb9);box-shadow:0 5px 0 #b5a477}.found .front{background:linear-gradient(145deg,#edffda,#a8dcae)}.tile:disabled{cursor:default}.msg{text-align:center;min-height:48px;padding:14px 0 8px;font-size:14px}.controls{display:flex;gap:8px}.controls button,#next{flex:1;padding:12px 5px;border-radius:11px;background:#ffffff12;color:#fff3d6;border:1px solid #ffffff35;font:600 13px system-ui;cursor:pointer}.controls button:disabled{opacity:.45}#next{width:100%;background:#f4d99c;color:#254d40;margin:8px 0 14px}footer{text-align:center;font-size:10px;letter-spacing:1.4px;color:#a5c7b1;margin:20px 0}[hidden]{display:none!important}.spark{position:absolute;pointer-events:none;z-index:10;width:9px;height:9px;border-radius:50%;animation:burst .7s ease-out forwards}@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.1);opacity:0}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#world{position:relative;aspect-ratio:720/850;border-radius:24px;overflow:hidden;background:linear-gradient(#9ac9a1,#557c46);box-shadow:0 12px 32px #082c2866}#world canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;box-shadow:none;border-radius:0}#world .board{position:absolute;inset:0;display:block;pointer-events:none}#world .tile{position:absolute;pointer-events:auto;opacity:0;transform:translate(-50%,-50%);min-width:30px;min-height:30px}#world .tile:focus-visible{opacity:1;outline:3px solid gold;background:#fff3}#world.fallback .board{display:grid;inset:20% 9% 12%;gap:8px}#world.fallback .tile{position:relative;opacity:1;transform:none;width:auto!important;height:auto!important;left:auto!important;top:auto!important}#world.fallback .found{visibility:hidden}#scene-note{position:absolute;top:5px;left:8px;font-size:11px;color:#173c2c}body{background:radial-gradient(ellipse at top,#426c45,#183e36 80%)}h1{color:#ffebbc} .stat{background:#ffffff0b} #world{aspect-ratio:720/410;background:radial-gradient(ellipse at 50% 10%,#b3b7a1,#314e49 70%);border:1px solid #dbc99c55;border-radius:20px}main{padding-top:12px}h1{font-size:clamp(27px,7vw,36px)}header p{margin-bottom:10px}body{background:radial-gradient(ellipse at 50% 0%,#405e54,#162f32 70%)}.stats{margin:9px 0}.stat{padding:5px}.stat strong{font-size:20px}.board{margin-top:14px;gap:9px;padding:9px;border:1px solid #d8c79b55;border-radius:17px;background:linear-gradient(145deg,#355b48,#244438);box-shadow:inset 0 2px 10px #102d28aa}.tile{aspect-ratio:1.16}.face{border-radius:12px}.back{background:linear-gradient(145deg,#fff4db,#d9bf91);color:#927546;box-shadow:0 5px 0 #9d815c,0 8px 8px #102c25aa,inset 0 2px 2px #fff9}.front{background:linear-gradient(145deg,#fffdf0,#eed9b4);box-shadow:0 5px 0 #b49b76,0 8px 8px #102c2588}.face img{width:76%;height:76%;object-fit:contain;pointer-events:none}.found .inner{opacity:0;transition:opacity .5s,transform .5s}.found{pointer-events:none}.spark{background:radial-gradient(circle,#fffac2,#e8b961);box-shadow:0 0 9px #ffdf90}.msg{min-height:38px;padding:9px 0}.sanctuary-label{position:absolute;bottom:9px;left:0;right:0;text-align:center;pointer-events:none;font:italic 13px Georgia;color:#fff1cd;text-shadow:0 2px 5px #102c25} #world{aspect-ratio:720/410}#world .sanctuary-label{bottom:6px}#celebrate{display:none}body.complete{overflow:hidden}body.complete #world{position:fixed;inset:0;z-index:100;width:100%;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;background:#477b79;box-shadow:none}body.complete #world canvas{width:100%;height:100%}body.complete .sanctuary-label{display:none}body.complete #celebrate{display:flex;position:absolute;inset:0;flex-direction:column;justify-content:space-between;align-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));pointer-events:none;text-align:center;background:linear-gradient(#12352e88,transparent 26%,transparent 68%,#12352ecc)}#celebrate h2{font:normal clamp(30px,8vw,48px) Georgia;color:#fff0c9;margin:20px 0 8px;text-shadow:0 2px 10px #173d36}#celebrate p{color:#fff4db;margin:8px 0;font-size:15px}#celebrate button{pointer-events:auto;display:block;width:min(340px,85vw);padding:15px 18px;border:1px solid #fff3cd;border-radius:15px;background:#f4d99c;color:#254d40;font:700 16px system-ui;margin:10px auto;cursor:pointer}#celebrate .quiet{background:#143c35aa;color:#fff2d1;border-color:#ffffff55;font-size:14px}body.complete #board{visibility:hidden} .theme-picker{display:flex;align-items:center;gap:10px;margin:8px 0 10px;color:#e9e1c4;font-size:12px}.theme-picker select{flex:1;min-width:0;background:#24463e;color:#fff0cd;border:1px solid #d8c79b66;border-radius:10px;padding:9px;font:inherit} #welcome{position:fixed;inset:0;z-index:200;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#4d7963,#173c38 58%,#102d2d);padding:max(28px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));display:flex;align-items:safe center;justify-content:center}body.menu-open{overflow:hidden}#welcome .welcome-inner{width:min(100%,420px);margin:auto;text-align:center}#welcome h1{font-size:clamp(36px,10vw,54px);line-height:1.05;margin:12px 0;color:#ffedbf}#welcome .eyebrow{font-size:10px;letter-spacing:3px;color:#d1dcb2}#welcome .intro{color:#c6ddca;font-size:15px;line-height:1.5;margin:14px 0 28px}#welcome .emblem{display:grid;place-items:center;width:100px;height:100px;border:1px solid #d7cb8a77;border-radius:50%;margin:0 auto 20px;background:radial-gradient(circle,#d9ce8c33,#8cba8822 60%,transparent);box-shadow:0 0 45px #b4d18b22;color:#f9df9c;font:60px Georgia}#welcome .menu-panel{padding:19px;border:1px solid #d8c79b44;border-radius:22px;background:#173d3699;text-align:left;box-shadow:0 14px 36px #10292366}#welcome label{display:block;color:#d9e6d1;font-size:12px;margin:0 0 6px}#welcome select{display:block;width:100%;padding:13px 12px;margin:0 0 16px;border:1px solid #aabd9c55;border-radius:11px;background:#284e43;color:#fff0cd;font:600 15px system-ui}#welcome button{display:block;width:100%;padding:15px;border-radius:12px;border:1px solid #e8d5a466;font:600 15px system-ui;cursor:pointer;background:#f4d99c;color:#254d40}#welcome #resume-game{background:#ffffff12;color:#fff0cd;margin-top:10px}#welcome #mode-note,#welcome #save-note{font-size:12px;color:#b9cfc1;line-height:1.5;margin:0 0 16px}#welcome #save-note{text-align:center;margin:10px 0 0}#welcome .foot{font-size:10px;letter-spacing:1.5px;color:#b0c8af;margin-top:26px}#home-menu{background:none;border:1px solid #dbc99c66;color:#f4dfaf;border-radius:10px;padding:8px 12px;font:600 12px system-ui;cursor:pointer}header .home-row{display:flex;justify-content:center;margin-bottom:6px}body.menu-open #game-main{visibility:hidden} #clock-panel{margin:10px 0;color:#fff1d0;font-size:13px} .clock-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#clock-value{font-variant-numeric:tabular-nums;font-size:19px}.clock-track{height:6px;border-radius:8px;background:#ffffff22;overflow:hidden}#clock-fill{height:100%;background:#e6cb83;width:100%;transition:width .25s linear}#clock-panel.urgent #clock-fill{background:#f19d82}#clock-panel.urgent #clock-value{color:#ffc2aa}#retry-clock{width:100%;padding:13px;border-radius:11px;background:#f4d99c;color:#254d40;border:0;font:600 14px system-ui;margin:8px 0} 
+/* Sanctuary artwork: portrait backdrop, with readable translucent game surfaces. */
+:root{--life-portrait:url('https://gcdn.picsart.com/pipeline-output/faac829e-e7bc-46a8-9b32-55203bf0a55a.png');--life-wide:url('https://gcdn.picsart.com/pipeline-output/9f756a21-c85f-492e-9a29-c27aff3eb285.png')}
+body[data-sanctuary="life"]{background:#17382c}body[data-sanctuary="life"]::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#102d2390,#102d2360 35%,#102d23b8),var(--life-portrait) center/cover no-repeat}
+#welcome{background:linear-gradient(180deg,#0b281e55,#102d2380 45%,#102d23b8),var(--life-portrait) center/cover no-repeat,#17382c}
+#welcome .emblem{width:68px;height:68px;font-size:39px;margin-bottom:12px;background:#153b2d66;box-shadow:0 0 30px #ffdf8650}
+#welcome h1, #welcome .intro,#welcome .eyebrow,#welcome .foot{ text-shadow:0 2px 8px #10291e,0 1px 3px #10291e}
+#welcome .intro{color:#fff5d8}#welcome .menu-panel{background:#102f26d9;border-color:#e7d2a16b;backdrop-filter:blur(8px);box-shadow:0 14px 40px #091d1acc}
+#welcome select{background:#294f40ed;border-color:#ddc99b77}#welcome button{background:linear-gradient(135deg,#fff0bd,#dfbc76);box-shadow:0 4px 12px #101f1944}
+body[data-sanctuary="life"] .stat,body[data-sanctuary="life"] .controls button,body[data-sanctuary="life"] #home-menu{background:#153b30d9;border-color:#e5d2a45e}
+body[data-sanctuary="life"] .board{background:linear-gradient(145deg,#244838dd,#102f26c9);border-color:#d9bc8277}
+body[data-sanctuary="life"] header,body[data-sanctuary="life"] .msg,body[data-sanctuary="life"] .theme-picker,body[data-sanctuary="life"] footer{text-shadow:0 2px 5px #0a251b}
+@media(orientation:landscape){#welcome{background-image:linear-gradient(90deg,#102d2355,#102d23a0),var(--life-wide)}body[data-sanctuary="life"]::before{background-image:linear-gradient(180deg,#102d2388,#102d23b0),var(--life-wide)}}
+
+/* Tree of Life: one consistent artwork, revealed from the island base upward. */
+#island-art{position:absolute;inset:0;pointer-events:none;z-index:1;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#547e77,#17382c)}
+body[data-sanctuary="life"] #world.fallback.art-ready #island-art{display:flex;align-items:center;justify-content:center}
+body[data-sanctuary="life"] #world.fallback.art-ready #garden{visibility:hidden}
+:is(#island-picture,.preview-island-picture){position:relative;width:100%;max-height:100%;aspect-ratio:1824/1024;overflow:hidden;container-type:size}
+:is(#island-picture,.preview-island-picture) img{display:block;width:100%;height:100%;object-fit:contain}
+:is(#island-picture,.preview-island-picture) .mist{position:absolute;inset:0;background:linear-gradient(180deg,#527a70 0%,#608f83 65%,#85b4a9 85%,transparent 100%);opacity:.98;transform:translateY(calc(-1 * var(--reveal,0%)));transition:transform 1s ease,opacity .8s ease;pointer-events:none}
+:is(#island-picture,.preview-island-picture) .glimmer{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 23% 78%,#d5fff322,transparent 15%),radial-gradient(circle at 78% 76%,#c3fff32b,transparent 16%);animation:island-glimmer 4s ease-in-out infinite alternate}
+#world.art-finished .mist{opacity:0}#world.art-finished .glimmer{opacity:1}
+@keyframes island-glimmer{from{filter:brightness(.7)}to{filter:brightness(1.7)}}
+#world .sanctuary-label{z-index:2;text-shadow:0 1px 5px #10291e,0 1px 9px #10291e}
+body.complete #celebrate{z-index:3}
+body.complete[data-sanctuary="life"] #world.fallback.art-ready{background:#17382c}
+body.complete[data-sanctuary="life"] :is(#island-picture,.preview-island-picture){width:min(100%,177.9dvh);max-height:100%}
+@media(prefers-reduced-motion:reduce){:is(#island-picture,.preview-island-picture) .glimmer{animation:none}}
+
+/* Stationary artwork: never translate, scale, rotate or pulse a full-frame layer. */
+:is(#island-picture,.preview-island-picture) .island-layer{position:absolute;inset:0;pointer-events:none;visibility:hidden;object-fit:contain}
+:is(#island-picture,.preview-island-picture) .island-layer.revealed{visibility:visible}
+:is(#island-picture,.preview-island-picture) .island-layer.revealed{animation:none;transform:none;filter:none}
+:is(#island-picture,.preview-island-picture) .wildlife-motion{position:absolute;inset:0;pointer-events:none;visibility:hidden;overflow:hidden}
+:is(#island-picture,.preview-island-picture) .layer-birds.revealed~.bird-motion,:is(#island-picture,.preview-island-picture) .layer-butterflies.revealed~.butterfly-motion,:is(#island-picture,.preview-island-picture) .layer-lights.revealed~.light-motion{visibility:visible}
+:is(#island-picture,.preview-island-picture) .bird-motion i{position:absolute;width:1.8%;height:1%;top:25%;left:12%;animation:small-bird-flight 12s linear infinite;filter:drop-shadow(0 1px 1px #263e36)}
+:is(#island-picture,.preview-island-picture) .bird-motion i:before,:is(#island-picture,.preview-island-picture) .bird-motion i:after{content:"";position:absolute;top:0;width:55%;height:100%;border-top:2px solid #eef1dd;border-radius:50%;transform-origin:100% 80%;animation:wingbeat .6s ease-in-out infinite alternate}
+:is(#island-picture,.preview-island-picture) .bird-motion i:after{left:49%;transform-origin:0 80%;animation-direction:alternate-reverse}
+:is(#island-picture,.preview-island-picture) .bird-motion i:nth-child(2){top:32%;animation-delay:-5s;scale:.75}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i{position:absolute;left:37%;top:55%;width:1.7%;aspect-ratio:1;animation:small-butterfly-flight 6s ease-in-out infinite alternate}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i:before,:is(#island-picture,.preview-island-picture) .butterfly-motion i:after{content:"";position:absolute;top:10%;width:48%;height:75%;background:linear-gradient(135deg,#fff0ac,#e2a449);border-radius:75% 55% 45% 35%;transform-origin:100% 50%;animation:wingbeat .23s ease-in-out infinite alternate}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i:after{left:50%;transform-origin:0 50%;border-radius:55% 75% 35% 45%}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i:nth-child(2){left:67%;top:65%;animation-delay:-3s;scale:.8}
+:is(#island-picture,.preview-island-picture) .light-motion i{position:absolute;width:.65%;aspect-ratio:1;border-radius:50%;background:#fff2b7;box-shadow:0 0 9px 3px #ffdd8099;left:43%;top:49%;animation:small-light-pulse 3s ease-in-out infinite alternate}
+:is(#island-picture,.preview-island-picture) .light-motion i:nth-child(2){left:65%;top:58%;animation-delay:-1.2s}
+@keyframes small-bird-flight{0%{translate:-100% 0;opacity:0}10%,85%{opacity:1}100%{translate:3500% -1200%;opacity:0}}
+@keyframes small-butterfly-flight{0%{translate:-100% 0}50%{translate:350% -400%}100%{translate:700% 80%}}
+@keyframes wingbeat{from{scale:1 1}to{scale:.35 1}}
+@keyframes small-light-pulse{from{opacity:.25}to{opacity:.95}}
+@media(prefers-reduced-motion:reduce){:is(#island-picture,.preview-island-picture) .wildlife-motion i,:is(#island-picture,.preview-island-picture) .wildlife-motion i:before,:is(#island-picture,.preview-island-picture) .wildlife-motion i:after{animation:none}}
+/* Independent sanctuary preview, sharing the exact same artwork as gameplay. */
+#sanctuary-preview[hidden]{display:none!important}
+#sanctuary-preview{position:fixed;inset:0;z-index:10000;background:#102d23;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box;color:#fff0d0;overflow:auto}
+#sanctuary-preview h2{margin:0;font-size:1.35rem;text-align:center}
+#preview-scene{width:min(100%,900px,150dvh);aspect-ratio:1824/1024;position:relative;flex-shrink:0;border-radius:14px;overflow:hidden;background:#17382c}
+#preview-scene :is(#island-picture,.preview-island-picture){width:100%;height:100%;max-height:none}
+#sanctuary-preview .preview-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#sanctuary-preview button{border:1px solid #d9bc82;border-radius:12px;padding:10px 15px;background:#284e40;color:#fff0d0;font:inherit}
+#sanctuary-preview button:disabled{opacity:.45}
+#sanctuary-preview button#preview-reveal{background:#e9cd92;color:#17382c}
+#preview-status{margin:0;text-align:center;min-height:1.5em}
+#sanctuary-preview.preview-expanded #preview-scene{width:min(100%,177dvh);max-height:78dvh}
+
+/* Visible moving water highlights, clipped to the water artwork's alpha. */
+:is(#island-picture,.preview-island-picture) .water-flow{position:absolute;inset:0;pointer-events:none;visibility:hidden;overflow:hidden;-webkit-mask:url('https://gcdn.picsart.com/pipeline-output/040ec07a-7814-4dc4-af62-dddadb400055.png') center/100% 100% no-repeat;mask:url('https://gcdn.picsart.com/pipeline-output/040ec07a-7814-4dc4-af62-dddadb400055.png') center/100% 100% no-repeat;mix-blend-mode:screen}
+:is(#island-picture,.preview-island-picture) .layer-water.revealed+.water-flow{visibility:visible}
+.water-flow:before{content:"";position:absolute;inset:-35% 0;background:repeating-linear-gradient(175deg,transparent 0 13px,#c9ffff55 15px,#ffffffaa 17px,transparent 21px 37px);animation:fall-streak 1.6s linear infinite;opacity:.68}
+@keyframes fall-streak{from{transform:translateY(0)}to{transform:translateY(74px)}}
+:is(#island-picture,.preview-island-picture) .sky-clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky-clouds i{position:absolute;left:-26%;top:10%;width:24%;height:9%;background:radial-gradient(ellipse at 25% 65%,#fff9e4aa 0%,transparent 59%),radial-gradient(ellipse at 52% 38%,#fffdf0b0 0%,transparent 58%),radial-gradient(ellipse at 75% 65%,#f7fff59c 0%,transparent 57%);filter:blur(3px);animation:cloud-drift 75s linear infinite}
+.sky-clouds i:nth-child(2){top:19%;width:18%;height:6%;animation-duration:100s;animation-delay:-45s;opacity:.65}
+.sky-clouds i:nth-child(3){top:5%;width:30%;height:10%;animation-duration:125s;animation-delay:-82s;opacity:.7}
+@keyframes cloud-drift{from{left:-32%}to{left:105%}}
+@media(prefers-reduced-motion:reduce){.water-flow:before,.sky-clouds i{animation:none}.sky-clouds i{display:none}}
+
+/* Independent ambient ocean and sky motion, visible from the bare island onward. */
+:is(#island-picture,.preview-island-picture) .ocean-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden;clip-path:polygon(0 62%,14% 62%,14% 81%,31% 91%,69% 91%,86% 81%,86% 62%,100% 62%,100% 100%,0 100%);-webkit-mask-image:linear-gradient(180deg,transparent 57%,#000 75%);mask-image:linear-gradient(180deg,transparent 57%,#000 75%)}
+.ocean-motion:before,.ocean-motion:after{content:"";position:absolute;inset:48% -20% -15%;background:repeating-linear-gradient(174deg,transparent 0 9px,#c9f6ed35 11px,transparent 13px 25px);transform:skewX(-14deg);animation:ocean-ripple 7s linear infinite;mix-blend-mode:screen}
+.ocean-motion:after{background:repeating-linear-gradient(185deg,transparent 0 14px,#a3e8e545 16px,transparent 19px 36px);animation:ocean-ripple 11s linear infinite reverse}
+@keyframes ocean-ripple{from{translate:0 0}to{translate:50px 26px}}
+.water-flow:before{animation-duration:5.5s;opacity:.42}
+:is(#island-picture,.preview-island-picture) .sky-clouds i{display:block;top:9%;left:0;width:24%;height:10%;filter:blur(2px);background:radial-gradient(ellipse at 25% 65%,#fff9e4c9 0%,transparent 61%),radial-gradient(ellipse at 52% 38%,#fffdf0d4 0%,transparent 62%),radial-gradient(ellipse at 75% 65%,#f7fff5b8 0%,transparent 60%);animation:cloud-crossing 48s linear infinite;animation-delay:-12s}
+:is(#island-picture,.preview-island-picture) .sky-clouds i:nth-child(2){top:18%;width:18%;height:7%;animation-duration:65s;animation-delay:-37s;opacity:.75}
+:is(#island-picture,.preview-island-picture) .sky-clouds i:nth-child(3){top:4%;width:28%;height:9%;animation-duration:80s;animation-delay:-49s;opacity:.8}
+@keyframes cloud-crossing{from{transform:translateX(-125%)}to{transform:translateX(580%)}}
+@media(prefers-reduced-motion:reduce){.ocean-motion:before,.ocean-motion:after,.water-flow:before,:is(#island-picture,.preview-island-picture) .sky-clouds i{animation:none}}
+
+/* Real cloud texture from the approved bare island sky, with feathered boundaries. */
+:is(#island-picture,.preview-island-picture) .sky-clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:12;clip-path:polygon(0 0,100% 0,100% 31%,82% 31%,82% 17%,18% 17%,18% 31%,0 31%)}
+.sky-clouds:before,.sky-clouds:after{content:"";position:absolute;inset:0;background:url('https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') center/100% 100% no-repeat;animation:real-sky-drift 32s ease-in-out infinite alternate;opacity:.85}
+.sky-clouds:before{-webkit-mask-image:radial-gradient(ellipse 19% 12% at 13% 25%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 19% 12% at 13% 25%,#000 45%,transparent 100%)}
+.sky-clouds:after{-webkit-mask-image:radial-gradient(ellipse 15% 10% at 91% 24%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 15% 10% at 91% 24%,#000 45%,transparent 100%);animation-duration:46s;animation-direction:alternate-reverse}
+@keyframes real-sky-drift{from{transform:translateX(-1.5%)}to{transform:translateX(2%)}}
+/* Keep the water animation above later artwork, but not the actual water image. */
+:is(#island-picture,.preview-island-picture) .water-flow{z-index:14}
+:is(#island-picture,.preview-island-picture) .water-flow:before{animation:fall-streak 5.5s linear infinite;opacity:.42}
+:is(#island-picture,.preview-island-picture) .wildlife-motion{z-index:15}
+@media(prefers-reduced-motion:reduce){.sky-clouds:before,.sky-clouds:after,:is(#island-picture,.preview-island-picture) .water-flow:before{animation:none}}
+
+/* Wildlife is represented by independent moving sprites, not stationary artwork. */
+:is(#island-picture,.preview-island-picture) .layer-birds,
+:is(#island-picture,.preview-island-picture) .layer-butterflies{opacity:0!important}
+:is(#island-picture,.preview-island-picture) .bird-motion i{left:0;top:20%;width:2.3%;height:1.3%;animation:independent-bird-flight 14s linear infinite}
+:is(#island-picture,.preview-island-picture) .bird-motion i:nth-child(2){top:26%;animation-duration:19s;animation-delay:-8s;scale:.82}
+:is(#island-picture,.preview-island-picture) .bird-motion i:nth-child(3){top:14%;animation-duration:22s;animation-delay:-13s;scale:.68}
+:is(#island-picture,.preview-island-picture) .bird-motion i:nth-child(4){top:32%;animation-duration:17s;animation-delay:-11s;scale:.9}
+:is(#island-picture,.preview-island-picture) .bird-motion i:nth-child(5){top:22%;animation-duration:25s;animation-delay:-5s;scale:.72}
+@keyframes independent-bird-flight{0%{translate:-150% 30%;opacity:0}6%{opacity:1}45%{translate:2050% -180%}94%{opacity:1}100%{translate:4700% 100%;opacity:0}}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i{width:2.2%;left:29%;top:53%;animation:independent-butterfly-flight 7s ease-in-out infinite alternate}
+:is(#island-picture,.preview-island-picture) .butterfly-motion i:nth-child(2){left:64%;top:62%;animation-duration:9s;animation-delay:-4s;scale:.8}
+@keyframes independent-butterfly-flight{0%{translate:-200% 0;rotate:-10deg}35%{translate:250% -320%;rotate:12deg}70%{translate:500% 30%;rotate:-8deg}100%{translate:100% -130%;rotate:8deg}}
+/* Move the original cloud texture inside a fixed feathered sky window. */
+:is(#island-picture,.preview-island-picture) .sky-clouds{z-index:12;clip-path:none}
+:is(#island-picture,.preview-island-picture) .sky-clouds:before,
+:is(#island-picture,.preview-island-picture) .sky-clouds:after{inset:0;transform:none;background-size:116% 100%;background-position:0 0;animation:cloud-texture-travel 28s ease-in-out infinite alternate;opacity:1}
+body[data-sanctuary="life"]{--tile-back:#285744;--tile-edge:#c9ab68;--tile-face:#f5edd7;--tile-sheet:url("./tiles.webp")}
+#board .face{border:2px solid var(--tile-edge,#c9ab68);overflow:hidden}
+#board .back{background:linear-gradient(145deg,#ffffff25,transparent 65%),var(--tile-back,#285744);color:var(--tile-edge,#c9ab68);box-shadow:0 4px 0 var(--tile-edge,#c9ab68),0 7px 9px #102c2588,inset 0 0 0 3px #ffffff12}
+#board .front{background:var(--tile-face,#f5edd7);box-shadow:0 4px 0 var(--tile-edge,#c9ab68),0 7px 9px #102c2588}
+#board .tile-icon{display:block;position:absolute;top:3%;bottom:3%;left:50%;width:66.8%;height:94%;transform:translateX(-50%);background-image:var(--tile-sheet);background-size:500% 200%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;pointer-events:none}#board .front{position:absolute;inset:0;-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}#board .inner{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}#board .face{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#board .spark{background:var(--particle);box-shadow:0 0 10px var(--particle);width:8px;height:8px}
+#board .spark.petal{width:13px;height:8px;border-radius:85% 12% 85% 12%;box-shadow:none}
+#board .spark.star{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);width:13px;height:13px}
+#board .spark.drop{border-radius:70% 10% 70% 70%;width:8px;height:12px}
+.collection-home{display:block;width:fit-content;max-width:100%;color:#ffe5ad;background:#192637;border:1px solid #d7bc80;border-radius:24px;padding:12px 20px;text-decoration:none;font:600 16px system-ui,sans-serif;margin:0 auto 18px;position:relative;z-index:5}#welcome #menu-theme[hidden]{display:none!important}#welcome .choice-heading{font:600 19px Georgia,serif;color:#ffedbf;margin:0 0 12px}#welcome .garden-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#welcome .garden-choices button{padding:0;overflow:hidden;border:1px solid #d6bd80;border-radius:12px;background:#172b30;color:#fff4d8;box-shadow:none;text-align:center}#welcome .garden-choices img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}#welcome .garden-choices span{display:block;padding:9px 3px;font:600 15px Georgia,serif;min-height:36px}#welcome [data-garden][aria-pressed=true]{outline:2px solid #ffe4a0;outline-offset:2px;border-color:#ffe4a0}#welcome .surprise-choice{margin:12px 0 20px;padding:10px;background:#284e43;color:#fff0cd}#welcome label[for=menu-mode]{font:600 19px Georgia,serif;color:#ffedbf}#welcome #mode-note{font-size:15px}#welcome .intro{font-size:17px}#welcome .emblem{display:none}
+
+/* The live scene stays visible until its renderer fails. */
+#world:not(.webgl-ready) #garden { visibility: hidden }
+#world.fallback.art-ready #island-art { display: flex; align-items: center; justify-content: center }
+#world.fallback #scene-note {
+  z-index: 2;
+  background: #19392f;
+  color: #fff3d4;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+#world [hidden], #welcome [hidden], #explore[hidden], #next[hidden] { display: none !important }
+#world { aspect-ratio: 1.65 }
+body.complete #garden { touch-action: none; cursor: grab }
+body.complete #garden:active { cursor: grabbing }
+#celebrate { z-index: 4 }
+#celebrate h2 { margin-top: 0 }
+#celebrate p { text-shadow: 0 1px 5px #12382c }
+#orbit-controls { display: flex; justify-content: center; gap: 8px }
+#orbit-controls button { width: auto; min-width: 46px; min-height: 44px; margin: 0; padding: 9px 13px }
+#celebrate > div > button { padding: 10px 16px; margin: 7px auto; min-height: 44px }
+#explore { width: 100%; margin: 7px 0; min-height: 44px }
+#board .tile { perspective: 470px }
+#board .inner { transition: transform .48s cubic-bezier(.22,.72,.28,1), opacity .5s }
+#board .tile-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#d9bc78,#896233);
+  transform: translateZ(0);
+}
+#board .back {
+  transform: translateZ(4px);
+  box-shadow: inset 0 0 0 3px #ffffff18, 0 4px 0 #796342, 0 8px 10px #0e251c99;
+}
+#board .front {
+  transform: rotateY(180deg) translateZ(4px);
+  box-shadow: inset 0 0 0 3px #fff8, 0 4px 0 #a88b53, 0 8px 10px #0e251c99;
+}
+#board .tile:not(:disabled):active .inner { transform: translateY(3px) rotateY(-8deg) }
+#board .tile-icon { background-image: none; display: grid; place-items: center }
+.tile-art-ready #board .tile-icon { background-image: var(--tile-sheet); color: transparent }
+:focus-visible { outline: 3px solid #fff3a8; outline-offset: 3px }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
