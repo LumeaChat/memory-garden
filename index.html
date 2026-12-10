@@ -557,6 +557,134 @@ body[data-sanctuary="life"] > .garden-ambient .garden-canopy,
   #welcome .garden-flight--amber { --flight-top: 9% }
 }
 
+/* Each sanctuary frame uses the same centered cover crop as its artwork.
+   These masks are in artwork coordinates, including when landscape crops
+   away the top of a portrait painting. */
+:is(body[data-sanctuary="moon"], #welcome[data-ambient-theme="moon"]) .garden-ambient {
+  --art-shadow: #101b3990;
+  --art-mid-shadow: #101b3960;
+  --menu-shadow: #101b3955;
+  --menu-mid-shadow: #101b3980;
+  --art-deep-shadow: #101b39b8;
+  --top-leaves: radial-gradient(ellipse 20% 27% at 29% 15%, #000 21%, transparent 93%),
+                radial-gradient(ellipse 15% 23% at 88% 8%, #000 22%, transparent 91%);
+  --side-leaves: radial-gradient(ellipse 10% 27% at 10% 32%, #000 18%, transparent 95%),
+                 radial-gradient(ellipse 10% 22% at 91% 35%, #000 16%, transparent 94%);
+  --fall-mask: radial-gradient(ellipse 13% 8% at 74% 35.5%, #000 28%, transparent 96%);
+  --pool-mask: radial-gradient(ellipse 18% 3.2% at 66% 44.6%, #000 28%, transparent 93%);
+  --spray: #d3efff78;
+  --wing-tip: #f0fbff;
+  --wing-warm: #9bddff;
+  --wing-cool: #c8d3ff;
+  --wing-edge: #6588ac;
+  --flight-upper: 17%;
+  --flight-lower: 57%;
+}
+:is(body[data-sanctuary="tropical"], #welcome[data-ambient-theme="tropical"]) .garden-ambient {
+  --art-shadow: #174b4390;
+  --art-mid-shadow: #174b4360;
+  --menu-shadow: #174b4355;
+  --menu-mid-shadow: #174b4380;
+  --art-deep-shadow: #174b43b8;
+  --top-leaves: radial-gradient(ellipse 17% 27% at 89% 12%, #000 24%, transparent 97%),
+                radial-gradient(ellipse 24% 26% at 17% 11%, #000 22%, transparent 94%);
+  --side-leaves: radial-gradient(ellipse 10% 28% at 7% 50%, #000 25%, transparent 94%),
+                 radial-gradient(ellipse 10% 19% at 93% 21%, #000 20%, transparent 93%);
+  --fall-mask: radial-gradient(ellipse 12% 11% at 57% 32%, #000 23%, transparent 96%),
+               radial-gradient(ellipse 5% 7% at 25% 29%, #000 22%, transparent 93%),
+               radial-gradient(ellipse 5% 7% at 12% 37.5%, #000 19%, transparent 92%);
+  --pool-mask: radial-gradient(ellipse 30% 7.2% at 43% 50%, #000 26%, transparent 97%);
+  --spray: #e2fff189;
+  --wing-tip: #ffeec2;
+  --wing-warm: #ffc465;
+  --wing-cool: #75e4c5;
+  --wing-edge: #7a5543;
+  --flight-upper: 19%;
+  --flight-lower: 58%;
+}
+:is(body[data-sanctuary="forest"], #welcome[data-ambient-theme="forest"]) .garden-ambient {
+  --art-shadow: #34291d90;
+  --art-mid-shadow: #34291d60;
+  --menu-shadow: #34291d55;
+  --menu-mid-shadow: #34291d80;
+  --art-deep-shadow: #34291db8;
+  --top-leaves: radial-gradient(ellipse 21% 26% at 39% 11%, #000 24%, transparent 94%),
+                radial-gradient(ellipse 29% 25% at 77% 14%, #000 20%, transparent 96%);
+  --side-leaves: radial-gradient(ellipse 11% 22% at 10% 36%, #000 17%, transparent 95%),
+                 radial-gradient(ellipse 11% 20% at 88% 40%, #000 17%, transparent 94%);
+  --fall-mask: radial-gradient(ellipse 6% 3.7% at 41% 27.3%, #000 28%, transparent 96%),
+               radial-gradient(ellipse 5.5% 2.4% at 54% 39%, #000 27%, transparent 96%);
+  --pool-mask: radial-gradient(ellipse 11% 2.8% at 43% 32%, #000 22%, transparent 96%),
+               radial-gradient(ellipse 18% 2.8% at 52% 42%, #000 21%, transparent 96%);
+  --spray: #e9f8cf78;
+  --wing-tip: #fff3cc;
+  --wing-warm: #ffd08e;
+  --wing-cool: #e0b8ff;
+  --wing-edge: #966444;
+  --flight-upper: 18%;
+  --flight-lower: 62%;
+}
+:is(body[data-sanctuary="moon"], body[data-sanctuary="tropical"], body[data-sanctuary="forest"]) > .garden-ambient,
+#welcome:is([data-ambient-theme="moon"], [data-ambient-theme="tropical"], [data-ambient-theme="forest"]) .garden-ambient {
+  --foliage-size: 312.5%;
+  --foliage-position: 0%;
+  --foliage-shade: linear-gradient(180deg,var(--art-shadow),var(--art-mid-shadow) 35%,var(--art-deep-shadow));
+}
+#welcome:is([data-ambient-theme="moon"], [data-ambient-theme="tropical"], [data-ambient-theme="forest"]) .garden-ambient {
+  --foliage-shade: linear-gradient(180deg,var(--menu-shadow),var(--menu-mid-shadow) 45%,var(--art-deep-shadow));
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-canopy {
+  /* Tree of Life retains its existing appearance and timing. */
+  -webkit-mask-image: var(--top-leaves, var(--leaf-window));
+  mask-image: var(--top-leaves, var(--leaf-window));
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-ambient-fall {
+  -webkit-mask-image: var(--fall-mask, var(--water-window));
+  mask-image: var(--fall-mask, var(--water-window));
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-ambient-pool {
+  -webkit-mask-image: var(--pool-mask, var(--water-window));
+  mask-image: var(--pool-mask, var(--water-window));
+}
+:is(body[data-sanctuary="moon"], body[data-sanctuary="tropical"], body[data-sanctuary="forest"]) > .garden-ambient .garden-canopy,
+#welcome:is([data-ambient-theme="moon"], [data-ambient-theme="tropical"], [data-ambient-theme="forest"]) .garden-canopy {
+  display: block;
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-canopy::before {
+  /* Match the shaded frame so the patch only changes the local leaf position. */
+  background-image: var(--foliage-shade, var(--canopy-shade)), var(--sanctuary-background, var(--canopy-art));
+  background-size: 100% var(--foliage-size, 100%), 100% var(--foliage-size, 312.5%);
+  background-position: center var(--foliage-position, 0%);
+  background-repeat: no-repeat;
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-flight--amber { --wing: var(--wing-warm, #ffc971); top: var(--flight-upper, var(--flight-top)) }
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-flight--ivory { --wing: var(--wing-cool, #ffefd3); top: var(--flight-lower, var(--flight-top)) }
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-flight::before,
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-flight::after {
+  background: linear-gradient(155deg,var(--wing-tip, #fff3ca),var(--wing) 69%,var(--wing-edge, #a95b37));
+}
+:is(body[data-sanctuary="moon"] > .garden-ambient,body[data-sanctuary="tropical"] > .garden-ambient,body[data-sanctuary="forest"] > .garden-ambient,#welcome:is([data-ambient-theme="moon"],[data-ambient-theme="tropical"],[data-ambient-theme="forest"]) .garden-ambient) .garden-ambient-pool::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--spray, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 15% 29% at 53% 42%, #000 2%, transparent 85%);
+  mask-image: radial-gradient(ellipse 15% 29% at 53% 42%, #000 2%, transparent 85%);
+  animation: garden-backdrop-mist 9s -2s ease-in-out infinite alternate;
+}
+@media (orientation: landscape) {
+  :is(body[data-sanctuary="moon"], body[data-sanctuary="tropical"], body[data-sanctuary="forest"]) > .garden-ambient,
+  #welcome:is([data-ambient-theme="moon"], [data-ambient-theme="tropical"], [data-ambient-theme="forest"]) .garden-ambient {
+    --foliage-size: 370.37%;
+    --foliage-position: 50.685%;
+    --top-leaves: var(--side-leaves);
+  }
+  :is(body[data-sanctuary="moon"], body[data-sanctuary="tropical"], body[data-sanctuary="forest"]) > .garden-ambient .garden-canopy,
+  #welcome:is([data-ambient-theme="moon"], [data-ambient-theme="tropical"], [data-ambient-theme="forest"]) .garden-canopy {
+    inset: 37% 0 36%;
+  }
+}
+
 /* Water highlights stay within the painted pool and waterfall masks. */
 :is(#island-picture,.preview-island-picture) .garden-pool-light {
   position: absolute;
