@@ -171,3 +171,7 @@ body.complete #garden:active { cursor: grabbing }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+body.complete #world.webgl-ready #celebrate {
+  background: linear-gradient(#163d4b52, transparent 20%, transparent 64%, #103a46bc);
+}
