@@ -63,6 +63,28 @@
     sync();
   });
 
+  // The full-screen view can open while the board is scrolled. Handle a
+  // stationary touch on its buttons without relying on a synthesized click.
+  const celebration = document.getElementById('celebrate');
+  let buttonTap;
+  celebration.addEventListener('touchstart', event => {
+    const button = event.target.closest('button');
+    const touch = event.touches[0];
+    buttonTap = button && event.touches.length === 1
+      ? {button, id:touch.identifier, x:touch.clientX, y:touch.clientY} : undefined;
+  }, {passive:true});
+  celebration.addEventListener('touchcancel', () => { buttonTap = undefined; }, {passive:true});
+  celebration.addEventListener('touchend', event => {
+    const tap = buttonTap;
+    buttonTap = undefined;
+    if (!tap || tap.button.disabled || event.touches.length) return;
+    const touch = Array.from(event.changedTouches).find(point => point.identifier === tap.id);
+    if (!touch || Math.hypot(touch.clientX-tap.x,touch.clientY-tap.y)>12 ||
+        !tap.button.contains(document.elementFromPoint(touch.clientX,touch.clientY))) return;
+    event.preventDefault();
+    tap.button.click();
+  }, {passive:false});
+
   function readyPortrait() {
     world.classList.toggle('portrait-ready', portrait.naturalWidth > 0);
   }
