@@ -418,7 +418,118 @@ body:is([data-world="crystal"],[data-world="celestial"]) :is(.shelf .slot .art,.
 body:is([data-world="crystal"],[data-world="celestial"]) .cavern .new-treasure-art { display: block }
 body.treasure-tab-hidden .sanctuary-effects *,
 body.treasure-tab-hidden .sanctuary-effects *::before { animation-play-state: paused !important }
-</style></head><body><template id="treasure-garden-template"><div class="new-treasure-art" aria-hidden="true"><div class="sanctuary-effects" aria-hidden="true"><i class="new-fall"></i><i class="new-pool"></i><span class="new-drift"></span><span class="new-glint"></span><span class="new-glint"></span><b class="treasure-garden-butterfly"></b><b class="treasure-garden-butterfly"></b></div></div><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><div class="treasure-garden-water"></div><div class="treasure-garden-pool"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><section id="welcome" class="welcome" aria-labelledby="welcomeTitle"><div class="welcome-card"><a class="collection-home" href="./home.html">← Choose another game</a><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1 id="welcomeTitle">Mystic Treasures</h1><p class="welcome-sub">Discover a little world of wonder.</p><h2>Choose your sanctuary</h2><div class="sanctuary-options" role="group" aria-label="Sanctuary"><button type="button" data-world="forest" aria-pressed="true"><span>Enchanted Forest</span></button><button type="button" data-world="moon" aria-pressed="false"><span>Moon Sanctuary</span></button><button type="button" data-world="life" aria-pressed="false"><span>Tree of Life</span></button><button type="button" data-world="tropical" aria-pressed="false"><span>Tropical Paradise</span></button><button type="button" data-world="crystal" aria-pressed="false"><span>Crystal Sanctuary</span></button><button type="button" data-world="celestial" aria-pressed="false"><span>Celestial Sanctuary</span></button></div><h2>Choose your difficulty</h2><div class="mode-options" role="group" aria-label="Difficulty"><button type="button" data-mode="easy" aria-pressed="false"><strong>Easy</strong><small>4 spaces · More moves</small></button><button type="button" data-mode="medium" aria-pressed="false"><strong>Medium</strong><small>3 spaces · Balanced</small></button><button type="button" data-mode="hard" aria-pressed="false"><strong>Hard</strong><small>2 spaces · Fewer moves</small></button></div><h2>How to play</h2><ol><li>Drag treasures into empty spaces, even on the same shelf.</li><li>Match three identical treasures on one shelf to clear them.</li><li>Moving or matching treasures reveals those hidden behind them.</li><li>Clear all treasures before you run out of moves. Use Undo or Restart if needed.</li></ol><button id="startGame" class="welcome-start" type="button">Start playing</button><p class="welcome-note">No adverts. No timer.</p></div></section><main id="game" hidden><div class="cavern"><div class="scene-motion" aria-hidden="true"><div class="waterfall-flow"></div><div class="moon-cascade cascade-upper"></div><div class="moon-cascade cascade-middle"></div><div class="moon-cascade cascade-lower"></div><div class="moon-cascade cascade-distant"></div><div class="pool-ripple"></div><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><header class="cave-header"><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1>Mystic Treasures</h1><div class="theme">Enchanted Forest</div><div class="difficulty-label"><span id="difficultyReadout"></span><button type="button" id="menuButton" class="menu-button">Menu</button></div><div class="stats"><span id="level"></span><span id="moves"></span><span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div class="tools"><button id="undo" class="alt">Undo</button><button id="restart" class="alt">Restart level</button><button id="sound" class="alt">Sound: on</button></div><p>Play at your own pace. No adverts. No timer.</p></footer></div><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Forest treasures found!</h2><p id="result"></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><script>
+.welcome:is([data-world="crystal"],[data-world="celestial"]) .welcome-card {
+  background: linear-gradient(#1b173e64 0,#171229a3 143px,#120d20ed 220px);
+}
+/* Water and glints share the coordinates of the painting. Butterflies cross
+   the visible screen instead of being clipped with the wide illustration. */
+.sanctuary-effects .new-fall::before {
+  background:
+    repeating-linear-gradient(178deg,transparent 0 8px,#e6fff7b5 11px,#f2ffffe0 13px,transparent 20px 32px),
+    repeating-linear-gradient(91deg,transparent 0 5px,#daffff61 7px,transparent 9px 13px);
+  animation: sanctuary-cascade 1.65s linear infinite;
+}
+.sanctuary-effects .new-pool::before {
+  background: repeating-linear-gradient(176deg,transparent 0 5px,#d2fff190 8px,transparent 11px 16px);
+  animation: sanctuary-pool 4.8s linear infinite;
+}
+@keyframes sanctuary-cascade {
+  from { transform: translateY(0); opacity: .67 }
+  to { transform: translateY(32px); opacity: .67 }
+}
+@keyframes sanctuary-pool {
+  from { transform: translateY(0); opacity: .52 }
+  to { transform: translateY(16px); opacity: .52 }
+}
+.sanctuary-effects .new-glint {
+  width: 21px;
+  height: 21px;
+  background: radial-gradient(circle,#fff 8%,var(--new-glow) 35%,transparent 78%);
+  clip-path: polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);
+  animation: sanctuary-star 4.8s ease-in-out infinite;
+}
+.sanctuary-effects .new-glint:last-child { left: 44%; top: 47%; animation-delay: -2.6s }
+@keyframes sanctuary-star {
+  0%,100% { transform: translate(-50%,-50%) scale(.36); opacity: .17 }
+  42% { transform: translate(-50%,-50%) scale(1.34); opacity: .96 }
+  71% { transform: translate(-50%,-50%) scale(.69); opacity: .57 }
+}
+[data-sanctuary="celestial"] .sanctuary-effects .new-drift,
+[data-ambient-theme="celestial"] .sanctuary-effects .new-drift,
+[data-world="celestial"] .sanctuary-effects .new-drift {
+  inset: 49% 7% 3% 30%;
+  background: radial-gradient(ellipse at 34% 64%,#ffedf8a0,transparent 62%),
+              radial-gradient(ellipse at 69% 46%,#f2dfff7d,transparent 54%);
+  animation: sanctuary-cloud 9s -3s ease-in-out infinite alternate;
+}
+@keyframes sanctuary-cloud {
+  from { transform: translate(-10%,2%); opacity: .41 }
+  to { transform: translate(11%,-5%); opacity: .81 }
+}
+.new-flight-field {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  z-index: 0;
+}
+:is(.garden-ambient,.new-world-picture,.welcome,.cavern) > .new-flight-field { --sanctuary-wing: var(--new-glow) }
+.new-flight {
+  position: absolute;
+  left: -24px;
+  top: 17%;
+  width: 22px;
+  height: 15px;
+  animation: sanctuary-flight 10s -2.4s linear infinite;
+}
+.new-flight + .new-flight {
+  top: 69%;
+  animation-duration: 13s;
+  animation-delay: -9.8s;
+  animation-direction: reverse;
+}
+.new-flight::before,.new-flight::after {
+  content: "";
+  position: absolute;
+  width: 55%;
+  height: 100%;
+  border-radius: 78% 39% 69% 41%;
+  transform-origin: 93% 59%;
+  background: radial-gradient(ellipse at 30% 26%,#fff8e4 8%,var(--sanctuary-wing) 45%,#966bc9 82%);
+  box-shadow: inset 0 0 0 1px #7048979c;
+  animation: sanctuary-wingbeat .41s ease-in-out infinite alternate;
+}
+.new-flight::after {
+  left: 50%;
+  border-radius: 39% 78% 41% 69%;
+  transform-origin: 7% 59%;
+  animation-direction: alternate-reverse;
+}
+@keyframes sanctuary-flight {
+  0% { transform: translate(0,0) rotate(12deg); opacity: 0 }
+  10%,87% { opacity: .96 }
+  23% { transform: translate(24cqw,-12px) rotate(-13deg) }
+  48% { transform: translate(50cqw,14px) rotate(9deg) }
+  73% { transform: translate(75cqw,-18px) rotate(-8deg) }
+  100% { transform: translate(calc(100cqw + 28px),-9px) rotate(12deg); opacity: 0 }
+}
+@keyframes sanctuary-wingbeat {
+  from { transform: scaleX(.20) rotate(16deg) }
+  to { transform: scaleX(1) rotate(-9deg) }
+}
+@media (prefers-reduced-motion: reduce) { .new-flight-field { display: none !important } }
+
+.welcome:is([data-world="crystal"],[data-world="celestial"]) > .new-flight-field,
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern > .new-flight-field { display: block }
+.welcome > .new-flight-field { bottom: auto; height: min(100svh,680px) }
+.welcome > .new-flight-field .new-flight { top: 8% }
+.welcome > .new-flight-field .new-flight + .new-flight { top: 22% }
+body.treasure-tab-hidden .new-flight-field *,
+body.treasure-tab-hidden .new-flight-field *::before,
+body.treasure-tab-hidden .new-flight-field *::after { animation-play-state: paused !important }
+</style></head><body><template id="treasure-garden-template"><div class="new-flight-field" aria-hidden="true"><span class="new-flight"></span><span class="new-flight"></span></div><div class="new-treasure-art" aria-hidden="true"><div class="sanctuary-effects" aria-hidden="true"><i class="new-fall"></i><i class="new-pool"></i><span class="new-drift"></span><span class="new-glint"></span><span class="new-glint"></span></div></div><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><div class="treasure-garden-water"></div><div class="treasure-garden-pool"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><section id="welcome" class="welcome" aria-labelledby="welcomeTitle"><div class="welcome-card"><a class="collection-home" href="./home.html">← Choose another game</a><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1 id="welcomeTitle">Mystic Treasures</h1><p class="welcome-sub">Discover a little world of wonder.</p><h2>Choose your sanctuary</h2><div class="sanctuary-options" role="group" aria-label="Sanctuary"><button type="button" data-world="forest" aria-pressed="true"><span>Enchanted Forest</span></button><button type="button" data-world="moon" aria-pressed="false"><span>Moon Sanctuary</span></button><button type="button" data-world="life" aria-pressed="false"><span>Tree of Life</span></button><button type="button" data-world="tropical" aria-pressed="false"><span>Tropical Paradise</span></button><button type="button" data-world="crystal" aria-pressed="false"><span>Crystal Sanctuary</span></button><button type="button" data-world="celestial" aria-pressed="false"><span>Celestial Sanctuary</span></button></div><h2>Choose your difficulty</h2><div class="mode-options" role="group" aria-label="Difficulty"><button type="button" data-mode="easy" aria-pressed="false"><strong>Easy</strong><small>4 spaces · More moves</small></button><button type="button" data-mode="medium" aria-pressed="false"><strong>Medium</strong><small>3 spaces · Balanced</small></button><button type="button" data-mode="hard" aria-pressed="false"><strong>Hard</strong><small>2 spaces · Fewer moves</small></button></div><h2>How to play</h2><ol><li>Drag treasures into empty spaces, even on the same shelf.</li><li>Match three identical treasures on one shelf to clear them.</li><li>Moving or matching treasures reveals those hidden behind them.</li><li>Clear all treasures before you run out of moves. Use Undo or Restart if needed.</li></ol><button id="startGame" class="welcome-start" type="button">Start playing</button><p class="welcome-note">No adverts. No timer.</p></div></section><main id="game" hidden><div class="cavern"><div class="scene-motion" aria-hidden="true"><div class="waterfall-flow"></div><div class="moon-cascade cascade-upper"></div><div class="moon-cascade cascade-middle"></div><div class="moon-cascade cascade-lower"></div><div class="moon-cascade cascade-distant"></div><div class="pool-ripple"></div><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><header class="cave-header"><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1>Mystic Treasures</h1><div class="theme">Enchanted Forest</div><div class="difficulty-label"><span id="difficultyReadout"></span><button type="button" id="menuButton" class="menu-button">Menu</button></div><div class="stats"><span id="level"></span><span id="moves"></span><span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div class="tools"><button id="undo" class="alt">Undo</button><button id="restart" class="alt">Restart level</button><button id="sound" class="alt">Sound: on</button></div><p>Play at your own pace. No adverts. No timer.</p></footer></div><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Forest treasures found!</h2><p id="result"></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><script>
 const sanctuaries = {
   crystal: {"title": "Crystal Sanctuary", "win": "Crystal treasures found!", "names": ["Amethyst spire", "Aquamarine shard", "Crystal cluster", "Cavern blossom", "Turquoise crystals", "Hanging crystal", "Violet crystal", "River flower", "Golden vine", "Luminous pool"], "emoji": ["🔮", "💎", "💠", "🌸", "🔹", "🔻", "🟣", "🪷", "🌿", "💧"], "sheet": "./sanctuary-art/crystal-tiles.webp"},
   celestial: {"title": "Celestial Sanctuary", "win": "Celestial treasures found!", "names": ["Celestial star", "Golden brazier", "Sun medallion", "Cloud dove", "Sky dome", "Orchid bloom", "Falling star", "Temple lantern", "Blossom tree", "White lily"], "emoji": ["⭐", "🔥", "☀️", "🕊️", "🏛️", "🌸", "🌠", "🏮", "🌳", "🌼"], "sheet": "./sanctuary-art/celestial-tiles.webp"},
