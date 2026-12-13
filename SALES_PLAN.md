@@ -35,3 +35,7 @@ Finish reward/progression rules, independent sanctuary progress and save/resume;
 - https://gcdn.picsart.com/editing-temp/d7ca67ab-9bf9-41ff-9983-390c545c5e05.png
 - https://gcdn.picsart.com/editing-temp/71c48d26-5440-4e48-a907-5cfb837bebf7.png
 - https://gcdn.picsart.com/editing-temp/8845c24a-b3e7-44f6-9984-a34221384dcf.png
+
+## Approved animation baseline and later enhancement
+- Tree of Life reward preview approved at commit 8125dfeb911a4779003fdb7fcdc7a42faaae4797. Preserve its fireflies, butterflies, water and typography.
+- Later enhancement: Song of Life bird opens/closes beak with subtle head movement; optional synchronized birdsong when sound is enabled. Not a free-version launch blocker.
