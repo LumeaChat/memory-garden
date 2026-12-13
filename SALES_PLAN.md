@@ -3,7 +3,7 @@ Agreed direction, 13 December 2026.
 
 ## Offer
 - Launch Memory Gardens and Mystic Treasures first. No ads or gambling.
-- First 100 levels of the starting sanctuary free per game; £1.99 one-off upgrade gives access to the full game, with further sanctuaries earned via rare crystals. Retain earned progress.
+- First 100 levels of Tree of Life free per game; £1.99 one-off upgrade gives access to the full game, with further sanctuaries earned via rare crystals. Retain earned progress.
 - Paid target: 500 levels per sanctuary; six sanctuaries at launch, ten eventually; unlimited replay.
 - Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
 - Surprise cards at levels 25, 75, 150, 250, 375 and 500; do not advertise exact unlock milestones. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary after paid upgrade and earning five crystals; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each. Players may choose their next sanctuary and revisit unlocked ones. Early purchasers receive the same first-unlock benefit. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins deferred from launch.
@@ -22,5 +22,16 @@ Finish reward/progression rules, independent sanctuary progress and save/resume;
 
 ## Rare crystal artwork
 - Approved five-crystal sheet (Tree of Life, Moon, Tropical, Enchanted Forest, Crystal): https://gcdn.picsart.com/editing-temp/0ad52c9d-8734-46b4-993f-6b3e5acb1f5a.png
-- Celestial star generated and filed in Picsart Drive; awaiting MiMi's approval: https://gcdn.picsart.com/editing-temp/c08f53c5-efcb-451e-9c62-405142126eb5.png
+- Celestial star generated and filed in Picsart Drive; approved by MiMi: https://gcdn.picsart.com/editing-temp/c08f53c5-efcb-451e-9c62-405142126eb5.png
 - Preserve approved designs; prepare individual transparent assets and permanent game hosting before integration.
+
+## First implementation slice — free Tree of Life
+- Implement free Tree of Life first in both games, 100 levels, earned cards at 25 and 75, earned crystals and personal records, save/resume, upgrade prompt without fake payment or entitlement. Preserve existing player progress.
+- Six Tree of Life cards approved: Seed of Life, Golden Butterfly, Sacred Blossom, Amber Acorn, Song of Life, Eternal Roots. Use subtle code-based animation for collected/full-screen cards and reward reveals; respect reduced motion. Do not regenerate approved artwork. Natural subject motion is optional pending feasibility.
+- Approved card source URLs (in order):
+- https://gcdn.picsart.com/editing-temp/4d36d24d-f2b7-40b1-aa5e-9a409d8aef76.png
+- https://gcdn.picsart.com/editing-temp/907c76de-2a55-488b-9586-8350a095d749.png
+- https://gcdn.picsart.com/editing-temp/bb940ee6-69c8-4735-bfb0-27f6b7db807c.png
+- https://gcdn.picsart.com/editing-temp/d7ca67ab-9bf9-41ff-9983-390c545c5e05.png
+- https://gcdn.picsart.com/editing-temp/71c48d26-5440-4e48-a907-5cfb837bebf7.png
+- https://gcdn.picsart.com/editing-temp/8845c24a-b3e7-44f6-9984-a34221384dcf.png
