@@ -19,3 +19,8 @@ These are planned content and pricing, not currently available product claims. U
 
 ## Launch priorities
 Finish reward/progression rules, independent sanctuary progress and save/resume; implement free/paid entitlements, shared ownership and Stripe checkout; complete landing page and focused mobile checks. No extra games before launch.
+
+## Rare crystal artwork
+- Approved five-crystal sheet (Tree of Life, Moon, Tropical, Enchanted Forest, Crystal): https://gcdn.picsart.com/editing-temp/0ad52c9d-8734-46b4-993f-6b3e5acb1f5a.png
+- Celestial star generated and filed in Picsart Drive; awaiting MiMi's approval: https://gcdn.picsart.com/editing-temp/c08f53c5-efcb-451e-9c62-405142126eb5.png
+- Preserve approved designs; prepare individual transparent assets and permanent game hosting before integration.
