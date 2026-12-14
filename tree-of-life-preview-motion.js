@@ -168,53 +168,83 @@
     const wildlife = scene.querySelector('.journey-wildlife');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let stopped = false, visible = true, frame, last = -Infinity, time = 0;
-    let drawWater, drawWildlife;
+    let drawWater, drawWildlife, initialized = false;
     const allowed = () => !stopped && visible && !document.hidden &&
       !reduced.matches && !document.body.classList.contains('no-motion');
-
+    function release(canvas) {
+      // Safari may retain backing storage of detached canvases until explicitly resized.
+      canvas.width = canvas.height = 1;
+    }
     function refresh() {
       cancelAnimationFrame(frame);
+      frame = undefined;
       water.hidden = wildlife.hidden = true;
       last = -Infinity;
-      if (drawWater && allowed()) frame = requestAnimationFrame(tick);
+      if ((drawWater || drawWildlife) && allowed()) frame = requestAnimationFrame(tick);
     }
-
     function tick(now) {
+      if (!allowed()) return;
       if (now - last >= 1000 / 24) {
-        try {
-          if (Number.isFinite(last)) time += Math.min(100, now - last) / 1000;
-          drawWater(time);
-          drawWildlife(time);
-          water.dataset.water = 'ready';
-          water.hidden = wildlife.hidden = false;
-          last = now;
-        } catch {
-          stop();
-          return;
+        if (Number.isFinite(last)) time += Math.min(100, now - last) / 1000;
+        if (drawWater) {
+          try {
+            drawWater(time);
+            water.dataset.water = 'ready';
+            water.hidden = false;
+          } catch (error) {
+            drawWater = undefined;
+            water.hidden = true;
+            water.dataset.water = 'draw-error';
+            release(water);
+            console.warn('Tree of Life water draw failed', scene.dataset.scene, error);
+          }
         }
+        if (drawWildlife) {
+          try {
+            drawWildlife(time);
+            wildlife.hidden = false;
+          } catch (error) {
+            drawWildlife = undefined;
+            wildlife.hidden = true;
+            release(wildlife);
+            console.warn('Tree of Life wildlife draw failed', scene.dataset.scene, error);
+          }
+        }
+        last = now;
       }
-      frame = requestAnimationFrame(tick);
+      if (drawWater || drawWildlife) frame = requestAnimationFrame(tick);
     }
-
     function setup() {
-      if (stopped || drawWater || !allowed() || !image.naturalWidth) return;
+      if (stopped || initialized || !allowed() || !image.naturalWidth) return;
+      initialized = true;
+      const height = Math.min(760, image.naturalHeight);
+      const width = Math.round(image.naturalWidth * height / image.naturalHeight);
+      const scratch = document.createElement('canvas');
       try {
-        const height = Math.min(760, image.naturalHeight);
-        const width = Math.round(image.naturalWidth * height / image.naturalHeight);
-        const scratch = document.createElement('canvas');
-        water.width = wildlife.width = scratch.width = width;
-        water.height = wildlife.height = scratch.height = height;
+        water.width = scratch.width = width;
+        water.height = scratch.height = height;
         const mask = scratch.getContext('2d', {willReadFrequently: true});
         if (!mask) throw Error('Water mask canvas unavailable');
         mask.drawImage(image, 0, 0, width, height);
         drawWater = buildWater(water, mask.getImageData(0, 0, width, height).data, mask, zones);
+      } catch (error) {
+        water.dataset.water = 'setup-error';
+        release(water);
+        console.warn('Tree of Life water setup failed', scene.dataset.scene, error);
+      } finally {
+        release(scratch);
+      }
+      try {
+        wildlife.width = width;
+        wildlife.height = height;
         drawWildlife = buildWildlife(wildlife, corridors);
-      } catch {
-        stop();
+      } catch (error) {
+        release(wildlife);
+        console.warn('Tree of Life wildlife setup failed', scene.dataset.scene, error);
       }
     }
-
     function update() {
+      if (stopped) return;
       setup();
       refresh();
     }
@@ -224,7 +254,17 @@
       visible = entry.isIntersecting;
       update();
     }) : null;
-
+    function waterLost() {
+      drawWater = undefined;
+      water.hidden = true;
+      water.dataset.water = 'context-lost';
+      refresh();
+    }
+    function wildlifeLost() {
+      drawWildlife = undefined;
+      wildlife.hidden = true;
+      refresh();
+    }
     function stop() {
       if (stopped) return;
       stopped = true;
@@ -236,18 +276,20 @@
       reduced.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
       image.removeEventListener('load', update);
-      water.removeEventListener('contextlost', stop);
-      wildlife.removeEventListener('contextlost', stop);
+      water.removeEventListener('contextlost', waterLost);
+      wildlife.removeEventListener('contextlost', wildlifeLost);
+      release(water);
+      release(wildlife);
     }
-
     motion.observe(document.body, {attributes: true, attributeFilter: ['class']});
     viewport?.observe(scene);
     reduced.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
-    water.addEventListener('contextlost', stop, {once: true});
-    wildlife.addEventListener('contextlost', stop, {once: true});
+    water.addEventListener('contextlost', waterLost, {once: true});
+    wildlife.addEventListener('contextlost', wildlifeLost, {once: true});
+    // Register before checking complete, to avoid missing a cached image load.
+    image.addEventListener('load', update, {once: true});
     if (image.complete) update();
-    else image.addEventListener('load', update, {once: true});
     return stop;
   };
 })();
