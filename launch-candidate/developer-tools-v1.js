@@ -5,7 +5,7 @@
   document.body.classList.add('developer-test');
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'launch-candidate/developer-v1.css?v=1';
+  css.href = 'launch-candidate/developer-v1.css?v=2';
   document.head.append(css);
 
   const bar = document.createElement('aside');
