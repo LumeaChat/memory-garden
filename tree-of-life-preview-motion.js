@@ -9,7 +9,7 @@ window.startTreeWater = function(scene,zones) {
     if(draw&&!stopped&&visible&&!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion'))frame=requestAnimationFrame(tick);
   }
   function tick(t){
-    if(t-last>=83){try{draw(t/1000);canvas.hidden=false;last=t;}catch(e){stop();return;}}
+    if(t-last>=50){try{draw(t/1000);canvas.hidden=false;last=t;}catch(e){stop();return;}}
     frame=requestAnimationFrame(tick);
   }
   function setup(){
@@ -37,11 +37,13 @@ window.startTreeWater = function(scene,zones) {
           for(let yy=-3;yy<=3&&inside;yy++)for(let xx=-3;xx<=3;xx++)if(mask[((y+yy)*w+x+xx)*4+3]!==255){inside=false;break;}
           if(!inside)continue;
           const r=art[i],g=art[i+1],b=art[i+2];
-          if(!(b>r+15&&g>r+9&&b>85&&g>65))continue;
+          const cool=b>r+10&&g>r+5&&b>85&&g>65;
+          const foam=kind==='fall'&&b>170&&g>170&&r>145&&b>=r-5;
+          if(!cool&&!foam)continue;
           // Only add faint light to existing cool water pixels. Never copy or move painting pixels.
           const along=x*dx+y*dy,across=-x*dy+y*dx;
           const brightness=Math.min(1,Math.max(0,(b-70)/160));
-          const strength=(kind==='fall'?20:12)*brightness;
+          const strength=(kind==='fall'?105:65)*(.65+.35*brightness);
           points.push({i,along,across,strength,fall:kind==='fall'});
           out[i]=213;out[i+1]=247;out[i+2]=255;
           left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
@@ -51,8 +53,8 @@ window.startTreeWater = function(scene,zones) {
       draw=t=>{
         for(const p of points){
           const wave=Math.max(0,Math.sin(p.along*(p.fall?.25:.14)-t*(p.fall?3.5:1.55)+Math.sin(p.across*.17)*1.9));
-          const shimmer=.35+.65*Math.pow(Math.max(0,Math.sin(p.across*.37+p.along*.045-t*.54)),2);
-          out[p.i+3]=Math.round(p.strength*wave*wave*shimmer);
+          const shimmer=.65+.35*Math.pow(Math.max(0,Math.sin(p.across*.37+p.along*.045-t*.54)),2);
+          out[p.i+3]=Math.round(p.strength*wave*shimmer);
         }
         ctx.putImageData(output,0,0,left,top,right-left+1,bottom-top+1);
         canvas.dataset.water='ready';
