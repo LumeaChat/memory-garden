@@ -292,7 +292,7 @@ function setup(level, selectedMode = launch.preference(game)) {
   if (!launch.canPlay(state, level)) return;
   const saved = launch.loadRound(game, level) || launch.legacyMemory(game, level, state);
   const title = 'Level ' + level;
-  const resume = saved ? '<button id="resume-level" type="button" class="buybtn setupstart">' +
+  const resume = saved ? '<button id="resume-level" type="button" class="buybtn setupstart" data-saved-mode="' + saved.mode + '">' +
     (saved.won ? 'Finish saving result' : 'Resume · ' + launch.games[game][saved.mode]) + '</button>' : '';
   showDialog(title, 'Tree of Life · ' + launch.names[game], resume + (saved?.won ? '' :
     '<h3 class="setupheading">' + (game === 'memory' ? 'Choose your mode' : 'Choose your difficulty') +
