@@ -352,7 +352,7 @@ async function gallery(selected = game, sanctuary = null) {
   const header = pageHeading('cards','Mystic Gallery') + gallerySelector();
   if (sanctuary === null) {
     screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
-      '<button class="gallery-sanctuary" data-gallery-world="' + i + '"><img alt="" src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '"><strong>' + name + '</strong><small>' + (i ? 0 : earned.length) + ' / 6 cards</small></button>').join('') + '</div>';
+      '<button class="gallery-sanctuary" data-gallery-world="' + i + '"' + (i ? ' aria-label="' + name + ' · Locked"' : '') + '><div class="gallery-thumb' + (i ? ' locked' : '') + '"><img alt="" src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '">' + (i ? '<span class="sanctuary-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>' : '') + '</div><strong>' + name + '</strong><small>' + (i ? 0 : earned.length) + ' / 6 cards</small></button>').join('') + '</div>';
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
     const slots = [25,75,150,250,375,500];
