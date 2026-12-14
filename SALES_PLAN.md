@@ -8,6 +8,12 @@ Agreed direction, 13–14 December 2026.
 - Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
 - Surprise cards at levels 25, 75, 150, 250, 375 and 500; do not advertise exact unlock milestones. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
 
+## Sanctuary access interface
+- Free players: locked sanctuary cards display “Upgrade to unlock”.
+- After purchasing the relevant game, while its complimentary first additional sanctuary remains unclaimed: eligible locked cards display “Unlock for free”; do not deduct crystals.
+- After claiming that complimentary sanctuary: remaining locked cards display “Unlock · 10 crystals”. Show the actual balance and prevent unlock when fewer than ten crystals are available. Confirm and deduct ten crystals only on a successful unlock.
+- Unlocked sanctuaries display “Play”, with clear, unblurred artwork and no padlock. Retain earned rewards and independent sanctuary progress. Implement these states when paid entitlements are integrated; do not simulate ownership in the free candidate.
+
 ## Mystic Coins
 - Earn coins by completing gameplay: Memory Gardens +1 per completed level; Mystic Treasures Easy +1, Medium +2, Hard +3. No real-money coin sales.
 - Spend coins on extra peeks and rare crystals. Previously discussed implementation values: 5 coins per additional peek and 200 coins per rare crystal. Shared wallet across games and coin earnings on replay are the previously proposed design; confirm any unresolved detail before finalising the economy.
