@@ -66,6 +66,18 @@ body.journey-hidden .journey-lanterns i,body.journey-hidden .journey-crossfade {
 :is(#menunav,#victory-nav) .nav:focus-visible{outline:2px solid #fff4d9;outline-offset:-4px}
 
 #menunav{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:10;flex-shrink:0;margin-top:auto}
+
+/* Consistent landscape thumbnails and uncluttered sanctuary access. */
+.sanctuary-row{align-items:center;gap:12px;padding:10px}
+.sanctuary-thumb{position:relative;flex:0 0 90px;width:90px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#142e29}
+.sanctuary-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+.sanctuary-thumb.locked img{filter:blur(1.7px) brightness(.76);transform:scale(1.07)}
+.sanctuary-lock{position:absolute;inset:0;display:grid;place-items:center;color:#ffe7b0}
+.sanctuary-lock svg{width:24px;height:24px;padding:4px;box-sizing:content-box;border-radius:50%;background:#102e29cc;filter:drop-shadow(0 1px 2px #0008)}
+.sanctuary-details{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.sanctuary-details h2{line-height:1.16}
+.sanctuary-details #open-tree{width:fit-content;min-width:80px;padding:6px 20px;margin-top:3px}
+.sanctuary-upgrade{background:none;border:0;padding:0;min-height:32px;text-align:left;color:#e4bd70;font-size:12px}
 </style><main>
   <div class="concept">FREE TREE OF LIFE · LAUNCH CANDIDATE</div>
   <header id="menuheader"><button data-action="profile" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button><div class="wallet" role="group" aria-label="Rare crystals"><i class="gem" aria-hidden="true"></i><span id="crystal-count">—</span></div><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coin-count">—</span></div><button data-action="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 2v3l-5 4-3-1-3 1-5-4v-3l-2-2 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
@@ -78,4 +90,4 @@ body.journey-hidden .journey-lanterns i,body.journey-hidden .journey-crossfade {
 <script src="launch-candidate/state-v1.js"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=approved-ui-1"></script>
-<script src="launch-candidate/map-v1.js?v=victory-nav-1"></script>
+<script src="launch-candidate/map-v1.js?v=sanctuary-list-1"></script>
