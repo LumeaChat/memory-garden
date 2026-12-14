@@ -178,7 +178,7 @@ let game = 'memory', state, segment = 0, lifeRevealLevel = 0, request = 0;
 
 let stopMotion = () => {};
 const covers = {
-  memory: 'https://gcdn.picsart.com/picsart-mcp/ea52e8bf-a19b-43e5-824e-09ce7e0b9668.png',
+  memory: 'https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png',
   treasures: 'https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png'
 };
 const sanctuaries = [
