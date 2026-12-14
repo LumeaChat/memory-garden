@@ -240,7 +240,7 @@ function showUpgrade() {
 function home() {
   selectScreen('home');
   history.replaceState(null, '', 'launch-candidate/index.html?v=approved-ui-1');
-  screen.innerHTML = '<h1>Mystic Games</h1>' + Object.entries(launch.names).map(([id, name]) =>
+  screen.innerHTML = pageHeading('home','Mystic Games') + Object.entries(launch.names).map(([id, name]) =>
     '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('');
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
 }
@@ -330,48 +330,78 @@ function setup(level, selectedMode = launch.preference(game)) {
 async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
-  screen.innerHTML = '<h1>Sanctuaries</h1>' + sanctuaries.map(([name, src], i) =>
+  screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name, src], i) =>
     '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+ (i ? ' locked' : '') +'"><img src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '" alt="">' +
     (i ? '<span class="sanctuary-lock" aria-label="Locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>' : '') + '</div><div class="sanctuary-details"><h2>' + name +
     '</h2>' + (i ? '<button class="sanctuary-upgrade" type="button">Upgrade to unlock</button>' : '<small>Free · 100 levels</small><button class="previewbtn" id="open-tree">Play</button>') + '</div></div>').join('');
   screen.querySelector('#open-tree').onclick = () => openGame(game);
   for (const button of screen.querySelectorAll('.sanctuary-upgrade')) button.onclick = showUpgrade;
 }
-async function gallery(selected = game) {
+function pageHeading(action, label) {
+  const icon = navbar.querySelector('[data-action="' + action + '"] svg');
+  return '<h1 class="page-heading">' + (icon ? icon.outerHTML : '') + '<span>' + label + '</span></h1>';
+}
+function gallerySelector() {
+  return '<label class="worldselect gallery-select"><span>Game</span><select id="gallery-game">' +
+    Object.entries(launch.names).map(([id,name]) => '<option value="' + id + '"' + (id === game ? ' selected' : '') + '>' + name + '</option>').join('') + '</select></label>';
+}
+async function gallery(selected = game, sanctuary = null) {
   selectScreen('cards');
   if (!await loadGame(selected)) return;
-  const cards = state.rewards.cards.map(level => cardArt[level]).filter(Boolean);
-  screen.innerHTML = '<h1>Mystic Gallery</h1><div class="collection-switch">' +
-    Object.entries(launch.names).map(([id,name]) => '<button data-collection-game="' + id + '" aria-pressed="' +
-      (game === id) + '">' + name + '</button>').join('') + '</div>' +
-    '<div class="rowitem"><i class="gem" aria-hidden="true"></i><div><h2>Rare crystals</h2><small>' +
-    launch.crystals(state) + ' collected</small></div></div>' +
-    (cards.length ? cards.map(([name, src]) => '<div class="rowitem"><img src="' + src + '" alt=""><div><h2>' +
-      name + '</h2><small>Collected</small></div></div>').join('') : '<p class="note">Earn cards as you complete the journey.</p>') +
-    '<div class="candidate-actions"><button id="exchange" ' + (state.wallet.coins < 200 ? 'disabled' : '') +
-    '>Exchange 200 coins for a rare crystal</button><button class="buybtn" id="gallery-upgrade">Upgrade · £1.99</button></div><p id="exchange-status" role="status"></p>';
-  for (const button of screen.querySelectorAll('[data-collection-game]')) button.onclick = () => gallery(button.dataset.collectionGame);
-  screen.querySelector('#gallery-upgrade').onclick = showUpgrade;
-  screen.querySelector('#exchange').onclick = async event => {
+  const earned = state.rewards.cards;
+  const header = pageHeading('cards','Mystic Gallery') + gallerySelector();
+  if (sanctuary === null) {
+    screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
+      '<button class="gallery-sanctuary" data-gallery-world="' + i + '"><img alt="" src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '"><strong>' + name + '</strong><small>' + (i ? 0 : earned.length) + ' / 6 cards</small></button>').join('') + '</div>';
+    for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
+  } else {
+    const slots = [25,75,150,250,375,500];
+    screen.innerHTML = header + '<button class="gallery-back" id="gallery-back">‹ All sanctuaries</button><h2 class="gallery-world-title">' + sanctuaries[sanctuary][0] + '</h2><p class="note gallery-count">' + (sanctuary === 0 ? earned.length : 0) + ' / 6 cards collected</p><div class="gallery-card-grid">' + slots.map((level,i) => {
+      const card = sanctuary === 0 && earned.includes(level) ? cardArt[level] : null;
+      return card ? '<button class="gallery-reward" data-reward-index="' + i + '"><img src="' + card[1] + '" alt="' + card[0] + '"><span>' + card[0] + '</span></button>' : '<div class="gallery-mystery" aria-label="Undiscovered card"><span aria-hidden="true">✧</span><small>Mystery card</small></div>';
+    }).join('') + '</div>';
+    screen.querySelector('#gallery-back').onclick = () => gallery(game);
+    for (const button of screen.querySelectorAll('[data-reward-index]')) button.onclick = () => {
+      const card = cardArt[slots[Number(button.dataset.rewardIndex)]];
+      showDialog(card[0], '', '<div class="gallery-full-card"><img src="' + card[1] + '" alt="' + card[0] + '"><span class="gallery-sparkles" aria-hidden="true">✧　✦　✧</span></div>');
+      dialog.classList.add('gallery-viewer');
+    };
+  }
+  screen.querySelector('#gallery-game').onchange = e => gallery(e.target.value);
+}
+dialog.addEventListener('close', () => dialog.classList.remove('gallery-viewer'));
+async function addShopExchange() {
+  const selected = game;
+  const target = screen.querySelector('#shop-exchange-area');
+  if (!target) return;
+  let latest;
+  try { latest = await launch.snapshot(selected); } catch { return; }
+  if (!target.isConnected || selected !== game) return;
+  state = latest;
+  renderWallet();
+  target.innerHTML = '<div class="exchange-head"><i class="gem" aria-hidden="true"></i><div><h2>Rare crystal exchange</h2><small>' + launch.names[selected] + ' · 200 coins per crystal</small></div></div><button class="exchange-action" id="exchange"' + (state.wallet.coins < 200 ? ' disabled' : '') + '>Exchange 200 coins</button><p class="note" role="status" id="exchange-status"></p>';
+  target.querySelector('#exchange').onclick = async event => {
     const button = event.currentTarget;
-    const selectedGame = game;
+    if (!confirm('Exchange 200 Mystic Coins for one rare crystal?')) return;
     button.disabled = true;
     try {
-      await launch.buyCrystal(selectedGame);
-      if (!button.isConnected) return;
-      await gallery(selectedGame);
+      await launch.buyCrystal(selected);
+      if (!target.isConnected || selected !== game) return;
+      await addShopExchange();
       const status = screen.querySelector('#exchange-status');
       if (status) status.textContent = 'Rare crystal added.';
     } catch (error) {
-      if (!button.isConnected) return;
-      screen.querySelector('#exchange-status').textContent = error.message;
+      if (!target.isConnected) return;
+      target.querySelector('#exchange-status').textContent = error.message;
       button.disabled = false;
     }
   };
 }
 function shop() {
   selectScreen('shop');
-  screen.innerHTML = "<h1>Mystic Shop</h1><p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" src=\"https://gcdn.picsart.com/picsart-mcp/ea52e8bf-a19b-43e5-824e-09ce7e0b9668.png\" alt=\"Memory Gardens artwork\"><div class=\"shopdetails\"><h2>Memory Gardens</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Open free map</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" src=\"https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Open free map</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
+  screen.innerHTML = pageHeading("shop","Mystic Shop") + "<p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" src=\"https://gcdn.picsart.com/picsart-mcp/ea52e8bf-a19b-43e5-824e-09ce7e0b9668.png\" alt=\"Memory Gardens artwork\"><div class=\"shopdetails\"><h2>Memory Gardens</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Open free map</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" src=\"https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Open free map</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
+  screen.insertAdjacentHTML('beforeend','<section class="bundle shop-exchange" id="shop-exchange-area"></section>');
+  addShopExchange();
   for (const id of Object.keys(launch.names)) {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);
   }
