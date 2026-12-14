@@ -331,10 +331,11 @@ async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
   screen.innerHTML = '<h1>Sanctuaries</h1>' + sanctuaries.map(([name, src], i) =>
-    '<div class="rowitem"><img src="' + src + '" alt=""><div><h2>' + name +
-    '</h2><small>' + (i ? 'Locked · full game required' : 'Free · 100 levels') + '</small>' +
-    (i ? '' : '<button class="previewbtn" id="open-tree">Open map</button>') + '</div></div>').join('');
+    '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+ (i ? ' locked' : '') +'"><img src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '" alt="">' +
+    (i ? '<span class="sanctuary-lock" aria-label="Locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>' : '') + '</div><div class="sanctuary-details"><h2>' + name +
+    '</h2>' + (i ? '<button class="sanctuary-upgrade" type="button">Upgrade to unlock</button>' : '<small>Free · 100 levels</small><button class="previewbtn" id="open-tree">Play</button>') + '</div></div>').join('');
   screen.querySelector('#open-tree').onclick = () => openGame(game);
+  for (const button of screen.querySelectorAll('.sanctuary-upgrade')) button.onclick = showUpgrade;
 }
 async function gallery(selected = game) {
   selectScreen('cards');
