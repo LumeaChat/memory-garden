@@ -1,0 +1,908 @@
+<!doctype html><html lang="en"><head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mystic Treasures</title><style>
+*{box-sizing:border-box}body{margin:0;color:#ffefce;background:radial-gradient(ellipse at 50% 0,#466848 0%,#203d30 40%,#101e19 100%);font-family:system-ui,sans-serif;min-height:100dvh}main{max-width:680px;margin:auto;padding:20px 14px 32px;text-align:center}h1{font:500 36px Georgia,serif;color:#ffe1a0;margin:6px 0} .eyebrow{letter-spacing:.22em;font-size:10px;color:#c7cfaa}p{font-size:13px;color:#d4dfcb;line-height:1.5;margin:8px 0 16px}.stats{display:flex;justify-content:space-between;align-items:center;margin:15px 0 12px;font-size:13px}.progress{height:5px;border-radius:6px;background:#ffffff20;overflow:hidden}.progress i{display:block;background:linear-gradient(90deg,#9abd8b,#f5d490);height:100%;transition:width .3s}.shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px;margin:17px 0}.shelf{position:relative;background:linear-gradient(180deg,#302619,#503b26 70%,#6b4c2b 71%,#a87b45 76%,#5f4128 86%);border:2px solid #9a7547;border-radius:13px;padding:8px 5px 13px;box-shadow:0 6px 10px #0005,inset 0 4px 12px #0009;min-width:0}.shelf.spare{border-color:#a6bc82}.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;position:relative;z-index:1}.slot{border:0;background:#ffffff08;border-radius:8px;aspect-ratio:0.72;position:relative;display:grid;place-items:center;min-width:0;padding:0;cursor:pointer;touch-action:manipulation;color:#fff4d2}.slot.empty{border:1px dashed #c7a86b66;background:#17160e55}.slot.selected{outline:2px solid #fbe0a0;box-shadow:0 0 15px #f4d18699;transform:translateY(-3px)}.art{display:block;width:100%;aspect-ratio:32/45;background-image:url('https://gcdn.picsart.com/pipeline-output/7e620427-c542-44fc-b10a-8d334f6fa737.png');background-size:500% 200%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #0007);pointer-events:none}.fallback{display:none;font-size:clamp(22px,6vw,42px)}body.no-art .art{display:none}body.no-art .fallback{display:block}.depth{font-size:10px;color:#e5cda0;margin-top:3px;min-height:13px}.tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.tools button,.next{background:#e2c58a;color:#243626;border:0;border-radius:30px;font-weight:650;padding:11px 16px;cursor:pointer}.tools button:disabled{opacity:.35}.tools button.alt{background:#ffffff14;color:#eee3c5;border:1px solid #ffffff25}.message{min-height:24px;color:#ffe2a1;font-size:13px;margin:8px 0}.clear{animation:glow .4s ease}@keyframes glow{50%{box-shadow:0 0 25px #f7d980;transform:scale(1.02)}}.win{position:fixed;inset:0;background:#0a1a14d9;display:grid;place-items:center;padding:24px;z-index:10}.win[hidden]{display:none}.win article{max-width:360px;background:#304b39;border:1px solid #c9ab68;border-radius:22px;padding:30px;box-shadow:0 15px 60px #0008}.win h2{font:32px Georgia;color:#ffdfa0}.spark{font-size:52px}button:focus-visible{outline:3px solid white;outline-offset:3px}@media(min-width:550px){.shelves{grid-template-columns:repeat(3,minmax(0,1fr))}}
+body{background:radial-gradient(ellipse at 50% 35%,#315e51 0%,#142c2c 46%,#080e13 85%);background-attachment:fixed}body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 8% 25%,#89e9c422,transparent 23%),radial-gradient(ellipse at 92% 70%,#ae8cff22,transparent 25%);z-index:0}main{position:relative;padding-top:32px}.shelves{position:relative;padding:20px 10px 24px;border:1px solid #536e5d;border-radius:38% 38% 18px 18px / 24px 24px 18px 18px;background:radial-gradient(ellipse at 50% 0,#698d7844,transparent 45%),linear-gradient(115deg,#182a2a,#35463e 45%,#202e30 75%,#101c22);box-shadow:inset 10px 0 24px #0009,inset -10px 0 24px #0009,0 12px 30px #0006;isolation:isolate}.shelves:before,.shelves:after{content:"";position:absolute;pointer-events:none;z-index:-1;background:linear-gradient(115deg,#a8ffed99,#357d8699 45%,#19373b);clip-path:polygon(0 100%,8% 28%,35% 0,55% 40%,80% 10%,100% 100%);width:44px;height:85px;bottom:0;filter:drop-shadow(0 0 10px #81e9ca)}.shelves:before{left:0}.shelves:after{right:0;transform:scaleX(-1)}.shelf{border:1px solid #768071;border-radius:20px 16px 8px 10px;background:radial-gradient(ellipse at 50% 20%,#2d3b35,#111d1d 80%);box-shadow:inset 0 7px 18px #0009,0 7px 12px #0008;padding:9px 5px 16px;isolation:isolate}.shelf:after{content:"";position:absolute;bottom:0;left:-2px;right:-2px;height:15px;z-index:-1;background:linear-gradient(177deg,#a1a58a 0%,#666f62 23%,#424d47 35%,#242f2d 90%);clip-path:polygon(0 10%,15% 0,37% 9%,65% 0,85% 13%,100% 0,98% 75%,83% 95%,45% 88%,18% 100%,2% 72%)}.slot{background:transparent;touch-action:none;cursor:grab}.slot.empty{border:1px dashed #aecbb044;background:#b4d2bf08}.slot.drop{outline:2px solid #b6f5c5;background:#a5ffd52b}.slot.origin{opacity:.2}.art{filter:drop-shadow(0 4px 3px #000a)}.dragghost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-55%) scale(1.13);filter:drop-shadow(0 10px 9px #0009)}.depth{color:#bdcfb6}.shelf.spare{border-color:#a1bb8f}.clear{animation:glow .4s ease}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}body{background:#10141e url('https://gcdn.picsart.com/editing-temp/c154dbeb-500f-456b-81c2-8d0eb1966b65.png') center top / max(100vw,520px) auto no-repeat;background-attachment:scroll}body:before{display:none}main{max-width:680px;min-height:100svh;padding:20px 12px 30px;background:linear-gradient(180deg,#07091666,transparent 30%,transparent 75%,#080b19aa);text-shadow:0 2px 5px #000}h1{font-size:clamp(34px,8vw,60px);text-shadow:0 2px 2px #4c2800,0 0 16px #fbc36688}.eyebrow{color:#ffe7a7}.theme{display:table;margin:8px auto;padding:7px 25px;border:1px solid #e6b75f;border-radius:30px;background:linear-gradient(#702591,#30103e);font:600 19px Georgia,serif;color:#fff0c1;box-shadow:0 0 12px #ecb45844}p{color:#fff4d8;text-shadow:0 2px 4px #000,0 0 8px #000}.stats{gap:6px}.stats span,.tools button.alt,.next{background:linear-gradient(#73298e,#32103e);color:#fff1c8;border:1px solid #e8bd6b;box-shadow:inset 0 1px 2px #fff5,0 2px 8px #0008;border-radius:22px;padding:8px 10px}.stats span{flex:1;font-family:Georgia,serif;font-size:14px}.progress{background:#150c20aa}.progress i{background:linear-gradient(90deg,#bd74ec,#ffdc83)}.shelves{background:transparent;border:0;box-shadow:none;padding:12px 4px;margin:12px 0;gap:14px 10px;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:0}.shelves:before,.shelves:after{display:none}.shelf{background:radial-gradient(ellipse at 50% 70%,#1c102c40,#100a18a0);border:0;border-radius:35% 35% 8px 8px / 18% 18% 8px 8px;box-shadow:inset 0 8px 18px #0007;padding:8px 5px 16px}.shelf:after{background:linear-gradient(170deg,#c1a08a,#716055 25%,#39323c 50%,#211b25);height:12px;box-shadow:0 2px 9px #f3bb6a77}.shelf.spare{border:0}.slot{aspect-ratio:.86;overflow:hidden}.slot.empty{border:1px solid #f3c47788;box-shadow:inset 0 0 10px #f6b84a22;background:#160e1b40}.art{clip-path:inset(5% 12% 5% 12%);width:100%;filter:drop-shadow(0 3px 4px #000)}.depth{color:#ffdc94;font-size:10px}.message{color:#fff0bc;background:#100b1b80;border-radius:15px;padding:8px}.tools{gap:6px}.tools button.alt{font-family:Georgia,serif;padding:10px 12px;font-size:14px}.dragghost{overflow:visible}.win article{background:linear-gradient(#44205c,#1b1228);border-color:#e4b75f} @media(min-width:550px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}} body{background:#071521}main{position:relative;max-width:600px;padding:0;min-height:0;background:#071521;text-align:center}.cavern{position:relative;width:100%;aspect-ratio:928/1648;isolation:isolate;background:url('https://gcdn.picsart.com/picsart-mcp/a5dad893-842b-4d25-8222-ebd1f968e0de.png') center / 100% 100% no-repeat}.cave-header{position:absolute;left:8%;right:8%;top:3%;height:24%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(3px,1vw,8px)}.cave-header .eyebrow{font-size:clamp(8px,2.4vw,14px);letter-spacing:.14em}.cave-header h1{font-size:clamp(26px,8vw,52px);margin:0;line-height:1}.theme{font-size:clamp(13px,3.8vw,23px);margin:0;padding:4px 16px}.cave-header p{margin:0;font-size:clamp(10px,2.8vw,16px);line-height:1.25}.stats{width:100%;margin:2px 0;gap:4px}.stats span{font-size:clamp(10px,2.8vw,17px);padding:4px 2px;white-space:nowrap}.progress{width:96%;height:4px}.shelves{position:absolute;inset:0;display:block;padding:0;margin:0;background:none;pointer-events:none}.shelf,.shelf.spare{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;left:7%;width:39%;top:34%;height:14%;padding:0;margin:0;background:none;border:0;box-shadow:none;border-radius:0;pointer-events:auto}.shelf:nth-child(2){left:54%}.shelf:nth-child(3){top:56%}.shelf:nth-child(4){left:54%;top:56%}.shelf:after{display:none}.slots{height:80%;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;align-items:center}.slot{width:100%;height:100%;aspect-ratio:auto;display:grid;place-items:center;overflow:visible;border:0;background:none;min-height:0}.slot.empty{height:75%;border:1px solid #ffd78288;border-radius:8px;box-shadow:inset 0 0 9px #f6b84a33;background:#160e1b30}.slot .art{width:76%;height:auto;max-height:90%;aspect-ratio:32/45;clip-path:inset(5% 10%);filter:drop-shadow(0 3px 3px #0008);align-self:center;justify-self:center}.depth{height:18%;min-height:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,2.5vw,14px);line-height:1;color:#ffe7a7;text-shadow:0 1px 5px #000}.cave-footer{position:absolute;top:85%;left:5%;right:5%;bottom:1%;display:flex;flex-direction:column;justify-content:center;gap:4px}.message{margin:0;padding:3px;min-height:0;background:#07091785;font-size:clamp(10px,2.7vw,15px)}.tools{gap:4px}.tools button.alt{font-size:clamp(10px,2.8vw,16px);padding:8px 9px}.cave-footer p{margin:0;font-size:clamp(10px,2.8vw,16px)}.slot.dragghost{position:fixed;z-index:100;pointer-events:none;display:grid;place-items:center;transform:translate(-50%,-55%) scale(1.13);background:none}.slot.drop{outline:2px solid #b6f5c5;background:#a5ffd52b}.slot.origin{opacity:.2}.shelf .slots{position:relative;z-index:2;height:70%}.shelf .slot{z-index:2}.back-preview{position:absolute;left:2%;right:2%;top:0;height:53%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;pointer-events:none;z-index:1;opacity:.65}.back-preview .rear-item{display:grid;place-items:center;min-width:0;min-height:0;filter:blur(1.7px) brightness(.8);transform:scale(.84)}.rear-item .art{width:72%;max-height:100%;aspect-ratio:32/45;clip-path:inset(5% 10%)}.back-preview:after,.reveal-mist{content:"";position:absolute;inset:12% -3% 0;pointer-events:none;background:radial-gradient(ellipse at 30% 50%,#d4d7e25c,transparent 58%),radial-gradient(ellipse at 70% 65%,#c9e8e34d,transparent 63%);filter:blur(5px)}.reveal-mist{z-index:4;inset:0;animation:mistLift 1s ease-out both}.shelf.revealing .slot:not(.empty) .art,.shelf.revealing .slot:not(.empty) .fallback{animation:treasureReveal .8s ease-out both}@keyframes mistLift{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-28%)}}@keyframes treasureReveal{0%{opacity:.55;filter:blur(3px);transform:translateY(-28%) scale(.82)}100%{opacity:1;filter:drop-shadow(0 3px 3px #0008);transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.reveal-mist{display:none}.shelf.revealing .art,.shelf.revealing .fallback{animation:none!important}}/* Ground the front row on the painted ledge (y=49% and 71%). */
+.shelf,.shelf.spare{top:34%;height:15.2%;justify-content:initial}
+.shelf:nth-child(3),.shelf:nth-child(4){top:56%;height:15.2%}
+.shelf .slots{position:absolute;left:0;right:0;bottom:0;height:68%;align-items:end}
+.shelf .slot{height:100%;align-items:end;justify-items:center;isolation:isolate}
+.shelf .slot .art{position:absolute;bottom:0;left:50%;width:79%;height:auto;max-height:none;aspect-ratio:32/45;transform:translateX(-50%);clip-path:inset(5% 10% 3%);filter:drop-shadow(1px 2px 1px #080501) drop-shadow(0 0 2px #ffc47544);z-index:1}
+.shelf .slot:not(.empty):after{content:"";position:absolute;bottom:0;left:16%;width:68%;height:10%;border-radius:50%;background:radial-gradient(ellipse,#080403db 0%,#2010068c 35%,transparent 73%);filter:blur(1px);z-index:0;pointer-events:none}
+.shelf .slot .fallback{align-self:end;z-index:1}
+.shelf .slot.empty{height:77%;align-self:end;margin-bottom:2%;background:#160e1b20}
+.shelf .depth{position:absolute;top:100%;height:auto;left:0;right:0;padding-top:1%;font-size:clamp(8px,2.1vw,12px);pointer-events:none}
+.back-preview{top:2%;height:58%;opacity:.64;align-items:end}
+.back-preview .rear-item{position:relative;align-items:end;height:100%;transform:none}
+.rear-item .art{align-self:end;width:65%;max-height:none;filter:brightness(.85);clip-path:inset(5% 10% 3%)}
+.back-preview .rear-item:before{content:"";position:absolute;bottom:0;width:58%;height:9%;border-radius:50%;background:#120a05a0;filter:blur(2px);pointer-events:none;z-index:-1}
+.shelf.revealing .slot:not(.empty) .art{animation:groundedReveal .8s ease-out both}
+.shelf.clear{animation:groundedGlow .4s ease}
+@keyframes groundedReveal{0%{opacity:.55;filter:blur(3px) brightness(.8)}100%{opacity:1;filter:drop-shadow(1px 2px 1px #080501) drop-shadow(0 0 2px #ffc47544)}}
+@keyframes groundedGlow{50%{filter:drop-shadow(0 0 6px #f7d98099)}}
+@media(prefers-reduced-motion:reduce){.shelf.revealing .slot:not(.empty) .art{animation:none!important}}
+.difficulty-label{display:flex;align-items:center;gap:6px;color:#ffe4ad;font-size:clamp(10px,2.7vw,15px)}#difficulty{font:inherit;color:#fff1c8;background:#432052;border:1px solid #e8bd6b;border-radius:12px;padding:3px 8px}.cave-header{gap:2px}.shelf.revealing .slot:not(.empty) .art,.shelf.revealing .slot:not(.empty) .fallback{animation:none}.shelf .slot.emerging .art,.shelf .slot.emerging .fallback{animation:groundedReveal .8s ease-out both}.slot .reveal-mist{inset:0;pointer-events:none}@media(prefers-reduced-motion:reduce){.shelf .slot.emerging .art,.shelf .slot.emerging .fallback{animation:none!important}}.stats #moves.low{background:linear-gradient(#8c4439,#4a1f2c);color:#fff3be}.stats #moves{font-size:clamp(9px,2.4vw,15px)}
+/* Clean empty ledges and improve readability without changing play. */
+.shelf .slot.empty{border:0;background:transparent;box-shadow:none;height:100%;margin-bottom:0}
+.shelf .slot.empty.drop{outline:2px solid #b6f5c5;outline-offset:-3px;background:#a5ffd51a}
+.shelf .slot.empty:focus-visible{outline:2px solid #ffe7a7;outline-offset:-3px}
+.cave-header .eyebrow{font-size:clamp(10px,calc(2.4vw + 2px),16px)}
+.cave-header h1{font-size:clamp(28px,calc(8vw + 2px),54px)}
+.theme{font-size:clamp(15px,calc(3.8vw + 2px),25px)}
+.cave-header p{font-size:clamp(12px,calc(2.8vw + 2px),18px)}
+.difficulty-label{font-size:clamp(12px,calc(2.7vw + 2px),17px)}
+.stats span{font-size:clamp(12px,calc(2.8vw + 2px),19px)}
+.stats #moves{font-size:clamp(11px,calc(2.4vw + 2px),17px)}
+.shelf .depth{font-size:clamp(10px,calc(2.1vw + 2px),14px)}
+.message,.cave-footer p{font-size:clamp(12px,calc(2.7vw + 2px),18px)}
+.tools button.alt{font-size:clamp(12px,calc(2.8vw + 2px),18px)}
+.win h2{font-size:34px}.win p,.win .next{font-size:15px}
+.cave-header{height:27%;top:2%;left:5%;right:5%;gap:2px}
+.cave-footer{top:82%;gap:3px}
+.stats span{min-width:0;padding:4px 1px}
+.tools button.alt{padding:7px 8px}
+
+[hidden]{display:none!important}.welcome{min-height:100svh;max-width:600px;margin:auto;padding:24px 16px 32px;background:linear-gradient(#07152155,#071521e8 55%,#071521),url('https://gcdn.picsart.com/picsart-mcp/a5dad893-842b-4d25-8222-ebd1f968e0de.png') center top / cover no-repeat;text-align:center}.welcome-card{max-width:480px;margin:auto;padding:22px 18px;border:1px solid #d6a95788;border-radius:26px;background:#120d20e8;box-shadow:0 12px 45px #0008}.welcome h1{font-size:clamp(34px,9vw,54px);line-height:1.04;margin:12px 0}.welcome .eyebrow{font-size:11px}.welcome-sub,.welcome-note{font-size:17px;line-height:1.45;color:#fff4d8}.welcome h2{font:600 23px Georgia,serif;color:#ffe1a0;margin:22px 0 12px}.mode-options{display:grid;gap:8px}.mode-options button,.welcome-start,.menu-button{font-family:Georgia,serif;color:#fff1c8;background:linear-gradient(#73298e,#32103e);border:1px solid #e8bd6b;border-radius:20px;cursor:pointer}.mode-options button{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}.mode-options strong{font-size:20px}.mode-options small{font:15px system-ui,sans-serif}.mode-options button[aria-pressed=true]{outline:2px solid #ffe4a0;outline-offset:2px;background:linear-gradient(#9146a9,#522265)}.welcome ol{text-align:left;font-size:18px;line-height:1.5;padding-left:23px;margin:12px 0 22px;color:#fff4d8}.welcome li+li{margin-top:8px}.welcome-start{font-size:21px;padding:13px 28px;width:100%;font-weight:600}.welcome-note{margin:12px 0 0}.menu-button{font-size:14px;padding:4px 12px}.cave-header{justify-content:center;gap:7px}.difficulty-label{justify-content:center}
+
+/* Localized ambient motion: the painted architecture and game pieces stay fixed. */
+.scene-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cave-header,.shelves,.cave-footer{z-index:1}
+.waterfall-flow{position:absolute;inset:0;background:repeating-linear-gradient(176deg,transparent 0 11px,#a4eaff33 13px,transparent 21px,transparent 34px),linear-gradient(90deg,transparent 78%,#c2faff22 85%,#a4efff44 92%,transparent);background-size:100% 160px,100% 100%;clip-path:polygon(89% 13%,94% 14%,100% 19%,100% 30%,96% 28%,95% 22%,91% 21%);mix-blend-mode:screen;animation:waterFlow 3s linear infinite;opacity:.7}
+@keyframes waterFlow{from{background-position:0 0,0 0}to{background-position:0 160px,0 0}}
+.pool-ripple{position:absolute;left:8%;right:8%;top:84%;bottom:3%;overflow:hidden;mask-image:radial-gradient(ellipse,#000 35%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse,#000 35%,transparent 75%);background:repeating-linear-gradient(0deg,transparent 0 9px,#86def323 11px,transparent 15px,transparent 24px);background-size:100% 48px;mix-blend-mode:screen;animation:poolFlow 5s linear infinite}
+@keyframes poolFlow{from{background-position:0 0;opacity:.45}50%{opacity:.8}to{background-position:0 48px;opacity:.45}}
+.firefly,.crystal-glint{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#ffe5a0;box-shadow:0 0 7px 2px #ffc45b99;animation:flyGlow var(--duration) ease-in-out var(--delay) infinite}
+@keyframes flyGlow{0%,100%{opacity:0;transform:translate(0,0)}25%{opacity:.85}50%{opacity:.35;transform:translate(10px,-14px)}75%{opacity:.7;transform:translate(-5px,-7px)}}
+.crystal-glint{width:4px;height:4px;border-radius:0;background:#f8e6ff;box-shadow:0 0 9px 3px #dca2ff88;animation:crystalGlow 7s ease-in-out var(--delay) infinite}
+@keyframes crystalGlow{0%,70%,100%{opacity:0;transform:scale(.3) rotate(45deg)}82%{opacity:.9;transform:scale(1.3) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.scene-motion{display:none}}
+
+.sanctuary-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sanctuary-options button{height:115px;border:1px solid #e8bd6b;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(transparent 25%,#070917dd),url('https://gcdn.picsart.com/picsart-mcp/a5dad893-842b-4d25-8222-ebd1f968e0de.png') center 20%/cover;color:#fff4d8;font:600 17px Georgia;display:flex;align-items:end;justify-content:center;padding:10px;cursor:pointer}.sanctuary-options button[data-world=moon]{background-image:linear-gradient(transparent 25%,#070917dd),url('https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png')}.sanctuary-options button[aria-pressed=true]{outline:2px solid #ffe4a0;outline-offset:2px}
+body[data-world=moon] .cavern{background-image:url('https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png')}
+body[data-world=moon] .shelf{left:6%;width:33%;top:19%;height:15.5%}
+body[data-world=moon] .shelf:nth-child(2){left:63%;width:31%;top:23%;height:15%}
+body[data-world=moon] .shelf:nth-child(3){left:7%;width:35%;top:51%;height:16%}
+body[data-world=moon] .shelf:nth-child(4){left:59%;width:35%;top:51%;height:16%}
+body[data-world=moon] .cave-header{top:0;height:18%;left:4%;right:4%;background:linear-gradient(#071521b5,transparent);gap:3px}
+body[data-world=moon] .cave-header h1{font-size:clamp(24px,7vw,46px)}
+body[data-world=moon] .cave-header .eyebrow{font-size:10px}
+body[data-world=moon] .theme,body[data-world=moon] .stats span,body[data-world=moon] .tools button.alt,body[data-world=moon] .menu-button{background:linear-gradient(#4c659f,#20294e);border-color:#b9d1ff}
+body[data-world=moon] .shelf .depth{color:#fff;text-shadow:0 1px 3px #162349,0 0 5px #162349}
+body[data-world=moon] .art.moon-art{background-image:url('https://gcdn.picsart.com/cloud-storage/e811232b-c4c1-428e-8be1-b015f7ced6f9.png');aspect-ratio:var(--ratio);clip-path:none;filter:drop-shadow(0 2px 2px #17203b99)}
+body[data-world=moon] .shelf .slot .moon-art{width:91%;aspect-ratio:var(--ratio);clip-path:none}
+body[data-world=moon] .rear-item .moon-art{width:73%;aspect-ratio:var(--ratio)}
+body[data-world=moon] .waterfall-flow{clip-path:polygon(48% 28%,60% 28%,57% 37%,51% 47%,43% 46%,47% 38%,40% 34%);background:repeating-linear-gradient(176deg,transparent 0 11px,#a4eaff33 13px,transparent 21px,transparent 34px);background-size:100% 160px}
+body[data-world=moon] .pool-ripple{top:77%;bottom:3%}
+body[data-world=moon] .firefly{background:#dcecff;box-shadow:0 0 7px 2px #a9ccff99}
+body[data-world=moon] .cave-footer{top:82%}
+
+/* Each moonlit cascade has its own moving water highlights, confined to the painted water. */
+.moon-cascade{display:none;position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(178deg,transparent 0 8px,#d1f6ff70 11px,#a2dfff28 16px,transparent 25px,transparent 40px);background-size:100% 160px;mix-blend-mode:screen;animation:moonWater 2.8s linear infinite;opacity:.65}
+body[data-world=moon] .waterfall-flow{display:none}
+body[data-world=moon] .moon-cascade{display:block}
+.cascade-upper{clip-path:polygon(78% 12%,82% 13%,82% 19%,79% 20%,77% 18%,76% 18%);animation-duration:2.1s}
+.cascade-distant{clip-path:polygon(55% 27.1%,60% 27.2%,60% 28.5%,55% 28.8%);animation-duration:3.1s}
+.cascade-middle{clip-path:polygon(50% 30%,60% 29.5%,59% 34%,56% 40%,53% 42%,55% 44%,51% 47.8%,48% 48.5%,48% 45%,50% 43%,47% 42%,45% 40%,48% 36%);animation-duration:2.5s}
+.cascade-lower{clip-path:polygon(48% 56.9%,56% 56.3%,55% 61%,54% 66%,55% 70%,57% 72.9%,49% 73.8%,46% 71%,47% 67%,48% 63%);animation-duration:2.2s}
+@keyframes moonWater{from{background-position:0 0}to{background-position:0 160px}}
+.win-actions{display:flex;flex-direction:column;gap:12px}.win-actions .next{width:100%;font-size:17px;padding:13px 20px}.win-actions #winMenu{background:#ffffff12;color:#ffe7ae;border:1px solid #d6a957}
+body[data-world=moon] .win article{background:linear-gradient(#263d66,#101d39);border-color:#b9d1ff}body[data-world=moon] .win-actions #winMenu{color:#e1ecff;border-color:#b9d1ff}
+@media(prefers-reduced-motion:reduce){.moon-cascade{display:none!important}}
+.collection-home{display:block;width:fit-content;max-width:100%;color:#ffe5ad;background:#192637;border:1px solid #d7bc80;border-radius:24px;padding:12px 20px;text-decoration:none;font:600 16px system-ui,sans-serif;margin:0 auto 18px;position:relative;z-index:5}
+/* The new gardens use the approved portraits with stationary treasure ledges. */
+:is(body[data-world="life"], .welcome[data-world="life"], .sanctuary-options [data-world="life"]) {
+  --garden-art: url('https://gcdn.picsart.com/pipeline-output/faac829e-e7bc-46a8-9b32-55203bf0a55a.png');
+  --garden-panel: #183728da;
+  --garden-edge: #d7bc7c;
+  --garden-ledge: linear-gradient(175deg,#b39957,#705835 34%,#3a3225 86%);
+  --leaf-mask: radial-gradient(ellipse 32% 14% at 75% 9%, #000 24%, transparent 95%),
+               radial-gradient(ellipse 24% 11% at 38% 8%, #000 18%, transparent 94%);
+  --water-mask: radial-gradient(ellipse 12% 5.5% at 67% 38%, #000 24%, transparent 92%);
+  --pool-mask: radial-gradient(ellipse 13% 4.7% at 78% 59%, #000 20%, transparent 91%);
+  --wings: #ffcd7a;
+}
+:is(body[data-world="tropical"], .welcome[data-world="tropical"], .sanctuary-options [data-world="tropical"]) {
+  --garden-art: url('https://gcdn.picsart.com/picsart-mcp/4dd1fc12-7c10-4e30-b26f-52793a6c4d0e.png');
+  --garden-panel: #123b3adb;
+  --garden-edge: #d8c592;
+  --garden-ledge: linear-gradient(174deg,#c7b17e,#947554 38%,#504638 88%);
+  --leaf-mask: radial-gradient(ellipse 18% 9% at 90% 4%, #000 25%, transparent 95%),
+               radial-gradient(ellipse 21% 9% at 15% 5%, #000 23%, transparent 94%);
+  --water-mask: radial-gradient(ellipse 12% 11% at 57% 32%, #000 27%, transparent 96%),
+                radial-gradient(ellipse 5% 7% at 25% 29%, #000 21%, transparent 95%),
+                radial-gradient(ellipse 5% 7% at 12% 38%, #000 20%, transparent 95%);
+  --pool-mask: radial-gradient(ellipse 28% 7.6% at 45% 49.5%, #000 26%, transparent 94%);
+  --wings: #ff986f;
+}
+.sanctuary-options button:is([data-world="life"],[data-world="tropical"]) {
+  background-image: linear-gradient(transparent 25%,#071521e8), var(--garden-art);
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #10251f;
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) .welcome-card {
+  position: relative;
+  z-index: 1;
+  background: var(--garden-panel);
+}
+.treasure-garden {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.welcome:is([data-world="life"],[data-world="tropical"]) .treasure-garden {
+  inset: 0 0 auto;
+  aspect-ratio: 928 / 1648;
+  display: block;
+  background: linear-gradient(transparent 50%, #10251f), var(--garden-art) center / 100% 100% no-repeat;
+}
+body:is([data-world="life"],[data-world="tropical"]) .cavern {
+  background-image: linear-gradient(#10251f50,transparent 35%,transparent 73%,#10251fce),var(--garden-art);
+  background-size: 100% 100%;
+}
+body:is([data-world="life"],[data-world="tropical"]) .cavern .scene-motion { display: none }
+body:is([data-world="life"],[data-world="tropical"]) .cavern .treasure-garden { display: block }
+body:is([data-world="life"],[data-world="tropical"]) .shelf {
+  background: radial-gradient(ellipse at 50% 80%, #182621b8, var(--garden-panel));
+  border: 1px solid #fff4bd50;
+  border-radius: 12px 12px 4px 4px;
+  box-shadow: inset 0 3px 13px #12281b8c;
+}
+body:is([data-world="life"],[data-world="tropical"]) .shelf::after {
+  display: block;
+  bottom: -3px;
+  height: 8%;
+  background: var(--garden-ledge);
+  box-shadow: none;
+  clip-path: polygon(0 10%,100% 0,97% 82%,3% 100%);
+}
+body:is([data-world="life"],[data-world="tropical"]) :is(.theme,.stats span,.tools button.alt,.menu-button,.win article) {
+  background: var(--garden-panel);
+  border-color: var(--garden-edge);
+}
+body:is([data-world="life"],[data-world="tropical"]) .shelf .slot.empty::before {
+  content: "";
+  position: absolute;
+  inset: 14% 10% 12%;
+  border: 1px dashed #ffe7b57d;
+  border-radius: 8px;
+  pointer-events: none;
+}
+body[data-world="life"] .art {
+  background-image: url('https://gcdn.picsart.com/pipeline-output/e0438b55-7a4a-44fc-8c98-e48972127730.png');
+}
+body[data-world="tropical"] .art {
+  background-image: url('https://gcdn.picsart.com/pipeline-output/2944e5c0-0fc8-4af5-a330-676bb3fd9c80.png');
+}
+body:is([data-world="life"],[data-world="tropical"]) :is(.shelf .slot .art,.rear-item .art,.dragghost .art) {
+  clip-path: inset(0 4%);
+}
+.treasure-garden-leaves,.treasure-garden-water,.treasure-garden-pool {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.treasure-garden-leaves {
+  -webkit-mask-image: var(--leaf-mask);
+  mask-image: var(--leaf-mask);
+}
+.treasure-garden-water {
+  -webkit-mask-image: var(--water-mask);
+  mask-image: var(--water-mask);
+}
+.treasure-garden-pool {
+  -webkit-mask-image: var(--pool-mask);
+  mask-image: var(--pool-mask);
+}
+.treasure-garden-leaves::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--garden-art) center / 100% 100% no-repeat;
+  animation: treasure-leaf-breeze 5.6s ease-in-out infinite;
+}
+@keyframes treasure-leaf-breeze {
+  0%, 100% { transform: translate(0,0); opacity: .14 }
+  33% { transform: translate(2.4px,1px); opacity: .7 }
+  69% { transform: translate(-1.9px,-.8px); opacity: .52 }
+}
+.treasure-garden-water::before,.treasure-garden-pool::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0;
+  background: repeating-linear-gradient(178deg,transparent 0 7px,#e6fff78c 11px,transparent 18px 32px);
+  animation: treasure-water-drift 3.2s linear infinite;
+}
+.treasure-garden-pool::before {
+  background: repeating-linear-gradient(177deg,transparent 0 5px,#d2fff16b 8px,transparent 12px 16px);
+  animation-duration: 5.5s;
+  animation-direction: reverse;
+}
+@keyframes treasure-water-drift {
+  from { transform: translateY(0); opacity: .43 }
+  50% { opacity: .81 }
+  to { transform: translateY(32px); opacity: .43 }
+}
+.treasure-garden-butterfly {
+  position: absolute;
+  left: -16px;
+  top: 24%;
+  width: 14px;
+  height: 10px;
+  animation: treasure-butterfly-flight 15s -3s linear infinite;
+}
+.treasure-garden-butterfly:last-child {
+  top: 74%;
+  animation-duration: 19s;
+  animation-delay: -12s;
+  animation-direction: reverse;
+}
+.treasure-garden-butterfly::before,.treasure-garden-butterfly::after {
+  content: "";
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  border-radius: 80% 47% 65% 48%;
+  transform-origin: 100% center;
+  background: linear-gradient(150deg,#fff1bc,var(--wings) 73%,#a3503c);
+  animation: treasure-wingbeat .63s ease-in-out infinite alternate;
+}
+.treasure-garden-butterfly::after { left: 50%; transform-origin: 0 center; animation-direction: alternate-reverse }
+@keyframes treasure-butterfly-flight {
+  0% { transform: translate(0,8px); opacity: 0 }
+  11%, 88% { opacity: .88 }
+  30% { transform: translate(min(31vw,190px),-9px) rotate(-8deg) }
+  64% { transform: translate(min(65vw,390px),12px) rotate(9deg) }
+  100% { transform: translate(calc(min(100vw,600px) + 32px),-17px); opacity: 0 }
+}
+@keyframes treasure-wingbeat { from { transform: scaleX(.24) } to { transform: scaleX(1) } }
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *,
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *::before,
+body.treasure-tab-hidden :is(.treasure-garden,.scene-motion) *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .treasure-garden > * { display: none }
+}
+
+[data-sanctuary="crystal"], [data-ambient-theme="crystal"], [data-world="crystal"], [data-garden="crystal"] {
+  --new-art: url('./sanctuary-art/crystal.webp?v=layers-1');
+  --new-base: url('./sanctuary-art/crystal-stage-00.webp');
+  --new-sheet: url('./sanctuary-art/crystal-tiles.webp?v=layers-1');
+  --new-dark: #211d40;
+  --new-edge: #c9a7ef;
+  --new-glow: #d7ceff;
+  --new-falls: radial-gradient(ellipse 1.5% 7% at 13.5% 50%,#000 26%,transparent 96%), radial-gradient(ellipse 3.4% 7% at 84% 46%,#000 25%,transparent 95%),radial-gradient(ellipse 1.6% 6% at 86.5% 34.8%,#000 21%,transparent 96%),radial-gradient(ellipse 2.4% 4% at 74% 49%,#000 25%,transparent 93%), linear-gradient(transparent,transparent);
+  --falls-first: radial-gradient(ellipse 1.5% 7% at 13.5% 50%,#000 26%,transparent 96%);
+  --falls-second: radial-gradient(ellipse 3.4% 7% at 84% 46%,#000 25%,transparent 95%),radial-gradient(ellipse 1.6% 6% at 86.5% 34.8%,#000 21%,transparent 96%),radial-gradient(ellipse 2.4% 4% at 74% 49%,#000 25%,transparent 93%);
+  --falls-third: linear-gradient(transparent,transparent);
+  --new-pool: radial-gradient(ellipse 33% 10% at 63% 65%, #000 25%, transparent 93%);
+  --new-cloud: #ada7ff56;
+  --new-glint-x: 59%;
+  --new-glint-y: 29%;
+  --new-spark-x: 13%;
+  --new-spark-y: 55%;
+}
+[data-sanctuary="celestial"], [data-ambient-theme="celestial"], [data-world="celestial"], [data-garden="celestial"] {
+  --new-art: url('./sanctuary-art/celestial.webp?v=layers-1');
+  --new-base: url('./sanctuary-art/celestial-stage-00.webp');
+  --new-sheet: url('./sanctuary-art/celestial-tiles.webp?v=layers-1');
+  --new-dark: #39284c;
+  --new-edge: #f0c991;
+  --new-glow: #fff1c8;
+  --new-falls: radial-gradient(ellipse 2.6% 11% at 56.3% 51%,#000 30%,transparent 95%),radial-gradient(ellipse 2.3% 12% at 85% 54%,#000 29%,transparent 95%), radial-gradient(ellipse 1.05% 7% at 13.6% 63%,#000 25%,transparent 95%), radial-gradient(ellipse 3.2% 11% at 70% 68%,#000 26%,transparent 95%),radial-gradient(ellipse 1.5% 6% at 88% 90%,#000 28%,transparent 95%);
+  --falls-first: radial-gradient(ellipse 2.6% 11% at 56.3% 51%,#000 30%,transparent 95%),radial-gradient(ellipse 2.3% 12% at 85% 54%,#000 29%,transparent 95%);
+  --falls-second: radial-gradient(ellipse 1.05% 7% at 13.6% 63%,#000 25%,transparent 95%);
+  --falls-third: radial-gradient(ellipse 3.2% 11% at 70% 68%,#000 26%,transparent 95%),radial-gradient(ellipse 1.5% 6% at 88% 90%,#000 28%,transparent 95%);
+  --new-pool: radial-gradient(ellipse 4% 2.4% at 75% 37%, #000 32%, transparent 97%);
+  --new-cloud: #f9dafa77;
+  --new-glint-x: 75%;
+  --new-glint-y: 32%;
+  --new-spark-x: 30%;
+  --new-spark-y: 21%;
+}
+.sanctuary-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.sanctuary-effects i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+.sanctuary-effects .new-fall { --mask: var(--new-falls) }
+.sanctuary-effects .new-pool { --mask: var(--new-pool) }
+.sanctuary-effects i::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0;
+  background: repeating-linear-gradient(178deg, transparent 0 8px,#e6fff7a1 12px,transparent 18px 32px);
+  animation: new-water 3s linear infinite;
+}
+.sanctuary-effects .new-pool::before {
+  background: repeating-linear-gradient(177deg, transparent 0 6px,#d2fff16b 8px,transparent 12px 16px);
+  animation-duration: 6s;
+}
+.sanctuary-effects .new-drift {
+  position: absolute;
+  inset: 49% 1% 2% 14%;
+  background: radial-gradient(ellipse at 42% 52%,var(--new-cloud),transparent 56%);
+  animation: new-drift 12s ease-in-out infinite alternate;
+}
+.sanctuary-effects .new-glint {
+  position: absolute;
+  left: var(--new-glint-x);
+  top: var(--new-glint-y);
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle,var(--new-glow) 0%,transparent 66%);
+  animation: new-glint 5s ease-in-out infinite;
+}
+.sanctuary-effects .new-glint:last-child { left: var(--new-spark-x); top: var(--new-spark-y); animation-delay: -2.6s }
+@keyframes new-water {
+  0% { transform: translateY(0); opacity: .46 }
+  50% { opacity: .86 }
+  100% { transform: translateY(32px); opacity: .46 }
+}
+@keyframes new-drift {
+  from { transform: translateX(-6%); opacity: .32 }
+  to { transform: translateX(7%); opacity: .82 }
+}
+@keyframes new-glint {
+  0%,100% { transform: translate(-50%,-50%) scale(.6); opacity: .15 }
+  48% { transform: translate(-50%,-50%) scale(1.7); opacity: .86 }
+}
+@media (prefers-reduced-motion: reduce) { .sanctuary-effects { display: none !important } }
+.sanctuary-options button:is([data-world="crystal"],[data-world="celestial"]) {
+  background-image: linear-gradient(transparent 25%,#071521e8),var(--new-art);
+}
+.welcome:is([data-world="crystal"],[data-world="celestial"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--new-dark);
+}
+.welcome:is([data-world="crystal"],[data-world="celestial"]) .welcome-card {
+  position: relative;
+  z-index: 1;
+}
+.welcome .new-treasure-art { display: none }
+.welcome:is([data-world="crystal"],[data-world="celestial"]) .new-treasure-art {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  background: var(--new-art) center / 100% 100% no-repeat;
+}
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern {
+  container-type: inline-size;
+  background-image: linear-gradient(#0b092c62,transparent 40%,#181229ce),var(--new-art);
+  background-size: 100% 100%,cover;
+  background-position: center,65% center;
+  background-color: var(--new-dark);
+}
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern .scene-motion { display: none }
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern .new-treasure-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 65%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-65%);
+  pointer-events: none;
+}
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern {
+  overflow: clip;
+}
+body:is([data-world="crystal"],[data-world="celestial"]) .shelf {
+  background: linear-gradient(#201631de,#211f38eb);
+  border: 1px solid var(--new-edge);
+  border-radius: 12px 12px 4px 4px;
+}
+body:is([data-world="crystal"],[data-world="celestial"]) :is(.theme,.stats span,.tools button.alt,.menu-button,.win article) {
+  background: var(--new-dark);
+  border-color: var(--new-edge);
+}
+body:is([data-world="crystal"],[data-world="celestial"]) .art {
+  background-image: var(--new-sheet);
+}
+body:is([data-world="crystal"],[data-world="celestial"]) :is(.shelf .slot .art,.rear-item .art,.dragghost .art) {
+  aspect-ratio: 1;
+  clip-path: none;
+}
+.new-treasure-art { --wings: #ebbbff; display: none }
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern .new-treasure-art { display: block }
+body.treasure-tab-hidden .sanctuary-effects *,
+body.treasure-tab-hidden .sanctuary-effects *::before { animation-play-state: paused !important }
+.welcome:is([data-world="crystal"],[data-world="celestial"]) .welcome-card {
+  background: linear-gradient(#1b173e64 0,#171229a3 143px,#120d20ed 220px);
+}
+/* Water and glints share the coordinates of the painting. Butterflies cross
+   the visible screen instead of being clipped with the wide illustration. */
+.sanctuary-effects .new-fall::before {
+  background:
+    repeating-linear-gradient(178deg,transparent 0 8px,#e6fff7b5 11px,#f2ffffe0 13px,transparent 20px 32px),
+    repeating-linear-gradient(91deg,transparent 0 5px,#daffff61 7px,transparent 9px 13px);
+  animation: sanctuary-cascade 1.65s linear infinite;
+}
+.sanctuary-effects .new-pool::before {
+  background: repeating-linear-gradient(176deg,transparent 0 5px,#d2fff190 8px,transparent 11px 16px);
+  animation: sanctuary-pool 4.8s linear infinite;
+}
+@keyframes sanctuary-cascade {
+  from { transform: translateY(0); opacity: .67 }
+  to { transform: translateY(32px); opacity: .67 }
+}
+@keyframes sanctuary-pool {
+  from { transform: translateY(0); opacity: .52 }
+  to { transform: translateY(16px); opacity: .52 }
+}
+.sanctuary-effects .new-glint {
+  width: 21px;
+  height: 21px;
+  background: radial-gradient(circle,#fff 8%,var(--new-glow) 35%,transparent 78%);
+  clip-path: polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);
+  animation: sanctuary-star 4.8s ease-in-out infinite;
+}
+.sanctuary-effects .new-glint:last-child { left: var(--new-spark-x); top: var(--new-spark-y); animation-delay: -2.6s }
+/* Small scattered twinkles, staggered so the whole scene never pulses. */
+.sanctuary-effects .sanctuary-twinkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size, 10px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle,#fff 8%,var(--new-glow) 38%,transparent 80%);
+  clip-path: polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);
+  animation: sanctuary-twinkle var(--period) var(--phase) ease-in-out infinite;
+}
+@keyframes sanctuary-twinkle {
+  0%, 100% { transform: translate(-50%,-50%) scale(.48); opacity: .14 }
+  31% { transform: translate(-50%,-50%) scale(1.17); opacity: .87 }
+  64% { transform: translate(-50%,-50%) scale(.73); opacity: .45 }
+}
+@keyframes sanctuary-star {
+  0%,100% { transform: translate(-50%,-50%) scale(.36); opacity: .17 }
+  42% { transform: translate(-50%,-50%) scale(1.34); opacity: .96 }
+  71% { transform: translate(-50%,-50%) scale(.69); opacity: .57 }
+}
+[data-sanctuary="celestial"] .sanctuary-effects .new-drift,
+[data-ambient-theme="celestial"] .sanctuary-effects .new-drift,
+[data-world="celestial"] .sanctuary-effects .new-drift {
+  inset: 49% 7% 3% 30%;
+  background: radial-gradient(ellipse at 34% 64%,#ffedf8a0,transparent 62%),
+              radial-gradient(ellipse at 69% 46%,#f2dfff7d,transparent 54%);
+  animation: sanctuary-cloud 9s -3s ease-in-out infinite alternate;
+}
+@keyframes sanctuary-cloud {
+  from { transform: translate(-10%,2%); opacity: .41 }
+  to { transform: translate(11%,-5%); opacity: .81 }
+}
+.new-flight-field {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+  z-index: 0;
+}
+:is(.garden-ambient,.new-world-picture,.welcome,.cavern) > .new-flight-field { --sanctuary-wing: var(--new-glow) }
+.new-flight {
+  position: absolute;
+  left: -24px;
+  top: 17%;
+  width: 22px;
+  height: 15px;
+  animation: sanctuary-flight 10s -2.4s linear infinite;
+}
+.new-flight + .new-flight {
+  top: 69%;
+  animation-duration: 13s;
+  animation-delay: -9.8s;
+  animation-direction: reverse;
+}
+.new-flight::before,.new-flight::after {
+  content: "";
+  position: absolute;
+  width: 55%;
+  height: 100%;
+  border-radius: 78% 39% 69% 41%;
+  transform-origin: 93% 59%;
+  background: radial-gradient(ellipse at 30% 26%,#fff8e4 8%,var(--sanctuary-wing) 45%,#966bc9 82%);
+  box-shadow: inset 0 0 0 1px #7048979c;
+  animation: sanctuary-wingbeat .41s ease-in-out infinite alternate;
+}
+.new-flight::after {
+  left: 50%;
+  border-radius: 39% 78% 41% 69%;
+  transform-origin: 7% 59%;
+  animation-direction: alternate-reverse;
+}
+@keyframes sanctuary-flight {
+  0% { transform: translate(0,0) rotate(12deg); opacity: 0 }
+  10%,87% { opacity: .96 }
+  23% { transform: translate(24cqw,-12px) rotate(-13deg) }
+  48% { transform: translate(50cqw,14px) rotate(9deg) }
+  73% { transform: translate(75cqw,-18px) rotate(-8deg) }
+  100% { transform: translate(calc(100cqw + 28px),-9px) rotate(12deg); opacity: 0 }
+}
+@keyframes sanctuary-wingbeat {
+  from { transform: scaleX(.20) rotate(16deg) }
+  to { transform: scaleX(1) rotate(-9deg) }
+}
+@media (prefers-reduced-motion: reduce) { .new-flight-field { display: none !important } }
+
+.welcome:is([data-world="crystal"],[data-world="celestial"]) > .new-flight-field,
+body:is([data-world="crystal"],[data-world="celestial"]) .cavern > .new-flight-field { display: block }
+.welcome > .new-flight-field { bottom: auto; height: min(100svh,680px) }
+.welcome > .new-flight-field .new-flight { top: 8% }
+.welcome > .new-flight-field .new-flight + .new-flight { top: 22% }
+body.treasure-tab-hidden .new-flight-field *,
+body.treasure-tab-hidden .new-flight-field *::before,
+body.treasure-tab-hidden .new-flight-field *::after { animation-play-state: paused !important }
+/* Gameplay backdrop only. The sanctuary art, board and shelves keep their layers. */
+.play-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --play-light: #ffe4a0;
+  --play-haze: #a7d49945;
+}
+:is(body[data-sanctuary="moon"], body[data-world="moon"]) .play-backdrop {
+  --play-light: #b6e8ff;
+  --play-haze: #7f9de954;
+}
+:is(body[data-sanctuary="tropical"], body[data-world="tropical"]) .play-backdrop {
+  --play-light: #c4fff0;
+  --play-haze: #5de3c859;
+}
+:is(body[data-sanctuary="forest"], body[data-world="forest"]) .play-backdrop {
+  --play-light: #fbd48d;
+  --play-haze: #cbb56f45;
+}
+:is(body[data-sanctuary="crystal"], body[data-world="crystal"]) .play-backdrop {
+  --play-light: #d7bcff;
+  --play-haze: #ad81ff52;
+}
+:is(body[data-sanctuary="celestial"], body[data-world="celestial"]) .play-backdrop {
+  --play-light: #fff1c5;
+  --play-haze: #efb6fb54;
+}
+.play-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 10% -16%;
+  background: radial-gradient(ellipse at 12% 38%, var(--play-haze), transparent 25%),
+              radial-gradient(ellipse at 84% 73%, var(--play-haze), transparent 28%);
+  animation: play-backdrop-drift 17s -6s ease-in-out infinite alternate;
+}
+.play-backdrop span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff9e6;
+  box-shadow: 0 0 8px 2px var(--play-light);
+  animation: play-backdrop-light var(--time) var(--phase) ease-in-out infinite;
+}
+.play-backdrop .play-backdrop-star {
+  width: 11px;
+  height: 11px;
+  border-radius: 0;
+  box-shadow: none;
+  background: radial-gradient(circle,#fff 10%,var(--play-light) 60%,transparent 100%);
+  clip-path: polygon(50% 0,58% 41%,100% 50%,58% 59%,50% 100%,42% 59%,0 50%,42% 41%);
+}
+@keyframes play-backdrop-drift {
+  from { transform: translate(-2%, 1%); opacity: .43 }
+  to { transform: translate(3%, -2%); opacity: .79 }
+}
+@keyframes play-backdrop-light {
+  0%,100% { transform: translate(0,0) scale(.57); opacity: .13 }
+  37% { opacity: .94 }
+  62% { transform: translate(var(--dx),-16px) scale(1.13); opacity: .57 }
+  83% { opacity: .38 }
+}
+@media (prefers-reduced-motion: reduce) { .play-backdrop { display: none !important } }
+
+.cavern > .play-backdrop { z-index: 0 }
+#game:has(> .win:not([hidden])) .play-backdrop { display: none }
+body.treasure-tab-hidden .play-backdrop::before,
+body.treasure-tab-hidden .play-backdrop span { animation-play-state: paused }
+</style></head><body><template id="treasure-garden-template"><div class="new-flight-field" aria-hidden="true"><span class="new-flight"></span><span class="new-flight"></span></div><div class="new-treasure-art" aria-hidden="true"><div class="sanctuary-effects" aria-hidden="true"><i class="new-fall"></i><i class="new-pool"></i><span class="new-drift"></span><span class="sanctuary-twinkle" style="--x:12%;--y:30%;--size:9px;--period:7.8s;--phase:-1.7s"></span><span class="sanctuary-twinkle" style="--x:27%;--y:48%;--size:13px;--period:6.7s;--phase:-2.8s"></span><span class="sanctuary-twinkle" style="--x:38%;--y:23%;--size:10px;--period:8.1s;--phase:-4.2s"></span><span class="sanctuary-twinkle" style="--x:48%;--y:67%;--size:13px;--period:7.1s;--phase:-0.8s"></span><span class="sanctuary-twinkle" style="--x:55%;--y:37%;--size:11px;--period:6.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:58%;--y:57%;--size:14px;--period:7.5s;--phase:-1.2s"></span><span class="sanctuary-twinkle" style="--x:63%;--y:26%;--size:10px;--period:8.2s;--phase:-4.5s"></span><span class="sanctuary-twinkle" style="--x:66%;--y:73%;--size:12px;--period:6.8s;--phase:-2.5s"></span><span class="sanctuary-twinkle" style="--x:69%;--y:49%;--size:12px;--period:7.8s;--phase:-5.7s"></span><span class="sanctuary-twinkle" style="--x:76%;--y:15%;--size:14px;--period:7.2s;--phase:-1.5s"></span><span class="sanctuary-twinkle" style="--x:79%;--y:67%;--size:9px;--period:6.9s;--phase:-4s"></span><span class="sanctuary-twinkle" style="--x:90%;--y:36%;--size:13px;--period:8.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:94%;--y:77%;--size:11px;--period:7.6s;--phase:-5.2s"></span><span class="new-glint"></span><span class="new-glint"></span></div></div><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><div class="treasure-garden-water"></div><div class="treasure-garden-pool"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><section id="welcome" class="welcome" hidden aria-labelledby="welcomeTitle"><div class="welcome-card"><a class="collection-home" href="./home.html">← Choose another game</a><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1 id="welcomeTitle">Mystic Treasures</h1><p class="welcome-sub">Discover a little world of wonder.</p><h2>Choose your sanctuary</h2><div class="sanctuary-options" role="group" aria-label="Sanctuary"><button type="button" data-world="forest" aria-pressed="true"><span>Enchanted Forest</span></button><button type="button" data-world="moon" aria-pressed="false"><span>Moon Sanctuary</span></button><button type="button" data-world="life" aria-pressed="false"><span>Tree of Life</span></button><button type="button" data-world="tropical" aria-pressed="false"><span>Tropical Paradise</span></button><button type="button" data-world="crystal" aria-pressed="false"><span>Crystal Sanctuary</span></button><button type="button" data-world="celestial" aria-pressed="false"><span>Celestial Sanctuary</span></button></div><h2>Choose your difficulty</h2><div class="mode-options" role="group" aria-label="Difficulty"><button type="button" data-mode="easy" aria-pressed="false"><strong>Easy</strong><small>4 spaces · More moves</small></button><button type="button" data-mode="medium" aria-pressed="false"><strong>Medium</strong><small>3 spaces · Balanced</small></button><button type="button" data-mode="hard" aria-pressed="false"><strong>Hard</strong><small>2 spaces · Fewer moves</small></button></div><h2>How to play</h2><ol><li>Drag treasures into empty spaces, even on the same shelf.</li><li>Match three identical treasures on one shelf to clear them.</li><li>Moving or matching treasures reveals those hidden behind them.</li><li>Clear all treasures before you run out of moves. Use Undo or Restart if needed.</li></ol><button id="startGame" class="welcome-start" type="button">Start playing</button><p class="welcome-note">No adverts. No timer.</p></div></section><div id="candidate-entry" hidden><p id="candidate-status" role="status"></p><a href="launch-candidate/index.html?v=1&amp;game=treasures">Back to Tree of Life</a></div><main id="game" hidden><div class="cavern"><div class="scene-motion" aria-hidden="true"><div class="waterfall-flow"></div><div class="moon-cascade cascade-upper"></div><div class="moon-cascade cascade-middle"></div><div class="moon-cascade cascade-lower"></div><div class="moon-cascade cascade-distant"></div><div class="pool-ripple"></div><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><div class="play-backdrop" aria-hidden="true"><span class="play-backdrop-star" style="--x:4%;--y:26%;--dx:7px;--time:8s;--phase:-1.0s"></span><span style="--x:95%;--y:31%;--dx:-7px;--time:9s;--phase:-2.1s"></span><span class="play-backdrop-star" style="--x:4%;--y:45%;--dx:7px;--time:10s;--phase:-3.2s"></span><span class="play-backdrop-star" style="--x:95%;--y:51%;--dx:-7px;--time:11s;--phase:-4.3s"></span><span style="--x:49%;--y:47%;--dx:7px;--time:8s;--phase:-5.4s"></span><span class="play-backdrop-star" style="--x:50%;--y:58%;--dx:-7px;--time:9s;--phase:-6.5s"></span><span class="play-backdrop-star" style="--x:8%;--y:73%;--dx:7px;--time:10s;--phase:-7.6s"></span><span style="--x:91%;--y:75%;--dx:-7px;--time:11s;--phase:-8.7s"></span><span class="play-backdrop-star" style="--x:29%;--y:77%;--dx:7px;--time:8s;--phase:-9.8s"></span><span class="play-backdrop-star" style="--x:72%;--y:79%;--dx:-7px;--time:9s;--phase:-10.9s"></span></div><header class="cave-header"><div class="eyebrow">A LITTLE WORLD OF WONDER</div><h1>Mystic Treasures</h1><div class="theme">Enchanted Forest</div><div class="difficulty-label"><span id="difficultyReadout"></span><button type="button" id="menuButton" class="menu-button">Menu</button></div><div class="stats"><span id="level"></span><span id="moves"></span><span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div class="tools"><button id="undo" class="alt">Undo</button><button id="restart" class="alt">Restart level</button><button id="peek" class="alt">Peek</button><button id="buy-peek" class="alt">Extra peek · 5 coins</button><span id="coins" role="status"></span><button id="sound" class="alt">Sound: on</button></div><p>Play at your own pace. No adverts. No timer.</p></footer></div><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Forest treasures found!</h2><p id="result"></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><dialog id="peek-view"><h2>Hidden treasures</h2><ol id="peek-contents"></ol><form method="dialog"><button>Close</button></form></dialog><script src="free-tree-progression.js?v=launch-slice-1"></script><script src="launch-candidate/state-v1.js"></script><script>
+const sanctuaries = {
+  crystal: {"title": "Crystal Sanctuary", "win": "Crystal treasures found!", "names": ["Amethyst cluster", "Aquamarine shard", "Violet gem", "Hanging crystal", "Golden ring", "Crystal blossom", "Luminous lotus", "Golden vine", "Crystal lantern", "Small waterfall ornament"], "emoji": ["🔮", "💎", "💠", "🌸", "🔹", "🔻", "🟣", "🪷", "🌿", "💧"], "sheet": "./sanctuary-art/crystal-tiles.webp?v=layers-1"},
+  celestial: {"title": "Celestial Sanctuary", "win": "Celestial treasures found!", "names": ["Celestial star", "Golden brazier", "Sun medallion", "White dove", "Temple dome", "Orchid bloom", "Feather", "Temple lantern", "Blossom branch", "White lily"], "emoji": ["⭐", "🔥", "☀️", "🕊️", "🏛️", "🌸", "🌠", "🏮", "🌳", "🌼"], "sheet": "./sanctuary-art/celestial-tiles.webp?v=layers-1"},
+  forest: {
+    title: 'Enchanted Forest', win: 'Forest treasures found!',
+    names: ['Tree','Lotus','Butterfly','Deer','Rabbit','Lantern','Leaf','Feather','Rose','Water lily'],
+    emoji: ['🌳','🪷','🦋','🦌','🐇','🏮','🍃','🪶','🌹','🌸'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/7e620427-c542-44fc-b10a-8d334f6fa737.png'
+  },
+  moon: {
+    title: 'Moon Sanctuary', win: 'Moon treasures found!',
+    names: ['Crescent moon','Golden star','Moonstone crystal','White owl','Moon moth','Celestial lantern','Amethyst cluster','Silver feather','Moonflower','Crystal orb'],
+    emoji: ['🌙','⭐','💎','🦉','🦋','🏮','🔮','🪶','🌸','🔮'],
+    sheet: 'https://gcdn.picsart.com/cloud-storage/e811232b-c4c1-428e-8be1-b015f7ced6f9.png'
+  },
+  life: {
+    title: 'Tree of Life', win: 'Tree of Life treasures found!',
+    names: ['Tree','Lotus','Sunflower','Olive branch','Seedling','Water lily','Golden apple','Fern','Rose','Dragonfly'],
+    emoji: ['🌳','🪷','🌻','🫒','🌱','🌸','🍏','🌿','🌹','🪽'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/e0438b55-7a4a-44fc-8c98-e48972127730.png'
+  },
+  tropical: {
+    title: 'Tropical Paradise', win: 'Tropical treasures found!',
+    names: ['Parrot','Hibiscus','Palm tree','Seashell','Temple','Pineapple','Turtle','Starfish','Coconut','Orchid'],
+    emoji: ['🦜','🌺','🌴','🐚','🛕','🍍','🐢','⭐','🥥','🪻'],
+    sheet: 'https://gcdn.picsart.com/pipeline-output/2944e5c0-0fc8-4af5-a330-676bb3fd9c80.png'
+  }
+};
+let world = 'forest';
+try {
+  const saved = localStorage.getItem('mysticWorld');
+  if (Object.hasOwn(sanctuaries, saved)) world = saved;
+} catch {}
+let pendingWorld = world;
+let {names, emoji} = sanctuaries[world];
+const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true,ctx,flash=-1;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));
+let puzzleSeed = 1;
+function randomPuzzle() {
+  puzzleSeed ^= puzzleSeed << 13;
+  puzzleSeed ^= puzzleSeed >>> 17;
+  puzzleSeed ^= puzzleSeed << 5;
+  return (puzzleSeed >>> 0) / 4294967296;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(randomPuzzle()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const settings={easy:{holes:4,types:4,base:4,extra:.5,scramble:1},medium:{holes:3,types:6,base:6,extra:.25,scramble:2},hard:{holes:2,types:10,base:10,extra:.1,scramble:4}};
+let moveLimit=0;let difficulty='easy';try{if(settings[localStorage.getItem('mysticDifficulty')])difficulty=localStorage.getItem('mysticDifficulty')}catch(e){}
+function validSolution(piles,solution){let p=clone(piles);let clear=()=>{for(let g=0;g<12;g+=3){while(p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]){for(let k=0;k<3;k++)p[g+k].shift()}}};if([0,3,6,9].some(g=>p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]))return false;for(let [a,b] of solution){if(!p.some(q=>q.length))return true;if(!p[a].length||p[b].length)return false;p[b].unshift(p[a].shift());clear()}return p.every(q=>!q.length)}
+function generatePuzzle(count,config){
+ const target=12-config.holes;
+ // Build backwards: every step is the inverse of one legal move and match.
+ for(let attempt=0;attempt<120;attempt++){
+  let piles=Array.from({length:12},()=>[]),solution=[],types=shuffle([...names.keys()]).slice(0,config.types);
+  for(let step=0;step<count;step++){
+   let options=[],occupied=piles.filter(p=>p.length).length;
+   for(let dest=0;dest<12;dest++){if(piles[dest].length)continue;let group=Math.floor(dest/3),pair=[group*3,group*3+1,group*3+2].filter(x=>x!==dest);
+    for(let src=0;src<12;src++){if(Math.floor(src/3)===group)continue;
+     let gain=[...pair,src].filter(x=>!piles[x].length).length, next=occupied+gain;
+     if(next>target||next+3*(count-step-1)<target)continue;
+     for(let v of types){let sg=Math.floor(src/3)*3;
+      if([sg,sg+1,sg+2].every(x=>x===src||piles[x][0]===v))continue;
+      options.push({dest,src,pair,v,gain,score:gain*2+(!piles[src].length&&!piles.slice(sg,sg+3).some(p=>p.length)?3:0)+randomPuzzle()*5});
+     }
+    }
+   }
+   if(!options.length)break;
+   options.sort((a,b)=>b.score-a.score);let o=options[0];
+   for(let p of [...o.pair,o.src])piles[p].unshift(o.v);
+   solution.unshift([o.src,o.dest,true]);
+   // Reverse ordinary non-matching moves too, retaining the number of open slots.
+   if(step%2===0||step===count-1){
+    let swaps=[],previous=solution[0];
+    for(let from=0;from<12;from++){if(piles[from].length!==1)continue;
+     for(let to=0;to<12;to++){if(piles[to].length||Math.floor(from/3)===Math.floor(to/3))continue;
+      if(previous&&previous[0]===from&&previous[1]===to)continue;
+      let v=piles[from][0],g=Math.floor(to/3)*3;
+      if([g,g+1,g+2].every(x=>x===to||piles[x][0]===v))continue;
+      if(piles.slice(Math.floor(from/3)*3,Math.floor(from/3)*3+3).filter(p=>p.length).length===1)continue;
+      swaps.push([from,to]);
+     }
+    }
+    if(swaps.length&&randomPuzzle()<config.scramble/4){let [from,to]=shuffle(swaps)[0];piles[to].unshift(piles[from].shift());solution.unshift([to,from,false])}
+   }
+  }
+  if(solution.filter(x=>x[2]).length!==count||piles.filter(p=>p.length).length!==target||[0,1,2,3].some(g=>!piles.slice(g*3,g*3+3).some(p=>p.length)))continue;
+  if(!validSolution(piles,solution))continue;
+  return {shelves:Array.from({length:4},(_,i)=>({front:piles.slice(i*3,i*3+3).map(p=>p[0]??null),back:piles.slice(i*3,i*3+3).map(p=>p.slice(1))})),solution};
+ }
+ throw Error('Could not generate puzzle');
+}
+function start(){puzzleSeed = Math.imul(level, 2654435761) ^ ({easy: 17, medium: 23, hard: 47})[difficulty];revealed.clear();let config=settings[difficulty];total=Math.min(30,config.base+Math.floor((level-1)/2));let built=generatePuzzle(total,config);moveLimit=built.solution.length+Math.ceil(built.solution.length*config.extra);shelves=built.shelves;initial=clone(shelves);moves=matched=0;selected=null;history=[];flash=-1;$('win').hidden=true;$('difficultyReadout').textContent=difficulty[0].toUpperCase()+difficulty.slice(1)+' mode';render('Drag a treasure to an empty space. Match three to uncover more.')}
+function playNote(match){if(!sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();let t=ctx.currentTime;(match?[523,659,784]:[260]).forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.09;o.type=match?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(match?.08:.04,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+(match?.4:.10));o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+(match?.42:.12))})}catch(e){}}
+function treasureMarkup(v){if(world==='moon'){const boxes=[[0,250,258,300],[249,250,246,300],[490,250,198,300],[687,230,200,320],[884,260,285,290],[0,575,235,345],[235,600,230,320],[465,590,216,330],[676,620,245,300],[921,600,248,320]];let [x,y,w,h]=boxes[v];return '<span class="art moon-art" style="--ratio:'+w+'/'+h+';background-size:'+(1169/w*100)+'% '+(1279/h*100)+'%;background-position:'+(x/(1169-w)*100)+'% '+(y/(1279-h)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}return '<span class="art" style="background-position:'+(v%5*25)+'% '+(Math.floor(v/5)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}
+function render(msg=''){ refreshTools(); $('level').textContent='Level '+level;$('moves').textContent=Math.max(0,moveLimit-moves)+' moves left';$('moves').classList.toggle('low',moveLimit-moves<=2);$('count').textContent=matched+' / '+total+' trios';$('bar').style.width=100*matched/total+'%';$('message').textContent=msg;$('undo').disabled=!history.length;$('shelves').replaceChildren();shelves.forEach((s,i)=>{let el=document.createElement('section');el.className='shelf'+(flash===i?' clear':'')+([0,1,2].some(j=>revealed.has(i*3+j))?' revealing':'');if(s.back.some(p=>p.length)){let rear=document.createElement('div');rear.className='back-preview';rear.setAttribute('aria-hidden','true');s.back.forEach(p=>{let item=document.createElement('span');item.className='rear-item';if(p.length)item.innerHTML=treasureMarkup(p[0]);rear.append(item)});el.append(rear)}let slots=document.createElement('div');slots.className='slots';s.front.forEach((v,j)=>{let b=document.createElement('button');b.className='slot'+(v===null?' empty':'')+(selected&&selected[0]===i&&selected[1]===j?' selected':'');b.setAttribute('aria-label',v===null?'Empty space on shelf '+(i+1):names[v]+' on shelf '+(i+1));if(v!==null)b.innerHTML=treasureMarkup(v);if(revealed.has(i*3+j)){b.classList.add('emerging');let mist=document.createElement('span');mist.className='reveal-mist';mist.setAttribute('aria-hidden','true');b.append(mist)}b.dataset.shelf=i;b.dataset.slot=j;b.onclick=e=>{if(e.detail===0)tap(i,j)};if(v!==null)b.onpointerdown=e=>beginDrag(e,i,j,b);slots.append(b)});el.append(slots);let d=document.createElement('div');d.className='depth';d.textContent=s.back.flat().length?s.back.flat().length+' hidden':' ';el.append(d);$('shelves').append(el)});flash=-1;revealed.clear()}
+let drag=null;
+function targetAt(x,y){let b=document.elementFromPoint(x,y)?.closest('.slot.empty');return b&&b.dataset.shelf!==undefined?b:null}
+function beginDrag(e,i,j,b){if(drag||buying||e.button!==0||moves>=moveLimit||matched===total)return;e.preventDefault();selected=null;let ghost=b.cloneNode(true),rect=b.getBoundingClientRect();ghost.className='slot dragghost';ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);b.classList.add('origin');drag={id:e.pointerId,i,j,b,ghost};b.setPointerCapture?.(e.pointerId);dragMove(e)}
+function dragMove(e){if(!drag||e.pointerId!==drag.id)return;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));targetAt(e.clientX,e.clientY)?.classList.add('drop')}
+function finishDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;let d=drag,t=cancel?null:targetAt(e.clientX,e.clientY);drag=null;d.ghost.remove();d.b.classList.remove('origin');document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));if(t){selected=[d.i,d.j];tap(Number(t.dataset.shelf),Number(t.dataset.slot))}}
+window.addEventListener('pointermove',dragMove);window.addEventListener('pointerup',e=>finishDrag(e));window.addEventListener('pointercancel',e=>finishDrag(e,true));
+function reveal(i,j){let s=shelves[i];if(s.front[j]===null&&s.back[j].length){s.front[j]=s.back[j].shift();revealed.add(i*3+j)}}
+function settleMatches(){let cleared=0;for(let i=0;i<shelves.length;i++){let row=shelves[i].front;while(row[0]!==null&&row.every(x=>x===row[0])){shelves[i].front=[null,null,null];matched++;cleared++;flash=i;for(let k=0;k<3;k++)reveal(i,k);row=shelves[i].front}}return cleared}
+function tap(i,j){if(buying||moves>=moveLimit||matched===total)return;let v=shelves[i].front[j];if(v!==null){if(selected&&selected[0]===i&&selected[1]===j){selected=null;save();render('Selection cleared.');return}selected=[i,j];save();render('Choose an empty space for '+names[v].toLowerCase()+'.');return}if(!selected){render('Select a treasure first.');return}let [a,b]=selected;history.push({shelves:clone(shelves),moves,matched});shelves[i].front[j]=shelves[a].front[b];shelves[a].front[b]=null;selected=null;moves++;reveal(a,b);let match=settleMatches()>0;playNote(match);render(match?'Beautiful match! ✧':'');save();if(matched===total){$('win').hidden=false;finishRound();return}if(moves>=moveLimit)render('No moves left. Undo or restart to try again.');else if(!shelves.some(s=>s.front.includes(null)))render('No empty spaces left. Undo a move to continue.')}
+const worldButtons = [...document.querySelectorAll('.sanctuary-options button')];
+const gardenTemplate = $('treasure-garden-template');
+for (const screen of [$('welcome'), document.querySelector('.cavern')]) {
+  screen.prepend(gardenTemplate.content.cloneNode(true));
+}
+function syncWorld() {
+  $('welcome').dataset.world = pendingWorld;
+  worldButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.world === pendingWorld)));
+}
+worldButtons.forEach(button => {
+  button.onclick = () => { pendingWorld = button.dataset.world; syncWorld(); };
+});
+syncWorld();
+let artCheck;
+function applyWorld() {
+  const sanctuary = sanctuaries[world];
+  ({names, emoji} = sanctuary);
+  document.body.dataset.world = world;
+  document.querySelector('.cavern .theme').textContent = sanctuary.title;
+  document.querySelector('.win h2').textContent = sanctuary.win;
+  document.body.classList.remove('no-art');
+  const check = new Image();
+  artCheck = check;
+  check.onerror = () => {
+    if (artCheck === check) document.body.classList.add('no-art');
+  };
+  check.src = sanctuary.sheet;
+}
+function syncTreasureMotion() {
+  document.body.classList.toggle('treasure-tab-hidden', document.hidden);
+}
+document.addEventListener('visibilitychange', syncTreasureMotion);
+syncTreasureMotion();
+const launch = MysticLaunch;
+let requestedLevel, roundId, launchState, peekUses = 0, assisted = false;
+let completedRound = false, firstCompletion = false, savingWin = false, buying = false;
+const beginningPeeks = () => ({easy: 0, medium: 1, hard: 2})[difficulty];
+const availablePeeks = () => Math.max(0, beginningPeeks() + (launchState?.wallet.purchases[roundId] || 0) - peekUses);
+
+function roundSnapshot() {
+  return {id: roundId, level, mode: difficulty, moves, matched, total, moveLimit, shelves,
+    selected, history, initial, sound, peekUses, assisted, won: matched === total};
+}
+function save() {
+  if (!roundId || completedRound) return true;
+  try { launch.saveRound('treasures', roundSnapshot()); return true; }
+  catch {
+    $('message').textContent = 'This round could not be saved. Check your site storage.';
+    return false;
+  }
+}
+function refreshTools() {
+  const count = availablePeeks();
+  $('peek').textContent = 'Peek (' + count + ')';
+  $('peek').disabled = count === 0 || matched === total;
+  $('buy-peek').hidden = count > 0 || matched === total;
+  $('coins').textContent = launchState.wallet.coins + ' Mystic Coins';
+}
+function replaceRoundUrl() {
+  window.history.replaceState(null, '', launch.roundUrl('treasures', requestedLevel, difficulty, 'resume'));
+}
+function backToMap() {
+  if (drag || savingWin || buying) return;
+  if (completedRound || save()) launch.returnToMap('treasures', firstCompletion ? level : 0);
+}
+async function finishRound() {
+  if (savingWin || completedRound || matched !== total) return;
+  savingWin = true;
+  const round = roundSnapshot();
+  $('next').disabled = true;
+  try {
+    save();
+    const result = await launch.complete('treasures', round, {
+      puzzleId: JSON.stringify(initial), moves, assisted
+    });
+    launchState = result;
+    completedRound = true;
+    firstCompletion = result.first;
+    launch.clearRound('treasures', round);
+    const rewards = result.earned.map(reward => reward.startsWith('card-') ? 'New collectible card' : 'Rare crystal');
+    if (result.coins) rewards.unshift('+' + result.coins + ' Mystic Coin' + (result.coins === 1 ? '' : 's'));
+    $('result').textContent = 'You matched ' + total + ' trios in ' + moves + ' moves.' +
+      (rewards.length ? ' ' + rewards.join(' · ') : '');
+    $('next').textContent = 'Return to Tree of Life';
+    refreshTools();
+  } catch (error) {
+    $('result').textContent = error.message;
+    $('next').textContent = 'Retry saving result';
+  } finally {
+    savingWin = false;
+    $('next').disabled = false;
+  }
+}
+function takePeek() {
+  if (!availablePeeks() || buying || drag || matched === total) return;
+  peekUses++;
+  assisted = true;
+  save();
+  refreshTools();
+  const list = $('peek-contents');
+  list.replaceChildren();
+  shelves.forEach((shelf, i) => {
+    const row = document.createElement('li');
+    const slots = shelf.back.map(pile => pile.map(treasure => names[treasure]).join(', ') || 'empty');
+    row.textContent = 'Shelf ' + (i + 1) + ' · ' + slots.join(' / ');
+    list.append(row);
+  });
+  $('peek-view').showModal();
+}
+async function purchasePeek() {
+  if (availablePeeks() || buying || savingWin || matched === total) return;
+  buying = true;
+  try {
+    launchState = await launch.buyPeek('treasures', roundSnapshot());
+    refreshTools();
+  } catch (error) { $('message').textContent = error.message; }
+  finally { buying = false; }
+}
+
+$('menuButton').textContent = 'Save & exit';
+$('menuButton').onclick = $('winMenu').onclick = backToMap;
+$('winMenu').hidden = true;
+$('peek').onclick = takePeek;
+$('buy-peek').onclick = purchasePeek;
+$('next').onclick = () => completedRound ? backToMap() : finishRound();
+$('undo').onclick = () => {
+  const prior = history.pop();
+  if (!prior || matched === total || buying) return;
+  ({shelves, moves, matched} = prior);
+  selected = null;
+  assisted = true;
+  render('Move undone.');
+  save();
+};
+$('restart').onclick = () => {
+  if (savingWin || buying || matched === total || (moves && !confirm('Restart this level?'))) return;
+  roundId = launch.newId();
+  peekUses = 0;
+  assisted = false;
+  shelves = clone(initial);
+  moves = matched = 0;
+  selected = null;
+  history = [];
+  render('A fresh start.');
+  save();
+  replaceRoundUrl();
+};
+$('sound').onclick = () => {
+  sound = !sound;
+  $('sound').textContent = 'Sound: ' + (sound ? 'on' : 'off');
+  localStorage.setItem('mystic-launch-sound:treasures', sound ? 'on' : 'off');
+  save();
+};
+window.addEventListener('pagehide', save);
+(async () => {
+  try {
+    const boot = await launch.openRound('treasures');
+    requestedLevel = level = boot.level;
+    difficulty = boot.mode;
+    world = 'life';
+    applyWorld();
+    launchState = boot.state;
+    roundId = boot.round?.id || launch.newId();
+    sound = localStorage.getItem('mystic-launch-sound:treasures') !== 'off';
+    if (boot.round) {
+      ({moves, matched, total, moveLimit, shelves, selected, history, initial, sound, peekUses, assisted} = boot.round);
+      $('difficultyReadout').textContent = launch.games.treasures[difficulty] + ' mode';
+      render('Your saved round.');
+    } else {
+      start();
+      save();
+    }
+    $('sound').textContent = 'Sound: ' + (sound ? 'on' : 'off');
+    $('welcome').hidden = true;
+    $('game').hidden = false;
+    if (boot.round?.won) {
+      $('win').hidden = false;
+      await finishRound();
+    }
+    if (!completedRound) replaceRoundUrl();
+  } catch (error) {
+    $('candidate-status').textContent = error.message;
+    $('candidate-entry').hidden = false;
+  }
+})();
+</script></body></html>
