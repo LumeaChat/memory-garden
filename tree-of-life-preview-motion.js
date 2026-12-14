@@ -1,145 +1,73 @@
-/* Preview-only water. The source painting always remains below this overlay. */
-window.startTreeWater = function(scene, zones) {
-  const image = scene.querySelector(':scope > img');
-  const canvas = scene.querySelector('canvas');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame, last = -Infinity, visible = true, stopped = false, draw;
-
-  function refresh() {
-    cancelAnimationFrame(frame);
-    frame = undefined;
-    canvas.hidden = true;
-    if (draw && !stopped && visible && !document.hidden &&
-        !reduced.matches && !document.body.classList.contains('no-motion')) {
-      last = -Infinity;
-      frame = requestAnimationFrame(tick);
-    }
+/* Preview-only: stationary painting, soft water highlights. No pixel displacement. */
+window.startTreeWater = function(scene,zones) {
+  const image=scene.querySelector(':scope > img'),canvas=scene.querySelector('canvas');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let stopped=false,visible=true,frame,last=-Infinity,draw;
+  canvas.hidden=true;
+  function refresh(){
+    cancelAnimationFrame(frame);canvas.hidden=true;last=-Infinity;
+    if(draw&&!stopped&&visible&&!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion'))frame=requestAnimationFrame(tick);
   }
-  function tick(time) {
-    if (time - last >= 50) {
-      try {
-        draw(time / 1000);
-        canvas.hidden = false;
-        last = time;
-      } catch {
-        stop();
-        return;
-      }
-    }
-    frame = requestAnimationFrame(tick);
+  function tick(t){
+    if(t-last>=83){try{draw(t/1000);canvas.hidden=false;last=t;}catch(e){stop();return;}}
+    frame=requestAnimationFrame(tick);
   }
-
-  function setup() {
-    if (stopped || !image.naturalWidth || !zones.length) return;
-    try {
-      const ctx = canvas.getContext('2d', {alpha:true});
-      const scratch = document.createElement('canvas');
-      const reader = scratch.getContext('2d', {willReadFrequently:true});
-      if (!ctx || !reader) return;
-      const scale = Math.min(1, 760 / image.naturalHeight);
-      const width = Math.round(image.naturalWidth * scale);
-      const height = Math.round(image.naturalHeight * scale);
-      canvas.width = scratch.width = width;
-      canvas.height = scratch.height = height;
-      reader.drawImage(image,0,0,width,height);
-      const original = reader.getImageData(0,0,width,height).data;
-      const output = ctx.createImageData(width,height);
-      const target = output.data;
-      const region = new Uint8Array(width*height);
-      const directions = [null];
-
-      for (const [kind,polygon,angle] of zones) {
-        const a = angle * Math.PI / 180;
-        const id = directions.push({
-          dx:Math.cos(a), dy:Math.sin(a), rate:kind==='fall'?6.5:3.3,
-          distance:kind==='fall'?2.8:1.9
-        })-1;
-        reader.clearRect(0,0,width,height);
-        reader.beginPath();
-        polygon.split(' ').forEach((point,index)=>{
-          const [x,y] = point.split(',').map(Number);
-          reader[index===0?'moveTo':'lineTo'](x*width/100,y*height/100);
-        });
-        reader.closePath();
-        reader.fill();
-        const alpha = reader.getImageData(0,0,width,height).data;
-        // Antialiased boundary pixels cannot be valid source samples.
-        for (let i=0;i<region.length;i++) if (alpha[i*4+3]===255) region[i]=id;
-      }
-
-      const points = [];
-      let left=width, top=height, right=0, bottom=0;
-      const touchesEdge = (x,y,id,radius) => {
-        for (let dy=-radius;dy<=radius;dy++) {
-          const row = (y+dy)*width+x;
-          for (let dx=-radius;dx<=radius;dx++) if (region[row+dx]!==id) return true;
-        }
-        return false;
-      };
-      for (let y=4;y<height-4;y++) {
-        for (let x=4;x<width-4;x++) {
-          const id=region[y*width+x];
-          if (!id || touchesEdge(x,y,id,1)) continue;
-          const {dx,dy,rate,distance}=directions[id];
-          const weight=touchesEdge(x,y,id,2)?.27:touchesEdge(x,y,id,3)?.59:1;
-          points.push({x,y,id,dx,dy,rate,distance:distance*weight,
-            phase:(x*dx+y*dy)*.26+Math.sin((x*dy-y*dx)*.088)*1.5});
-          target[(y*width+x)*4+3]=Math.round(255*weight);
-          left=Math.min(left,x);top=Math.min(top,y);
-          right=Math.max(right,x);bottom=Math.max(bottom,y);
+  function setup(){
+    if(stopped||!image.naturalWidth||!zones.length)return;
+    try{
+      const ctx=canvas.getContext('2d',{alpha:true}),scratch=document.createElement('canvas'),read=scratch.getContext('2d',{willReadFrequently:true});
+      if(!ctx||!read)return;
+      const h=Math.min(760,image.naturalHeight),w=Math.round(image.naturalWidth*h/image.naturalHeight);
+      canvas.width=scratch.width=w;canvas.height=scratch.height=h;
+      read.drawImage(image,0,0,w,h);
+      const art=read.getImageData(0,0,w,h).data;
+      const output=ctx.createImageData(w,h),out=output.data,points=[];
+      let left=w,top=h,right=0,bottom=0;
+      for(const [kind,poly,angle] of zones){
+        read.clearRect(0,0,w,h);read.fillStyle='#fff';read.beginPath();
+        poly.split(' ').forEach((p,i)=>{const [x,y]=p.split(',').map(Number);read[i?'lineTo':'moveTo'](x*w/100,y*h/100);});
+        read.closePath();read.fill();
+        const mask=read.getImageData(0,0,w,h).data;
+        const a=angle*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);
+        for(let y=4;y<h-4;y++)for(let x=4;x<w-4;x++){
+          const i=(y*w+x)*4;
+          if(mask[i+3]!==255)continue;
+          // Conservative inset; exclude vegetation, stone, warm highlights.
+          let inside=true;
+          for(let yy=-3;yy<=3&&inside;yy++)for(let xx=-3;xx<=3;xx++)if(mask[((y+yy)*w+x+xx)*4+3]!==255){inside=false;break;}
+          if(!inside)continue;
+          const r=art[i],g=art[i+1],b=art[i+2];
+          if(!(b>r+15&&g>r+9&&b>85&&g>65))continue;
+          // Only add faint light to existing cool water pixels. Never copy or move painting pixels.
+          const along=x*dx+y*dy,across=-x*dy+y*dx;
+          const brightness=Math.min(1,Math.max(0,(b-70)/160));
+          const strength=(kind==='fall'?20:12)*brightness;
+          points.push({i,along,across,strength,fall:kind==='fall'});
+          out[i]=213;out[i+1]=247;out[i+2]=255;
+          left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
         }
       }
-      if (!points.length) return;
-      draw = time => {
-        for (const {x,y,id,dx,dy,rate,distance,phase} of points) {
-          const shift=Math.sin(phase-time*rate)*distance;
-          const sx=x+shift*dx, sy=y+shift*dy;
-          const fx=Math.floor(sx), fy=Math.floor(sy);
-          const base=fy*width+fx;
-          const dst=(y*width+x)*4;
-          // All four bilinear taps must belong to this same water patch.
-          if (region[base]!==id || region[base+1]!==id ||
-              region[base+width]!==id || region[base+width+1]!==id) {
-            target[dst]=original[dst];target[dst+1]=original[dst+1];target[dst+2]=original[dst+2];
-            continue;
-          }
-          const tx=sx-fx, ty=sy-fy;
-          for (let channel=0;channel<3;channel++) {
-            const a=base*4+channel,b=a+width*4;
-            target[dst+channel]=(original[a]*(1-tx)+original[a+4]*tx)*(1-ty)+
-              (original[b]*(1-tx)+original[b+4]*tx)*ty;
-          }
+      if(!points.length)return;
+      draw=t=>{
+        for(const p of points){
+          const wave=Math.max(0,Math.sin(p.along*(p.fall?.25:.14)-t*(p.fall?3.5:1.55)+Math.sin(p.across*.17)*1.9));
+          const shimmer=.35+.65*Math.pow(Math.max(0,Math.sin(p.across*.37+p.along*.045-t*.54)),2);
+          out[p.i+3]=Math.round(p.strength*wave*wave*shimmer);
         }
         ctx.putImageData(output,0,0,left,top,right-left+1,bottom-top+1);
         canvas.dataset.water='ready';
       };
       refresh();
-    } catch { stop(); }
+    }catch(e){stop();}
   }
-
-  const motion = new MutationObserver(refresh);
-  const viewport = 'IntersectionObserver' in window ? new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;refresh();
-  }) : null;
-  function stop() {
-    if (stopped) return;
-    stopped=true;
-    refresh();
-    draw=undefined;
-    delete canvas.dataset.water;
-    viewport?.disconnect();
-    motion.disconnect();
-    reduced.removeEventListener('change',refresh);
-    document.removeEventListener('visibilitychange',refresh);
-    image.removeEventListener('load',setup);
-    canvas.removeEventListener('contextlost',stop);
+  const motion=new MutationObserver(refresh);
+  const viewport='IntersectionObserver' in window?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();}):null;
+  function stop(){
+    if(stopped)return;stopped=true;refresh();draw=undefined;delete canvas.dataset.water;
+    viewport?.disconnect();motion.disconnect();reduced.removeEventListener('change',refresh);
+    document.removeEventListener('visibilitychange',refresh);image.removeEventListener('load',setup);canvas.removeEventListener('contextlost',stop);
   }
-  motion.observe(document.body,{attributes:true,attributeFilter:['class']});
-  viewport?.observe(scene);
-  reduced.addEventListener('change',refresh);
-  document.addEventListener('visibilitychange',refresh);
-  canvas.addEventListener('contextlost',stop,{once:true});
-  if (image.complete) setup();
-  else image.addEventListener('load',setup,{once:true});
-  return stop;
+  motion.observe(document.body,{attributes:true,attributeFilter:['class']});viewport?.observe(scene);
+  reduced.addEventListener('change',refresh);document.addEventListener('visibilitychange',refresh);canvas.addEventListener('contextlost',stop,{once:true});
+  if(image.complete)setup();else image.addEventListener('load',setup,{once:true});return stop;
 };
