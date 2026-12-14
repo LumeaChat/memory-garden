@@ -4,78 +4,102 @@
   const random = (from, to) => from + Math.random() * (to - from);
   const clamp = value => Math.max(0, Math.min(1, value));
 
-  function buildWater(canvas, art, mask, zones) {
-    const {width, height} = canvas;
-    const context = canvas.getContext('2d');
-    if (!context) throw Error('Water canvas unavailable');
-    const output = context.createImageData(width, height);
-    const rgba = output.data;
-    // Use this matte only to classify paint color at the same coordinate.
-    const seen = new Uint8Array(width * height);
-    const groups = [];
-    let left = width, top = height, right = 0, bottom = 0;
-    for (const [kind, polygon, angle = 0, ...holes] of zones) {
-      mask.clearRect(0, 0, width, height);
-      mask.beginPath();
-      for (const ring of [polygon, ...holes]) {
-        ring.split(' ').forEach((point, index) => {
-          const [x, y] = point.split(',').map(Number);
-          mask[index ? 'lineTo' : 'moveTo'](x * width / 100, y * height / 100);
-        });
-        mask.closePath();
-      }
-      mask.fill('evenodd');
-      const coverage = mask.getImageData(0, 0, width, height).data;
-      const fall = kind === 'fall', sea = kind === 'sea', pool = kind === 'pool';
-      const direction = angle * Math.PI / 180;
-      const dx = Math.cos(direction), dy = Math.sin(direction);
-      const points = [];
-      const frequency = fall ? .29 : sea ? .095 : .19;
-      const acrossFrequency = fall ? .30 : sea ? .19 : .23;
-      for (let y = 1; y < height - 1; y++) {
-        for (let x = 1; x < width - 1; x++) {
-          const pixel = y * width + x;
-          const i = pixel * 4;
-          if (seen[pixel] || coverage[i + 3] !== 255) continue;
-          const edge = Math.min(coverage[i - 1], coverage[i + 7],
-            coverage[i + 3 - width * 4], coverage[i + 3 + width * 4]);
-          const r = art[i], g = art[i + 1], b = art[i + 2];
-          const cool = clamp((Math.min(b - r, g - r + 5) - 6) / 18) * clamp((b - 65) / 52);
-          const foam = fall && Math.min(r, g, b) > 151 && b >= r - 5 && b >= g - 4 ? .88 : 0;
-          const tint = Math.max(cool, foam);
-          if (!tint || edge < 96) continue;
-          const along = x * dx + y * dy, across = y * dx - x * dy;
-          const phase = pool || sea
-            ? along * frequency * .38 + across * (sea ? .36 : .52) + Math.sin(along * .06) * 1.7
-            : along * frequency + Math.sin(across * acrossFrequency) * 2;
-          const fleck = Math.sin((fall ? across : along) * .68 + Math.sin(along * .064) * 2.4);
-          const strength = (fall ? 148 : sea ? 105 : 134) * tint * edge / 255;
-          points.push(i, phase, along * .12 - across * .22, strength * (.37 + .63 * fleck * fleck));
-          rgba[i] = sea ? 227 : 216;
-          rgba[i + 1] = 249;
-          rgba[i + 2] = 255;
-          seen[pixel] = 1;
-          left = Math.min(left, x);
-          right = Math.max(right, x);
-          top = Math.min(top, y);
-          bottom = Math.max(bottom, y);
-        }
-      }
-      if (points.length) groups.push({points: Float32Array.from(points),
-        speed: fall ? random(4.8, 6) : sea ? random(.95, 1.38) : random(2.2, 2.9)});
-    }
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function svgElement(tag, attributes = {}) {
+    const element = document.createElementNS(svgNS, tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    return element;
+  }
 
-    return time => {
-      for (const {points, speed} of groups) {
-        const primary = time * speed;
-        for (let p = 0; p < points.length; p += 4) {
-          const pulse = Math.max(0, Math.sin(points[p + 1] - primary));
-          const broken = .55 + .45 * Math.sin(points[p + 2] + time * .64);
-          rgba[points[p] + 3] = points[p + 3] * pulse * pulse * broken;
+  function ringContains(ring, x, y) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[j];
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+    }
+    return inside;
+  }
+
+  function buildWater(svg, zones, height) {
+    const coordinate = number => Math.round(number * 100) / 100;
+    const defs = svgElement('defs');
+    const fragment = document.createDocumentFragment();
+    fragment.append(defs);
+    let activeRegions = 0;
+    for (const [index, [kind, boundary, angle = 0, ...cutouts]] of zones.entries()) {
+      const rings = [boundary, ...cutouts].map(ring => ring.split(' ').map(pair => {
+        const [x, y] = pair.split(',').map(Number);
+        return [x, coordinate(y * height / 100)];
+      }));
+      const [outer, ...holes] = rings;
+      const shape = rings.map(ring => 'M' + ring.map(point => point.join(',')).join('L') + 'Z').join('');
+      const fall = kind === 'fall', sea = kind === 'sea', stream = kind === 'stream';
+      const radians = (fall || stream ? angle : 0) * Math.PI / 180;
+      const dx = Math.cos(radians), dy = Math.sin(radians);
+      const along = outer.map(([x, y]) => x * dx + y * dy);
+      const cross = outer.map(([x, y]) => -x * dy + y * dx);
+      const from = Math.min(...along), end = Math.max(...along);
+      const width = Math.max(...cross) - Math.min(...cross);
+      const lanes = Math.max(2, Math.ceil(width / (fall ? 1.05 : sea ? 1.82 : 1.28)));
+      const tracks = ['', '', ''];
+      // Keep highlight centers inside the traced water and away from cutout edges.
+      const inset = fall ? .36 : .46;
+      const inWater = (x, y) => ringContains(outer, x, y) && !holes.some(ring => ringContains(ring, x, y));
+      for (let lane = 0; lane < lanes; lane++) {
+        const offset = Math.min(...cross) + width * (lane + .5) / lanes;
+        const phase = index * 1.79 + lane * 2.67;
+        const variant = lane % tracks.length;
+        let running = false, points = 0, track = '';
+        for (let u = from; u <= end + .16; u += .52) {
+          const v = offset + Math.sin(u * (fall ? .25 : .42) + phase) * (fall ? .18 : .31);
+          const x = u * dx - v * dy, y = u * dy + v * dx;
+          const safe = inWater(x, y) && inWater(x - inset, y) && inWater(x + inset, y) &&
+            inWater(x, y - inset) && inWater(x, y + inset);
+          if (!safe) {
+            if (points > 1) tracks[variant] += track;
+            running = false;
+            points = 0;
+            track = '';
+            continue;
+          }
+          track += (running ? 'L' : 'M') + coordinate(x) + ',' + coordinate(y);
+          points++;
+          running = true;
         }
+        if (points > 1) tracks[variant] += track;
       }
-      if (groups.length) context.putImageData(output, 0, 0, left, top, right - left + 1, bottom - top + 1);
-    };
+      if (!tracks.some(Boolean)) continue;
+      const id = 'journey-water-clip-' + index;
+      const clip = svgElement('clipPath', {id});
+      clip.append(svgElement('path', {d: shape, 'clip-rule': 'evenodd'}));
+      defs.append(clip);
+      const group = svgElement('g', {'clip-path': 'url(#' + id + ')', fill: 'none',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+      tracks.forEach((track, variation) => {
+        if (!track) return;
+        const glint = (fall ? 2.4 : sea ? 2.7 : 1.65) + variation * .48;
+        const gap = (fall ? 4.7 : sea ? 8.7 : 4.9) + variation * 1.24;
+        const cycle = glint + gap;
+        const duration = (fall ? 1.4 : sea ? 4.6 : stream ? 2.25 : 3.4) + variation * .37;
+        const start = -(index * .89 + variation * .61) % cycle;
+        const path = svgElement('path', {
+          d: track, stroke: sea ? '#e5faff' : '#dcfaff',
+          'stroke-width': fall ? .32 : sea ? .27 : .31,
+          'stroke-opacity': fall ? .47 : sea ? .36 : .49,
+          'stroke-dasharray': glint + ' ' + gap, 'stroke-dashoffset': start
+        });
+        path.append(svgElement('animate', {
+          attributeName: 'stroke-dashoffset', from: start, to: start - cycle,
+          dur: duration + 's', repeatCount: 'indefinite'
+        }));
+        group.append(path);
+      });
+      fragment.append(group);
+      activeRegions++;
+    }
+    svg.setAttribute('viewBox', '0 0 100 ' + height);
+    svg.replaceChildren(fragment);
+    return activeRegions;
   }
 
   function buildWildlife(canvas, corridors) {
@@ -162,134 +186,135 @@
     };
   }
 
-  window.startTreeWater = function(scene, zones, corridors) {
+  window.startTreeWater = function(scene, zones, corridors, diagnostic) {
     const image = scene.querySelector(':scope > img');
-    const water = scene.querySelector('.journey-water');
+    const water = scene.querySelector('.journey-water-layer');
     const wildlife = scene.querySelector('.journey-wildlife');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let stopped = false, visible = true, frame, last = -Infinity, time = 0;
-    let drawWater, drawWildlife, initialized = false;
-    const allowed = () => !stopped && visible && !document.hidden &&
+    const details = diagnostic?.closest('details');
+    let ready = false, stopped = false, visible = true, error = '';
+    let regions = 0, wildlifeFrame, last = -Infinity, time = 0, drawWildlife, wildlifeAttempted = false;
+    let diagnosticTimer;
+    const allowed = () => !stopped && !document.hidden &&
       !reduced.matches && !document.body.classList.contains('no-motion');
-    function release(canvas) {
-      // Safari may retain backing storage of detached canvases until explicitly resized.
-      canvas.width = canvas.height = 1;
+
+    function report() {
+      if (!diagnostic) return;
+      const clock = ready ? Math.floor(water.getCurrentTime() * 60) : 0;
+      const state = error ? 'Fallback · ' + error : !ready ? 'Initializing' : allowed() ? 'Active' : 'Paused';
+      diagnostic.textContent = image.alt + ' · SVG water · ' + state +
+        ' · clock ' + clock + ' · regions ' + regions + '/' + zones.length;
     }
-    function refresh() {
-      cancelAnimationFrame(frame);
-      frame = undefined;
-      water.hidden = wildlife.hidden = true;
-      last = -Infinity;
-      if ((drawWater || drawWildlife) && allowed()) frame = requestAnimationFrame(tick);
-    }
-    function tick(now) {
-      if (!allowed()) return;
-      if (now - last >= 1000 / 24) {
-        if (Number.isFinite(last)) time += Math.min(100, now - last) / 1000;
-        if (drawWater) {
-          try {
-            drawWater(time);
-            water.dataset.water = 'ready';
-            water.hidden = false;
-          } catch (error) {
-            drawWater = undefined;
-            water.hidden = true;
-            water.dataset.water = 'draw-error';
-            release(water);
-            console.warn('Tree of Life water draw failed', scene.dataset.scene, error);
-          }
-        }
-        if (drawWildlife) {
-          try {
-            drawWildlife(time);
-            wildlife.hidden = false;
-          } catch (error) {
-            drawWildlife = undefined;
-            wildlife.hidden = true;
-            release(wildlife);
-            console.warn('Tree of Life wildlife draw failed', scene.dataset.scene, error);
-          }
-        }
-        last = now;
-      }
-      if (drawWater || drawWildlife) frame = requestAnimationFrame(tick);
-    }
-    function setup() {
-      if (stopped || initialized || !allowed() || !image.naturalWidth) return;
-      initialized = true;
-      const height = Math.min(760, image.naturalHeight);
-      const width = Math.round(image.naturalWidth * height / image.naturalHeight);
-      const scratch = document.createElement('canvas');
-      try {
-        water.width = scratch.width = width;
-        water.height = scratch.height = height;
-        const mask = scratch.getContext('2d', {willReadFrequently: true});
-        if (!mask) throw Error('Water mask canvas unavailable');
-        mask.drawImage(image, 0, 0, width, height);
-        drawWater = buildWater(water, mask.getImageData(0, 0, width, height).data, mask, zones);
-      } catch (error) {
-        water.dataset.water = 'setup-error';
-        release(water);
-        console.warn('Tree of Life water setup failed', scene.dataset.scene, error);
-      } finally {
-        release(scratch);
-      }
-      try {
-        wildlife.width = width;
-        wildlife.height = height;
-        drawWildlife = buildWildlife(wildlife, corridors);
-      } catch (error) {
-        release(wildlife);
-        console.warn('Tree of Life wildlife setup failed', scene.dataset.scene, error);
+
+    function updateDiagnostic() {
+      clearInterval(diagnosticTimer);
+      if (details?.open && !document.hidden) {
+        report();
+        diagnosticTimer = setInterval(report, 500);
       }
     }
-    function update() {
-      if (stopped) return;
-      setup();
-      refresh();
-    }
-    const motion = new MutationObserver(update);
-    const viewport = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-      if (visible === entry.isIntersecting) return;
-      visible = entry.isIntersecting;
-      update();
-    }) : null;
-    function waterLost() {
-      drawWater = undefined;
-      water.hidden = true;
-      water.dataset.water = 'context-lost';
-      refresh();
-    }
-    function wildlifeLost() {
+
+    function releaseWildlife() {
       drawWildlife = undefined;
       wildlife.hidden = true;
-      refresh();
+      wildlife.width = wildlife.height = 1;
     }
-    function stop() {
+
+    function tick(now) {
+      if (!allowed() || !visible || !drawWildlife) return;
+      if (now - last >= 1000 / 24) {
+        try {
+          if (Number.isFinite(last)) time += Math.min(100, now - last) / 1000;
+          drawWildlife(time);
+          wildlife.hidden = false;
+          last = now;
+        } catch (failure) {
+          releaseWildlife();
+          console.warn('Tree of Life wildlife draw failed', scene.dataset.scene, failure);
+          return;
+        }
+      }
+      wildlifeFrame = requestAnimationFrame(tick);
+    }
+
+    function refresh() {
       if (stopped) return;
-      stopped = true;
-      refresh();
-      drawWater = drawWildlife = undefined;
-      delete water.dataset.water;
-      viewport?.disconnect();
-      motion.disconnect();
-      reduced.removeEventListener('change', update);
-      document.removeEventListener('visibilitychange', update);
-      image.removeEventListener('load', update);
-      water.removeEventListener('contextlost', waterLost);
-      wildlife.removeEventListener('contextlost', wildlifeLost);
-      release(water);
-      release(wildlife);
+      if (ready) {
+        if (allowed()) water.unpauseAnimations();
+        else water.pauseAnimations();
+      }
+      water.classList.toggle('is-visible', ready && allowed());
+      cancelAnimationFrame(wildlifeFrame);
+      last = -Infinity;
+      wildlife.hidden = true;
+      if (allowed() && visible && image.naturalWidth && !wildlifeAttempted) {
+        wildlifeAttempted = true;
+        try {
+          wildlife.height = Math.min(760, image.naturalHeight);
+          wildlife.width = Math.round(image.naturalWidth * wildlife.height / image.naturalHeight);
+          drawWildlife = buildWildlife(wildlife, corridors);
+        } catch (failure) {
+          releaseWildlife();
+          console.warn('Tree of Life wildlife setup failed', scene.dataset.scene, failure);
+        }
+      }
+      if (allowed() && visible && drawWildlife) wildlifeFrame = requestAnimationFrame(tick);
+      updateDiagnostic();
     }
+
+    function initialize() {
+      if (stopped || ready || error) return;
+      if (!image.complete) return;
+      try {
+        if (!image.naturalWidth) throw Error('painting unavailable');
+        if (typeof water.pauseAnimations !== 'function' ||
+            typeof water.unpauseAnimations !== 'function' ||
+            typeof water.getCurrentTime !== 'function' ||
+            typeof svgElement('animate').beginElement !== 'function') throw Error('SVG animation unavailable');
+        water.pauseAnimations();
+        regions = buildWater(water, zones, 100 * image.naturalHeight / image.naturalWidth);
+        if (!regions) throw Error('water geometry unavailable');
+        water.setCurrentTime(0);
+        ready = true;
+      } catch (failure) {
+        water.replaceChildren();
+        error = failure.message || 'water initialization failed';
+      }
+      refresh();
+    }
+
+    const motion = new MutationObserver(refresh);
+    const viewport = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh();
+    }) : null;
     motion.observe(document.body, {attributes: true, attributeFilter: ['class']});
     viewport?.observe(scene);
-    reduced.addEventListener('change', update);
-    document.addEventListener('visibilitychange', update);
-    water.addEventListener('contextlost', waterLost, {once: true});
-    wildlife.addEventListener('contextlost', wildlifeLost, {once: true});
-    // Register before checking complete, to avoid missing a cached image load.
-    image.addEventListener('load', update, {once: true});
-    if (image.complete) update();
-    return stop;
+    reduced.addEventListener('change', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    details?.addEventListener('toggle', updateDiagnostic);
+    image.addEventListener('load', initialize, {once: true});
+    image.addEventListener('error', initialize, {once: true});
+    wildlife.addEventListener('contextlost', releaseWildlife, {once: true});
+    report();
+    initialize();
+
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      if (ready) water.pauseAnimations();
+      water.classList.remove('is-visible');
+      cancelAnimationFrame(wildlifeFrame);
+      clearInterval(diagnosticTimer);
+      releaseWildlife();
+      viewport?.disconnect();
+      motion.disconnect();
+      reduced.removeEventListener('change', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      details?.removeEventListener('toggle', updateDiagnostic);
+      image.removeEventListener('load', initialize);
+      image.removeEventListener('error', initialize);
+      wildlife.removeEventListener('contextlost', releaseWildlife);
+    };
   };
 })();
