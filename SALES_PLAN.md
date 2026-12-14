@@ -1,12 +1,23 @@
 # Mystic games — sales plan
-Agreed direction, 13 December 2026.
+Agreed direction, 13–14 December 2026.
 
 ## Offer
 - Launch Memory Gardens and Mystic Treasures first. No ads or gambling.
 - First 100 levels of Tree of Life free per game; £1.99 one-off upgrade (or bundle purchase) is available immediately at any level and crystal balance. It unlocks Tree of Life levels 101–500 and an immediate complimentary choice of one additional sanctuary with all 500 levels available. No crystals are required or spent for this first additional sanctuary. Further sanctuaries are earned via rare crystals. Retain earned progress.
 - Paid target: 500 levels per sanctuary; six sanctuaries at launch, ten eventually; unlimited replay.
 - Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
-- Surprise cards at levels 25, 75, 150, 250, 375 and 500; do not advertise exact unlock milestones. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins deferred from launch.
+- Surprise cards at levels 25, 75, 150, 250, 375 and 500; do not advertise exact unlock milestones. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
+
+## Mystic Coins
+- Earn coins by completing gameplay: Memory Gardens +1 per completed level; Mystic Treasures Easy +1, Medium +2, Hard +3. No real-money coin sales.
+- Spend coins on extra peeks and rare crystals. Previously discussed implementation values: 5 coins per additional peek and 200 coins per rare crystal. Shared wallet across games and coin earnings on replay are the previously proposed design; confirm any unresolved detail before finalising the economy.
+- Mystic Treasures starts with 0/1/2 peeks on Easy/Medium/Hard. Memory Gardens offers peeks in Classic Pairs only. Extra peeks apply to the current round, unused peeks do not carry to a new round, and saved rounds retain their remaining peeks.
+- Persist actual balances and atomic reward/spend transactions; no sample balances or duplicate completion awards.
+
+## Friend invitations — proposed 14 December 2026
+- Each player could share a unique referral link. Proposed rewards: 5 Mystic Coins for introducing a genuine new free player; one rare crystal for introducing a new paying player.
+- Not yet authorised for implementation. Decide qualifying free-player activity, whether a later upgrade earns an additional reward, anti-abuse rules and launch timing before coding.
+- Reliable cross-device attribution and payment verification require a shared trusted backend/database (not necessarily a new paid server). Assess reuse of existing Lumea infrastructure with separate game data and appropriate access isolation; never expose secrets in the static game. Verify paying referrals through confirmed payment events, not client-side claims.
 
 ## Value proposition
 Affordable, relaxing, ad-free entertainment. Try 100 levels free before buying.
