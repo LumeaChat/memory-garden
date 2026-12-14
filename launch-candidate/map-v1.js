@@ -179,7 +179,7 @@ let game = 'memory', state, segment = 0, lifeRevealLevel = 0, request = 0;
 let stopMotion = () => {};
 const covers = {
   memory: 'https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png',
-  treasures: 'https://gcdn.picsart.com/picsart-mcp/6b293e0e-54ad-409a-9d5e-b6c93ff06a02.png'
+  treasures: 'https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png'
 };
 const sanctuaries = [
   ['Tree of Life', './assets/landscapes/tree-of-life/01-meadow.jpeg'],
