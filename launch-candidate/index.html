@@ -29,6 +29,13 @@ body.journey-hidden .journey-lanterns i,body.journey-hidden .journey-crossfade {
 #modalform #panel{display:grid;gap:14px}
 #modalform #panel h3{margin:0}
 #modalform #panel>button[type=button]{width:100%}
+
+/* Keep the selected game's balance accessible without a visible notification. */
+.balance-scope{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* Sculpted circular menu buttons: illuminated rim, bevel and raised lower edge. */
+#menunav .nav{background:radial-gradient(ellipse at 32% 18%,#ffffff24,transparent 58%),linear-gradient(155deg,var(--top),var(--bottom));box-shadow:inset 0 2px 3px #ffffff42,inset 0 0 0 3px #ffffff16,inset 0 -5px 5px #00000030,0 4px 0 #091e1b,0 7px 9px #0006;border-color:#c9b78c}
+#menunav .nav:active{transform:translateY(2px);box-shadow:inset 0 2px 3px #ffffff25,inset 0 -3px 4px #0003,0 2px 0 #091e1b,0 4px 5px #0005}
+#menunav .nav svg{filter:drop-shadow(0 1px 1px #0006)}
 </style><main>
   <div class="concept">FREE TREE OF LIFE · LAUNCH CANDIDATE</div>
   <header id="menuheader"><button data-action="profile" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button><div class="wallet" role="group" aria-label="Rare crystals"><i class="gem" aria-hidden="true"></i><span id="crystal-count">—</span></div><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coin-count">—</span></div><button data-action="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 2v3l-5 4-3-1-3 1-5-4v-3l-2-2 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
