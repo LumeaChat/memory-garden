@@ -14,9 +14,9 @@ Agreed direction, 13–14 December 2026.
 - Mystic Treasures starts with 0/1/2 peeks on Easy/Medium/Hard. Memory Gardens offers peeks in Classic Pairs only. Extra peeks apply to the current round, unused peeks do not carry to a new round, and saved rounds retain their remaining peeks.
 - Persist actual balances and atomic reward/spend transactions; no sample balances or duplicate completion awards.
 
-## Friend invitations — proposed 14 December 2026
-- Each player could share a unique referral link. Proposed rewards: 5 Mystic Coins for introducing a genuine new free player; one rare crystal for introducing a new paying player.
-- Not yet authorised for implementation. Decide qualifying free-player activity, whether a later upgrade earns an additional reward, anti-abuse rules and launch timing before coding.
+## Friend invitations — agreed post-launch direction, 14 December 2026
+- Both free and paying players may share unique referral links and earn 5 Mystic Coins for introducing a genuine new free player, or one rare crystal for introducing a new paying player. Free players can accumulate coins and crystals but cannot access additional sanctuaries until upgrading the relevant game. Retain all earned rewards on upgrade.
+- Revisit after launch once we have paying players. Not a launch requirement or authorised for implementation now. Decide qualifying free-player activity, whether a later upgrade earns an additional reward, and anti-abuse rules before coding.
 - Reliable cross-device attribution and payment verification require a shared trusted backend/database (not necessarily a new paid server). Assess reuse of existing Lumea infrastructure with separate game data and appropriate access isolation; never expose secrets in the static game. Verify paying referrals through confirmed payment events, not client-side claims.
 
 ## Value proposition
