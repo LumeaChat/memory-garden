@@ -1,0 +1,22 @@
+body.developer-test{padding-top:46px}
+#developer-bar{position:fixed;inset:0 0 auto;z-index:300;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:3px 8px;box-sizing:border-box;background:#562f1d;color:#fff4d6;font:13px system-ui}
+#developer-bar a,#developer-bar button{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:inherit}
+#developer-bar button{background:#713e27;border:1px solid #e8ba81;border-radius:8px;padding:4px 8px}
+#developer-bar [role=status]{position:absolute;top:100%;right:4px;background:#562f1d}
+body.developer-test #menuheader{top:46px}
+body.developer-test #victory-header{top:46px}
+body.developer-test.victory-navigation #world{top:calc(106px + env(safe-area-inset-top))}
+body.developer-test.victory-navigation #win{padding-top:calc(122px + env(safe-area-inset-top))}
+body.developer-test dialog::before{content:'Developer test';display:block;color:#ffe1a0;font:600 12px system-ui;margin-bottom:8px}
+body.developer-test{scroll-padding-top:50px}
+body.developer-hub{margin:0;background:#102624;color:#fff0d3;font:16px system-ui}
+.developer-hub main{max-width:440px;margin:auto;padding:16px}
+.developer-hub form,.developer-hub .dev-actions{display:grid;gap:12px}
+.developer-hub label{display:grid;gap:5px}
+.developer-hub select,.developer-hub button,.developer-hub .dev-link{min-height:44px;box-sizing:border-box;border:1px solid #bca56e;border-radius:10px;padding:8px;
+  background:#284b41;color:#fff0d3;font:inherit}
+.developer-hub .dev-link{display:block;text-align:center}
+.developer-hub input[type=checkbox]{width:23px;height:23px}
+.developer-hub .dev-check{display:flex;align-items:center;gap:8px}
+.developer-hub .dev-actions{margin-top:16px}

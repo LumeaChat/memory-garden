@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mystic Games · Developer test</title>
+  <link rel="stylesheet" href="launch-candidate/developer-v1.css?v=1">
+</head>
+<body class="developer-hub">
+  <main>
+    <h1>Developer test area</h1>
+    <p>These scenarios use the current game boards, rewards, and saved-round flow with separate test data. Preparing a scenario replaces only the selected game's test progress and rounds.</p>
+    <form id="scenario">
+      <label>Game <select id="dev-game"><option value="memory">Memory Gardens</option><option value="treasures">Mystic Treasures</option></select></label>
+      <label>Level <select id="dev-level"></select></label>
+      <label>Mode or difficulty <select id="dev-mode"></select></label>
+      <label>Scenario <select id="dev-scenario"><option value="completion">First completion</option><option value="record">Beat a same-puzzle record</option></select></label>
+      <label class="dev-check"><input id="dev-funded" type="checkbox"> Add 205 test coins for peeks and crystal exchange</label>
+      <button id="dev-play">Prepare and play</button>
+    </form>
+    <div class="dev-actions">
+      <a class="dev-link" id="dev-map">Open test map and saved rounds</a>
+      <button type="button" id="dev-reset">Reset all test data</button>
+    </div>
+    <p id="dev-status" role="status"></p>
+    <p>Finish test round uses a solved fixture and runs the game's real completion logic. At level 100, test the free-cap and upgrade offer. Checkout and paid levels are unavailable.</p>
+  </main>
+  <script src="free-tree-progression.js?v=launch-slice-1"></script>
+  <script src="launch-candidate/state-v1.js?v=developer-area-1"></script>
+  <script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
+  <script src="launch-candidate/developer-entry-v1.js?v=developer-area-1"></script>
+</body>
+</html>

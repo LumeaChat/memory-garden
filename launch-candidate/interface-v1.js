@@ -2,9 +2,9 @@
 window.MysticInterface = (() => {
   const motionKey = 'mystic-launch-motion-v1';
   const soundKey = game => 'mystic-launch-sound:' + game;
-  const motion = () => localStorage.getItem(motionKey) !== 'off';
+  const motion = () => MysticLaunch.storage.getItem(motionKey) !== 'off';
   const sound = (game, fallback = true) => {
-    const saved = localStorage.getItem(soundKey(game));
+    const saved = MysticLaunch.storage.getItem(soundKey(game));
     return saved === null ? fallback : saved !== 'off';
   };
   function applyMotion() {
@@ -17,14 +17,14 @@ window.MysticInterface = (() => {
     const checkbox = panel.querySelector('[data-motion]');
     checkbox.checked = motion();
     checkbox.onchange = () => {
-      localStorage.setItem(motionKey, checkbox.checked ? 'on' : 'off');
+      MysticLaunch.storage.setItem(motionKey, checkbox.checked ? 'on' : 'off');
       applyMotion();
     };
     for (const input of panel.querySelectorAll('[data-sound]')) {
       const game = input.dataset.sound;
       input.checked = currentSound(game);
       input.onchange = () => {
-        localStorage.setItem(soundKey(game), input.checked ? 'on' : 'off');
+        MysticLaunch.storage.setItem(soundKey(game), input.checked ? 'on' : 'off');
         onSound(game, input.checked);
       };
     }

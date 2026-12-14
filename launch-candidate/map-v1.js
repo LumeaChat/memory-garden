@@ -239,7 +239,7 @@ function showUpgrade() {
 }
 function home() {
   selectScreen('home');
-  history.replaceState(null, '', 'launch-candidate/index.html?v=approved-ui-1');
+  history.replaceState(null, '', launch.candidateUrl('index'));
   screen.innerHTML = pageHeading('home','Mystic Games') + Object.entries(launch.names).map(([id, name]) =>
     '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('');
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
@@ -260,7 +260,7 @@ function renderMap() {
     (current === 101 ? '<button id="cap-upgrade" class="buybtn mapplay">Free journey complete · Upgrade</button>'
       : '<button id="map-play" class="buybtn mapplay">Play level ' + current + '</button>') +
     '<p class="note mapnote">' + state.rewards.completed.length + ' / 100 free levels complete</p>' +
-    (game === 'memory' && localStorage.getItem('memory-garden-v1')
+    (!launch.dev && game === 'memory' && launch.storage.getItem('memory-garden-v1')
       ? '<p class="note mapnote"><a href="./index.html">Continue original Memory Gardens save</a></p>' : '');
   const scene = screen.querySelector('.journey-scene');
   stopMotion = startTreeWater(scene, journeyWater[segment], journeyWildlife[segment]);
@@ -283,7 +283,7 @@ async function openGame(selected, from = 0) {
   selectScreen('garden');
   segment = journeyPage(state.next ?? launch.cap, launch.cap);
   lifeRevealLevel = from && state.next === from + 1 && state.rewards.completed.includes(from) ? state.next : 0;
-  history.replaceState(null, '', 'launch-candidate/index.html?v=approved-ui-1&game=' + game);
+  history.replaceState(null, '', launch.candidateUrl('index',{game}));
   renderMap();
   if (lifeRevealLevel) showJourneyTransition(journeyPage(from, launch.cap));
 }

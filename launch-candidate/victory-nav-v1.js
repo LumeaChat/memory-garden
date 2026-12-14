@@ -13,6 +13,6 @@ window.showVictoryNavigation = function(game, state, from) {
   for (const button of wrap.querySelectorAll('#victory-nav button')) button.onclick = () => {
     const view = button.dataset.action;
     if (view === 'garden') { MysticLaunch.returnToMap(game, from); return; }
-    location.assign('launch-candidate/index.html?' + new URLSearchParams({v:'victory-nav-1',game,view}));
+    location.assign(MysticLaunch.candidateUrl('index',{game,view}));
   };
 };
