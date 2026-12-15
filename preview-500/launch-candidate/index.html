@@ -123,6 +123,15 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
   z-index:2;pointer-events:none;opacity:.86;
   mask-image:linear-gradient(transparent,#000 19%,#000 66%,transparent);
 }
+@media (prefers-reduced-motion:no-preference){
+  body:not(.no-motion) .meadow-clouds svg > g{
+    animation:meadow-cloud-drift 22s ease-in-out infinite alternate;
+  }
+}
+@keyframes meadow-cloud-drift{
+  from{transform:translateX(-7px)}
+  to{transform:translateX(7px)}
+}
 .meadow-edge{background:#e5edf7}
 .meadow-edge[data-segment="1"] .journey-scene > img{
   mask-image:linear-gradient(#000 calc(100% - 25px),rgb(0 0 0 / .18));
