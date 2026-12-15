@@ -112,6 +112,24 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .journey-scroll{position:relative;overflow-y:auto;height:clamp(280px,62dvh,720px);border-radius:16px;overflow-anchor:none}
 .journey-slot{position:relative;width:100%;overflow:hidden}
 .journey-slot .journey-scene{margin:0;width:100%;height:100%;border-radius:0}
+/* Memory Gardens, Meadow to Bridge Meadow only. Keep the buttons outside
+   the masks and leave the foreground path on Bridge Meadow clear. */
+.meadow-mist{
+  position:relative;height:clamp(44px,13vw,56px);pointer-events:none;
+  background:#f7d8a4;
+}
+.meadow-mist svg{
+  position:absolute;left:0;top:-22px;width:100%;height:calc(100% + 76px);
+  z-index:2;pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 26%,#000 60%,transparent);
+}
+.meadow-edge{background:#f7d8a4}
+.meadow-edge[data-segment="1"] .journey-scene > img{
+  mask-image:linear-gradient(#000 calc(100% - 25px),transparent);
+}
+.meadow-edge[data-segment="0"] .journey-scene > img{
+  mask-image:linear-gradient(transparent,#000 44px);
+}
 /* A viewport-wide veil, independent of the scrolling map and its hit targets. */
 .journey-mist{
   --mist-light:#fff2d6;--mist-mid:#dbc3a1;--mist-deep:#998673;
@@ -153,4 +171,4 @@ body.no-motion .journey-mist{display:none}
 <script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=mist-reveal-1"></script>
+<script src="launch-candidate/map-v1.js?v=meadow-band-1"></script>

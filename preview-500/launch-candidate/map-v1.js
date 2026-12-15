@@ -258,6 +258,28 @@ function renderMap() {
   };
   fitRail();
   const slots = [...rail.children].reverse();
+  const meadowTest = game === 'memory' && worldId === 'life';
+  if (meadowTest) {
+    slots[0].classList.add('meadow-edge');
+    slots[1].classList.add('meadow-edge');
+    // A real gap in the scroll track. Only the mist itself is textured.
+    slots[0].insertAdjacentHTML('beforebegin', `<div class="meadow-mist" aria-hidden="true">
+      <svg viewBox="0 0 400 140" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <filter id="meadow-smoke" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".016 .046" numOctaves="4" seed="12" result="cloud"/>
+            <feDisplacementMap in="SourceGraphic" in2="cloud" scale="69" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation="1.7"/>
+          </filter>
+        </defs>
+        <g filter="url(#meadow-smoke)" fill="none" stroke-linecap="round">
+          <path stroke="#d99857" stroke-width="29" opacity=".52" d="M-30 70 Q60 22 140 64 T320 50 T440 69"/>
+          <path stroke="#fff9df" stroke-width="21" d="M-30 54 Q34 82 110 50 T250 55 T440 38"/>
+          <path stroke="#fff1ce" stroke-width="19" d="M-30 90 Q52 49 164 82 T310 71 T440 90"/>
+          <path stroke="#fffdf0" stroke-width="5" d="M-30 34 Q80 72 196 40 T440 58"/>
+        </g>
+      </svg></div>`);
+  }
   const previous = screen.querySelector('#previous'), later = screen.querySelector('#next-landscape');
   let stopScene = () => {}, frame, active = -1, mist, mistDeadline;
   function clearMist() {
@@ -279,7 +301,9 @@ function renderMap() {
   }
   function activate(n) {
     if (active===n) return;
-    const changed = active >= 0;
+    const acrossMeadow = meadowTest && Math.min(active,n) === 0 && Math.max(active,n) === 1;
+    const changed = active >= 0 && !acrossMeadow;
+    if (acrossMeadow) clearMist();
     stopScene();
     active = segment = n;
     slots.forEach((slot,i)=>{
@@ -330,7 +354,11 @@ function renderMap() {
   screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
   screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
   position(segment,current || state.cap);
-  if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
+  if (meadowTest && (lifeRevealLevel === 11 || query.get('seam') === '1')) {
+    activate(1);
+    const band = rail.querySelector('.meadow-mist');
+    rail.scrollTop = band.offsetTop + band.offsetHeight/2 - rail.clientHeight/2;
+  } else if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
   let width = rail.clientWidth;
   const resize = () => {
     if (rail.clientWidth === width) return;
