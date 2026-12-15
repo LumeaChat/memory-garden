@@ -1,0 +1,6 @@
+/* Keep the prize visible and skip decorative movement when motion is disabled. */
+body.launch-motion-off #magic-reward.magic-playing[open] #magic-prize{visibility:visible;opacity:1;animation:none}
+body.launch-motion-off #magic-reward.magic-playing[open] :is(#magic-wand,#magic-sparks i),
+body.launch-motion-off #magic-reward.magic-playing[open] #magic-stage::after,
+body.launch-motion-off #magic-prize .reward-art::after,
+body.launch-motion-off #magic-prize :is(.water-effects,.living-effects){display:none}

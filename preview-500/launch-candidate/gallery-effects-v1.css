@@ -1,0 +1,36 @@
+/* Original Memory reward effects scoped to the open Gallery card. */
+.gallery-full-card{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:3/4;container-type:inline-size;width:min(100%,51dvh);margin-inline:auto}
+.gallery-full-card img{display:block;width:100%;height:100%;object-fit:contain}
+.no-motion .gallery-full-card.is-animated::after,
+.no-motion .gallery-full-card .water-effects,
+.no-motion .gallery-full-card .living-effects{display:none}
+.gallery-full-card.is-animated:after{content:"";position:absolute;inset:10% 12% 18%;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#ffe6a855,transparent 58%);mix-blend-mode:screen;opacity:.2}
+@media(prefers-reduced-motion:no-preference){
+.gallery-full-card.is-animated:after{animation:gallery-breath 3s ease-in-out infinite alternate}
+@keyframes gallery-breath{from{opacity:.08}to{opacity:.9}}
+}
+.gallery-full-card.is-animated:after{background:radial-gradient(ellipse at 50% 40%,#ffe39a99,transparent 58%)}
+.gallery-full-card.is-animated .water-effects{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+.gallery-full-card.is-animated .water-effects i{position:absolute;display:block;opacity:0}
+.gallery-full-card.is-animated .fall-flow{background:repeating-linear-gradient(180deg,transparent 0%,#d1f6ff99 20%,transparent 42%);background-size:100% 36%;mask-image:radial-gradient(ellipse,#000 15%,transparent 74%)}
+.gallery-full-card.is-animated .pool-flow{background:repeating-linear-gradient(170deg,transparent 0%,#a7eaffaa 15%,transparent 32%);background-size:42% 100%;mask-image:radial-gradient(ellipse,#000 15%,transparent 73%)}
+@media(prefers-reduced-motion:no-preference){
+@keyframes gallery-breath{from{opacity:.08}to{opacity:.9}}
+.gallery-full-card.is-animated .fall-flow{opacity:.72!important;animation:gallery-fall 1.3s linear infinite}
+.gallery-full-card.is-animated .pool-flow{opacity:.65!important;animation:gallery-ripple 3s linear infinite}
+@keyframes gallery-fall{to{background-position:0 56.25%}}
+@keyframes gallery-ripple{to{background-position:72.414% 0}}
+}
+.gallery-full-card.is-animated .living-effects{position:absolute;inset:0;pointer-events:none;overflow:hidden;clip-path:inset(8% 10% 18%);z-index:1}
+.gallery-full-card.is-animated .firefly{position:absolute;width:1.25cqw;height:1.25cqw;border-radius:50%;background:#fff5a4;box-shadow:0 0 1.8cqw .65cqw #ffd86a88;opacity:0}
+.gallery-full-card.is-animated .flying-butterfly{position:absolute;width:9cqw;height:7cqw;opacity:0;filter:drop-shadow(0 0 .7cqw #ffdc7c88)}
+.gallery-full-card.is-animated .flying-butterfly svg{width:100%;height:100%;overflow:visible}
+.gallery-full-card.is-animated .wing{transform-box:view-box;transform-origin:20px 17px}
+@media(prefers-reduced-motion:no-preference){
+.gallery-full-card.is-animated .firefly{animation:gallery-firefly-drift var(--duration) linear var(--delay) infinite}
+.gallery-full-card.is-animated .flying-butterfly{animation:gallery-butterfly-flight var(--duration) linear var(--delay) infinite}
+.gallery-full-card.is-animated .left-wing,.gallery-full-card.is-animated .right-wing{animation:gallery-wingbeat .26s ease-in-out infinite alternate}
+@keyframes gallery-firefly-drift{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}28%{opacity:.55;transform:translate(calc(var(--dx)*.45),calc(var(--dy)*.26))}45%{opacity:1;transform:translate(calc(var(--dx)*.22),calc(var(--dy)*.48))}65%{opacity:.7;transform:translate(calc(var(--dx)*.82),calc(var(--dy)*.75))}82%{opacity:1;transform:translate(var(--dx),var(--dy))}94%,100%{opacity:0;transform:translate(calc(var(--dx)*1.1),calc(var(--dy)*1.15))}}
+@keyframes gallery-butterfly-flight{0%{opacity:0;transform:translate(0,0) rotate(-12deg)}12%{opacity:1}30%{transform:translate(calc(var(--flight)*.3),-11cqw) rotate(12deg)}54%{transform:translate(calc(var(--flight)*.65),-7cqw) rotate(-15deg)}78%{opacity:1;transform:translate(var(--flight),-27cqw) rotate(10deg)}95%,100%{opacity:0;transform:translate(calc(var(--flight)*1.1),-33cqw) rotate(-8deg)}}
+@keyframes gallery-wingbeat{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+}
