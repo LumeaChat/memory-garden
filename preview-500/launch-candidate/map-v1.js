@@ -262,21 +262,41 @@ function renderMap() {
   if (meadowTest) {
     slots[0].classList.add('meadow-edge');
     slots[1].classList.add('meadow-edge');
-    // A real gap in the scroll track. Only the mist itself is textured.
-    slots[0].insertAdjacentHTML('beforebegin', `<div class="meadow-mist" aria-hidden="true">
+    // Two banks of soft clouds share the existing gap in the scroll track.
+    slots[0].insertAdjacentHTML('beforebegin', `<div class="meadow-clouds" aria-hidden="true">
       <svg viewBox="0 0 400 140" preserveAspectRatio="none" focusable="false">
         <defs>
-          <filter id="meadow-smoke" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".016 .046" numOctaves="4" seed="12" result="cloud"/>
-            <feDisplacementMap in="SourceGraphic" in2="cloud" scale="69" xChannelSelector="R" yChannelSelector="G"/>
-            <feGaussianBlur stdDeviation="1.7"/>
+          <radialGradient id="cloud-light" cx=".38" cy=".20" r=".72">
+            <stop offset="0" stop-color="white"/>
+            <stop offset=".36" stop-color="#fcfdff"/>
+            <stop offset=".82" stop-color="#d5e0f0"/>
+            <stop offset="1" stop-color="#b8cce1"/>
+          </radialGradient>
+          <filter id="cloud-soft" x="-10%" y="-25%" width="120%" height="150%">
+            <feTurbulence type="fractalNoise" baseFrequency=".048" numOctaves="3" seed="7" result="detail"/>
+            <feDisplacementMap in="SourceGraphic" in2="detail" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+            <feGaussianBlur stdDeviation="1.9"/>
           </filter>
         </defs>
-        <g filter="url(#meadow-smoke)" fill="none" stroke-linecap="round">
-          <path stroke="#d99857" stroke-width="29" opacity=".52" d="M-30 70 Q60 22 140 64 T320 50 T440 69"/>
-          <path stroke="#fff9df" stroke-width="21" d="M-30 54 Q34 82 110 50 T250 55 T440 38"/>
-          <path stroke="#fff1ce" stroke-width="19" d="M-30 90 Q52 49 164 82 T310 71 T440 90"/>
-          <path stroke="#fffdf0" stroke-width="5" d="M-30 34 Q80 72 196 40 T440 58"/>
+        <g filter="url(#cloud-soft)" fill="url(#cloud-light)">
+          <ellipse cx="9" cy="51" rx="50" ry="35"/>
+          <ellipse cx="64" cy="49" rx="41" ry="25"/>
+          <ellipse cx="112" cy="58" rx="47" ry="22"/>
+          <ellipse cx="160" cy="48" rx="33" ry="26"/>
+          <ellipse cx="207" cy="50" rx="48" ry="39"/>
+          <ellipse cx="259" cy="53" rx="38" ry="24"/>
+          <ellipse cx="313" cy="53" rx="42" ry="20"/>
+          <ellipse cx="362" cy="47" rx="41" ry="32"/>
+          <ellipse cx="405" cy="50" rx="31" ry="22"/>
+          <ellipse cx="4" cy="84" rx="53" ry="28"/>
+          <ellipse cx="47" cy="85" rx="31" ry="27"/>
+          <ellipse cx="95" cy="82" rx="47" ry="38"/>
+          <ellipse cx="143" cy="89" rx="36" ry="25"/>
+          <ellipse cx="199" cy="89" rx="50" ry="23"/>
+          <ellipse cx="245" cy="88" rx="37" ry="29"/>
+          <ellipse cx="295" cy="86" rx="45" ry="36"/>
+          <ellipse cx="344" cy="84" rx="38" ry="26"/>
+          <ellipse cx="398" cy="80" rx="47" ry="32"/>
         </g>
       </svg></div>`);
   }
@@ -356,7 +376,7 @@ function renderMap() {
   position(segment,current || state.cap);
   if (meadowTest && (lifeRevealLevel === 11 || query.get('seam') === '1')) {
     activate(1);
-    const band = rail.querySelector('.meadow-mist');
+    const band = rail.querySelector('.meadow-clouds');
     rail.scrollTop = band.offsetTop + band.offsetHeight/2 - rail.clientHeight/2;
   } else if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
   let width = rail.clientWidth;
