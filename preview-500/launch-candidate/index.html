@@ -115,20 +115,20 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 /* Memory Gardens, Meadow to Bridge Meadow only. Keep the buttons outside
    the masks and leave the foreground path on Bridge Meadow clear. */
 .meadow-clouds{
-  position:relative;height:clamp(28px,8.5vw,38px);pointer-events:none;
+  position:relative;height:clamp(44px,13vw,56px);pointer-events:none;
   background:#e5edf7;
 }
 .meadow-clouds svg{
-  position:absolute;left:0;top:-15px;width:100%;height:calc(100% + 50px);
-  z-index:2;pointer-events:none;opacity:.64;
+  position:absolute;left:0;top:-22px;width:100%;height:calc(100% + 76px);
+  z-index:2;pointer-events:none;opacity:.86;
   mask-image:linear-gradient(transparent,#000 19%,#000 66%,transparent);
 }
 .meadow-edge{background:#e5edf7}
 .meadow-edge[data-segment="1"] .journey-scene > img{
-  mask-image:linear-gradient(#000 calc(100% - 17px),rgb(0 0 0 / .74));
+  mask-image:linear-gradient(#000 calc(100% - 25px),rgb(0 0 0 / .18));
 }
 .meadow-edge[data-segment="0"] .journey-scene > img{
-  mask-image:linear-gradient(rgb(0 0 0 / .74),#000 29px);
+  mask-image:linear-gradient(rgb(0 0 0 / .18),#000 44px);
 }
 /* A viewport-wide veil, independent of the scrolling map and its hit targets. */
 .journey-mist{
