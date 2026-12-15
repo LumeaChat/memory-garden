@@ -114,16 +114,41 @@
     if (loadRound(game, round.level)?.id === round.id) storage.removeItem(roundKey(game, round.level));
   }
   const award = (game, mode) => game === 'memory' ? 1 : {easy: 1, medium: 2, hard: 3}[mode];
+  function isTreasureWin(round) {
+    return round?.won === true &&
+      Number.isInteger(round.total) && round.total > 0 && round.matched === round.total &&
+      Number.isInteger(round.moves) && round.moves > 0 &&
+      Number.isInteger(round.moveLimit) && round.moves <= round.moveLimit &&
+      Array.isArray(round.shelves) && round.shelves.length === 4 &&
+      round.shelves.every(shelf =>
+        Array.isArray(shelf?.front) && shelf.front.length === 3 && shelf.front.every(tile => tile === null) &&
+        Array.isArray(shelf.back) && shelf.back.length === 3 &&
+        shelf.back.every(stack => Array.isArray(stack) && stack.length === 0));
+  }
+  function treasureCompletion(round) {
+    const saved = loadRound('treasures', round.level);
+    if (!isTreasureWin(saved) || !round.id || saved.id !== round.id || saved.mode !== round.mode ||
+        saved.moves !== round.moves || saved.total !== round.total || saved.moveLimit !== round.moveLimit ||
+        !Array.isArray(saved.initial) || saved.initial.length !== 4) {
+      throw Error('A valid won Treasures round must be saved before rewards can be awarded.');
+    }
+    return {puzzleId: JSON.stringify(saved.initial), moves: saved.moves, assisted: saved.assisted};
+  }
+
   async function complete(game, round, details) {
     const result = await transaction(game, (state, progress) => {
       if (!validMode(game, round.mode) || !canPlay({next: progress.nextLevel(), rewards: state.rewards}, round.level)) {
         throw Error('This level is locked.');
       }
+      if (game === 'treasures' && !isTreasureWin(round)) {
+        throw Error('Treasures rewards require a valid won round.');
+      }
       const receipts = state.receipts ??= {};
       const receipt = receipts[round.level];
       if (receipt?.id === round.id) return receipt.result;
       const previous = progress.snapshot().completed.includes(round.level);
-      const entry = progress.complete({...details, level: round.level, mode: round.mode});
+      const resultDetails = game === 'treasures' ? treasureCompletion(round) : details;
+      const entry = progress.complete({...resultDetails, level: round.level, mode: round.mode});
       const coins = previous ? 0 : award(game, round.mode);
       state.wallet.coins += coins;
       delete state.wallet.purchases[round.id];
