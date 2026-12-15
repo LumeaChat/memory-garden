@@ -1,17 +1,17 @@
 # Mystic games — sales plan
-Agreed direction, 13–14 December 2026.
+Agreed direction, 13–15 December 2026.
 
 ## Offer
 - Launch Memory Gardens and Mystic Treasures first. No ads or gambling.
-- First 100 levels of Tree of Life free per game; £1.99 one-off upgrade (or bundle purchase) is available immediately at any level and crystal balance. It unlocks Tree of Life levels 101–500 and an immediate complimentary choice of one additional sanctuary with all 500 levels available. No crystals are required or spent for this first additional sanctuary. Further sanctuaries are earned via rare crystals. Retain earned progress.
-- Paid target: 500 levels per sanctuary; six sanctuaries at launch, ten eventually; unlimited replay.
+- First 100 levels of Tree of Life free per game; £1.99 one-off upgrade (or bundle purchase) is available immediately at any level and crystal balance. It unlocks Tree of Life levels 101–500 and an immediate complimentary choice of one additional sanctuary with all 500 levels available. No crystals are required or spent for this first additional sanctuary. Further sanctuaries may be unlocked with 10 earned crystals or an optional £0.99 payment each. Retain earned progress.
+- Paid target: 500 levels per sanctuary; four sanctuaries at launch (Tree of Life, Enchanted Forest, Tropical Paradise, Moonlight Sanctuary), additional sanctuaries post-launch; unlimited replay.
 - Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
-- Surprise cards at levels 25, 75, 150, 250, 375 and 500; do not advertise exact unlock milestones. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
+- Surprise cards at levels 25, 75, 150, 250, 375 and 500; mark reward milestones on the map without revealing the collectible identity. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each or £0.99. Cash-only sanctuary bundles for unowned sanctuaries: 2 for £1.49, 3 for £1.99, 4 for £2.49, 5 for £2.99; permanent access, separate from cross-game bundles. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
 
 ## Sanctuary access interface
 - Free players: locked sanctuary cards display “Upgrade to unlock”.
 - After purchasing the relevant game, while its complimentary first additional sanctuary remains unclaimed: eligible locked cards display “Unlock for free”; do not deduct crystals.
-- After claiming that complimentary sanctuary: remaining locked cards display “Unlock · 10 crystals”. Show the actual balance and prevent unlock when fewer than ten crystals are available. Confirm and deduct ten crystals only on a successful unlock.
+- After claiming that complimentary sanctuary: remaining locked cards offer “Unlock · 10 crystals” or “Unlock · £0.99”. Show the actual balance and prevent the crystal-funded unlock when fewer than ten crystals are available. Confirm and deduct ten crystals only on a successful unlock.
 - Unlocked sanctuaries display “Play”, with clear, unblurred artwork and no padlock. Retain earned rewards and independent sanctuary progress. Implement these states when paid entitlements are integrated; do not simulate ownership in the free candidate.
 
 ## Mystic Coins
@@ -28,14 +28,19 @@ Agreed direction, 13–14 December 2026.
 ## Value proposition
 Affordable, relaxing, ad-free entertainment. Try 100 levels free before buying.
 At an illustrative average of 90 seconds per completed level:
-- One launch game: 3,000 levels, estimated 75 hours for £1.99 (includes free levels).
-- Two launch games: 6,000 levels, estimated 150 hours for £2.99.
+- One launch game: 2,000 levels, estimated 50 hours across all four sanctuaries; £1.99 unlocks the first 1,000 levels across Tree of Life and the first additional sanctuary. Remaining sanctuaries can be earned or purchased.
+- Two launch games: 4,000 levels, estimated 100 hours across all launch sanctuaries.
 - Future six-game bundle with ten sanctuaries per game: 30,000 levels, estimated 750 hours for £8.99 (about 1.2p/hour).
 - Excludes retries and replay; actual playtime varies by game, mode and player.
 These are planned content and pricing, not currently available product claims. Use figures publicly only after verifying implemented content and representative playtime. Future games and ten-sanctuary expansion are not launch requirements.
 
 ## Launch priorities
-Finish reward/progression rules, independent sanctuary progress and save/resume; implement free/paid entitlements, shared ownership and Stripe checkout; complete landing page and focused mobile checks. No extra games before launch.
+Finish reward/progression rules, independent sanctuary progress and save/resume; implement free/paid entitlements, shared ownership and Stripe checkout; launch on itch.io first; defer dedicated storefront design. Resolve browser payment and secure entitlement delivery before paid launch; focused mobile checks. No extra games before launch.
+
+## Automatic sanctuary maps — approved 15 December 2026
+- Generate 50 ten-level map segments per sanctuary from ten approved landscape assets, repeated five times; no new landscape art for levels 101–500. Use sanctuary-specific scene, water, wildlife and pebble definitions, indexed modulo ten, while level numbers and progression remain absolute 1–500.
+- Prepare artwork and rules before launch; assemble maps and deterministic valid puzzles on device as needed. Keep independent game/sanctuary saves, free Tree of Life cap 100, paid cap 500, lock/replay behavior, and milestone rewards. Test 100/101, 200/201, 300/301, 400/401, 499/500, refresh/resume, both games, sanctuary switching, map animation alignment, reward duplication, and free/paid access boundaries using isolated developer fixtures. No production fake entitlements.
+- Collectible sets include artwork, quote and object cards; reuse approved assets and backgrounds to conserve generation credits. Preserve existing approved Tree of Life cards.
 
 ## Rare crystal artwork
 - Approved five-crystal sheet (Tree of Life, Moon, Tropical, Enchanted Forest, Crystal): https://gcdn.picsart.com/editing-temp/0ad52c9d-8734-46b4-993f-6b3e5acb1f5a.png
