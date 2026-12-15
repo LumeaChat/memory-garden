@@ -94,7 +94,7 @@ body.journey-hidden .journey-lanterns i,body.journey-hidden .journey-crossfade {
 .gallery-mystery>span{font-size:36px;color:#e4bd70}
 .gallery-mystery small{font-size:11px;text-align:center}
 .gallery-reward{padding:0;position:relative}
-.gallery-reward img{width:100%;height:100%;object-fit:cover}
+.gallery-reward img{width:100%;height:100%;object-fit:contain}
 .gallery-reward span{position:absolute;bottom:0;left:0;right:0;font-size:11px;padding:5px;background:#102e29dd}
 dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 
@@ -112,16 +112,28 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .shopcard:has(.shopcover[data-cover="treasures"]){position:relative}
 .shopcover[data-cover="treasures"]{width:100%;height:auto;aspect-ratio:1.75;visibility:hidden}
 .shopcard:has(.shopcover[data-cover="treasures"])::before{content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:1.75;background-image:url("https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png");background-repeat:no-repeat;background-size:auto 129%;background-position:center top;pointer-events:none}
+.journey-scroll{position:relative;overflow-y:auto;height:clamp(280px,62dvh,720px);border-radius:16px;overflow-anchor:none}
+.journey-slot{position:relative;width:100%;overflow:hidden}
+.journey-slot .journey-scene{margin:0;width:100%;height:100%;border-radius:0}
+.journey-slot.nearby *{animation-play-state:paused!important}
+.journey-slot.compact .levelnode{width:9%;font-size:clamp(11px,3.3vw,15px)}
+.journey-slot .levelnode{font-size:clamp(13px,3.8vw,17px)}
+.journey-slot .levelnode.current .youhere{bottom:auto;top:50%;left:112%;transform:translateY(-50%)}
+.journey-slot .levelnode.current.label-left .youhere{left:auto;right:112%}
+
+.gallery-full-card .original-title{position:absolute;z-index:2;left:0;width:100%;text-align:center;transform:translateY(-50%);font:600 5.5cqw Georgia,serif;color:#362415}
+.gallery-reward img{object-fit:contain}
 </style><link rel="stylesheet" href="launch-candidate/gallery-effects-v1.css?v=1"><main>
-  <div class="concept">FREE TREE OF LIFE · LAUNCH CANDIDATE</div>
+  <div class="concept">MYSTIC GAMES · LAUNCH CANDIDATE</div>
   <header id="menuheader"><button data-action="profile" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button><div class="wallet" role="group" aria-label="Rare crystals"><i class="gem" aria-hidden="true"></i><span id="crystal-count">—</span></div><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coin-count">—</span></div><button data-action="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 2v3l-5 4-3-1-3 1-5-4v-3l-2-2 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
   <p id="balance-scope" class="note balance-scope"></p>
   <section class="screen" id="screen"></section>
   <footer id="menunav" aria-label="Main navigation"><button type="button" class="nav" data-action="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8" fill="none" stroke="#ffe8b0" stroke-width="2.4"/><path d="M5 10 12 4l7 6v11h-5v-6h-4v6H5z" fill="#eacb87" stroke="#fff0c8" stroke-width=".7"/></svg></button><button type="button" class="nav" data-action="garden" aria-label="Sanctuaries" title="Sanctuaries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 19v-8m0 5-4-3m4 0 4-4"/></svg></button><button type="button" class="nav" data-action="cards" aria-label="Mystic Gallery" title="Mystic Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="16" rx="2" transform="rotate(-12 10 13)"/><rect x="8" y="3" width="14" height="16" rx="2" fill="#326657"/><circle cx="17.5" cy="7" r="1.5" fill="currentColor"/><path d="m9 17 5-6 3 3 2-2 2 5z" fill="currentColor" stroke="none"/></svg></button><button type="button" class="nav" data-action="shop" aria-label="Shop" title="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg></button></footer>
 </main>
 <dialog id="modal"><form method="dialog" id="modalform"><div id="panel"></div><button value="close">Close</button></form></dialog>
-<script src="free-tree-progression.js?v=launch-slice-1"></script>
-<script src="launch-candidate/reward-effects-v1.js?v=1"></script><script src="launch-candidate/state-v1.js?v=treasures-win-1"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
+<script src="free-tree-progression.js?v=journey-500"></script>
+<script src="launch-candidate/reward-effects-v1.js?v=1"></script><script src="launch-candidate/art-v1.js?v=journey-500"></script>
+<script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=gallery-effects-1"></script>
+<script src="launch-candidate/map-v1.js?v=journey-500"></script>

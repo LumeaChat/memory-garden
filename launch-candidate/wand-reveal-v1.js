@@ -8,27 +8,26 @@ window.MysticWandReveal = {
     const next = get('magic-next');
     const gallery = get('magic-collection');
     const freeComplete = get('magic-free-complete');
-    const cards = {
-      'card-25': [0, 'Seed of Life', '4d36d24d-f2b7-40b1-aa5e-9a409d8aef76'],
-      'card-75': [1, 'Golden Butterfly', '907c76de-2a55-488b-9586-8350a095d749']
-    };
     let queue = [];
 
     function showPrize(item) {
       prize.replaceChildren();
-      const card = cards[item];
+      const level = Number(item.replace('card-',''));
+      const card = MysticLaunch.milestones.includes(level) && MysticArt.card(game,MysticLaunch.world,level);
       if (card) {
-        const [index, name, asset] = card;
+        const {effect:index,name,src} = card;
         const art = document.createElement('div');
         art.className = 'reward-art';
         const img = document.createElement('img');
-        img.src = 'https://gcdn.picsart.com/editing-temp/' + asset + '.png';
+        img.onload = () => { art.style.aspectRatio = img.naturalWidth+'/'+img.naturalHeight; };
+        img.src = src;
         img.alt = name;
         const title = document.createElement('div');
         title.className = 'reward-name';
         title.textContent = name;
-        title.style.top = '91.5%';
-        art.append(img, title);
+        title.style.top = card.titleTop;
+        art.append(img);
+        if (index >= 0) art.append(title);
         MysticRewardEffects.mount(art, index);
         prize.append(art);
         get('magic-title').textContent = 'New collectible!';
@@ -39,7 +38,8 @@ window.MysticWandReveal = {
         prize.append(gem);
         get('magic-title').textContent = 'A rare crystal!';
         get('magic-description').textContent = item === 'record-crystal' ? 'A new personal record!'
-          : item === 'completion-crystal' ? 'A bonus for completing your free journey.' : 'A reward for your progress.';
+          : item === 'sanctuary-crystal' ? 'A bonus for completing your sanctuary.'
+          : item === 'completion-crystal' ? 'A bonus for completing 100 levels.' : 'A reward for your progress.';
       }
     }
 

@@ -149,26 +149,27 @@ function journeyPage(level,cap) {
   return Math.floor((Math.min(level,cap)-1)/10);
 }
 function journeyScene(cur,segment) {
-  const view=journeyScenes[segment%journeyScenes.length],start=segment*10+1;
+  const view=sceneAt(segment),start=segment*10+1;
   const lights=view.lights.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;--light-delay:'+(-i*2.7)+'s"></i>').join('');
-  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="./assets/landscapes/tree-of-life/'+view.file+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
+  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="'+art.mapUrl(worldId,segment%10)+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
     const level=start+i,done=state.rewards.completed.includes(level),current=level===cur;
-    const card=Object.prototype.hasOwnProperty.call(cardArt,level), crystal=level%25===0;
+    const card=launch.milestones.includes(level), crystal=level%25===0;
     const reward=card||crystal, rewardLabel=card&&crystal?'Collectible card and crystal':card?'Collectible card':'Crystal';
     const rewardMark=reward?'<span aria-hidden="true" style="position:absolute;left:50%;top:-12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#49345e;color:#fff4ce;border:1px solid #f4d28a;border-radius:10px;padding:1px 5px;font:700 11px system-ui;line-height:14px;box-shadow:0 2px 4px #0006">'+(card?'▣':'')+(crystal?'◆':'')+'</span>':'';
-    return '<button type="button" class="levelnode '+(done?'done':current?'current':'future')+(current&&lifeRevealLevel===cur?' magic-new-level':'')+'" style="left:'+x+'%;top:'+y+'%" data-map-level="'+level+'" '+(!done&&!current?'disabled ':'')+'aria-label="Level '+level+(done?', completed':current?', current':', locked')+(reward?', '+rewardLabel:'')+'">'+rewardMark+level+(done?'<i>✓</i>':current?'<span class="youhere">Current level</span>':'<i class="lock">🔒</i>')+'</button>';
+    return '<button type="button" class="levelnode '+(done?'done':current?'current':'future')+(x>54?' label-left':'')+(current&&lifeRevealLevel===cur?' magic-new-level':'')+'" style="left:'+x+'%;top:'+y+'%" data-map-level="'+level+'" '+(!done&&!current?'disabled ':'')+'aria-label="Level '+level+(done?', completed':current?', current':', locked')+(reward?', '+rewardLabel:'')+'">'+rewardMark+level+(done?'<i>✓</i>':current?'<span class="youhere">Current level</span>':'<i class="lock">🔒</i>')+'</button>';
   }).join('')+'</section>';
 }
 function showJourneyTransition(oldSegment) {
-  const next=document.querySelector('.journey-scene');
+  const next=screen.querySelector('[data-segment="'+segment+'"] .journey-scene');
   if(!next||Number(next.dataset.scene)===oldSegment%10||!MysticInterface.motion()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  next.querySelector('.journey-crossfade')?.remove();
   const overlay=document.createElement('div');
   overlay.className='meadow-crossfade journey-crossfade';
   overlay.setAttribute('aria-hidden','true');
   overlay.inert=true;
   const old=new Image();
   old.alt='';
-  old.src='./assets/landscapes/tree-of-life/'+journeyScenes[oldSegment%10].file;
+  old.src=art.mapUrl(worldId,oldSegment%10);
   overlay.append(old);
   next.append(overlay);
   const removeOverlay = () => { clearTimeout(removalDeadline); overlay.remove(); };
@@ -193,18 +194,11 @@ const covers = {
   memory: 'https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png',
   treasures: 'https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png'
 };
-const sanctuaries = [
-  ['Tree of Life', './assets/landscapes/tree-of-life/01-meadow.jpeg?v=c446c52'],
-  ['Moonlight Sanctuary','https://gcdn.picsart.com/pipeline-output/f6439cdf-d42f-410d-9c63-813171294569.png'],
-  ['Tropical Paradise','https://gcdn.picsart.com/pipeline-output/fcfb1398-6a5d-4e48-b707-043764c9c00e.png'],
-  ['Enchanted Forest','https://gcdn.picsart.com/pipeline-output/4797c878-3a77-4e62-b810-010ee91abb83.png'],
-  ['Crystal Sanctuary','sanctuary-art/crystal.webp'],
-  ['Celestial Sanctuary','sanctuary-art/celestial.webp']
-];
-const cardArt = {
-  25: ['Seed of Life', 'https://gcdn.picsart.com/editing-temp/4d36d24d-f2b7-40b1-aa5e-9a409d8aef76.png'],
-  75: ['Golden Butterfly', 'https://gcdn.picsart.com/editing-temp/907c76de-2a55-488b-9586-8350a095d749.png']
-};
+const art = MysticArt;
+const worldId = launch.world;
+const sanctuaries = launch.worlds.map(id => [art.sets[id].name,art.mapUrl(id,0)]);
+const sceneAt = n => worldId === 'life' ? journeyScenes[n%10] : art.scene(worldId,n%10);
+const goToWorld = id => location.assign(launch.candidateUrl('index',{game,world:id}));
 const modeOptions = {
   memory: {classic:'Find matching pairs at your own pace.', memory:'Memorise the tiles first. No extra peeks.', timed:'Find every pair before time runs out. No peeks.'},
   treasures: {easy:'4 spaces · More moves', medium:'3 spaces · Balanced', hard:'2 spaces · Fewer moves'}
@@ -260,45 +254,116 @@ function home() {
 
 function renderMap() {
   stopMotion();
-  const current = state.next ?? 101;
-  const start = segment * 10 + 1;
-  screen.innerHTML = '<div class="maphead"><h1>' + launch.names[game] +
-    '</h1><label class="worldselect"><span>Sanctuary</span><select id="map-world">' +
-    sanctuaries.map(([name], index) => '<option ' + (index ? 'disabled' : 'selected') + '>' + name +
-      (index ? ' · Locked' : '') + '</option>').join('') + '</select></label></div>' +
-    journeyScene(current, segment) +
-    '<div class="magic-map-pages"><button id="previous" aria-label="Previous landscape" ' + (segment === 0 ? 'disabled' : '') +
-    '>‹</button><span>' + journeyScenes[segment].title + '<br>Levels ' + start + '–' + (start + 9) +
-    '</span><button id="next-landscape" aria-label="Next landscape" ' + (segment === 9 ? 'disabled' : '') + '>›</button></div>' +
-    (current === 101 ? '<button id="cap-upgrade" class="buybtn mapplay">Free journey complete · Upgrade</button>'
-      : '<button id="map-play" class="buybtn mapplay">Play level ' + current + '</button>') +
-    '<p class="note mapnote">' + state.rewards.completed.length + ' / 100 free levels complete</p>' +
-    (!launch.dev && game === 'memory' && launch.storage.getItem('memory-garden-v1')
+  const current = state.next;
+  // Browser history must not restore a stale scroll offset over the new level.
+  history.scrollRestoration = 'manual';
+  const last = state.cap/10-1;
+  screen.innerHTML = '<div class="maphead"><h1>'+launch.names[game]+'</h1>'+
+    '<label class="worldselect"><span>Sanctuary</span><select id="map-world">'+
+    sanctuaries.map(([name],i)=>'<option value="'+launch.worlds[i]+'" '+
+      (launch.worlds[i]===worldId?'selected ':'')+(state.limits[i]?'':'disabled')+'>'+name+
+      (state.limits[i]?'':' · Locked')+'</option>').join('')+'</select></label></div>'+
+    '<div class="journey-scroll" tabindex="0" role="region" aria-label="Scroll up for later levels, down for earlier levels">'+
+    Array.from({length:last+1},(_,i)=>'<div class="journey-slot '+(sceneAt(last-i).aspect>0.8?'compact':'')+'" data-segment="'+(last-i)+
+      '" style="aspect-ratio:'+sceneAt(last-i).aspect+'"></div>').join('')+'</div>'+
+    '<div class="magic-map-pages"><button id="previous" aria-label="Earlier levels">↓</button>'+
+    '<span aria-live="polite"></span><button id="next-landscape" aria-label="Later levels">↑</button></div>'+
+    (current ? '<button id="map-play" class="buybtn mapplay">Play level '+current+'</button>' :
+      state.cap===100 ? '<button id="cap-upgrade" class="buybtn mapplay">Free journey complete · Upgrade</button>' :
+      '<p class="note">Sanctuary complete · Select any level to replay</p>')+
+    '<p class="note mapnote">'+state.rewards.completed.length+' / '+state.cap+' levels complete</p>'+
+    (!launch.dev && worldId==='life' && game==='memory' && launch.storage.getItem('memory-garden-v1')
       ? '<p class="note mapnote"><a href="./index.html">Continue original Memory Gardens save</a></p>' : '');
-  const scene = screen.querySelector('.journey-scene');
-  stopMotion = startTreeWater(scene, journeyWater[segment], journeyWildlife[segment]);
-  document.getElementById('previous').onclick = () => browse(-1);
-  document.getElementById('next-landscape').onclick = () => browse(1);
-  document.getElementById('cap-upgrade')?.addEventListener('click', showUpgrade);
-  document.getElementById('map-play')?.addEventListener('click', () => setup(current));
-  for (const button of scene.querySelectorAll('[data-map-level]:not([disabled])')) {
-    button.onclick = () => setup(Number(button.dataset.mapLevel));
+  const rail = screen.querySelector('.journey-scroll');
+  // Keep the shortest landscapes tall enough to reach both end segments.
+  const fitRail = () => {
+    rail.style.maxHeight = Math.floor(rail.clientWidth / Math.max(...Array.from({length:10},(_,i)=>sceneAt(i).aspect)))+'px';
+  };
+  fitRail();
+  const slots = [...rail.children].reverse();
+  const previous = screen.querySelector('#previous'), later = screen.querySelector('#next-landscape');
+  let stopScene = () => {}, frame, active = -1;
+  function activate(n) {
+    if (active===n) return;
+    stopScene();
+    active = segment = n;
+    slots.forEach((slot,i)=>{
+      if (Math.abs(i-n)>1) {
+        if (slot.firstChild) slot.replaceChildren();
+      } else if (!slot.firstChild) slot.innerHTML = journeyScene(current,i);
+      slot.classList.toggle('nearby',i!==n);
+    });
+    const scene = slots[n].firstElementChild;
+    const wildlife = worldId==='moon' ? 'firefly' : 'butterfly';
+    stopScene = worldId==='life' ? startTreeWater(scene,journeyWater[n%10],journeyWildlife[n%10]) :
+      startTreeWater(scene,[],[[wildlife,8,36,23,42],['firefly',74,63,90,71]]);
+    previous.disabled = !n;
+    later.disabled = n===last;
+    screen.querySelector('.magic-map-pages span').textContent =
+      sceneAt(n).title+' · '+(n*10+1)+'–'+(n*10+10);
   }
-}
-function browse(direction) {
-  segment += direction;
-  lifeRevealLevel = 0;
-  renderMap();
-  window.scrollTo(0,0);
+  function position(n, level) {
+    const old = segment;
+    activate(n);
+    const slot = slots[n];
+    const node = level && slot.querySelector('[data-map-level="'+level+'"]');
+    const center = node ? node.offsetTop : slot.offsetHeight/2;
+    const inset = Math.min(Math.max(0,slot.offsetHeight-rail.clientHeight),Math.max(0,center-rail.clientHeight/2));
+    rail.scrollTop = slot.offsetTop+inset;
+    if (old!==n) showJourneyTransition(old);
+  }
+  rail.onscroll = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(()=>{
+      const mid = rail.scrollTop + rail.clientHeight/2;
+      const n = slots.findIndex(slot=>slot.offsetTop<=mid && slot.offsetTop+slot.offsetHeight>mid);
+      if (n>=0 && n!==active) {
+        const old = active;
+        activate(n);
+        if (Math.abs(old-n)===1) showJourneyTransition(old);
+      }
+    });
+  };
+  rail.onclick = e => {
+    const node = e.target.closest('[data-map-level]');
+    if (node && !node.disabled) setup(Number(node.dataset.mapLevel));
+  };
+  rail.onkeydown = e => {
+    if (e.key==='PageUp' || e.key==='PageDown') {
+      e.preventDefault();
+      position(Math.min(last,Math.max(0,segment+(e.key==='PageUp'?1:-1))));
+    }
+  };
+  previous.onclick = () => position(segment-1);
+  later.onclick = () => position(segment+1);
+  screen.querySelector('#map-world').onchange = e=>goToWorld(e.target.value);
+  screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
+  screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
+  position(segment,current || state.cap);
+  let width = rail.clientWidth;
+  const resize = () => {
+    if (rail.clientWidth === width) return;
+    width = rail.clientWidth;
+    fitRail();
+    position(segment,journeyPage(current || state.cap,state.cap)===segment ? current : null);
+  };
+  window.addEventListener('resize',resize);
+  stopMotion = () => {
+    window.removeEventListener('resize',resize);
+    cancelAnimationFrame(frame);
+    rail.onscroll=null;
+    stopScene();
+  };
 }
 async function openGame(selected, from = 0) {
   if (!await loadGame(selected)) return;
   selectScreen('garden');
-  segment = journeyPage(state.next ?? launch.cap, launch.cap);
+  if (!state.cap) { await openSanctuaries(); return; }
+  segment = journeyPage(state.next ?? state.cap,state.cap);
   lifeRevealLevel = from && state.next === from + 1 && state.rewards.completed.includes(from) ? state.next : 0;
   history.replaceState(null, '', launch.candidateUrl('index',{game}));
   renderMap();
-  if (lifeRevealLevel) showJourneyTransition(journeyPage(from, launch.cap));
+  if (lifeRevealLevel) showJourneyTransition(journeyPage(from,state.cap));
 }
 
 function setup(level, selectedMode = launch.preference(game)) {
@@ -307,7 +372,7 @@ function setup(level, selectedMode = launch.preference(game)) {
   const title = 'Level ' + level;
   const resume = saved ? '<button id="resume-level" type="button" class="buybtn setupstart" data-saved-mode="' + saved.mode + '">' +
     (saved.won ? 'Finish saving result' : 'Resume · ' + launch.games[game][saved.mode]) + '</button>' : '';
-  showDialog(title, 'Tree of Life · ' + launch.names[game], resume + (saved?.won ? '' :
+  showDialog(title, art.sets[worldId].name+' · '+launch.names[game], resume + (saved?.won ? '' :
     '<h3 class="setupheading">' + (game === 'memory' ? 'Choose your mode' : 'Choose your difficulty') +
     '</h3><div class="setupoptions">' + Object.entries(modeOptions[game]).map(([mode, detail]) =>
     '<button type="button" data-map-option="' + mode + '"><strong>' + launch.games[game][mode] +
@@ -343,12 +408,30 @@ function setup(level, selectedMode = launch.preference(game)) {
 async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
-  screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name, src], i) =>
-    '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+ (i ? ' locked' : '') +'"><img src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '" alt="">' +
-    (i ? '<span class="sanctuary-lock" aria-label="Locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>' : '') + '</div><div class="sanctuary-details"><h2>' + name +
-    '</h2>' + (i ? '<button class="sanctuary-upgrade" type="button">Upgrade to unlock</button>' : '<small>Free · 100 levels</small><button class="previewbtn" id="open-tree">Play</button>') + '</div></div>').join('');
-  screen.querySelector('#open-tree').onclick = () => openGame(game);
-  for (const button of screen.querySelectorAll('.sanctuary-upgrade')) button.onclick = showUpgrade;
+  const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
+  screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,src],i)=>{
+    const limit=state.limits[i];
+    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock':cost?'Unlock · 10 crystals':'Unlock for free';
+    return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
+      '<img loading="lazy" src="'+src+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
+      '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
+      (limit?'<small>'+(limit===100?'Free · ':'')+limit+' levels</small>':'')+
+      '<button data-world="'+i+'" class="'+(limit?'previewbtn':'sanctuary-upgrade')+'" '+
+      (!limit && cost>state.crystals?'disabled':'')+'>'+label+'</button></div></div>';
+  }).join('');
+  for (const button of screen.querySelectorAll('[data-world]')) button.onclick=async()=>{
+    const i=Number(button.dataset.world), id=launch.worlds[i];
+    if (state.limits[i]) return goToWorld(id);
+    if (state.limits[0]===100) return showUpgrade();
+    if (!confirm('Unlock '+sanctuaries[i][0]+(cost?' for 10 crystals?':' for free?'))) return;
+    button.disabled=true;
+    try {
+      state=await launch.unlock(game,id,cost);
+      renderWallet();
+      await openSanctuaries();
+      showDialog('Sanctuary unlocked',sanctuaries[i][0]+' is ready to play.');
+    } catch(error) {button.disabled=false;showDialog('Unable to unlock',error.message);}
+  };
 }
 function pageHeading(action, label) {
   const icon = navbar.querySelector('[data-action="' + action + '"] svg');
@@ -361,29 +444,45 @@ function gallerySelector() {
 async function gallery(selected = game, sanctuary = null) {
   selectScreen('cards');
   if (!await loadGame(selected)) return;
-  const earned = state.rewards.cards;
+  const earned = state.collections[sanctuary] || [];
   const header = pageHeading('cards','Mystic Gallery') + gallerySelector();
   if (sanctuary === null) {
     screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
-      '<button class="gallery-sanctuary" data-gallery-world="' + i + '"' + (i ? ' aria-label="' + name + ' · Locked"' : '') + '><div class="gallery-thumb' + (i ? ' locked' : '') + '"><img alt="" src="' + (i ? src : 'https://gcdn.picsart.com/pipeline-output/4ae3665e-0a06-4378-964f-2374eb5b7a49.png') + '">' + (i ? '<span class="sanctuary-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg></span>' : '') + '</div><strong>' + name + '</strong><small>' + (i ? 0 : earned.length) + ' / 6 cards</small></button>').join('') + '</div>';
+      '<button class="gallery-sanctuary" data-gallery-world="'+i+'"><div class="gallery-thumb'+(state.limits[i]?'':' locked')+
+      '"><img loading="lazy" alt="" src="'+src+'">'+(state.limits[i]?'':'<span class="sanctuary-lock" aria-label="Locked">🔒</span>')+
+      '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small></button>').join('')+'</div>';
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
-    const slots = [25,75,150,250,375,500];
-    screen.innerHTML = header + '<button class="gallery-back" id="gallery-back">‹ All sanctuaries</button><h2 class="gallery-world-title">' + sanctuaries[sanctuary][0] + '</h2><p class="note gallery-count">' + (sanctuary === 0 ? earned.length : 0) + ' / 6 cards collected</p><div class="gallery-card-grid">' + slots.map((level,i) => {
-      const card = sanctuary === 0 && earned.includes(level) ? cardArt[level] : null;
-      return card ? '<button class="gallery-reward" data-reward-index="' + i + '"><img src="' + card[1] + '" alt="' + card[0] + '"><span>' + card[0] + '</span></button>' : '<div class="gallery-mystery" aria-label="Undiscovered card"><span aria-hidden="true">✧</span><small>Mystery card</small></div>';
-    }).join('') + '</div>';
+    const cards = launch.milestones.map(level => earned.includes(level) ?
+      art.card(game,launch.worlds[sanctuary],level) : null);
+    const legacy = sanctuary===0 && game==='treasures' ? state.legacyCards : [];
+    for (const level of legacy) cards.push(art.card('memory','life',level));
+    const thumbnail = (card,i) => card ? '<button class="gallery-reward" data-reward-index="'+i+'">'+
+      '<img loading="lazy" src="'+card.src+'" alt="'+card.name+'"><span>'+card.name+'</span></button>' :
+      '<div class="gallery-mystery" aria-label="Undiscovered card"><span aria-hidden="true">✧</span><small>Mystery card</small></div>';
+    const tiles = cards.map(thumbnail);
+    screen.innerHTML = header + '<button class="gallery-back" id="gallery-back">‹ All sanctuaries</button>'+
+      '<h2 class="gallery-world-title">'+sanctuaries[sanctuary][0]+'</h2><p class="note gallery-count">'+
+      earned.length+' / 6 cards collected</p><div class="gallery-card-grid">'+tiles.slice(0,6).join('')+'</div>'+
+      (legacy.length ? '<h3>Original collection</h3><div class="gallery-card-grid">'+tiles.slice(6).join('')+'</div>' : '');
     screen.querySelector('#gallery-back').onclick = () => gallery(game);
     for (const button of screen.querySelectorAll('[data-reward-index]')) button.onclick = () => {
-      const index = Number(button.dataset.rewardIndex);
-      const card = cardArt[slots[index]];
-      showDialog(card[0], '', '<div class="gallery-full-card"><img src="' + card[1] + '" alt="' + card[0] + '"></div>');
+      const card = cards[Number(button.dataset.rewardIndex)];
+      showDialog(card.name, '', '<div class="gallery-full-card"><img src="'+card.src+'" alt="'+card.name+'"></div>');
       dialog.classList.add('gallery-viewer');
       const art = panel.querySelector('.gallery-full-card');
       const image = art.querySelector('img');
       const mount = () => {
         if (!dialog.open || !art.isConnected || !image.naturalWidth) return;
-        MysticRewardEffects.mount(art, index);
+        art.style.aspectRatio = image.naturalWidth + "/" + image.naturalHeight;
+        if (card.effect >= 0) {
+          const title = document.createElement('span');
+          title.className = 'original-title';
+          title.style.top = card.titleTop;
+          title.textContent = card.name;
+          art.append(title);
+        }
+        MysticRewardEffects.mount(art, card.effect);
         art.classList.add('is-animated');
       };
       if (image.complete) mount();
