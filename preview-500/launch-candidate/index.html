@@ -112,14 +112,14 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .journey-scroll{position:relative;overflow-y:auto;height:clamp(280px,62dvh,720px);border-radius:16px;overflow-anchor:none}
 .journey-slot{position:relative;width:100%;overflow:hidden}
 .journey-slot .journey-scene{margin:0;width:100%;height:100%;border-radius:0}
-/* Memory Gardens, Meadow to Bridge Meadow only. Keep the buttons outside
-   the masks and leave the foreground path on Bridge Meadow clear. */
+/* The clouds overlap touching landscape edges without adding space to the track. */
 .meadow-clouds{
-  position:relative;height:clamp(44px,13vw,56px);pointer-events:none;
-  background:#e5edf7;
+  --cloud-band:clamp(44px,13vw,56px);
+  position:relative;height:0;pointer-events:none;
 }
 .meadow-clouds svg{
-  position:absolute;left:0;top:-22px;width:100%;height:calc(100% + 76px);
+  position:absolute;left:0;top:calc(-22px - var(--cloud-band) / 2);
+  width:100%;height:calc(var(--cloud-band) + 76px);
   z-index:2;pointer-events:none;opacity:.86;
   mask-image:linear-gradient(transparent,#000 19%,#000 66%,transparent);
 }
@@ -131,13 +131,6 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 @keyframes meadow-cloud-drift{
   from{transform:translateX(-7px)}
   to{transform:translateX(7px)}
-}
-.meadow-edge{background:#e5edf7}
-.meadow-edge[data-segment="1"] .journey-scene > img{
-  mask-image:linear-gradient(#000 calc(100% - 25px),rgb(0 0 0 / .18));
-}
-.meadow-edge[data-segment="0"] .journey-scene > img{
-  mask-image:linear-gradient(rgb(0 0 0 / .18),#000 44px);
 }
 /* A viewport-wide veil, independent of the scrolling map and its hit targets. */
 .journey-mist{
@@ -180,4 +173,4 @@ body.no-motion .journey-mist{display:none}
 <script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=meadow-clouds-1"></script>
+<script src="launch-candidate/map-v1.js?v=meadow-clouds-2"></script>

@@ -260,9 +260,6 @@ function renderMap() {
   const slots = [...rail.children].reverse();
   const meadowTest = game === 'memory' && worldId === 'life';
   if (meadowTest) {
-    slots[0].classList.add('meadow-edge');
-    slots[1].classList.add('meadow-edge');
-    // Two banks of soft clouds share the existing gap in the scroll track.
     slots[0].insertAdjacentHTML('beforebegin', `<div class="meadow-clouds" aria-hidden="true">
       <svg viewBox="0 0 400 140" preserveAspectRatio="none" focusable="false">
         <defs>
@@ -377,7 +374,7 @@ function renderMap() {
   if (meadowTest && (lifeRevealLevel === 11 || query.get('seam') === '1')) {
     activate(1);
     const band = rail.querySelector('.meadow-clouds');
-    rail.scrollTop = band.offsetTop + band.offsetHeight/2 - rail.clientHeight/2;
+    rail.scrollTop = band.offsetTop - rail.clientHeight/2;
   } else if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
   let width = rail.clientWidth;
   const resize = () => {
