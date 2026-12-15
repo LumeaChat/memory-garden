@@ -150,8 +150,10 @@ function journeyPage(level,cap) {
 }
 function journeyScene(cur,segment) {
   const view=sceneAt(segment),start=segment*10+1;
+  // Points are ordered from the foot of the path to the top of the landscape.
+  const pathEnds = '--seam-top-path:'+view.points.at(-1)[0]+'%;--seam-bottom-path:'+view.points[0][0]+'%';
   const lights=view.lights.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;--light-delay:'+(-i*2.7)+'s"></i>').join('');
-  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="'+art.mapUrl(worldId,segment%10)+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
+  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+';'+pathEnds+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="'+art.mapUrl(worldId,segment%10)+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
     const level=start+i,done=state.rewards.completed.includes(level),current=level===cur;
     const card=launch.milestones.includes(level), crystal=level%25===0;
     const reward=card||crystal, rewardLabel=card&&crystal?'Collectible card and crystal':card?'Collectible card':'Crystal';
@@ -159,29 +161,6 @@ function journeyScene(cur,segment) {
     return '<button type="button" class="levelnode '+(done?'done':current?'current':'future')+(x>54?' label-left':'')+(current&&lifeRevealLevel===cur?' magic-new-level':'')+'" style="left:'+x+'%;top:'+y+'%" data-map-level="'+level+'" '+(!done&&!current?'disabled ':'')+'aria-label="Level '+level+(done?', completed':current?', current':', locked')+(reward?', '+rewardLabel:'')+'">'+rewardMark+level+(done?'<i>✓</i>':current?'<span class="youhere">Current level</span>':'<i class="lock">🔒</i>')+'</button>';
   }).join('')+'</section>';
 }
-function showJourneyTransition(oldSegment) {
-  const next=screen.querySelector('[data-segment="'+segment+'"] .journey-scene');
-  if(!next||Number(next.dataset.scene)===oldSegment%10||!MysticInterface.motion()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  next.querySelector('.journey-crossfade')?.remove();
-  const overlay=document.createElement('div');
-  overlay.className='meadow-crossfade journey-crossfade';
-  overlay.setAttribute('aria-hidden','true');
-  overlay.inert=true;
-  const old=new Image();
-  old.alt='';
-  old.src=art.mapUrl(worldId,oldSegment%10);
-  overlay.append(old);
-  next.append(overlay);
-  const removeOverlay = () => { clearTimeout(removalDeadline); overlay.remove(); };
-  const removalDeadline = setTimeout(removeOverlay, 1900);
-  const incoming=next.querySelector(':scope > img');
-  Promise.all([old.decode(),incoming.decode()]).then(()=>{
-    if(overlay.isConnected)overlay.classList.add('is-dissolving');
-  }).catch(removeOverlay);
-  overlay.addEventListener('animationend',e=>{if(e.target===overlay)removeOverlay()});
-  overlay.addEventListener('animationcancel',e=>{if(e.target===overlay)removeOverlay()});
-}
-
 const launch = MysticLaunch;
 const screen = document.getElementById('screen');
 const dialog = document.getElementById('modal');
@@ -263,7 +242,7 @@ function renderMap() {
     sanctuaries.map(([name],i)=>'<option value="'+launch.worlds[i]+'" '+
       (launch.worlds[i]===worldId?'selected ':'')+(state.limits[i]?'':'disabled')+'>'+name+
       (state.limits[i]?'':' · Locked')+'</option>').join('')+'</select></label></div>'+
-    '<div class="journey-scroll" tabindex="0" role="region" aria-label="Scroll up for later levels, down for earlier levels">'+
+    '<div class="journey-scroll" data-world="'+worldId+'" tabindex="0" role="region" aria-label="Scroll up for later levels, down for earlier levels">'+
     Array.from({length:last+1},(_,i)=>'<div class="journey-slot '+(sceneAt(last-i).aspect>0.8?'compact':'')+'" data-segment="'+(last-i)+
       '" style="aspect-ratio:'+sceneAt(last-i).aspect+'"></div>').join('')+'</div>'+
     '<div class="magic-map-pages"><button id="previous" aria-label="Earlier levels">↓</button>'+
@@ -303,25 +282,19 @@ function renderMap() {
       sceneAt(n).title+' · '+(n*10+1)+'–'+(n*10+10);
   }
   function position(n, level) {
-    const old = segment;
     activate(n);
     const slot = slots[n];
     const node = level && slot.querySelector('[data-map-level="'+level+'"]');
     const center = node ? node.offsetTop : slot.offsetHeight/2;
     const inset = Math.min(Math.max(0,slot.offsetHeight-rail.clientHeight),Math.max(0,center-rail.clientHeight/2));
     rail.scrollTop = slot.offsetTop+inset;
-    if (old!==n) showJourneyTransition(old);
   }
   rail.onscroll = () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(()=>{
       const mid = rail.scrollTop + rail.clientHeight/2;
       const n = slots.findIndex(slot=>slot.offsetTop<=mid && slot.offsetTop+slot.offsetHeight>mid);
-      if (n>=0 && n!==active) {
-        const old = active;
-        activate(n);
-        if (Math.abs(old-n)===1) showJourneyTransition(old);
-      }
+      if (n>=0 && n!==active) activate(n);
     });
   };
   rail.onclick = e => {
@@ -363,7 +336,6 @@ async function openGame(selected, from = 0) {
   lifeRevealLevel = from && state.next === from + 1 && state.rewards.completed.includes(from) ? state.next : 0;
   history.replaceState(null, '', launch.candidateUrl('index',{game}));
   renderMap();
-  if (lifeRevealLevel) showJourneyTransition(journeyPage(from,state.cap));
 }
 
 function setup(level, selectedMode = launch.preference(game)) {
