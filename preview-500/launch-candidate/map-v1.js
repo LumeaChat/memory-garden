@@ -150,10 +150,8 @@ function journeyPage(level,cap) {
 }
 function journeyScene(cur,segment) {
   const view=sceneAt(segment),start=segment*10+1;
-  // Points are ordered from the foot of the path to the top of the landscape.
-  const pathEnds = '--seam-top-path:'+view.points.at(-1)[0]+'%;--seam-bottom-path:'+view.points[0][0]+'%';
   const lights=view.lights.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;--light-delay:'+(-i*2.7)+'s"></i>').join('');
-  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+';'+pathEnds+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="'+art.mapUrl(worldId,segment%10)+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
+  return '<section class="life-map-section magic-map-scene meadow-map-scene journey-scene" data-scene="'+(segment%10)+'" style="aspect-ratio:'+view.aspect+'" aria-label="'+view.title+', levels '+start+' to '+(start+9)+'"><img src="'+art.mapUrl(worldId,segment%10)+'" alt="'+view.title+'"><svg class="journey-water-layer" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg><canvas class="journey-wildlife" hidden aria-hidden="true"></canvas><div class="journey-lanterns" aria-hidden="true">'+lights+'</div>'+view.points.map(([x,y],i)=>{
     const level=start+i,done=state.rewards.completed.includes(level),current=level===cur;
     const card=launch.milestones.includes(level), crystal=level%25===0;
     const reward=card||crystal, rewardLabel=card&&crystal?'Collectible card and crystal':card?'Collectible card':'Crystal';
@@ -261,9 +259,27 @@ function renderMap() {
   fitRail();
   const slots = [...rail.children].reverse();
   const previous = screen.querySelector('#previous'), later = screen.querySelector('#next-landscape');
-  let stopScene = () => {}, frame, active = -1;
+  let stopScene = () => {}, frame, active = -1, mist, mistDeadline;
+  function clearMist() {
+    clearTimeout(mistDeadline);
+    mist?.remove();
+    mist = undefined;
+  }
+  function revealMist() {
+    // Let rapid scrolling continue behind a single veil instead of stacking transitions.
+    if (mist || document.hidden || !MysticInterface.motion() ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    mist = document.createElement('div');
+    mist.className = 'journey-mist';
+    mist.dataset.world = worldId;
+    mist.setAttribute('aria-hidden', 'true');
+    mist.addEventListener('animationend', clearMist, {once:true});
+    document.body.append(mist);
+    mistDeadline = setTimeout(clearMist, 800);
+  }
   function activate(n) {
     if (active===n) return;
+    const changed = active >= 0;
     stopScene();
     active = segment = n;
     slots.forEach((slot,i)=>{
@@ -280,6 +296,7 @@ function renderMap() {
     later.disabled = n===last;
     screen.querySelector('.magic-map-pages span').textContent =
       sceneAt(n).title+' · '+(n*10+1)+'–'+(n*10+10);
+    if (changed) revealMist();
   }
   function position(n, level) {
     activate(n);
@@ -313,6 +330,7 @@ function renderMap() {
   screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
   screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
   position(segment,current || state.cap);
+  if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
   let width = rail.clientWidth;
   const resize = () => {
     if (rail.clientWidth === width) return;
@@ -325,6 +343,7 @@ function renderMap() {
     window.removeEventListener('resize',resize);
     cancelAnimationFrame(frame);
     rail.onscroll=null;
+    clearMist();
     stopScene();
   };
 }
