@@ -243,6 +243,7 @@ function selectScreen(name) {
   window.scrollTo(0,0);
 }
 function showDialog(title, description = '', content = '') {
+  dialog.classList.remove('gallery-viewer');
   panel.innerHTML = '<h2>' + title + '</h2>' + (description ? '<p>' + description + '</p>' : '') + content;
   if (!dialog.open) dialog.showModal();
 }
@@ -374,14 +375,28 @@ async function gallery(selected = game, sanctuary = null) {
     }).join('') + '</div>';
     screen.querySelector('#gallery-back').onclick = () => gallery(game);
     for (const button of screen.querySelectorAll('[data-reward-index]')) button.onclick = () => {
-      const card = cardArt[slots[Number(button.dataset.rewardIndex)]];
-      showDialog(card[0], '', '<div class="gallery-full-card"><img src="' + card[1] + '" alt="' + card[0] + '"><span class="gallery-sparkles" aria-hidden="true">✧　✦　✧</span></div>');
+      const index = Number(button.dataset.rewardIndex);
+      const card = cardArt[slots[index]];
+      showDialog(card[0], '', '<div class="gallery-full-card"><img src="' + card[1] + '" alt="' + card[0] + '"></div>');
       dialog.classList.add('gallery-viewer');
+      const art = panel.querySelector('.gallery-full-card');
+      const image = art.querySelector('img');
+      const mount = () => {
+        if (!dialog.open || !art.isConnected || !image.naturalWidth) return;
+        MysticRewardEffects.mount(art, index);
+        art.classList.add('is-animated');
+      };
+      if (image.complete) mount();
+      else image.addEventListener('load', mount, {once:true});
     };
   }
   screen.querySelector('#gallery-game').onchange = e => gallery(e.target.value);
 }
-dialog.addEventListener('close', () => dialog.classList.remove('gallery-viewer'));
+dialog.addEventListener('close', () => {
+  if (dialog.open || !dialog.classList.contains('gallery-viewer')) return;
+  dialog.classList.remove('gallery-viewer');
+  panel.replaceChildren();
+});
 async function addShopExchange() {
   const selected = game;
   const target = screen.querySelector('#shop-exchange-area');

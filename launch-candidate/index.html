@@ -97,11 +97,7 @@ body.journey-hidden .journey-lanterns i,body.journey-hidden .journey-crossfade {
 .gallery-reward img{width:100%;height:100%;object-fit:cover}
 .gallery-reward span{position:absolute;bottom:0;left:0;right:0;font-size:11px;padding:5px;background:#102e29dd}
 dialog.gallery-viewer{width:min(94%,440px);padding:12px}
-.gallery-full-card{position:relative;overflow:hidden;border-radius:12px}
-.gallery-full-card img{display:block;width:100%;max-height:68dvh;object-fit:contain}
-.gallery-sparkles{position:absolute;inset:auto 0 10%;text-align:center;color:#fff4cb;text-shadow:0 0 10px #ffd474;pointer-events:none;animation:gallery-glimmer 4s ease-in-out infinite alternate}
-@keyframes gallery-glimmer{from{opacity:.15;transform:translateY(4px)}to{opacity:.9;transform:translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){.gallery-sparkles{animation:none}}.no-motion .gallery-sparkles{animation:none}
+
 .exchange-head{display:flex;align-items:center;gap:8px}
 .exchange-action{background:linear-gradient(155deg,#79528e,#473254);border-color:#b49ac7;color:#fff4d9;font-weight:650}
 .exchange-action:disabled{opacity:.55}
@@ -116,7 +112,7 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .shopcard:has(.shopcover[data-cover="treasures"]){position:relative}
 .shopcover[data-cover="treasures"]{width:100%;height:auto;aspect-ratio:1.75;visibility:hidden}
 .shopcard:has(.shopcover[data-cover="treasures"])::before{content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:1.75;background-image:url("https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png");background-repeat:no-repeat;background-size:auto 129%;background-position:center top;pointer-events:none}
-</style><main>
+</style><link rel="stylesheet" href="launch-candidate/gallery-effects-v1.css?v=1"><main>
   <div class="concept">FREE TREE OF LIFE · LAUNCH CANDIDATE</div>
   <header id="menuheader"><button data-action="profile" aria-label="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></button><div class="wallet" role="group" aria-label="Rare crystals"><i class="gem" aria-hidden="true"></i><span id="crystal-count">—</span></div><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coin-count">—</span></div><button data-action="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 2v3l-5 4-3-1-3 1-5-4v-3l-2-2 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></header>
   <p id="balance-scope" class="note balance-scope"></p>
@@ -125,7 +121,7 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 </main>
 <dialog id="modal"><form method="dialog" id="modalform"><div id="panel"></div><button value="close">Close</button></form></dialog>
 <script src="free-tree-progression.js?v=launch-slice-1"></script>
-<script src="launch-candidate/state-v1.js?v=developer-area-1"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
+<script src="launch-candidate/reward-effects-v1.js?v=1"></script><script src="launch-candidate/state-v1.js?v=developer-area-1"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=meadow-c446c52"></script>
+<script src="launch-candidate/map-v1.js?v=gallery-effects-1"></script>
