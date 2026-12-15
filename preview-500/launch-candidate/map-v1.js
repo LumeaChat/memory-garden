@@ -274,27 +274,35 @@ function renderMap() {
             <feDisplacementMap in="SourceGraphic" in2="detail" scale="18" xChannelSelector="R" yChannelSelector="G"/>
             <feGaussianBlur stdDeviation="1.9"/>
           </filter>
+          <g id="meadow-cloud-art" filter="url(#cloud-soft)" fill="url(#cloud-light)">
+            <g class="cloud-overhang">
+              <ellipse cx="-58" cy="55" rx="56" ry="26"/>
+              <ellipse cx="-63" cy="87" rx="57" ry="29"/>
+              <ellipse cx="451" cy="55" rx="48" ry="25"/>
+              <ellipse cx="470" cy="84" rx="55" ry="28"/>
+            </g>
+            <ellipse cx="9" cy="51" rx="50" ry="35"/>
+            <ellipse cx="64" cy="49" rx="41" ry="25"/>
+            <ellipse cx="112" cy="58" rx="47" ry="22"/>
+            <ellipse cx="160" cy="48" rx="33" ry="26"/>
+            <ellipse cx="207" cy="50" rx="48" ry="39"/>
+            <ellipse cx="259" cy="53" rx="38" ry="24"/>
+            <ellipse cx="313" cy="53" rx="42" ry="20"/>
+            <ellipse cx="362" cy="47" rx="41" ry="32"/>
+            <ellipse cx="405" cy="50" rx="31" ry="22"/>
+            <ellipse cx="4" cy="84" rx="53" ry="28"/>
+            <ellipse cx="47" cy="85" rx="31" ry="27"/>
+            <ellipse cx="95" cy="82" rx="47" ry="38"/>
+            <ellipse cx="143" cy="89" rx="36" ry="25"/>
+            <ellipse cx="199" cy="89" rx="50" ry="23"/>
+            <ellipse cx="245" cy="88" rx="37" ry="29"/>
+            <ellipse cx="295" cy="86" rx="45" ry="36"/>
+            <ellipse cx="344" cy="84" rx="38" ry="26"/>
+            <ellipse cx="398" cy="80" rx="47" ry="32"/>
+          </g>
         </defs>
-        <g filter="url(#cloud-soft)" fill="url(#cloud-light)">
-          <ellipse cx="9" cy="51" rx="50" ry="35"/>
-          <ellipse cx="64" cy="49" rx="41" ry="25"/>
-          <ellipse cx="112" cy="58" rx="47" ry="22"/>
-          <ellipse cx="160" cy="48" rx="33" ry="26"/>
-          <ellipse cx="207" cy="50" rx="48" ry="39"/>
-          <ellipse cx="259" cy="53" rx="38" ry="24"/>
-          <ellipse cx="313" cy="53" rx="42" ry="20"/>
-          <ellipse cx="362" cy="47" rx="41" ry="32"/>
-          <ellipse cx="405" cy="50" rx="31" ry="22"/>
-          <ellipse cx="4" cy="84" rx="53" ry="28"/>
-          <ellipse cx="47" cy="85" rx="31" ry="27"/>
-          <ellipse cx="95" cy="82" rx="47" ry="38"/>
-          <ellipse cx="143" cy="89" rx="36" ry="25"/>
-          <ellipse cx="199" cy="89" rx="50" ry="23"/>
-          <ellipse cx="245" cy="88" rx="37" ry="29"/>
-          <ellipse cx="295" cy="86" rx="45" ry="36"/>
-          <ellipse cx="344" cy="84" rx="38" ry="26"/>
-          <ellipse cx="398" cy="80" rx="47" ry="32"/>
-        </g>
+        <use class="cloud-drift cloud-drift-lead" href="#meadow-cloud-art"/>
+        <use class="cloud-drift cloud-drift-copy" href="#meadow-cloud-art"/>
       </svg></div>`);
   }
   const previous = screen.querySelector('#previous'), later = screen.querySelector('#next-landscape');

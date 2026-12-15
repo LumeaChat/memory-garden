@@ -123,14 +123,29 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
   z-index:2;pointer-events:none;opacity:.86;
   mask-image:linear-gradient(transparent,#000 19%,#000 66%,transparent);
 }
+.meadow-clouds .cloud-drift-copy,
+.meadow-clouds .cloud-overhang{display:none}
 @media (prefers-reduced-motion:no-preference){
-  body:not(.no-motion) .meadow-clouds svg > g{
-    animation:meadow-cloud-drift 22s ease-in-out infinite alternate;
+  body:not(.no-motion) .meadow-clouds .cloud-overhang{display:inline}
+  body:not(.no-motion) .meadow-clouds .cloud-drift-copy{
+    display:inline;
+    mix-blend-mode:plus-lighter;
+    animation-delay:0s;
   }
+  body:not(.no-motion) .meadow-clouds .cloud-drift{
+    animation-name:meadow-cloud-drift;
+    animation-duration:16s;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+  }
+  body:not(.no-motion) .meadow-clouds .cloud-drift-lead{animation-delay:-8s}
 }
+/* Two staggered copies exchange opacity while both move right.
+   Each copy wraps when fully transparent. */
 @keyframes meadow-cloud-drift{
-  from{transform:translateX(-7px)}
-  to{transform:translateX(7px)}
+  0%{transform:translateX(-100px);opacity:0}
+  50%{opacity:1}
+  100%{transform:translateX(100px);opacity:0}
 }
 /* A viewport-wide veil, independent of the scrolling map and its hit targets. */
 .journey-mist{
@@ -173,4 +188,4 @@ body.no-motion .journey-mist{display:none}
 <script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=meadow-clouds-2"></script>
+<script src="launch-candidate/map-v1.js?v=meadow-clouds-3"></script>
