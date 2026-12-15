@@ -112,23 +112,26 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .journey-scroll{position:relative;overflow-y:auto;height:clamp(280px,62dvh,720px);border-radius:16px;overflow-anchor:none}
 .journey-slot{position:relative;width:100%;overflow:hidden}
 .journey-slot .journey-scene{margin:0;width:100%;height:100%;border-radius:0}
-/* Narrow, stationary edge haze. Path corridors and the pebble layer stay clear. */
-.journey-scroll{--seam-tint:#e6c99760}
-.journey-scroll[data-world="forest"]{--seam-tint:#adc7a85e}
-.journey-scroll[data-world="moon"]{--seam-tint:#c3b4e864}
-.journey-scroll[data-world="tropical"]{--seam-tint:#b4dce567}
-.journey-slot:has(> .journey-scene) + .journey-slot > .journey-scene::before,
-.journey-slot:has(+ .journey-slot > .journey-scene) > .journey-scene::after{
-  content:"";position:absolute;inset-inline:0;height:clamp(7px,2.7vw,15px);z-index:1;pointer-events:none;
-  mask-image:linear-gradient(to right,#000 calc(var(--path) - 21%),transparent calc(var(--path) - 13%),
-    transparent calc(var(--path) + 13%),#000 calc(var(--path) + 21%));
+/* A viewport-wide veil, independent of the scrolling map and its hit targets. */
+.journey-mist{
+  --mist-light:#fff2d6;--mist-mid:#dbc3a1;--mist-deep:#998673;
+  position:fixed;inset:0;z-index:60;pointer-events:none;
+  background:radial-gradient(ellipse at 18% 33%,var(--mist-light),transparent 66%),
+    radial-gradient(ellipse at 84% 67%,var(--mist-light),transparent 65%),
+    linear-gradient(165deg,var(--mist-mid),var(--mist-deep));
+  animation:journey-mist-reveal 680ms ease-in-out both;
 }
-.journey-slot > .journey-scene::before{--path:var(--seam-top-path);top:0;background:linear-gradient(to bottom,var(--seam-tint),transparent)}
-.journey-slot > .journey-scene::after{--path:var(--seam-bottom-path);bottom:0;background:linear-gradient(to top,var(--seam-tint),transparent)}
-body.no-motion .journey-slot > .journey-scene::before,body.no-motion .journey-slot > .journey-scene::after{display:none}
-@media (prefers-reduced-motion:reduce){
-  .journey-slot > .journey-scene::before,.journey-slot > .journey-scene::after{display:none}
+.journey-mist[data-world="forest"]{--mist-light:#e4efda;--mist-mid:#b9ccb3;--mist-deep:#789486}
+.journey-mist[data-world="moon"]{--mist-light:#f0e9ff;--mist-mid:#c5bbdf;--mist-deep:#888eae}
+.journey-mist[data-world="tropical"]{--mist-light:#e5faff;--mist-mid:#b3dbe3;--mist-deep:#79a5b2}
+@keyframes journey-mist-reveal{
+  0%{opacity:.22}
+  21%{opacity:.96}
+  38%{opacity:.93}
+  100%{opacity:0}
 }
+body.no-motion .journey-mist{display:none}
+@media (prefers-reduced-motion:reduce){.journey-mist{display:none}}
 .journey-slot.nearby *{animation-play-state:paused!important}
 .journey-slot.compact .levelnode{width:9%;font-size:clamp(11px,3.3vw,15px)}
 .journey-slot .levelnode{font-size:clamp(13px,3.8vw,17px)}
@@ -150,4 +153,4 @@ body.no-motion .journey-slot > .journey-scene::before,body.no-motion .journey-sl
 <script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=seam-trial-1"></script>
+<script src="launch-candidate/map-v1.js?v=mist-reveal-1"></script>
