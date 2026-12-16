@@ -14,7 +14,8 @@ PLAYWRIGHT = os.environ.get("MYSTIC_TEST_PLAYWRIGHT")
 pytestmark = pytest.mark.skipif(not PLAYWRIGHT, reason="Set MYSTIC_TEST_PLAYWRIGHT to run the browser flow")
 
 
-def test_staging_account_flow(tmp_path):
+@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-saves.cjs"])
+def test_staging_flows(tmp_path, flow):
     inbox = []
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -24,15 +25,16 @@ def test_staging_account_flow(tmp_path):
                            lambda *message: inbox.append(message))
 
         @site.get("/fixture-inbox")
-        def fake_inbox():
-            return {"link": inbox[-1][2]} if inbox else {}
+        def fake_inbox(email: str | None = None):
+            return next(({"link": message[2]} for message in reversed(inbox)
+                         if email is None or message[0] == email), {})
 
         server = uvicorn.Server(uvicorn.Config(site, host="127.0.0.1", port=port,
                                               access_log=False, log_level="warning"))
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            subprocess.run(["node", str(Path(__file__).with_name("browser-flow.cjs")), origin],
+            subprocess.run(["node", str(Path(__file__).with_name(flow)), origin],
                            check=True, timeout=100)
         finally:
             server.should_exit = True

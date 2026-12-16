@@ -11,14 +11,16 @@ from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import FastAPI, Request, Response, HTTPException, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ValidationError
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import create_engine, String, DateTime, Integer, ForeignKey, UniqueConstraint, select, delete, event
+from sqlalchemy import create_engine, String, DateTime, Integer, JSON, ForeignKey, UniqueConstraint, select, delete, event
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
+
+from save_schema import MAX_SAVE_BYTES, Memory, SaveWrite
 
 COOKIE = "__Host-mystic_session"
 PH = PasswordHasher(type=Type.ID)
@@ -54,6 +56,15 @@ class Library(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), index=True)
     game: Mapped[str] = mapped_column(String(20))
+
+class CloudSave(Base):
+    __tablename__ = "mystic_cloud_saves"
+    player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), primary_key=True)
+    game: Mapped[str] = mapped_column(String(20), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    mutation: Mapped[str] = mapped_column(String(36))
+    data: Mapped[dict] = mapped_column(JSON)
+
 
 class RateLimit(Base):
     __tablename__ = "mystic_rate_limits"
@@ -158,7 +169,9 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         timestamp = now()
         window = timestamp.replace(minute=0, second=0, microsecond=0)
         rules = [("all", 480), (peer, 30 if action == "login" else 10)]
-        if email:
+        if action.startswith("save-"):
+            rules = [("all", 12000), (peer, 2400), ("player|" + email, 480)]
+        elif email:
             rules.append((peer + "|" + email, 12 if action == "login" else 4))
             if action == "register" or action.startswith("mail-"):
                 rules.append(("mailbox|" + email, 6))
@@ -197,6 +210,7 @@ def create_app(database_url, origin, send_mail, *, testing=False):
             ticket = session.get(Ticket, key, populate_existing=True)
         if not account or not account.verified_at or not ticket or ticket.expires <= now():
             raise HTTPException(401, "Please sign in.")
+        request.state.session_expires = ticket.expires.replace(tzinfo=timezone.utc).isoformat()
         return account
 
     def player(request: Request, session: Session = Depends(db)):
@@ -340,5 +354,67 @@ def create_app(database_url, origin, send_mail, *, testing=False):
                         .on_conflict_do_nothing(index_elements=["player_id", "game"]))
         session.commit()
         return {"game": data.game, "access": "free"}
+
+    def require_game(session, account, game):
+        if game not in GAMES or session.scalar(select(Library.id).where(
+                Library.player_id == account.id, Library.game == game)) is None:
+            raise HTTPException(403, "Add this free game in My Games first.")
+
+    def save_view(request, account, row):
+        return {"player": account.id, "sessionExpires": request.state.session_expires, "revision": row.revision if row else 0,
+                "mutation": row.mutation if row else None, "data": row.data if row else
+                {"version": 1, "completedThrough": 0, "rounds": []}}
+
+    @app.get("/saves/{game}")
+    def read_save(game: str, request: Request, session: Session = Depends(db)):
+        account = session_ticket(request, session)
+        require_game(session, account, game)
+        limit(request, "save-read", account.id)
+        return save_view(request, account, session.get(CloudSave, (account.id, game)))
+
+    def authorize_save(game: str, request: Request, session: Session = Depends(db)):
+        account = session_ticket(request, session)
+        require_game(session, account, game)
+        limit(request, "save-write", account.id)
+        return account.id
+
+    async def save_body(request: Request):
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > MAX_SAVE_BYTES:
+                raise HTTPException(413, "This save is too large.")
+            raw.extend(chunk)
+        try:
+            return SaveWrite.model_validate_json(raw)
+        except ValidationError:
+            raise HTTPException(422, "This save format is invalid.") from None
+
+    @app.post("/saves/{game}")
+    def write_save(game: str, request: Request, authorized: str = Depends(authorize_save),
+                   payload: SaveWrite = Depends(save_body), session: Session = Depends(db)):
+        if authorized != payload.player:
+            raise HTTPException(403, "Your sign-in has changed.")
+        # Recheck the cookie after throttling and hold the player lock through commit.
+        session.rollback()
+        begin_write(session)
+        account = session_ticket(request, session, lock=True)
+        require_game(session, account, game)
+        if any(isinstance(round, Memory) != (game == "memory") for round in payload.data.rounds):
+            raise HTTPException(422, "This round belongs to a different game.")
+        data = payload.data.model_dump(mode="json")
+        row = session.get(CloudSave, (account.id, game))
+        current = save_view(request, account, row)
+        if row and row.mutation == payload.mutation and row.revision == payload.revision + 1 and row.data == data:
+            return current
+        if current["revision"] != payload.revision or data["completedThrough"] < current["data"]["completedThrough"]:
+            raise HTTPException(409, "A newer save is available.")
+        if row is None:
+            row = CloudSave(player_id=account.id, game=game)
+            session.add(row)
+        row.revision = payload.revision + 1
+        row.mutation = payload.mutation
+        row.data = data
+        session.commit()
+        return save_view(request, account, row)
 
     return app

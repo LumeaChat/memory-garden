@@ -188,6 +188,10 @@ function renderWallet() {
   document.getElementById('balance-scope').textContent = launch.names[game] + ' balance';
 }
 async function loadGame(selected) {
+  if (launch.cloud && selected !== launch.cloud.game) {
+    location.assign(launch.cloud.library);
+    return false;
+  }
   const id = ++request;
   try {
     const next = await launch.snapshot(selected);
@@ -198,7 +202,7 @@ async function loadGame(selected) {
     renderWallet();
     return true;
   } catch {
-    if (id === request) showDialog('Game storage unavailable','Allow site storage and reopen the game.');
+    if (id === request && !launch.cloud) showDialog('Game storage unavailable','Allow site storage and reopen the game.');
     return false;
   }
 }
@@ -223,6 +227,10 @@ function showUpgrade() {
   showDialog('Full game · £1.99','One payment per game unlocks Tree of Life levels 101–500 and your first additional sanctuary. Keep your progress and crystals.','<p class="note">Purchases are unavailable in this candidate.</p>');
 }
 function home() {
+  if (launch.cloud) {
+    location.assign(launch.cloud.library);
+    return;
+  }
   selectScreen('home');
   history.replaceState(null, '', launch.candidateUrl('index'));
   screen.innerHTML = pageHeading('home','Mystic Games') + '<div class="game-grid">' + Object.entries(launch.names).map(([id, name]) =>
@@ -507,7 +515,9 @@ function setup(level, selectedMode = launch.preference(game)) {
     selectedMode = mode;
     for (const button of options) button.setAttribute('aria-pressed', button.dataset.mapOption === mode);
     const coins = game === 'memory' ? 1 : {easy:1, medium:2, hard:3}[mode];
-    panel.querySelector('#levelreward').textContent = state.rewards.completed.includes(level)
+    panel.querySelector('#levelreward').textContent = launch.cloud
+      ? 'Staging progress syncs across devices. Currency and purchases are unavailable.'
+      : state.rewards.completed.includes(level)
       ? 'Replay · no additional completion coins'
       : '✦ Earn ' + coins + ' Mystic Coin' + (coins === 1 ? '' : 's') + ' on first completion';
   }
@@ -656,7 +666,9 @@ navbar.querySelector('[data-action=garden]').onclick = openSanctuaries;
 navbar.querySelector('[data-action=cards]').onclick = () => gallery();
 navbar.querySelector('[data-action=shop]').onclick = shop;
 document.querySelector('[data-action=profile]').onclick = () =>
-  showDialog('Profile','Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
+  showDialog('Profile', launch.cloud
+    ? 'Tree of Life progress and unfinished rounds sync to your account. Collectibles are provisional and currency is unavailable in staging.'
+    : 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
 document.querySelector('[data-action=settings]').onclick = () => {
   showDialog('Settings');
   MysticInterface.bindSettings(panel, Object.keys(launch.names));

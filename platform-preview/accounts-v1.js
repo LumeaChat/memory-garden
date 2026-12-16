@@ -5,6 +5,9 @@
   if ((!account && !library) || location.hostname === 'github.io' ||
       location.hostname.endsWith('.github.io')) return;
 
+  const changedSignIn = () => {
+    localStorage.setItem('mystic-staging-sign-in-change', crypto.randomUUID());
+  };
   const known = ['memory', 'treasures'];
   const query = new URLSearchParams(location.search);
   const game = known.includes(query.get('game')) ? query.get('game') : '';
@@ -101,6 +104,7 @@
       try {
         if (mode === 'signin') {
           await api('login', {email: email.value, password: password.value});
+          changedSignIn();
           await selectGame();
           location.assign(myGames);
           return;
@@ -109,7 +113,7 @@
           : mode === 'resend' ? await api('resend-verification', fields)
           : mode === 'recover' ? await api('request-reset', fields)
           : await api('reset', {token: tokenMatch[2], password: password.value});
-        if (mode === 'reset') display('signin');
+        if (mode === 'reset') { changedSignIn(); display('signin'); }
         status(result.message);
       } catch (error) {
         status(error.message);
@@ -166,7 +170,7 @@
       const button = card.querySelector('.button');
       card.querySelector('.status').textContent = registered ? 'Free edition' : 'Discover another adventure';
       button.textContent = registered ? 'Play' : 'Find out more';
-      button.href = registered ? '../preview-500/launch-candidate/index.html?game=' + id : id + '.html';
+      button.href = registered ? '../preview-500/launch-candidate/index.html?account=1&game=' + id : id + '.html';
       card.querySelector('.secondary')?.remove();
       if (registered) {
         const upgrade = document.createElement('a');
@@ -185,6 +189,7 @@
       signOut.disabled = true;
       try {
         await api('logout', {});
+        changedSignIn();
         location.assign('account.html#signin');
       } catch (error) {
         notice.textContent = error.message;

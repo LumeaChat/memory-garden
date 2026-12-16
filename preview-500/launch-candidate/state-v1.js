@@ -10,6 +10,8 @@
   const milestones = [25,75,150,250,375,500];
   const dev = new URLSearchParams(location.search).get('dev') === '1' ||
     location.pathname.endsWith('/launch-candidate/developer.html');
+  const cloud = dev ? null : window.MysticCloudSaves;
+  const winning = new Map();
   // Pages previews share the site's origin. Never read or reset candidate data.
   const scope = 'mystic-preview-500:' + (dev ? 'developer' : 'player');
   const prefix = scope + ':';
@@ -23,7 +25,10 @@
       throw Error('This test session was reset. Reopen the developer test area.');
     }
   }
-  const storage = {
+  const storage = cloud ? {
+    getItem: key => cloud.preference(key),
+    setItem: (key, value) => cloud.remember(key, value)
+  } : {
     getItem: key => localStorage.getItem(prefix + key),
     setItem: (key, value) => { activeTest(); localStorage.setItem(prefix + key, value); },
     removeItem: key => { activeTest(); localStorage.removeItem(prefix + key); }
@@ -40,7 +45,7 @@
   const validMode = (game, mode) => Object.hasOwn(games[game] || {}, mode);
   const preference = game => {
     const saved = storage.getItem(schema + ':mode:' + game);
-    const legacy = dev ? null : game === 'memory'
+    const legacy = dev || cloud ? null : game === 'memory'
       ? storage.getItem('memory-free-preview-mode') || storage.getItem('memory-garden-mode')
       : storage.getItem('mysticDifficulty');
     return [saved, legacy].find(mode => validMode(game, mode)) || Object.keys(games[game])[0];
@@ -80,6 +85,18 @@
   }
   async function transaction(game, mutate, id = world) {
     if (!Object.hasOwn(games,game) || !worlds.includes(id)) throw Error('Unknown journey.');
+    if (cloud) {
+      if (game !== cloud.game || !await cloud.ready || id !== 'life' || mutate) {
+        throw Error('Open the registered free game from My Games.');
+      }
+      const completed = Array.from({length:cloud.data.completedThrough}, (_, i) => i + 1);
+      const cards = milestones.filter(level => level <= completed.length);
+      const cardOrder = MysticArt.cardOrder(game,'life');
+      return {wallet:walletDefaults(), crystals:0, cap:100, limits:[100,0,0,0],
+        rewards:{completed, cards}, collections:[cards,[],[],[]], cardOrder,
+        collectionOrders:worlds.map(id => MysticArt.cardOrder(game,id)),
+        legacyCards:[], next:completed.length < 100 ? completed.length + 1 : null};
+    }
     activeTest();
     const db = await database();
     return new Promise((resolve, reject) => {
@@ -124,14 +141,26 @@
   const canPlay = (state, level) => Number.isInteger(level) && level >= 1 && level <= state.cap &&
     (level === state.next || state.rewards.completed.includes(level));
   function loadRound(game, level) {
+    if (cloud) return game === cloud.game
+      ? winning.get(level) || cloud.data?.rounds.find(round => round.level === level) || null
+      : null;
     const round = read(roundKey(game, level));
     return round?.level === level && typeof round.id === 'string' && validMode(game, round.mode) ? round : null;
   }
   function saveRound(game, round) {
+    if (cloud) {
+      if (game !== cloud.game) throw Error('This game is unavailable.');
+      if (round.won) winning.set(round.level, structuredClone(round));
+      else {
+        winning.delete(round.level);
+        cloud.save(round);
+      }
+      return;
+    }
     storage.setItem(roundKey(game, round.level), JSON.stringify(round));
   }
   function legacyMemory(level, state) {
-    if (dev || world !== 'life') return null;
+    if (dev || cloud || world !== 'life') return null;
     const round = read('memory-free-preview-v1');
     const size = 2 * Math.min(10, 6 + Math.floor((level - 1) / 2));
     if (!canPlay(state, level) || round?.level !== level || !Array.isArray(round.deck) ||
@@ -146,6 +175,10 @@
     if (round.id.startsWith('legacy-free:')) storage.setItem(schema + ':free-round-adopted', 'yes');
   }
   function clearRound(game, round) {
+    if (cloud) {
+      winning.delete(round.level);
+      return;
+    }
     if (loadRound(game, round.level)?.id === round.id) storage.removeItem(roundKey(game, round.level));
   }
   const award = (game, mode) => game === 'memory' ? 1 : {easy: 1, medium: 2, hard: 3}[mode];
@@ -184,6 +217,16 @@
   }
 
   async function complete(game, round) {
+    if (cloud) {
+      const current = await transaction(game);
+      if (!canPlay(current, round.level)) throw Error('This level is locked.');
+      if (game === 'memory') memoryCompletion(round);
+      else treasureCompletion(round);
+      const first = !current.rewards.completed.includes(round.level);
+      cloud.finish(round);
+      const earned = first && milestones.includes(round.level) ? ['card-' + round.level] : [];
+      return {...await transaction(game), first, earned, coins:0};
+    }
     const result = await transaction(game, (state, progress, root, cap) => {
       if (!validMode(game, round.mode) || !canPlay({cap, next: progress.nextLevel(), rewards: state.rewards}, round.level)) {
         throw Error('This level is locked.');
@@ -234,13 +277,14 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'compact-1', world, ...values, ...(dev ? {dev: '1'} : {})
+      v: 'compact-1', world, ...values, ...(cloud ? {account:'1', game:cloud.game} : {}), ...(dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {
     return candidateUrl(game, {level, mode, action, world:worldId});
   }
-  function returnToMap(game, from) {
+  async function returnToMap(game, from) {
+    if (cloud) await cloud.checkpoint();
     location.assign(candidateUrl('index', {game, ...(from ? {from} : {})}));
   }
   async function openRound(game) {
@@ -315,7 +359,7 @@
   }
 
   window.MysticLaunch = {
-    dev, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
+    dev, cloud, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
     snapshot: (game,id) => transaction(game,null,id), loadRound, saveRound, startRound, clearRound,
     legacyMemory: legacyMemoryForGame, complete, buyPeek, buyCrystal, crystals,
     ...(dev ? {prepareTest, recordFixture, resetTest} : {})
