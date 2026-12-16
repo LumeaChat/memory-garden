@@ -110,6 +110,7 @@
             MysticArt.cardOrder(game,key,collections[i]));
           result = {...extra, rewards:state.rewards, wallet:root.wallet, cap, limits, collections,
             cardOrder:state.cardOrder, collectionOrders,
+            crystalCollections:worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.crystals || 0),
             legacyCards:root.legacyCards || [], crystals:balance(root), next:cap ? progress.nextLevel() : null};
           if (mutate) store.put(root, game);
         } catch (error) {
