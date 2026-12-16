@@ -193,6 +193,7 @@ async function loadGame(selected) {
     const next = await launch.snapshot(selected);
     if (id !== request) return false;
     game = selected;
+    document.body.dataset.gameTheme = selected;
     state = next;
     renderWallet();
     return true;
