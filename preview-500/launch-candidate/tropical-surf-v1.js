@@ -68,6 +68,8 @@ window.MysticSurf = (() => {
   function mountMap(scene, artworkIndex) {
     const surface = mount(scene, maps[artworkIndex]);
     if (!surface) return () => {};
+    surface.setAttribute('hidden','');
+    scene.querySelector('img').decode().then(() => surface.removeAttribute('hidden'), () => {});
     const observer = new IntersectionObserver(([entry]) => {
       surface.classList.toggle('water-on-screen',entry.isIntersecting);
     });
