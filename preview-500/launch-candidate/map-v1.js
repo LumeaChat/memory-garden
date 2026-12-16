@@ -598,6 +598,7 @@ async function gallery(selected = game, sanctuary = null) {
           art.append(title);
         }
         MysticRewardEffects.mount(art, card.effect);
+        MysticWater.mountCard(art, card);
         art.classList.add('is-animated');
       };
       if (image.complete) mount();

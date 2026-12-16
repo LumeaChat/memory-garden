@@ -19,7 +19,11 @@ window.MysticWandReveal = {
         const art = document.createElement('div');
         art.className = 'reward-art';
         const img = document.createElement('img');
-        img.onload = () => { art.style.aspectRatio = img.naturalWidth+'/'+img.naturalHeight; };
+        img.onload = () => {
+          if (!art.isConnected) return;
+          art.style.aspectRatio = img.naturalWidth+'/'+img.naturalHeight;
+          MysticWater.mountCard(art, card);
+        };
         img.src = src;
         img.alt = name;
         const title = document.createElement('div');
