@@ -278,18 +278,30 @@ function cloudDivider(boundary) {
 
 function flyAcrossCloud(cloud) {
   const count = Math.random() < .45 ? 3 : 2;
-  const start = 22 + Math.random() * 31;
+  const rand = (a,b) => a + Math.random() * (b-a);
+  const formation = Math.random() < .45;
+  const gx = rand(32,68), gy = rand(46,83);
+  const gdx = rand(35,95)*(Math.random()<.5?-1:1), gdy = -rand(125,170);
+  const gt = rand(11,13);
   const flock = document.createElement('div');
   flock.className = 'seam-flock';
-  // Split the existing map bird silhouette into two wings for independent beats.
-  flock.innerHTML = Array.from({length:count}, (_,i) => `
+  flock.innerHTML = Array.from({length:count}, (_,i) => {
+    const x = formation ? gx+(i-(count-1)/2)*5 : rand(28,72);
+    const y = formation ? gy+i*9 : rand(40,90);
+    const dx = formation ? gdx : rand(25,95)*(Math.random()<.5?-1:1);
+    const dy = formation ? gdy : -rand(110,165);
+    const duration = formation ? gt : rand(11,14);
+    const heading = Math.atan2(dx,-dy)*180/Math.PI;
+    return `
     <svg class="seam-bird" viewBox="-10 -5 20 10" focusable="false" fill="currentColor"
-      style="--bird-x:${start + i * 6}%;--flight-time:${(4.8 + i * .24).toFixed(2)}s;--flight-delay:${i * 170}ms;--wing-delay:${i * -110}ms">
+      style="--bird-x:${x}%;--start-y:${y}px;--end-x:${dx}px;--end-y:${y+dy}px;--heading:${heading}deg;--flight-time:${duration.toFixed(2)}s;--flight-delay:${formation?0:i*230}ms;--wing-delay:${i*-110}ms">
       <path d="M-8 0Q-4-4 0 1V3Q-3-1-8 0Z"/>
       <path d="M0 1Q4-4 8 0Q3-1 0 3Z"/>
-    </svg>`).join('');
-  flock.lastElementChild.addEventListener('animationend',event=>{
-    if (event.animationName === 'seam-flight') flock.remove();
+    </svg>`;
+  }).join('');
+  let remaining = count;
+  flock.addEventListener('animationend',event=>{
+    if (event.animationName === 'seam-flight' && --remaining === 0) flock.remove();
   });
   cloud.append(flock);
   return flock;
