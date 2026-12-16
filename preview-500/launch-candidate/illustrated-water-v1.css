@@ -6,13 +6,13 @@
   overflow:hidden;
   pointer-events:none;
   mix-blend-mode:screen;
-  opacity:.75;
+  opacity:.92;
 }
 .illustrated-water-flow {
   animation:illustrated-water-cycle var(--water-time) var(--water-phase) linear infinite;
 }
 @keyframes illustrated-water-cycle {
-  to { transform:translate(var(--water-x),var(--water-y)); }
+  to { stroke-dashoffset:var(--water-cycle); }
 }
 .water-tab-hidden .illustrated-water-flow,
 .illustrated-water.water-observed:not(.water-on-screen) .illustrated-water-flow,
