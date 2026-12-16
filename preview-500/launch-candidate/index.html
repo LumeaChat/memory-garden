@@ -158,10 +158,10 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
 .seam-bird path:first-child{animation:seam-wing .52s var(--wing-delay) ease-in-out infinite alternate}
 .seam-bird path:last-child{animation:seam-wing .52s calc(var(--wing-delay) - .08s) ease-in-out infinite alternate}
 @keyframes seam-flight{
-  0%{transform:translate(0,var(--start-y,68px)) rotate(var(--heading,0deg)) scale(1);opacity:0}
-  17%{opacity:.82}
-  56%{opacity:.76}
-  100%{transform:translate(var(--end-x,48px),var(--end-y,-110px)) rotate(var(--heading,0deg)) scale(.45);opacity:0}
+  0%{transform:translate(0,var(--start-y)) rotate(var(--heading)) scale(var(--start-scale));opacity:.12}
+  5%{opacity:.82}
+  94%{opacity:.74}
+  100%{transform:translate(var(--end-x),var(--end-y)) rotate(var(--heading)) scale(var(--end-scale));opacity:0}
 }
 @keyframes seam-wing{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
 body.no-motion .seam-flock{display:none}
@@ -187,4 +187,4 @@ body.no-motion .seam-flock{display:none}
 <script src="launch-candidate/state-v1.js?v=journey-500"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
 <script src="tree-of-life-preview-motion.js?v=svg-water-1"></script>
 <script src="launch-candidate/interface-v1.js?v=developer-area-1"></script>
-<script src="launch-candidate/map-v1.js?v=natural-birds-1"></script>
+<script src="launch-candidate/map-v1.js?v=continuous-birds-1"></script>
