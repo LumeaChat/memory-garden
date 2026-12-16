@@ -232,7 +232,7 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'mixed-surf-1', world, ...values, ...(dev ? {dev: '1'} : {})
+      v: 'compact-1', world, ...values, ...(dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {
