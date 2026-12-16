@@ -1,0 +1,45 @@
+.illustrated-water {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  opacity:.75;
+}
+.illustrated-water-flow {
+  animation:illustrated-water-cycle var(--water-time) var(--water-phase) linear infinite;
+}
+@keyframes illustrated-water-cycle {
+  to { transform:translate(var(--water-x),var(--water-y)); }
+}
+.water-tab-hidden .illustrated-water-flow,
+.illustrated-water.water-observed:not(.water-on-screen) .illustrated-water-flow,
+.illustrated-water[hidden] .illustrated-water-flow {
+  animation-play-state:paused;
+}
+.illustrated-water[hidden],
+body.no-motion .illustrated-water { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .illustrated-water { display:none; }
+}
+
+.round-water-wide { display:none; }
+@media (orientation:landscape) {
+  body[data-sanctuary="life"] .round-water-portrait { display:none; }
+  body[data-sanctuary="life"]:not(.no-motion) .round-water-wide:not([hidden]) { display:block; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-sanctuary="life"] .round-water-wide { display:none !important; }
+}
+#forest-picture .illustrated-water {
+  mask:var(--forest-reveal-mask, none) center / 100% 100% no-repeat;
+}
+body.ambient-hidden .illustrated-water-flow,
+body.treasure-tab-hidden .illustrated-water-flow,
+#world.ambient-offscreen .illustrated-water-flow,
+dialog:not([open]) .illustrated-water-flow { animation-play-state:paused; }
+body:has(dialog[open]) :is(.garden-ambient,.cavern,#world) .illustrated-water-flow {
+  animation-play-state:paused;
+}
