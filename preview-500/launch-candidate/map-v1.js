@@ -225,8 +225,8 @@ function showUpgrade() {
 function home() {
   selectScreen('home');
   history.replaceState(null, '', launch.candidateUrl('index'));
-  screen.innerHTML = pageHeading('home','Mystic Games') + Object.entries(launch.names).map(([id, name]) =>
-    '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('');
+  screen.innerHTML = pageHeading('home','Mystic Games') + '<div class="game-grid">' + Object.entries(launch.names).map(([id, name]) =>
+    '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('') + '</div>';
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
 }
 
