@@ -338,7 +338,7 @@ function renderMap() {
     const bottom = top + rail.clientHeight - 80;
     return [...clouds.values()].find(cloud => cloud.offsetTop > top && cloud.offsetTop < bottom);
   }
-  function scheduleFlock(delay = 4500 + Math.random() * 3000) {
+  function scheduleFlock(delay = 3000 + Math.random() * 2000) {
     if (document.hidden || reducedMotion.matches || !MysticInterface.motion()) {
       clearTimeout(birdTimer);
       birdTimer = undefined;
@@ -352,7 +352,7 @@ function renderMap() {
       if (!cloud) return;
       clearFlock();
       flock = flyAcrossCloud(cloud);
-      scheduleFlock(24000 + Math.random() * 14000);
+      scheduleFlock(16000 + Math.random() * 10000);
     }, delay);
   }
   const motionObserver = new MutationObserver(() => scheduleFlock());
