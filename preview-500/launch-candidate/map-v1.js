@@ -571,7 +571,7 @@ async function gallery(selected = game, sanctuary = null) {
     screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
       '<button class="gallery-sanctuary" data-gallery-world="'+i+'"><div class="gallery-thumb'+(state.limits[i]?'':' locked')+
       '"><img loading="lazy" alt="" src="'+src+'">'+(state.limits[i]?'':'<span class="sanctuary-lock" aria-label="Locked">🔒</span>')+
-      '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small></button>').join('')+'</div>';
+      '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small><span class="gallery-crystals"><img src="./assets/reward-crystals/'+launch.worlds[i]+'.png" alt="Rare crystal">'+state.crystalCollections[i]+' collected</span></button>').join('')+'</div>';
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
     const cards = launch.milestones.map(level => earned.includes(level) ?
