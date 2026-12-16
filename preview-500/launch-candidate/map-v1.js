@@ -229,6 +229,72 @@ function home() {
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
 }
 
+function cloudDivider(boundary) {
+  return `<div class="journey-clouds" data-seam="${boundary}" aria-hidden="true">
+  <svg viewBox="0 0 400 140" preserveAspectRatio="none" focusable="false">
+    <defs>
+      <radialGradient id="cloud-light-${boundary}" cx=".38" cy=".20" r=".72">
+        <stop offset="0" stop-color="white"/>
+        <stop offset=".36" stop-color="#fcfdff"/>
+        <stop offset=".82" stop-color="#d5e0f0"/>
+        <stop offset="1" stop-color="#b8cce1"/>
+      </radialGradient>
+      <filter id="cloud-soft-${boundary}" x="-10%" y="-25%" width="120%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency=".048" numOctaves="3" seed="7" result="detail"/>
+        <feDisplacementMap in="SourceGraphic" in2="detail" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="1.9"/>
+      </filter>
+      <g id="meadow-cloud-art-${boundary}" filter="url(#cloud-soft-${boundary})" fill="url(#cloud-light-${boundary})">
+        <g class="cloud-overhang">
+          <ellipse cx="-58" cy="55" rx="56" ry="26"/>
+          <ellipse cx="-63" cy="87" rx="57" ry="29"/>
+          <ellipse cx="451" cy="55" rx="48" ry="25"/>
+          <ellipse cx="470" cy="84" rx="55" ry="28"/>
+        </g>
+        <ellipse cx="9" cy="51" rx="50" ry="35"/>
+        <ellipse cx="64" cy="49" rx="41" ry="25"/>
+        <ellipse cx="112" cy="58" rx="47" ry="22"/>
+        <ellipse cx="160" cy="48" rx="33" ry="26"/>
+        <ellipse cx="207" cy="50" rx="48" ry="39"/>
+        <ellipse cx="259" cy="53" rx="38" ry="24"/>
+        <ellipse cx="313" cy="53" rx="42" ry="20"/>
+        <ellipse cx="362" cy="47" rx="41" ry="32"/>
+        <ellipse cx="405" cy="50" rx="31" ry="22"/>
+        <ellipse cx="4" cy="84" rx="53" ry="28"/>
+        <ellipse cx="47" cy="85" rx="31" ry="27"/>
+        <ellipse cx="95" cy="82" rx="47" ry="38"/>
+        <ellipse cx="143" cy="89" rx="36" ry="25"/>
+        <ellipse cx="199" cy="89" rx="50" ry="23"/>
+        <ellipse cx="245" cy="88" rx="37" ry="29"/>
+        <ellipse cx="295" cy="86" rx="45" ry="36"/>
+        <ellipse cx="344" cy="84" rx="38" ry="26"/>
+        <ellipse cx="398" cy="80" rx="47" ry="32"/>
+      </g>
+    </defs>
+    <use class="cloud-drift cloud-drift-lead" href="#meadow-cloud-art-${boundary}"/>
+    <use class="cloud-drift cloud-drift-copy" href="#meadow-cloud-art-${boundary}"/>
+  </svg></div>`;
+}
+
+function flyAcrossCloud(cloud) {
+  const count = Math.random() < .45 ? 3 : 2;
+  const start = 22 + Math.random() * 31;
+  const flock = document.createElement('div');
+  flock.className = 'seam-flock';
+  // Split the existing map bird silhouette into two wings for independent beats.
+  flock.innerHTML = Array.from({length:count}, (_,i) => `
+    <svg class="seam-bird" viewBox="-10 -5 20 10" focusable="false" fill="currentColor"
+      style="--bird-x:${start + i * 6}%;--flight-time:${(4.8 + i * .24).toFixed(2)}s;--flight-delay:${i * 170}ms;--wing-delay:${i * -110}ms">
+      <path d="M-8 0Q-4-4 0 1V3Q-3-1-8 0Z"/>
+      <path d="M0 1Q4-4 8 0Q3-1 0 3Z"/>
+    </svg>`).join('');
+  flock.lastElementChild.addEventListener('animationend',event=>{
+    if (event.animationName === 'seam-flight') flock.remove();
+  });
+  cloud.append(flock);
+  return flock;
+}
+
 function renderMap() {
   stopMotion();
   const current = state.next;
@@ -258,77 +324,57 @@ function renderMap() {
   };
   fitRail();
   const slots = [...rail.children].reverse();
-  const meadowTest = game === 'memory' && worldId === 'life';
-  if (meadowTest) {
-    slots[0].insertAdjacentHTML('beforebegin', `<div class="meadow-clouds" aria-hidden="true">
-      <svg viewBox="0 0 400 140" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <radialGradient id="cloud-light" cx=".38" cy=".20" r=".72">
-            <stop offset="0" stop-color="white"/>
-            <stop offset=".36" stop-color="#fcfdff"/>
-            <stop offset=".82" stop-color="#d5e0f0"/>
-            <stop offset="1" stop-color="#b8cce1"/>
-          </radialGradient>
-          <filter id="cloud-soft" x="-10%" y="-25%" width="120%" height="150%">
-            <feTurbulence type="fractalNoise" baseFrequency=".048" numOctaves="3" seed="7" result="detail"/>
-            <feDisplacementMap in="SourceGraphic" in2="detail" scale="18" xChannelSelector="R" yChannelSelector="G"/>
-            <feGaussianBlur stdDeviation="1.9"/>
-          </filter>
-          <g id="meadow-cloud-art" filter="url(#cloud-soft)" fill="url(#cloud-light)">
-            <g class="cloud-overhang">
-              <ellipse cx="-58" cy="55" rx="56" ry="26"/>
-              <ellipse cx="-63" cy="87" rx="57" ry="29"/>
-              <ellipse cx="451" cy="55" rx="48" ry="25"/>
-              <ellipse cx="470" cy="84" rx="55" ry="28"/>
-            </g>
-            <ellipse cx="9" cy="51" rx="50" ry="35"/>
-            <ellipse cx="64" cy="49" rx="41" ry="25"/>
-            <ellipse cx="112" cy="58" rx="47" ry="22"/>
-            <ellipse cx="160" cy="48" rx="33" ry="26"/>
-            <ellipse cx="207" cy="50" rx="48" ry="39"/>
-            <ellipse cx="259" cy="53" rx="38" ry="24"/>
-            <ellipse cx="313" cy="53" rx="42" ry="20"/>
-            <ellipse cx="362" cy="47" rx="41" ry="32"/>
-            <ellipse cx="405" cy="50" rx="31" ry="22"/>
-            <ellipse cx="4" cy="84" rx="53" ry="28"/>
-            <ellipse cx="47" cy="85" rx="31" ry="27"/>
-            <ellipse cx="95" cy="82" rx="47" ry="38"/>
-            <ellipse cx="143" cy="89" rx="36" ry="25"/>
-            <ellipse cx="199" cy="89" rx="50" ry="23"/>
-            <ellipse cx="245" cy="88" rx="37" ry="29"/>
-            <ellipse cx="295" cy="86" rx="45" ry="36"/>
-            <ellipse cx="344" cy="84" rx="38" ry="26"/>
-            <ellipse cx="398" cy="80" rx="47" ry="32"/>
-          </g>
-        </defs>
-        <use class="cloud-drift cloud-drift-lead" href="#meadow-cloud-art"/>
-        <use class="cloud-drift cloud-drift-copy" href="#meadow-cloud-art"/>
-      </svg></div>`);
-  }
   const previous = screen.querySelector('#previous'), later = screen.querySelector('#next-landscape');
-  let stopScene = () => {}, frame, active = -1, mist, mistDeadline;
-  function clearMist() {
-    clearTimeout(mistDeadline);
-    mist?.remove();
-    mist = undefined;
+  let stopScene = () => {}, frame, active = -1;
+  const clouds = new Map();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let birdTimer, flock;
+  function clearFlock() {
+    flock?.remove();
+    flock = undefined;
   }
-  function revealMist() {
-    // Let rapid scrolling continue behind a single veil instead of stacking transitions.
-    if (mist || document.hidden || !MysticInterface.motion() ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    mist = document.createElement('div');
-    mist.className = 'journey-mist';
-    mist.dataset.world = worldId;
-    mist.setAttribute('aria-hidden', 'true');
-    mist.addEventListener('animationend', clearMist, {once:true});
-    document.body.append(mist);
-    mistDeadline = setTimeout(clearMist, 800);
+  function visibleCloud() {
+    const top = rail.scrollTop + 40;
+    const bottom = top + rail.clientHeight - 80;
+    return [...clouds.values()].find(cloud => cloud.offsetTop > top && cloud.offsetTop < bottom);
+  }
+  function scheduleFlock(delay = 4500 + Math.random() * 3000) {
+    if (document.hidden || reducedMotion.matches || !MysticInterface.motion()) {
+      clearTimeout(birdTimer);
+      birdTimer = undefined;
+      clearFlock();
+      return;
+    }
+    if (!visibleCloud() || birdTimer !== undefined) return;
+    birdTimer = setTimeout(() => {
+      birdTimer = undefined;
+      const cloud = visibleCloud();
+      if (!cloud) return;
+      clearFlock();
+      flock = flyAcrossCloud(cloud);
+      scheduleFlock(24000 + Math.random() * 14000);
+    }, delay);
+  }
+  const motionObserver = new MutationObserver(() => scheduleFlock());
+  motionObserver.observe(document.body, {attributes:true, attributeFilter:['class']});
+  const refreshFlock = () => scheduleFlock();
+  document.addEventListener('visibilitychange',refreshFlock);
+  reducedMotion.addEventListener('change',refreshFlock);
+  function mountClouds(n) {
+    for (const [i, cloud] of clouds) {
+      if (i === n || i === n - 1) continue;
+      if (flock?.parentNode === cloud) clearFlock();
+      cloud.remove();
+      clouds.delete(i);
+    }
+    for (const i of [n - 1,n]) {
+      if (i < 0 || i >= last || clouds.has(i)) continue;
+      slots[i].insertAdjacentHTML('beforebegin', cloudDivider((i + 1) * 10));
+      clouds.set(i, slots[i].previousElementSibling);
+    }
   }
   function activate(n) {
     if (active===n) return;
-    const acrossMeadow = meadowTest && Math.min(active,n) === 0 && Math.max(active,n) === 1;
-    const changed = active >= 0 && !acrossMeadow;
-    if (acrossMeadow) clearMist();
     stopScene();
     active = segment = n;
     slots.forEach((slot,i)=>{
@@ -345,7 +391,7 @@ function renderMap() {
     later.disabled = n===last;
     screen.querySelector('.magic-map-pages span').textContent =
       sceneAt(n).title+' · '+(n*10+1)+'–'+(n*10+10);
-    if (changed) revealMist();
+    mountClouds(n);
   }
   function position(n, level) {
     activate(n);
@@ -361,6 +407,7 @@ function renderMap() {
       const mid = rail.scrollTop + rail.clientHeight/2;
       const n = slots.findIndex(slot=>slot.offsetTop<=mid && slot.offsetTop+slot.offsetHeight>mid);
       if (n>=0 && n!==active) activate(n);
+      scheduleFlock();
     });
   };
   rail.onclick = e => {
@@ -379,11 +426,15 @@ function renderMap() {
   screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
   screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
   position(segment,current || state.cap);
-  if (meadowTest && (lifeRevealLevel === 11 || query.get('seam') === '1')) {
-    activate(1);
-    const band = rail.querySelector('.meadow-clouds');
-    rail.scrollTop = band.offsetTop - rail.clientHeight/2;
-  } else if (lifeRevealLevel && (lifeRevealLevel - 1) % 10 === 0) revealMist();
+  // Developer links can center a boundary by the lower landscape's final level.
+  const testSeam = Number(query.get('seam'));
+  const boundary = testSeam === 1 ? 10 : testSeam;
+  if (launch.dev && boundary >= 10 && boundary < state.cap && boundary % 10 === 0) {
+    const index = boundary / 10 - 1;
+    activate(index + 1);
+    rail.scrollTop = clouds.get(index).offsetTop - rail.clientHeight / 2;
+  }
+  scheduleFlock();
   let width = rail.clientWidth;
   const resize = () => {
     if (rail.clientWidth === width) return;
@@ -396,7 +447,12 @@ function renderMap() {
     window.removeEventListener('resize',resize);
     cancelAnimationFrame(frame);
     rail.onscroll=null;
-    clearMist();
+    clearTimeout(birdTimer);
+    clearFlock();
+    for (const cloud of clouds.values()) cloud.remove();
+    motionObserver.disconnect();
+    document.removeEventListener('visibilitychange',refreshFlock);
+    reducedMotion.removeEventListener('change',refreshFlock);
     stopScene();
   };
 }
