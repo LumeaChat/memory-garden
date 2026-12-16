@@ -276,20 +276,32 @@ function cloudDivider(boundary) {
   </svg></div>`;
 }
 
-function flyAcrossCloud(cloud) {
-  const count = Math.random() < .45 ? 3 : 2;
-  const start = 22 + Math.random() * 31;
+function flyAcrossCloud(cloud, finish) {
+  const rand = (min,max) => min + Math.random() * (max-min);
+  const count = Math.random() < .25 ? 2 : 1;
+  const start = rand(32,68);
+  const climb = Math.random() < .8 ? 1 : -1;
+  const startY = rand(46,83) * climb;
+  const dx = rand(35,95) * (Math.random() < .5 ? -1 : 1);
+  const dy = -rand(125,170) * climb;
+  const duration = rand(11,14);
+  const heading = Math.atan2(dx,-dy) * 180 / Math.PI;
   const flock = document.createElement('div');
   flock.className = 'seam-flock';
-  // Split the existing map bird silhouette into two wings for independent beats.
-  flock.innerHTML = Array.from({length:count}, (_,i) => `
+  flock.innerHTML = Array.from({length:count}, (_,i) => {
+    const x = start - Math.sign(dx) * i * 5;
+    const y = startY + climb * i * 9;
+    return `
     <svg class="seam-bird" viewBox="-10 -5 20 10" focusable="false" fill="currentColor"
-      style="--bird-x:${start + i * 6}%;--flight-time:${(4.8 + i * .24).toFixed(2)}s;--flight-delay:${i * 170}ms;--wing-delay:${i * -110}ms">
+      style="--bird-x:${x}%;--start-y:${y}px;--end-x:${dx}px;--end-y:${y+dy}px;--heading:${heading}deg;
+        --flight-time:${(duration+i*.24).toFixed(2)}s;--flight-delay:${i*130}ms;--wing-delay:${i*-110}ms;
+        --start-scale:${climb > 0 ? 1 : .55};--end-scale:${climb > 0 ? .45 : .95}">
       <path d="M-8 0Q-4-4 0 1V3Q-3-1-8 0Z"/>
       <path d="M0 1Q4-4 8 0Q3-1 0 3Z"/>
-    </svg>`).join('');
+    </svg>`;
+  }).join('');
   flock.lastElementChild.addEventListener('animationend',event=>{
-    if (event.animationName === 'seam-flight') flock.remove();
+    if (event.animationName === 'seam-flight') finish(flock);
   });
   cloud.append(flock);
   return flock;
@@ -328,49 +340,56 @@ function renderMap() {
   let stopScene = () => {}, frame, active = -1;
   const clouds = new Map();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let birdTimer, flock;
+  const visibleClouds = new Set();
+  let flock;
   function clearFlock() {
     flock?.remove();
     flock = undefined;
   }
-  function visibleCloud() {
-    const top = rail.scrollTop + 40;
-    const bottom = top + rail.clientHeight - 80;
-    return [...clouds.values()].find(cloud => cloud.offsetTop > top && cloud.offsetTop < bottom);
-  }
-  function scheduleFlock(delay = 3000 + Math.random() * 2000) {
+  function refreshFlock() {
     if (document.hidden || reducedMotion.matches || !MysticInterface.motion()) {
-      clearTimeout(birdTimer);
-      birdTimer = undefined;
       clearFlock();
       return;
     }
-    if (!visibleCloud() || birdTimer !== undefined) return;
-    birdTimer = setTimeout(() => {
-      birdTimer = undefined;
-      const cloud = visibleCloud();
-      if (!cloud) return;
+    if (visibleClouds.has(flock?.parentNode)) return;
+    clearFlock();
+    const [cloud] = visibleClouds;
+    if (!cloud) return;
+    flock = flyAcrossCloud(cloud, finished => {
+      if (flock !== finished) return;
       clearFlock();
-      flock = flyAcrossCloud(cloud);
-      scheduleFlock(16000 + Math.random() * 10000);
-    }, delay);
+      refreshFlock();
+    });
   }
-  const motionObserver = new MutationObserver(() => scheduleFlock());
+  // With the viewport as root, the rail clips the observed cloud along with the page.
+  const cloudObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const cloud = entry.target.parentElement;
+      if (cloud?.parentElement !== rail) continue;
+      if (entry.intersectionRatio > 0) visibleClouds.add(cloud);
+      else visibleClouds.delete(cloud);
+    }
+    refreshFlock();
+  }, {threshold:[0,.01]});
+  const motionObserver = new MutationObserver(refreshFlock);
   motionObserver.observe(document.body, {attributes:true, attributeFilter:['class']});
-  const refreshFlock = () => scheduleFlock();
   document.addEventListener('visibilitychange',refreshFlock);
   reducedMotion.addEventListener('change',refreshFlock);
   function mountClouds(n) {
     for (const [i, cloud] of clouds) {
       if (i === n || i === n - 1) continue;
       if (flock?.parentNode === cloud) clearFlock();
+      cloudObserver.unobserve(cloud.firstElementChild);
+      visibleClouds.delete(cloud);
       cloud.remove();
       clouds.delete(i);
     }
     for (const i of [n - 1,n]) {
       if (i < 0 || i >= last || clouds.has(i)) continue;
       slots[i].insertAdjacentHTML('beforebegin', cloudDivider((i + 1) * 10));
-      clouds.set(i, slots[i].previousElementSibling);
+      const cloud = slots[i].previousElementSibling;
+      clouds.set(i, cloud);
+      cloudObserver.observe(cloud.firstElementChild);
     }
   }
   function activate(n) {
@@ -407,7 +426,6 @@ function renderMap() {
       const mid = rail.scrollTop + rail.clientHeight/2;
       const n = slots.findIndex(slot=>slot.offsetTop<=mid && slot.offsetTop+slot.offsetHeight>mid);
       if (n>=0 && n!==active) activate(n);
-      scheduleFlock();
     });
   };
   rail.onclick = e => {
@@ -434,7 +452,6 @@ function renderMap() {
     activate(index + 1);
     rail.scrollTop = clouds.get(index).offsetTop - rail.clientHeight / 2;
   }
-  scheduleFlock();
   let width = rail.clientWidth;
   const resize = () => {
     if (rail.clientWidth === width) return;
@@ -447,7 +464,8 @@ function renderMap() {
     window.removeEventListener('resize',resize);
     cancelAnimationFrame(frame);
     rail.onscroll=null;
-    clearTimeout(birdTimer);
+    cloudObserver.disconnect();
+    visibleClouds.clear();
     clearFlock();
     for (const cloud of clouds.values()) cloud.remove();
     motionObserver.disconnect();
