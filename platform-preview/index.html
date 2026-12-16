@@ -66,7 +66,7 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 
 /* Match the approved in-game Memory cover crop, then lower the board to align with Treasures. */
 .memory-cover{position:relative;overflow:hidden;aspect-ratio:1.75;width:100%;flex-shrink:0;background:#345a4b}
-.gateway .memory-cover img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:104%;max-width:none;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 50%}
+.gateway .memory-cover img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:104%;max-width:none;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 0%}
 
 /* Small animated accents on the gateway artwork, independent of the hero. */
 .cover-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -75,16 +75,17 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 .treasure-motion i{clip-path:polygon(43% 0,58% 0,56% 13%,52% 18%,46% 13%)}
 .cover-motion i:after{content:"";position:absolute;inset:-25% 0;background:repeating-linear-gradient(176deg,transparent 0 7px,#ddfaffb0 10px,#e6ffff30 13px,transparent 17px 26px);animation:gateway-water-flow 3.2s linear infinite;opacity:.72}
 @keyframes gateway-water-flow{from{transform:translateY(-13px)}to{transform:translateY(13px)}}
-.cover-motion b,.cover-motion em{position:absolute;width:14px;height:14px;background:#fff2ad;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:gateway-twinkle 4.8s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff3a1);opacity:0}
-.memory-motion b{left:34%;top:40%}.memory-motion em{left:68%;top:65%;animation-delay:-2.3s}
-.treasure-motion b{left:72%;top:26%;background:#e8c5ff}.treasure-motion em{left:28%;top:68%;animation-delay:-2.3s}
-@keyframes gateway-twinkle{0%,55%,100%{opacity:0;transform:scale(.35) rotate(0deg)}70%{opacity:.95;transform:scale(1) rotate(12deg)}85%{opacity:.35;transform:scale(.6) rotate(25deg)}}
+.magic-dust{position:absolute;inset:0;pointer-events:none}
+.magic-dust span{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff8ce;box-shadow:0 0 3px 1px #ffdf9a,0 0 8px #f7dd8799;opacity:0;animation:gateway-dust var(--duration) linear infinite;animation-delay:var(--delay)}
+.magic-dust span.star{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);background:#fff5cb}
+@keyframes gateway-dust{0%,100%{opacity:0;transform:translate(0,0) scale(.3)}18%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}55%{opacity:calc(var(--alpha) * .65);transform:translate(var(--dx),-5px) scale(.65)}85%{opacity:0;transform:translate(var(--dx),-9px) scale(.25)}}
+.cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) i:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.cover-motion{display:none}}
 </style></head><body><header><a class="brand" href="./">Mystic Games</a><span class="preview">Design preview</span></header>
 <main><section class="hero"><div class="hero-scene" aria-hidden="true"><div class="hero-painting"><img src="../preview-500/assets/map-webp/tree-of-life/01.webp" alt=""><svg class="journey-water-layer" preserveAspectRatio="none"></svg><canvas class="journey-wildlife" hidden></canvas></div></div><div class="hero-inner"><div class="eyebrow">A world of wonder awaits</div><h1>Mystic Games</h1><p>Discover enchanting sanctuaries, uncover hidden treasures and enjoy a little time for yourself.</p><div class="promise"><strong>No ads. No subscriptions.</strong><span>Just the joy of playing.</span></div><a class="button" href="#games">Explore our games</a></div></section>
 <section class="games" id="games"><div class="intro"><div class="adventure-divider" aria-hidden="true"><span></span><i></i><span></span></div><h2>Choose your adventure</h2><p>Discover your first sanctuary and let the magic unfold.</p><p class="free-levels">100 free levels in every game</p></div><div class="grid">
-<article class="gateway"><div class="memory-cover"><img src="https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png" alt="Memory Garden matching game artwork" loading="lazy"><div class="cover-motion memory-motion" aria-hidden="true"><i></i><b></b><em></em></div></div><div class="details"><h3>Memory Garden</h3><p>Find matching pairs and watch your mystical sanctuary come to life.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=memory">Play for free</a></div></article>
-<article class="gateway"><div class="treasure-cover" role="img" aria-label="Mystic Treasures matching game artwork"><div class="cover-motion treasure-motion" aria-hidden="true"><i></i><b></b><em></em></div></div><div class="details"><h3>Mystic Treasures</h3><p>Match three treasures, uncover hidden wonders and enjoy a new challenge.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=treasures">Play for free</a></div></article>
+<article class="gateway"><div class="memory-cover"><img src="https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png" alt="Memory Garden matching game artwork" loading="lazy"><div class="cover-motion memory-motion" aria-hidden="true"><i></i><div class="magic-dust"></div></div></div><div class="details"><h3>Memory Garden</h3><p>Find matching pairs and watch your mystical sanctuary come to life.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=memory">Play for free</a></div></article>
+<article class="gateway"><div class="treasure-cover" role="img" aria-label="Mystic Treasures matching game artwork"><div class="cover-motion treasure-motion" aria-hidden="true"><i></i><div class="magic-dust"></div></div></div><div class="details"><h3>Mystic Treasures</h3><p>Match three treasures, uncover hidden wonders and enjoy a new challenge.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=treasures">Play for free</a></div></article>
 </div><p class="note">Homepage design preview · Purchases and referrals are not yet enabled.</p></section></main>
 <footer class="footer"><strong>Mystic Games</strong> · A world by Lumea Luminaries</footer><script>
 /* Tree of Life preview overlays. The original painting stays fixed. */
@@ -430,5 +431,14 @@ if(typeof startTreeWater==='function'){startTreeWater(scene,[['fall','1.6,32.0 4
    ['sea','96.5,38.8 99.8,37.0 99.8,45.8 96.7,45.7 93.2,47.3 94.2,45.2',0],
    ['sea','93.0,51.8 98.8,52.5 99.8,51.8 99.8,57.7 96.7,57.2 92.3,55.6 88.6,55.9 87.2,54.7 89.7,53.9',0],
    ['sea','98.8,79.7 99.8,79.0 99.8,87.4 93.0,87.0 94.6,85.2 96.0,82.8',0]],[["firefly",18,36,36,62],["firefly",66,43,82,72],["butterfly",15,72,29,79],["butterfly",67,49,80,54],["bird",35,16,85,36]]);const svg=scene.querySelector('svg');const observer=new IntersectionObserver(([entry])=>{if(typeof svg.pauseAnimations==='function'){if(!entry.isIntersecting)svg.pauseAnimations();else if(!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.unpauseAnimations()}});observer.observe(hero)}
+})();
+</script><script>
+(()=>{const random=(a,b)=>a+Math.random()*(b-a);
+for(const layer of document.querySelectorAll('.cover-motion')){
+const dust=layer.querySelector('.magic-dust');
+function vary(p,initial){p.style.setProperty('--x',random(5,94)+'%');p.style.setProperty('--y',random(8,94)+'%');p.style.setProperty('--size',random(p.classList.contains('star')?4:1.5,p.classList.contains('star')?8:3.8)+'px');p.style.setProperty('--alpha',random(.5,.95));p.style.setProperty('--duration',random(2.6,6.8)+'s');p.style.setProperty('--dx',random(-7,7)+'px');if(initial)p.style.setProperty('--delay',-random(0,6)+'s');}
+for(let n=0;n<16;n++){const p=document.createElement('span');if(n%5===0)p.className='star';vary(p,true);p.addEventListener('animationiteration',()=>vary(p,false));dust.append(p)}
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>layer.classList.toggle('in-view',entry.isIntersecting)).observe(layer);else layer.classList.add('in-view');
+}
 })();
 </script></body></html>
