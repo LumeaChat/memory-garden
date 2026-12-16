@@ -30,7 +30,7 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 .hero h1{color:#ffdfa0;font-weight:700;letter-spacing:-.045em;text-shadow:0 1px 0 #b88a43,0 2px 0 #97703b,0 3px 0 #76522b,0 4px 0 #50381e,0 7px 12px #091c16cc}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){.hero h1{background:linear-gradient(180deg,#fff8d9 8%,#f8d990 43%,#dca650 67%,#ffdfa0 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #a77a3c) drop-shadow(0 2px 0 #694a29) drop-shadow(0 4px 4px #071a16b3)}}
 .hero .eyebrow{color:#d7e8ce}
-.hero .promise strong{color:#81d4ff;text-shadow:0 2px 5px #11251e;font-weight:700}
+.hero .promise strong{color:#ff7373;text-shadow:0 2px 5px #11251e;font-weight:700}
 .hero .promise span{color:#fff4d8}
 .hero .journey-water-layer{filter:drop-shadow(0 0 .45px #c5f6ff)}
 .hero .journey-water-layer path[stroke="#e5faff"]{stroke:#d9ffff;stroke-opacity:.72;stroke-width:.43}
@@ -269,7 +269,7 @@ h1{font-size:clamp(44px,6.5vw,84px)}
       if (!allowed() || !visible || !drawWildlife) return;
       if (now - last >= 1000 / 24) {
         try {
-          if (Number.isFinite(last)) time += Math.min(100, now - last) / 2000;
+          if (Number.isFinite(last)) time += Math.min(100, now - last) / 2700;
           drawWildlife(time);
           wildlife.hidden = false;
           last = now;
