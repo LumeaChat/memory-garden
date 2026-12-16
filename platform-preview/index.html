@@ -78,7 +78,7 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 .magic-dust{position:absolute;inset:0;pointer-events:none}
 .magic-dust span{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff8ce;box-shadow:0 0 3px 1px #ffdf9a,0 0 8px #f7dd8799;opacity:0;animation:gateway-dust var(--duration) linear infinite;animation-delay:var(--delay)}
 .magic-dust span.star{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);background:#fff5cb}
-@keyframes gateway-dust{0%,100%{opacity:0;transform:translate(0,0) scale(.3)}18%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}55%{opacity:calc(var(--alpha) * .65);transform:translate(var(--dx),-5px) scale(.65)}85%{opacity:0;transform:translate(var(--dx),-9px) scale(.25)}}
+@keyframes gateway-dust{0%{opacity:0;transform:translate(0,0) scale(.45)}22%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}42%{opacity:var(--alpha);transform:translate(calc(var(--dx) * .4),-4px) scale(.9)}72%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}100%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}}
 .cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) i:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.cover-motion{display:none}}
 </style></head><body><header><a class="brand" href="./">Mystic Games</a><span class="preview">Design preview</span></header>
@@ -436,8 +436,8 @@ if(typeof startTreeWater==='function'){startTreeWater(scene,[['fall','1.6,32.0 4
 (()=>{const random=(a,b)=>a+Math.random()*(b-a);
 for(const layer of document.querySelectorAll('.cover-motion')){
 const dust=layer.querySelector('.magic-dust');
-function vary(p,initial){p.style.setProperty('--x',random(5,94)+'%');p.style.setProperty('--y',random(8,94)+'%');p.style.setProperty('--size',random(p.classList.contains('star')?4:1.5,p.classList.contains('star')?8:3.8)+'px');p.style.setProperty('--alpha',random(.5,.95));p.style.setProperty('--duration',random(2.6,6.8)+'s');p.style.setProperty('--dx',random(-7,7)+'px');if(initial)p.style.setProperty('--delay',-random(0,6)+'s');}
-for(let n=0;n<16;n++){const p=document.createElement('span');if(n%5===0)p.className='star';vary(p,true);p.addEventListener('animationiteration',()=>vary(p,false));dust.append(p)}
+function vary(p,initial){p.style.setProperty('--x',random(5,94)+'%');p.style.setProperty('--y',random(8,94)+'%');p.style.setProperty('--size',random(p.classList.contains('star')?4:1.5,p.classList.contains('star')?8:3.8)+'px');p.style.setProperty('--alpha',random(.5,.95));p.style.setProperty('--duration',random(10,17)+'s');p.style.setProperty('--dx',random(-4,4)+'px');if(initial)p.style.setProperty('--delay',-random(0,17)+'s');}
+for(let n=0;n<12;n++){const p=document.createElement('span');if(n%5===0)p.className='star';vary(p,true);p.addEventListener('animationiteration',()=>vary(p,false));dust.append(p)}
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>layer.classList.toggle('in-view',entry.isIntersecting)).observe(layer);else layer.classList.add('in-view');
 }
 })();
