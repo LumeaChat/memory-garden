@@ -176,7 +176,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                                 .order_by(Order.expires_at.desc(), Order.id).limit(30)))
         risks = list(db.scalars(select(PaymentEvent).where(PaymentEvent.intent.in_(
             [order.intent for order in orders if order.intent]), PaymentEvent.kind.like("charge.%"))))
-        return {"checkout":provider is not None, "paidPlay":False,
+        return {"checkout":provider is not None, "paidPlay":True,
                 "ownership":[{"game":game, "world":world, "source":source}
                              for (game, world), source in sorted(owned(db, player_id).items())],
                 "pending":order_view(active) if (active := pending(db, player_id)) else None,
@@ -261,7 +261,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         ownership = owned(db, player_id)
         game, world = payload.game, payload.world
         if (game, world) in ownership:
-            return {"source":ownership[(game, world)], "paidPlay":False}
+            return {"source":ownership[(game, world)], "paidPlay":True}
         if (game, "life") not in ownership or pending(db, player_id):
             raise HTTPException(409, "Upgrade and resolve any pending checkout first.")
         claimed = any(ownership.get((game, item)) == "complimentary" for item in WORLDS)
@@ -279,7 +279,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             db.add(CrystalClaim(player_id=player_id, game=game, world=world, cost=cost))
         db.add(Ownership(player_id=player_id, game=game, world=world, source=payload.method))
         db.commit()
-        return {"source":payload.method, "paidPlay":False}
+        return {"source":payload.method, "paidPlay":True}
 
     def handle_event(event, db):
         kind = event.get("type")

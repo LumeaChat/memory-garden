@@ -2,13 +2,14 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const game = params.get('game');
+  const world = params.get('world') || 'life';
   if (params.get('account') !== '1' || params.get('dev') === '1' ||
       location.hostname.endsWith('.github.io') || location.hostname === 'github.io') return;
-  const endpoint = '/games-api/economy/' + game;
+  const endpoint = '/games-api/economy/' + game + (world === 'life' ? '' : '?world=' + encodeURIComponent(world));
   const library = '../../platform-preview/my-games.html';
   const signalKey = 'mystic-staging-sign-in-change';
   const maxBytes = 512 * 1024;
-  let player, key, journal, data, ledger, failure, confirmedCommand, timer, expiry, pending, stop, status, closed = false, blocked = false;
+  let player, key, journal, data, ledger, limits, collections, cardOrders, crystalCollections, failure, confirmedCommand, timer, expiry, pending, stop, status, closed = false, blocked = false;
 
   function message(text) {
     if (!status) {
@@ -104,7 +105,8 @@
       const {inFlight, revision} = journal;
       const saved = await request(savePayload(revision, inFlight.mutation, inFlight.data, inFlight.command));
       if (closed || blocked) return;
-      if (saved.player !== player) throw Object.assign(Error(), {status:403});
+      if (saved.player !== player || saved.world !== world) throw Object.assign(Error(), {status:403});
+      ({limits, collections, cardOrders, crystalCollections} = saved);
       watchExpiry(saved.sessionExpires);
       ledger = saved.ledger;
       if (journal.draft === inFlight.data) {
@@ -163,9 +165,9 @@
     schedule();
   }
 
-  function lock() {
+  function lock(gameKey) {
     return new Promise((resolve, reject) => {
-      navigator.locks.request(key, {ifAvailable:true}, granted => {
+      navigator.locks.request(gameKey, {ifAvailable:true}, granted => {
         if (!granted) return reject(Error('This game is open in another tab. Close that tab and reopen it here.'));
         return new Promise(release => { stop = release; resolve(); });
       }).catch(reject);
@@ -180,23 +182,24 @@
       const remote = await request();
       if (!/^[a-f0-9]{48}$/.test(remote.player)) throw Error('Cannot identify this account.');
       player = remote.player;
-      key = 'mystic-verified-save:' + player + ':' + game;
-      await lock();
+      const gameKey = 'mystic-verified-save:' + player + ':' + game;
+      key = gameKey + (world === 'life' ? '' : ':' + world);
+      await lock(gameKey);
       // Fetch again after acquiring the local writer lock.
       const current = await request();
-      if (closed || blocked || current.player !== player) throw Error('Your sign-in changed. Reopen My Games.');
+      if (closed || blocked || current.player !== player || current.world !== world) throw Error('Your sign-in changed. Reopen My Games.');
       watchExpiry(current.sessionExpires);
       const cached = JSON.parse(localStorage.getItem(key));
       journal = cached ? {...cached, draft: cached.draft && cached.inFlight &&
         JSON.stringify(cached.draft) === JSON.stringify(cached.inFlight.data) ? cached.inFlight.data : cached.draft}
         : {revision: current.revision};
       data = journal.draft || current.data;
-      ledger = current.ledger;
+      ({ledger, limits, collections, cardOrders, crystalCollections} = current);
       if (journal.draft) await flush();
       return !closed && !blocked;
     } catch (error) {
       protect(error.status === 401 ? 'Sign in through My Games to open your account save.' :
-        error.status === 403 ? 'Add this free game in My Games first.' :
+        error.status === 403 ? 'Open a sanctuary you own from My Games.' :
         error.status ? 'Cloud saves are temporarily unavailable. Reopen this game from My Games.' :
         error instanceof TypeError ? 'Connect to the internet to open your account save.' : error.message);
       return false;
@@ -220,7 +223,8 @@
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
   window.MysticCloudSaves = {
-    game, ready, checkpoint, library, get ledger() { return ledger; }, get data() { return closed || blocked ? undefined : data; },
+    game, world, ready, checkpoint, library, get ledger() { return ledger; },
+    get limits() { return limits; }, get collections() { return collections; }, get cardOrders() { return cardOrders; }, get crystalCollections() { return crystalCollections; }, get data() { return closed || blocked ? undefined : data; },
     preference(key) { return !blocked && !closed && player ? localStorage.getItem('mystic-staging-pref:' + player + ':' + key) : null; },
     remember(key, value) { if (!blocked && !closed && player) localStorage.setItem('mystic-staging-pref:' + player + ':' + key, value); },
     save(round) {

@@ -10,6 +10,11 @@ import uvicorn
 from fastapi import HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app import EconomySave, make_engine
+from commerce import Ownership
+from economy import blank
 
 from local_site import create_site
 from test_commerce import FakeCheckout, signed_event
@@ -26,7 +31,8 @@ def test_staging_flows(tmp_path, flow):
         port = listener.getsockname()[1]
         origin = f"http://127.0.0.1:{port}"
         provider = FakeCheckout() if flow == "browser-commerce.cjs" else None
-        site = create_site("sqlite:///" + str(tmp_path / "browser.db"), origin,
+        database_url = "sqlite:///" + str(tmp_path / "browser.db")
+        site = create_site(database_url, origin,
                            lambda *message: inbox.append(message), checkout_provider=provider)
 
         @site.get("/fixture-inbox")
@@ -44,6 +50,20 @@ def test_staging_flows(tmp_path, flow):
                     response = signed_event(webhook, checkout, event_id="evt_" + session_id, prefix="/games-api")
                 assert response.status_code == 200
                 return RedirectResponse("/platform-preview/my-games.html?checkout=returned", status_code=303)
+
+            @site.post("/fixture-progress/{player}/{game}/{world}")
+            def seed_progress(player: str, game: str, world: str):
+                with Session(make_engine(database_url, testing=True)) as db:
+                    if not db.get(Ownership, (player, game, world)):
+                        raise HTTPException(403)
+                    row = db.get(EconomySave, (player, game, world))
+                    if row is None:
+                        row = EconomySave(player_id=player, game=game, sanctuary=world, revision=0,
+                                          mutation="fixture", request_hash="fixture", state=blank())
+                        db.add(row)
+                    row.state = {**row.state, "completed":499, "cards":[25,75,150,250,375]}
+                    db.commit()
+                return {"ok":True}
 
         server = uvicorn.Server(uvicorn.Config(site, host="127.0.0.1", port=port,
                                               access_log=False, log_level="warning"))

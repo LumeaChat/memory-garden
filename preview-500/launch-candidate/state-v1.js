@@ -86,16 +86,17 @@
   async function transaction(game, mutate, id = world) {
     if (!Object.hasOwn(games,game) || !worlds.includes(id)) throw Error('Unknown journey.');
     if (cloud) {
-      if (game !== cloud.game || !await cloud.ready || id !== 'life' || mutate) {
+      if (game !== cloud.game || !await cloud.ready || id !== cloud.world || mutate) {
         throw Error('Open the registered free game from My Games.');
       }
       const completed = Array.from({length:cloud.data.completedThrough}, (_, i) => i + 1);
       const {cards, coins, crystals, purchases} = cloud.ledger;
-      const cardOrder = MysticArt.cardOrder(game,'life');
-      return {wallet:{...walletDefaults(), coins, purchases}, crystals, cap:100, limits:[100,0,0,0],
-        rewards:{completed, cards, crystals}, collections:[cards,[],[],[]], cardOrder,
-        collectionOrders:worlds.map(id => MysticArt.cardOrder(game,id)),
-        legacyCards:[], next:completed.length < 100 ? completed.length + 1 : null};
+      const index = worlds.indexOf(id);
+      const cap = cloud.limits[index];
+      return {wallet:{...walletDefaults(), coins, purchases}, crystals, cap, limits:cloud.limits,
+        rewards:{completed, cards, crystals}, collections:cloud.collections, cardOrder:cloud.cardOrders[index],
+        collectionOrders:cloud.cardOrders, crystalCollections:cloud.crystalCollections,
+        legacyCards:[], next:completed.length < cap ? completed.length + 1 : null};
     }
     activeTest();
     const db = await database();
@@ -127,6 +128,7 @@
             MysticArt.cardOrder(game,key,collections[i]));
           result = {...extra, rewards:state.rewards, wallet:root.wallet, cap, limits, collections,
             cardOrder:state.cardOrder, collectionOrders,
+            crystalCollections:worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.crystals || 0),
             legacyCards:root.legacyCards || [], crystals:balance(root), next:cap ? progress.nextLevel() : null};
           if (mutate) store.put(root, game);
         } catch (error) {

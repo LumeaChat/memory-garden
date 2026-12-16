@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { chromium } = require(process.env.MYSTIC_TEST_PLAYWRIGHT);
 const origin = process.argv[2];
 const platform = origin + '/platform-preview/';
@@ -51,25 +52,105 @@ const password = 'a disposable browser checkout password';
     step = 'signed confirmation and complimentary sanctuary';
     await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await page.waitForURL(/my-games\.html\?checkout=returned/);
-    await page.getByText('Upgrade owned. Paid levels are awaiting gameplay verification.',{exact:true}).waitFor();
+    await page.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).waitFor();
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button',{name:'Choose for free',exact:true}).first().tap();
-    await page.getByText('Moonlight · Owned. Gameplay awaiting verification.',{exact:true}).waitFor();
+    await page.getByRole('link',{name:'Play Moonlight in Memory Gardens',exact:true}).waitFor();
     step = 'fresh device restores ownership';
     const fresh = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
-    await fresh.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+    await fresh.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) return route.continue();
+      if (url.origin === 'https://checkout.stripe.com') {
+        const session = url.pathname.split('/').pop();
+        assert.match(session,/^cs_test_[a-f0-9]+$/);
+        return route.fulfill({contentType:'text/html', body:
+          '<form method="post" action="' + origin + '/fixture-checkout/' + session +
+          '"><button>Confirm fake test payment</button></form>'});
+      }
+      return route.abort();
+    });
     assert.equal((await post(fresh,'login',{email,password})).status(),200);
     const restored = await fresh.newPage();
     await restored.goto(platform + 'my-games.html');
-    await restored.getByText('Moonlight · Owned. Gameplay awaiting verification.',{exact:true}).waitFor({timeout:7500});
-    step = 'owned sanctuary remains gated in the game';
+    await restored.getByRole('link',{name:'Play Moonlight in Memory Gardens',exact:true}).waitFor({timeout:7500});
+    step = 'owned sanctuary opens from the game map';
     await restored.getByRole('link',{name:'Play',exact:true}).tap();
     await restored.getByRole('button',{name:'Play level 1',exact:true}).waitFor({timeout:7500});
     await restored.locator('#menunav [data-action="garden"]').tap();
-    const owned = restored.getByRole('button',{name:'Owned · play pending',exact:true});
-    await owned.waitFor({timeout:7500});
-    assert(await owned.isDisabled());
-    console.log('Mobile Chromium passed fake Checkout, pending return, webhook ownership, restoration and paid-play gating.');
+    const owned = restored.locator('.sanctuary-row').filter({hasText:'Moonlight'}).getByRole('button',{name:'Play',exact:true});
+    await owned.tap();
+    await restored.waitForURL(/world=moon/);
+    await restored.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
+    assert.equal(await restored.locator('#map-world').inputValue(),'moon');
+    step = 'level 500 on two devices and gallery artwork';
+    const get = (context, game, world) => context.request.get(origin + '/games-api/economy/' + game + '?world=' + world)
+      .then(response => response.json());
+    const seed = async (context,game,world) => {
+      const {player} = await get(context,game,world);
+      const response = await context.request.post(origin + '/fixture-progress/' + player + '/' + game + '/' + world);
+      assert.equal(response.status(),200);
+    };
+    const gameURL = (game,world) => origin + '/preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
+    const play = page => page.getByRole('button',{name:'Play level 500',exact:true});
+    await seed(fresh,'memory','moon');
+    await restored.reload({waitUntil:'domcontentloaded'});
+    await play(restored).tap();
+    await restored.locator('#play-level').tap();
+    await restored.locator('#board .tile').first().waitFor();
+    assert.equal(await restored.locator('#board .tile').count(),20);
+    assert.equal(await restored.locator('body').getAttribute('data-sanctuary'),'moon');
+    await restored.locator('#board .tile').first().tap();
+    const round = await restored.evaluate(() => MysticCloudSaves.data.rounds[0]);
+    await restored.getByRole('button',{name:'Save & exit',exact:true}).tap();
+    await restored.waitForURL(/launch-candidate\/index\.html/);
+    await page.goto(gameURL('memory','moon'));
+    await play(page).tap();
+    await page.locator('#resume-level').tap();
+    await page.locator('#board .tile').first().waitFor();
+    assert.deepEqual((await get(context,'memory','moon')).data.rounds[0].opened,[0]);
+    const match = round.deck.findIndex((tile,index) => index > 0 && tile === round.deck[0]);
+    await page.locator('#board .tile').nth(match).tap();
+    await page.waitForFunction(() => MysticCloudSaves.data.rounds[0]?.found.length === 2);
+    for (const tile of new Set(round.deck.filter(value => value !== round.deck[0]))) {
+      const indices = round.deck.flatMap((value,index) => value === tile ? [index] : []);
+      const found = await page.evaluate(() => MysticCloudSaves.data.rounds[0].found.length + 2);
+      for (const index of indices) await page.locator('#board .tile').nth(index).tap();
+      if (found < 20) await page.waitForFunction(found => MysticCloudSaves.data.rounds[0]?.found.length === found,found);
+    }
+    await page.waitForFunction(() => MysticCloudSaves.data.completedThrough === 500);
+    assert.deepEqual((await get(context,'memory','moon')).ledger.receipt.earned,
+      ['milestone-crystal','card-500','sanctuary-crystal','sanctuary-crystal']);
+    await restored.goto(gameURL('memory','moon') + '&view=cards');
+    await restored.locator('[data-gallery-world="1"]').tap();
+    const card = restored.locator('[data-reward-index="5"] img');
+    await card.waitFor();
+    await restored.waitForFunction(() => document.querySelector('[data-reward-index="5"] img')?.naturalWidth > 0);
+    assert.match(await card.getAttribute('src'),/moonlight\/memory-garden\/lunar-wisdom\.png$/);
+
+    step = 'maximum-density Treasures gameplay';
+    await restored.goto(platform + 'my-games.html');
+    await restored.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).tap();
+    await restored.getByRole('button',{name:'Confirm fake test payment'}).tap();
+    await restored.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).last().waitFor();
+    await seed(fresh,'treasures','life');
+    await restored.goto(gameURL('treasures','life'));
+    await play(restored).tap();
+    await restored.locator('[data-map-option="hard"]').tap();
+    await restored.locator('#play-level').tap();
+    await restored.locator('#shelves .slot').first().waitFor();
+    const treasure = await restored.evaluate(() => MysticCloudSaves.data.rounds[0]);
+    assert.equal(treasure.total,30);
+    assert.equal(treasure.level,500);
+    const solutions = JSON.parse(execFileSync(process.execPath,[require.resolve('./build-treasure-boards.cjs'),'--solutions'],{maxBuffer:8 * 1024 * 1024}));
+    for (const [source,target] of solutions.hard[499].solution) {
+      await restored.locator('#shelves .slot').nth(source).press('Enter');
+      await restored.locator('#shelves .slot').nth(target).press('Enter');
+      if (await restored.locator('#win').isVisible()) break;
+    }
+    await restored.waitForFunction(() => MysticCloudSaves.data.completedThrough === 500);
+    assert.equal((await get(fresh,'treasures','life')).ledger.coins,3);
+    console.log('Mobile Chromium passed fake Checkout, paid world navigation, level 500 resume and wins, and gallery artwork.');
   } catch (error) {
     throw Error(step + ': ' + (error.message || '').split('\n')[0]);
   } finally { await browser.close(); }

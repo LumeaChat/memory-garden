@@ -2,7 +2,9 @@
 import argparse
 import os
 
-from sqlalchemy import Integer, Table, Column, MetaData, select
+from economy import CARD_ORDERS
+
+from sqlalchemy import Integer, Table, Column, MetaData, func, select
 
 from app import CloudSave, EconomyEvent, EconomySave, Library, Player, RateLimit, Ticket, cleanup, make_engine, now
 
@@ -10,7 +12,7 @@ from commerce import TABLES as commerce_tables
 
 versions = Table("mystic_schema_versions", MetaData(), Column("version", Integer, primary_key=True))
 migrations = ((Player.__table__, Ticket.__table__, Library.__table__), (RateLimit.__table__,), (CloudSave.__table__,),
-              (EconomySave.__table__, EconomyEvent.__table__), commerce_tables)
+              (EconomySave.__table__, EconomyEvent.__table__), commerce_tables, ())
 
 
 def upgrade(engine):
@@ -22,6 +24,19 @@ def upgrade(engine):
                 continue
             for table in tables:
                 table.create(connection, checkfirst=True)
+            if number == 6:
+                saves, events = EconomySave.__table__, EconomyEvent.__table__
+                scope = (events.c.player_id, events.c.game, events.c.sanctuary)
+                earned = {(player, game, world): total for player, game, world, total in connection.execute(
+                    select(*scope, func.sum(events.c.crystals))
+                    .where(events.c.operation == "completion").group_by(*scope))}
+                for row in connection.execute(select(saves.c.player_id, saves.c.game, saves.c.sanctuary, saves.c.state)):
+                    state = dict(row.state)
+                    state.setdefault("cardOrder", CARD_ORDERS[row.sanctuary][row.game])
+                    state.setdefault("earnedCrystals", earned.get((row.player_id, row.game, row.sanctuary), 0))
+                    connection.execute(saves.update().where(
+                        saves.c.player_id == row.player_id, saves.c.game == row.game,
+                        saves.c.sanctuary == row.sanctuary).values(state=state))
             connection.execute(versions.insert().values(version=number))
 
 

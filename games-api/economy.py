@@ -1,4 +1,5 @@
 """Canonical free-game replay and the server-owned per-game Tree of Life economy."""
+import gzip
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -8,9 +9,13 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import Field
 
-from save_schema import Level, PlayerID, StrictModel
+from save_schema import PlayerID, StrictModel
 
-BOARDS = json.loads(Path(__file__).with_name("treasure-boards-v1.json").read_text())
+with gzip.open(Path(__file__).with_name("treasure-boards-v1.json.gz"), "rt") as fixture:
+    BOARDS = json.load(fixture)
+CARD_ORDERS = json.loads(Path(__file__).with_name("card-orders-v1.json").read_text())
+WORLDS = ("life", "moon", "tropical", "forest")
+Level = Annotated[int, Field(ge=1, le=500)]
 MODES = {"memory": {"classic": 2, "memory": 0}, "treasures": {"easy": 0, "medium": 1, "hard": 2}}
 COINS = {"classic": 1, "memory": 1, "easy": 1, "medium": 2, "hard": 3}
 MILESTONES = (25, 75, 150, 250, 375, 500)
@@ -43,8 +48,8 @@ class SubmittedRound(StrictModel):
 
 class EconomyData(StrictModel):
     version: Literal[1]
-    completedThrough: Annotated[int, Field(ge=0, le=100)]
-    rounds: list[SubmittedRound] = Field(max_length=100)
+    completedThrough: Annotated[int, Field(ge=0, le=500)]
+    rounds: list[SubmittedRound] = Field(max_length=500)
 
 
 class EconomyWrite(StrictModel):
@@ -56,7 +61,7 @@ class EconomyWrite(StrictModel):
 
 
 def blank():
-    return {"completed": 0, "coins": 0, "crystals": 0, "cards": [], "records": {},
+    return {"completed": 0, "coins": 0, "crystals": 0, "earnedCrystals": 0, "cards": [], "records": {},
             "recordAwards": [], "purchases": {}, "rounds": {}, "receipt": None}
 
 
@@ -205,11 +210,13 @@ def award(state, round_):
             state["recordAwards"].append(award_key)
         if previous is None or round_["moves"] < previous:
             state["records"][record] = round_["moves"]
-    state["crystals"] += sum(not reward.startswith("card-") for reward in earned)
+    crystals = sum(not reward.startswith("card-") for reward in earned)
+    state["crystals"] += crystals
+    state["earnedCrystals"] = state.get("earnedCrystals", 0) + crystals
     return {"id": round_["id"], "first": first, "earned": earned, "coins": coins}
 
 
-def apply(game, state, payload):
+def apply(game, state, payload, cap=100):
     if payload.data.completedThrough != state["completed"]:
         reject("Only verified rounds advance progress.")
     rounds = state["rounds"]
@@ -218,6 +225,8 @@ def apply(game, state, payload):
         reject("Use an issued round to update your save.")
     state["receipt"] = None
     for key, submission in submitted.items():
+        if rounds[key]["level"] > min(cap, state["completed"] + 1):
+            reject("This round is unavailable for verified account play.")
         round_ = apply_actions(game, rounds[key], submission, state["purchases"].get(key, 0))
         if not round_["won"]:
             rounds[key] = round_
@@ -230,7 +239,7 @@ def apply(game, state, payload):
 
     command = payload.command
     if isinstance(command, Start):
-        if command.mode not in MODES[game] or command.level > state["completed"] + 1:
+        if command.mode not in MODES[game] or command.level > min(cap, state["completed"] + 1):
             reject("This mode or level is unavailable for verified account play.")
         replaced = next((r["id"] for r in rounds.values() if r["level"] == command.level), None)
         if replaced != command.replaces:

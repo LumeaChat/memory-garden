@@ -152,7 +152,7 @@ const pass = 'disposable browser save password';
     assert(await one.evaluate(key => Object.keys(localStorage).some(candidate => candidate.startsWith(key + ':backup:')),pendingKey));
 
     step = 'Treasures completion and game-scoped wallet';
-    const boards = JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'build-treasure-boards.cjs'),'--solutions']));
+    const boards = JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'build-treasure-boards.cjs'),'--solutions'],{maxBuffer:8 * 1024 * 1024}));
     await round(one,'treasures',true);
     for (const [source,target] of boards.hard[0].solution) {
       await one.locator('#shelves .slot').nth(source).press('Enter');

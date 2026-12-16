@@ -342,6 +342,8 @@ function renderMap() {
     (current ? '<button id="map-play" class="buybtn mapplay">Play level '+current+'</button>' :
       state.cap===100 ? '<button id="cap-upgrade" class="buybtn mapplay">Free journey complete · Upgrade</button>' :
       '<p class="note">Sanctuary complete · Select any level to replay</p>')+
+    (launch.cloud && state.limits[0] === 500 && !state.limits.slice(1).some(Boolean)
+      ? '<button id="complimentary-sanctuary" type="button" class="buybtn mapplay">Choose your free sanctuary</button>' : '')+
     '<p class="note mapnote">'+state.rewards.completed.length+' / '+state.cap+' levels complete</p>'+
     (!launch.dev && worldId==='life' && game==='memory' && launch.storage.getItem('memory-garden-v1')
       ? '<p class="note mapnote"><a href="./index.html">Continue original Memory Gardens save</a></p>' : '');
@@ -460,6 +462,7 @@ function renderMap() {
   later.onclick = () => position(segment+1);
   screen.querySelector('#map-world').onchange = e=>goToWorld(e.target.value);
   screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
+  screen.querySelector('#complimentary-sanctuary')?.addEventListener('click',showUpgrade);
   screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
   position(segment,current || state.cap);
   // Developer links can center a boundary by the lower landscape's final level.
@@ -546,30 +549,19 @@ function setup(level, selectedMode = launch.preference(game)) {
 async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
-  const selection = request;
-  let ownership = [];
-  if (launch.cloud) {
-    try {
-      const response = await fetch('/games-api/commerce', {cache:'no-store',redirect:'error'});
-      if (response.ok) ownership = (await response.json()).ownership.filter(item => item.game === game);
-    } catch { /* The free map remains available during a checkout outage. */ }
-    if (selection !== request) return;
-  }
-  const upgraded = ownership.some(item => item.world === 'life');
-  const claimed = ownership.some(item => item.source === 'complimentary');
+  const upgraded = state.limits[0] === 500;
   const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
   screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,src],i)=>{
     const limit=state.limits[i];
-    const owned = i > 0 && ownership.some(item => item.world === launch.worlds[i]);
-    const label=limit?'Play':owned?'Owned · play pending':launch.cloud && upgraded
-      ? (claimed?'View unlock options':'Choose for free')
+    const label=limit?'Play':launch.cloud && upgraded
+      ? (cost?'View unlock options':'Choose for free')
       : state.limits[0]===100?'Upgrade to unlock':cost?'Unlock · 10 crystals':'Unlock for free';
-    return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit||owned?'':' locked')+'">'+
-      '<img loading="lazy" src="'+src+'" alt="">'+(limit||owned?'':'<span class="sanctuary-lock">🔒</span>')+
+    return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
+      '<img loading="lazy" src="'+src+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
       '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
       (limit?'<small>'+(limit===100?'Free · ':'')+limit+' levels</small>':'')+
       '<button data-world="'+i+'" class="'+(limit?'previewbtn':'sanctuary-upgrade')+'" '+
-      (owned || (!limit && cost>state.crystals)?'disabled':'')+'>'+label+'</button></div></div>';
+      (!launch.cloud && !limit && cost>state.crystals?'disabled':'')+'>'+label+'</button></div></div>';
   }).join('');
   for (const button of screen.querySelectorAll('[data-world]')) button.onclick=async()=>{
     const i=Number(button.dataset.world), id=launch.worlds[i];
@@ -602,7 +594,7 @@ async function gallery(selected = game, sanctuary = null) {
     screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
       '<button class="gallery-sanctuary" data-gallery-world="'+i+'"><div class="gallery-thumb'+(state.limits[i]?'':' locked')+
       '"><img loading="lazy" alt="" src="'+src+'">'+(state.limits[i]?'':'<span class="sanctuary-lock" aria-label="Locked">🔒</span>')+
-      '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small></button>').join('')+'</div>';
+      '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small><span class="gallery-crystals"><img src="./assets/reward-crystals/'+launch.worlds[i]+'.png" alt="Rare crystal">'+state.crystalCollections[i]+' collected</span></button>').join('')+'</div>';
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
     const cards = launch.milestones.map(level => earned.includes(level) ?
@@ -688,7 +680,7 @@ function shop() {
       upgrade.textContent = 'View test upgrade';
       upgrade.onclick = () => showCommerce(id);
     }
-    screen.querySelector('.shopfoot').textContent = 'Sandbox checkout · Paid gameplay awaiting verification';
+    screen.querySelector('.shopfoot').textContent = 'Sandbox checkout · One-off payment · No subscription';
   }
   addShopExchange();
   for (const id of Object.keys(launch.names)) {

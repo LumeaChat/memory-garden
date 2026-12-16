@@ -1,0 +1,74 @@
+{
+  "life": {
+    "memory": [
+      "golden-butterfly",
+      "seed-of-life",
+      "song-of-life",
+      "amber-acorn",
+      "eternal-roots",
+      "sacred-blossom"
+    ],
+    "treasures": [
+      "sunstone-compass",
+      "isle-of-origins",
+      "quiet-treasure",
+      "the-hidden-pavilion",
+      "jade-deer-talisman",
+      "path-of-discovery"
+    ]
+  },
+  "moon": {
+    "memory": [
+      "moonlit-pool",
+      "inner-light",
+      "moonstone-pendant",
+      "lunar-cascade",
+      "celestial-lantern",
+      "lunar-wisdom"
+    ],
+    "treasures": [
+      "hidden-treasures",
+      "the-hidden-temple",
+      "lunar-chalice",
+      "the-unseen-path",
+      "chamber-of-moonlight",
+      "key-of-the-night"
+    ]
+  },
+  "tropical": {
+    "memory": [
+      "abundance",
+      "paradise-lagoon",
+      "jewel-of-the-tropics",
+      "a-moment-in-paradise",
+      "tropical-sunset",
+      "golden-pineapple"
+    ],
+    "treasures": [
+      "the-sunken-palace",
+      "pearl-of-the-ocean",
+      "beneath-the-surface",
+      "the-lost-island",
+      "the-golden-conch",
+      "oceans-of-possibility"
+    ]
+  },
+  "forest": {
+    "memory": [
+      "the-fairy-cottage",
+      "everyday-magic",
+      "enchanted-mushroom",
+      "whispering-waterfalls",
+      "the-art-of-wonder",
+      "woodland-gnome"
+    ],
+    "treasures": [
+      "emerald-spellbook",
+      "the-secret-library",
+      "hidden-wisdom",
+      "the-gnomes-golden-key",
+      "the-forgotten-vault",
+      "beyond-the-door"
+    ]
+  }
+}

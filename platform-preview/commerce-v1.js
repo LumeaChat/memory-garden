@@ -122,12 +122,18 @@
         if (state.checkout && !state.pending) button('Test upgrade · £1.99', () => checkout({type:'games',games:[game]}));
         continue;
       }
-      element('p','Upgrade owned. Paid levels are awaiting gameplay verification.');
+      element('p', state.paidPlay ? 'Upgrade owned · Tree of Life levels 1–500' :
+        'Upgrade owned. Paid levels are awaiting gameplay verification.');
       const unowned = Object.entries(worlds).filter(([world]) => !ownership(game,world));
       const complimentary = Object.keys(worlds).some(world => ownership(game,world)?.source === 'complimentary');
       for (const [world,label] of Object.entries(worlds)) {
         const owner = ownership(game,world);
-        element('p',label + (owner ? ' · Owned. Gameplay awaiting verification.' : ''));
+        const line = element('p',label);
+        if (owner && state.paidPlay) {
+          const play = element('a',' · Play',line);
+          play.setAttribute('aria-label','Play ' + label + ' in ' + games[game]);
+          play.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
+        } else if (owner) line.append(' · Owned. Gameplay awaiting verification.');
         if (owner || !state.checkout || state.pending) continue;
         const method = complimentary ? 'crystals' : 'complimentary';
         button(complimentary ? 'Unlock · 10 crystals' : 'Choose for free', async () => {

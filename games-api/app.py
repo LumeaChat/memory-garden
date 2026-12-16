@@ -144,7 +144,7 @@ def cleanup(session, timestamp):
 
 
 def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None):
-    from commerce import install
+    from commerce import install, owned
 
     parsed = urlsplit(origin)
     local_http = testing and parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
@@ -451,25 +451,57 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         session.commit()
         return save_view(request, account, row)
 
-    def economy_view(request, account, row):
+    def world_limits(session, player_id, game):
+        ownership = owned(session, player_id)
+        upgraded = (game, "life") in ownership
+        return [500 if upgraded else 100] + [
+            500 if upgraded and (game, world) in ownership else 0 for world in economy.WORLDS[1:]
+        ]
+
+    def world_cap(world, limits):
+        if world not in economy.WORLDS or not (cap := limits[economy.WORLDS.index(world)]):
+            raise HTTPException(403, "This sanctuary is locked.")
+        return cap
+
+    def economy_view(request, account, session, game, world, life, row, limits):
         state = row.state if row else economy.blank()
-        return {"player": account.id, "sessionExpires": request.state.session_expires,
-                "revision": row.revision if row else 0, "mutation": row.mutation if row else None,
-                "data": {"version":1, "completedThrough":state["completed"], "rounds":list(state["rounds"].values())},
-                "ledger": {key: state[key] for key in ("coins", "crystals", "cards", "purchases", "receipt")}}
+        wallet = life.state if life else economy.blank()
+        gallery = {key: (cards, order, earned) for key, cards, order, earned in session.execute(
+            select(EconomySave.sanctuary, EconomySave.state["cards"], EconomySave.state["cardOrder"],
+                   EconomySave.state["earnedCrystals"]).where(EconomySave.player_id == account.id,
+                                                             EconomySave.game == game))}
+        return {"player":account.id, "sessionExpires":request.state.session_expires, "world":world,
+                "limits":limits, "revision":life.revision if life else 0, "mutation":life.mutation if life else None,
+                "data":{"version":1, "completedThrough":state["completed"], "rounds":list(state["rounds"].values())},
+                "collections":[gallery.get(key, (None, None, None))[0] or [] for key in economy.WORLDS],
+                "cardOrders":[gallery.get(key, (None, None, None))[1] or economy.CARD_ORDERS[key][game]
+                              for key in economy.WORLDS],
+                "crystalCollections":[gallery.get(key, (None, None, None))[2] or 0 for key in economy.WORLDS],
+                "ledger":{"coins":wallet["coins"], "crystals":wallet["crystals"],
+                          **{key:state[key] for key in ("cards", "purchases", "receipt")}}}
 
     @app.get("/economy/{game}")
-    def read_economy(game: str, request: Request, session: Session = Depends(db)):
+    def read_economy(game: str, request: Request, world: str = "life", session: Session = Depends(db)):
         account = session_ticket(request, session)
         require_game(session, account, game)
         limit(request, "save-read", account.id)
-        return economy_view(request, account, session.get(EconomySave, (account.id, game, "life")))
+        # Read under the player lock so wallet, progress, revision and gallery agree,
+        # including on PostgreSQL's default READ COMMITTED isolation level.
+        session.rollback()
+        begin_write(session)
+        account = session_ticket(request, session, lock=True)
+        require_game(session, account, game)
+        limits = world_limits(session, account.id, game)
+        world_cap(world, limits)
+        life = session.get(EconomySave, (account.id, game, "life"))
+        row = life if world == "life" else session.get(EconomySave, (account.id, game, world))
+        return economy_view(request, account, session, game, world, life, row, limits)
 
     async def economy_body(request: Request):
         return await read_bounded(request, economy.EconomyWrite)
 
     @app.post("/economy/{game}")
-    def write_economy(game: str, request: Request, authorized: str = Depends(authorize_save),
+    def write_economy(game: str, request: Request, world: str = "life", authorized: str = Depends(authorize_save),
                       payload: economy.EconomyWrite = Depends(economy_body), session: Session = Depends(db)):
         if authorized != payload.player:
             raise HTTPException(403, "Your sign-in has changed.")
@@ -477,36 +509,54 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         begin_write(session)
         account = session_ticket(request, session, lock=True)
         require_game(session, account, game)
-        key = (account.id, game, "life")
-        row = session.get(EconomySave, key)
-        fingerprint = digest(payload.model_dump_json())
-        if row and row.mutation == payload.mutation and row.request_hash == fingerprint:
-            return economy_view(request, account, row)
-        revision = row.revision if row else 0
-        if payload.revision != revision or row and row.mutation == payload.mutation:
+        limits = world_limits(session, account.id, game)
+        cap = world_cap(world, limits)
+        life = session.get(EconomySave, (account.id, game, "life"))
+        row = life if world == "life" else session.get(EconomySave, (account.id, game, world))
+        # Keep the original Life request fingerprint so in-flight v1 retries survive rollout.
+        fingerprint = digest(("" if world == "life" else world + "|") + payload.model_dump_json())
+        if life and life.mutation == payload.mutation and life.request_hash == fingerprint:
+            return economy_view(request, account, session, game, world, life, row, limits)
+        revision = life.revision if life else 0
+        if payload.revision != revision or life and life.mutation == payload.mutation:
             raise HTTPException(409, "A newer save is available.")
-        # Work on a private copy so a rejected replay cannot modify the ORM state.
         state = deepcopy(row.state) if row else economy.blank()
-        old_coins, old_crystals = state["coins"], state["crystals"]
-        economy.apply(game, state, payload)
+        wallet = deepcopy(life.state) if life else economy.blank()
+        wallet.setdefault("cardOrder", economy.CARD_ORDERS["life"][game])
+        old_coins, old_crystals = wallet["coins"], wallet["crystals"]
+        state.update(coins=old_coins, crystals=old_crystals)
+        state.setdefault("cardOrder", economy.CARD_ORDERS[world][game])
+        economy.apply(game, state, payload, cap)
         if len(json.dumps(state, separators=(",", ":")).encode()) > MAX_SAVE_BYTES:
             raise HTTPException(413, "Finish or replace an existing round to make room in your save.")
-        if row is None:
-            row = EconomySave(player_id=account.id, game=game, sanctuary="life")
-            session.add(row)
-        row.revision = revision + 1
-        row.mutation = payload.mutation
-        row.request_hash = fingerprint
-        row.state = state
+        if life is None:
+            life = EconomySave(player_id=account.id, game=game, sanctuary="life")
+            session.add(life)
+        life.revision = revision + 1
+        life.mutation = payload.mutation
+        life.request_hash = fingerprint
+        coins, crystals = state["coins"], state["crystals"]
+        if world == "life":
+            life.state = state
+            row = life
+        else:
+            if row is None:
+                row = EconomySave(player_id=account.id, game=game, sanctuary=world)
+                session.add(row)
+            row.revision, row.mutation, row.request_hash = life.revision, life.mutation, fingerprint
+            row.state = {**state, "coins":0, "crystals":0}
+            life.state = {**wallet, "coins":coins, "crystals":crystals}
         receipt = state["receipt"]
         command = payload.command
         if (receipt and (receipt["coins"] or receipt["earned"])) or isinstance(command, (economy.Peek, economy.Exchange)):
-            session.add(EconomyEvent(player_id=account.id, game=game, sanctuary="life", revision=row.revision,
+            session.add(EconomyEvent(player_id=account.id, game=game, sanctuary=world, revision=life.revision,
                                      operation=command.type if command else "completion",
-                                     coins=state["coins"] - old_coins, crystals=state["crystals"] - old_crystals,
+                                     coins=coins - old_coins, crystals=crystals - old_crystals,
                                      detail=receipt or command.model_dump()))
+        session.flush()
+        result = economy_view(request, account, session, game, world, life, row, limits)
         session.commit()
-        return economy_view(request, account, row)
+        return result
 
     install(app, provider=checkout_provider, origin=origin, get_db=db, session_ticket=session_ticket,
             begin_write=begin_write, limit=limit, insert=insert)

@@ -155,10 +155,11 @@ def test_checkout_recovery_and_sanctuary_claims(commerce_service):
         assert signed_event(stripe_client,provider.pay(fourth)).status_code == 200
         view = a.get("/economy/memory").json()
         assert view["data"]["completedThrough"] == 100
-        for level in [101,500]:
+        assert view["limits"] == [500,0,0,0]
+        for level, expected in [(500,422),(101,200)]:
             assert post(a,"economy/memory",player=view["player"],revision=view["revision"],
                         mutation="1"*36,data=view["data"],command={"type":"start","level":level,
-                        "mode":"classic","replaces":None}).status_code == 422
+                        "mode":"classic","replaces":None}).status_code == expected
         worlds = {"type":"sanctuaries","game":"memory","worlds":["tropical","forest"]}
         assert post(a,"commerce/checkout",selection=worlds).status_code == 409
         assert post(a,"commerce/claim",game="memory",world="moon",method="complimentary").status_code == 200
