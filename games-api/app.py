@@ -143,7 +143,9 @@ def cleanup(session, timestamp):
     session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
 
 
-def create_app(database_url, origin, send_mail, *, testing=False):
+def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None):
+    from commerce import install
+
     parsed = urlsplit(origin)
     local_http = testing and parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
     if (not parsed.hostname or parsed.path not in ("", "/") or parsed.query or parsed.fragment or
@@ -163,8 +165,9 @@ def create_app(database_url, origin, send_mail, *, testing=False):
     @app.middleware("http")
     async def protect(request: Request, call_next):
         source = request.headers.get("origin")
-        if (source is not None and source != origin) or (
-                request.method not in ("GET", "HEAD", "OPTIONS") and source != origin):
+        if request.url.path.removesuffix("/") not in ("/commerce/webhook", "/games-api/commerce/webhook") and (
+                (source is not None and source != origin) or
+                (request.method not in ("GET", "HEAD", "OPTIONS") and source != origin)):
             return Response(status_code=403, headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
@@ -195,8 +198,10 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         timestamp = now()
         window = timestamp.replace(minute=0, second=0, microsecond=0)
         rules = [("all", 480), (peer, 30 if action == "login" else 10)]
-        if action.startswith("save-"):
+        if action.startswith("save-") or action == "commerce-read":
             rules = [("all", 12000), (peer, 2400), ("player|" + email, 480)]
+        elif action.startswith("commerce-"):
+            rules = [("all", 480), (peer, 90), ("player|" + email, 24)]
         elif email:
             rules.append((peer + "|" + email, 12 if action == "login" else 4))
             if action == "register" or action.startswith("mail-"):
@@ -503,4 +508,6 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         session.commit()
         return economy_view(request, account, row)
 
+    install(app, provider=checkout_provider, origin=origin, get_db=db, session_ticket=session_ticket,
+            begin_write=begin_write, limit=limit, insert=insert)
     return app

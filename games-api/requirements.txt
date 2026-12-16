@@ -6,3 +6,4 @@ argon2-cffi
 email-validator
 httpx
 pytest
+stripe>=17.1,<18

@@ -6,9 +6,11 @@ from sqlalchemy import Integer, Table, Column, MetaData, select
 
 from app import CloudSave, EconomyEvent, EconomySave, Library, Player, RateLimit, Ticket, cleanup, make_engine, now
 
+from commerce import TABLES as commerce_tables
+
 versions = Table("mystic_schema_versions", MetaData(), Column("version", Integer, primary_key=True))
 migrations = ((Player.__table__, Ticket.__table__, Library.__table__), (RateLimit.__table__,), (CloudSave.__table__,),
-              (EconomySave.__table__, EconomyEvent.__table__))
+              (EconomySave.__table__, EconomyEvent.__table__), commerce_tables)
 
 
 def upgrade(engine):

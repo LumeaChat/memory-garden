@@ -42,7 +42,7 @@
   const notice = document.querySelector('.demo');
   notice.setAttribute('role', 'status');
   const queryString = game ? '?game=' + game : '';
-  const myGames = 'my-games.html' + (query.get('intent') === 'upgrade' ? '?intent=upgrade' : '');
+  const myGames = 'my-games.html' + (query.get('intent') === 'upgrade' ? '?intent=upgrade' + (game ? '&game=' + game : '') : '');
   const selectGame = () => game ? api('library', {game}) : Promise.resolve();
 
   if (account) {
@@ -196,8 +196,9 @@
         signOut.disabled = false;
       }
     });
-    notice.textContent = query.get('intent') === 'upgrade' ? 'Checkout is unavailable. Your free game is ready.' : 'Signed in as ' + email;
+    notice.textContent = 'Signed in as ' + email;
     library.hidden = accountLinks.hidden = false;
+    dispatchEvent(new Event('staging-library-ready'));
   } catch (error) {
     if (error.status === 401) location.replace('account.html' + queryString + '#signin');
     else notice.textContent = error.message;
