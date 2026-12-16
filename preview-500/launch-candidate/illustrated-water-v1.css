@@ -14,9 +14,9 @@
 @keyframes illustrated-water-cycle {
   to { stroke-dashoffset:var(--water-cycle); }
 }
-.water-tab-hidden .illustrated-water-flow,
-.illustrated-water.water-observed:not(.water-on-screen) .illustrated-water-flow,
-.illustrated-water[hidden] .illustrated-water-flow {
+.water-tab-hidden :is(.illustrated-water-flow,.surf-run),
+.illustrated-water.water-observed:not(.water-on-screen) :is(.illustrated-water-flow,.surf-run),
+.illustrated-water[hidden] :is(.illustrated-water-flow,.surf-run) {
   animation-play-state:paused;
 }
 .illustrated-water[hidden],
@@ -36,10 +36,20 @@ body.no-motion .illustrated-water { display:none; }
 #forest-picture .illustrated-water {
   mask:var(--forest-reveal-mask, none) center / 100% 100% no-repeat;
 }
-body.ambient-hidden .illustrated-water-flow,
-body.treasure-tab-hidden .illustrated-water-flow,
-#world.ambient-offscreen .illustrated-water-flow,
-dialog:not([open]) .illustrated-water-flow { animation-play-state:paused; }
-body:has(dialog[open]) :is(.garden-ambient,.cavern,#world) .illustrated-water-flow {
+body.ambient-hidden :is(.illustrated-water-flow,.surf-run),
+body.treasure-tab-hidden :is(.illustrated-water-flow,.surf-run),
+#world.ambient-offscreen :is(.illustrated-water-flow,.surf-run),
+dialog:not([open]) :is(.illustrated-water-flow,.surf-run) { animation-play-state:paused; }
+body:has(dialog[open]) :is(.garden-ambient,.cavern,#world) :is(.illustrated-water-flow,.surf-run) {
   animation-play-state:paused;
+}
+
+.shore-surf { z-index:1; }
+.surf-run { animation:shore-wash var(--surf-time) var(--surf-phase) ease-in-out infinite; }
+@keyframes shore-wash {
+  0%,100% { transform:translate(calc(var(--surf-x) * -1.18),calc(var(--surf-y) * -1.18)); opacity:0; }
+  21% { opacity:.67; }
+  48% { transform:translate(var(--surf-x),var(--surf-y)); opacity:.82; }
+  67% { opacity:.28; }
+  86% { transform:translate(calc(var(--surf-x) * -.5),calc(var(--surf-y) * -.5)); opacity:0; }
 }

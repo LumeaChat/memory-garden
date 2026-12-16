@@ -101,10 +101,15 @@
           const cap = access(root,id);
           const progress = withProgress(game,state,id,cap || 100);
           state.rewards ??= progress.snapshot();
+          // Freeze the mapping before a transaction can award another milestone.
+          state.cardOrder ??= MysticArt.cardOrder(game,id,state.rewards.cards);
           const extra = mutate?.(state,progress,root,cap);
           const limits = worlds.map(key => access(root,key));
           const collections = worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.cards || []);
+          const collectionOrders = worlds.map((key,i) => (key === 'life' ? root : root.worlds[key])?.cardOrder ??
+            MysticArt.cardOrder(game,key,collections[i]));
           result = {...extra, rewards:state.rewards, wallet:root.wallet, cap, limits, collections,
+            cardOrder:state.cardOrder, collectionOrders,
             legacyCards:root.legacyCards || [], crystals:balance(root), next:cap ? progress.nextLevel() : null};
           if (mutate) store.put(root, game);
         } catch (error) {
@@ -229,7 +234,7 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'flow-2', world, ...values, ...(dev ? {dev: '1'} : {})
+      v: 'mixed-surf-1', world, ...values, ...(dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {
@@ -277,6 +282,7 @@
       root.wallet = {...walletDefaults(),coins:funded ? 205 : 0};
       root.spent = 0;
       state.receipts = {};
+      state.cardOrder = MysticArt.cardOrder(game,id);
       if (id === 'life') root.legacyCards = [];
     },id);
     for (let n=1;n<=500;n++) storage.removeItem(roundKey(game,n,id));

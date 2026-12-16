@@ -404,8 +404,10 @@ function renderMap() {
     });
     const scene = slots[n].firstElementChild;
     const wildlife = worldId==='moon' ? 'firefly' : 'butterfly';
-    stopScene = worldId==='life' ? startTreeWater(scene,journeyWater[n%10],journeyWildlife[n%10]) :
+    const stopWildlife = worldId==='life' ? startTreeWater(scene,journeyWater[n%10],journeyWildlife[n%10]) :
       startTreeWater(scene,[],[[wildlife,8,36,23,42],['firefly',74,63,90,71]]);
+    const stopSurf = worldId==='tropical' ? MysticSurf.mountMap(scene,n%10) : () => {};
+    stopScene = () => { stopWildlife(); stopSurf(); };
     previous.disabled = !n;
     later.disabled = n===last;
     screen.querySelector('.magic-map-pages span').textContent =
@@ -572,7 +574,7 @@ async function gallery(selected = game, sanctuary = null) {
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
     const cards = launch.milestones.map(level => earned.includes(level) ?
-      art.card(game,launch.worlds[sanctuary],level) : null);
+      art.card(game,launch.worlds[sanctuary],level,state.collectionOrders[sanctuary]) : null);
     const thumbnail = (card,i) => card ? '<button class="gallery-reward" data-reward-index="'+i+'">'+
       '<img loading="lazy" src="'+card.src+'" alt="'+card.name+'"><span>'+card.name+'</span></button>' :
       '<div class="gallery-mystery" aria-label="Undiscovered card"><span aria-hidden="true">✧</span><small>Mystery card</small></div>';

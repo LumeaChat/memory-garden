@@ -115,14 +115,28 @@ window.MysticArt = (() => {
       [94,86,78,70,62,54,46,38,30,22];
     return {title,aspect,lights:[],points:paths[id][i].map((x,n)=>[x,heights[n]])};
   }
-  function card(game,id,level) {
-    const index = MysticLaunch.milestones.indexOf(level);
-    const set = sets[id], file = set[game][index];
+  // Keep the original arrays as the shipped milestone-to-art mapping.
+  const mixed = {
+    life: {memory:[1,0,4,3,5,2], treasures:[2,0,4,1,3,5]},
+    moon: {memory:[0,2,4,1,5,3], treasures:[4,0,2,5,1,3]},
+    tropical: {memory:[4,0,2,5,1,3], treasures:[0,2,4,1,3,5]},
+    forest: {memory:[0,4,2,1,5,3], treasures:[2,0,4,3,1,5]}
+  };
+  function cardOrder(game,id,earned = []) {
+    const original = sets[id][game];
+    const locked = new Set(earned.map(level => MysticLaunch.milestones.indexOf(level)));
+    const remaining = mixed[id][game].filter(index => !locked.has(index));
+    return original.map((slug,index) => locked.has(index) ? slug : original[remaining.shift()]);
+  }
+  function card(game,id,level,order = cardOrder(game,id)) {
+    const set = sets[id];
+    const file = order[MysticLaunch.milestones.indexOf(level)];
+    const index = set[game].indexOf(file);
     const dir = game === 'memory' ? 'memory-garden' : 'mystic-treasures';
     const name = file.split('-').map((word,i)=>i && ['of','the','in'].includes(word) ? word :
       word[0].toUpperCase()+word.slice(1)).join(' ').replace('Gnomes','Gnome’s');
     return {name,titleTop:[91.5,91.5,91.5,91.5,90.5,89.5][index]+'%',src:'./assets/cards/'+set.slug+'/'+dir+'/'+file+'.png',
       effect:game === 'memory' && id === 'life' ? index : -1};
   }
-  return {sets,card,scene,mapUrl};
+  return {sets,card,cardOrder,scene,mapUrl};
 })();
