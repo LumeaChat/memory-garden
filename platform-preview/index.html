@@ -51,6 +51,18 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 .intro h2{color:#f5d28a;text-shadow:0 1px 0 #9c753d,0 2px 0 #654827,0 4px 8px #081c17aa}
 .intro .free-levels{color:#81d4ff;font-weight:700;font-size:clamp(16px,2.4vw,19px);margin-top:9px}
 @media(prefers-reduced-motion:reduce){.adventure-divider i{animation:none}}
+
+/* Compact two-column gateways on mobile, with aligned touch-friendly actions. */
+@media(max-width:600px){
+.games{padding-left:12px;padding-right:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gateway{min-width:0;border-radius:14px;display:flex;flex-direction:column}
+.gateway>img,.gateway>.treasure-cover{aspect-ratio:1.75;width:100%;flex-shrink:0}
+.details{padding:12px 9px 16px;display:flex;flex-direction:column;flex:1}
+.details h3{font-size:clamp(17px,4.7vw,23px);line-height:1.2;min-height:2.4em;margin-bottom:8px;overflow-wrap:normal}
+.details p{font-size:13px;line-height:1.4;margin:0 0 12px}
+.details .button{margin-top:auto;align-self:stretch;text-align:center;padding:10px 5px;font-size:13px;min-height:44px;display:grid;place-items:center}
+}
 </style></head><body><header><a class="brand" href="./">Mystic Games</a><span class="preview">Design preview</span></header>
 <main><section class="hero"><div class="hero-scene" aria-hidden="true"><div class="hero-painting"><img src="../preview-500/assets/map-webp/tree-of-life/01.webp" alt=""><svg class="journey-water-layer" preserveAspectRatio="none"></svg><canvas class="journey-wildlife" hidden></canvas></div></div><div class="hero-inner"><div class="eyebrow">A world of wonder awaits</div><h1>Mystic Games</h1><p>Discover enchanting sanctuaries, uncover hidden treasures and enjoy a little time for yourself.</p><div class="promise"><strong>No ads. No subscriptions.</strong><span>Just the joy of playing.</span></div><a class="button" href="#games">Explore our games</a></div></section>
 <section class="games" id="games"><div class="intro"><div class="adventure-divider" aria-hidden="true"><span></span><i></i><span></span></div><h2>Choose your adventure</h2><p>Discover your first sanctuary and let the magic unfold.</p><p class="free-levels">100 free levels in every game</p></div><div class="grid">
