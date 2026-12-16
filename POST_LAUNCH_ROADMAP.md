@@ -15,3 +15,10 @@ Revisit after launch when there are paying players. Both free and paying players
 ## Language selection — future enhancement
 
 Offer a language selector for Nederlands (Dutch), English, Français (French) and Español (Spanish). Translate menus, settings, instructions, reward messages and purchase information consistently across games. Remember the player's language preference. Not a current launch requirement; do not interrupt the active READY task.
+
+## Future games — concept only, 16 December 2026
+
+- **Mystic Twisted Threads:** coloured thread/rope untangling puzzles requiring logical moves.
+- **Mystic Mysteries:** story-led fantasy logic adventures combining deductive reasoning, doors unlocked by riddles and miniature puzzles (including untangling), exploration, evidence and an interactive detective journal. Earn coins and rewards; optionally spend earned coins on books that offer clues. Mysteries must be solvable without buying help. Creatures of light and darkness, good and evil, recurring characters and twists are welcome; avoid gore and bloody violence. Consider additional adventure collections after launch. No timer required; save and resume. Initial scope, pricing and schedule remain undecided.
+
+Both are post-launch ideas only. Prioritise finishing and launching Memory Garden and Mystic Treasures; no development or READY handoff authorised.
