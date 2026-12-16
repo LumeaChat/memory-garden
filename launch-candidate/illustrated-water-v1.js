@@ -112,7 +112,8 @@ window.MysticWater = (() => {
   }
 
   function mountCard(container, card) {
-    container.querySelector(':scope > .illustrated-water')?.remove();
+    container.querySelector(':scope > .illustrated-water:not(.shore-surf)')?.remove();
+    MysticSurf.mountCard(container, card.src);
     const [world, game, slug] = card.src.replace('./assets/cards/', '').replace(/\.png$/, '').split('/');
     const key = world + '/' + game + '/' + slug;
     const surface = mount(container, MysticCardWater[world + '/' + game]?.[slug]);

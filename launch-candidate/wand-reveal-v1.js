@@ -8,12 +8,12 @@ window.MysticWandReveal = {
     const next = get('magic-next');
     const gallery = get('magic-collection');
     const freeComplete = get('magic-free-complete');
-    let queue = [];
+    let queue = [], cardOrder;
 
     function showPrize(item) {
       prize.replaceChildren();
       const level = Number(item.replace('card-',''));
-      const card = MysticLaunch.milestones.includes(level) && MysticArt.card(game,MysticLaunch.world,level);
+      const card = MysticLaunch.milestones.includes(level) && MysticArt.card(game,MysticLaunch.world,level,cardOrder);
       if (card) {
         const {effect:index,name,src} = card;
         const art = document.createElement('div');
@@ -102,7 +102,8 @@ window.MysticWandReveal = {
       prize.replaceChildren();
       sparks.replaceChildren();
     });
-    return earned => {
+    return (earned, order) => {
+      cardOrder = order;
       queue = earned.slice();
       if (queue.length) advance();
     };
