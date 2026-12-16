@@ -1,0 +1,200 @@
+/* Only an explicitly mounted same-origin staging API enables account forms. */
+(async () => {
+  const account = document.querySelector('.account-wrap');
+  const library = document.querySelector('.library-grid');
+  if ((!account && !library) || location.hostname === 'github.io' ||
+      location.hostname.endsWith('.github.io')) return;
+
+  const known = ['memory', 'treasures'];
+  const query = new URLSearchParams(location.search);
+  const game = known.includes(query.get('game')) ? query.get('game') : '';
+  const readLink = () => location.hash.match(/^#(verify|reset)=([A-Za-z0-9_-]{32,128})$/);
+  let tokenMatch = readLink();
+  if (tokenMatch) history.replaceState(null, '', location.pathname + location.search);
+  const $ = id => document.getElementById(id);
+  const api = async (path, data) => {
+    const response = await fetch('/games-api/' + path, {
+      credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+      ...(data === undefined ? {} : {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const error = new Error(typeof result.detail === 'string' ? result.detail : 'Accounts are temporarily unavailable.');
+      error.status = response.status;
+      throw error;
+    }
+    return result;
+  };
+  if (library) library.hidden = true;
+  try {
+    if ((await api('health')).accounts !== 'staging') throw Error();
+  } catch {
+    if (library) library.hidden = false;
+    return;
+  }
+
+  document.querySelector('header small').textContent = 'Staging';
+  const notice = document.querySelector('.demo');
+  notice.setAttribute('role', 'status');
+  const queryString = game ? '?game=' + game : '';
+  const myGames = 'my-games.html' + (query.get('intent') === 'upgrade' ? '?intent=upgrade' : '');
+  const selectGame = () => game ? api('library', {game}) : Promise.resolve();
+
+  if (account) {
+    // Replace the design-only link with a submit control after connectivity is proven.
+    const action = document.createElement('button');
+    action.className = 'button';
+    action.type = 'submit';
+    const form = document.createElement('form');
+    const email = $('email'), password = $('password');
+    const original = $('action');
+    original.before(form);
+    const emailLabel = document.querySelector('label[for=email]');
+    const passLabel = document.querySelector('label[for=password]');
+    form.append(emailLabel, email, passLabel, password, $('terms-copy'), action);
+    original.remove();
+    email.type = 'email';
+    email.autocomplete = 'email';
+    email.maxLength = 254;
+    password.maxLength = 128;
+    const links = document.createElement('p');
+    links.className = 'account-links';
+    links.innerHTML = '<a href="#recover">Forgot password?</a> · <a href="#resend">Resend verification</a>';
+    form.after(links);
+    document.querySelector('.notice').textContent = 'Use a disposable test account. Game progress stays on this device.';
+    const toggle = $('toggle');
+    const names = {
+      register: ['Create your account', 'Create account'],
+      signin: ['Welcome back', 'Sign in'],
+      recover: ['Recover your account', 'Send reset link'],
+      resend: ['Verify your email', 'Resend verification'],
+      reset: ['Choose a new password', 'Change password']
+    };
+    let mode;
+    let busy = false;
+    const status = text => { notice.textContent = text; };
+    const display = next => {
+      mode = next;
+      const noPassword = mode === 'recover' || mode === 'resend';
+      email.hidden = emailLabel.hidden = mode === 'reset';
+      password.hidden = passLabel.hidden = noPassword;
+      email.required = !email.hidden;
+      password.required = !password.hidden;
+      password.minLength = mode === 'signin' ? 1 : 12;
+      password.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+      $('heading').textContent = names[mode][0];
+      action.textContent = names[mode][1];
+      $('intro').textContent = game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
+      $('terms-copy').hidden = mode !== 'register';
+      toggle.href = mode === 'signin' ? '#register' : '#signin';
+      toggle.textContent = mode === 'signin' ? 'Create an account' : 'Sign in';
+      password.value = '';
+    };
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy) return;
+      busy = action.disabled = true;
+      status('Working…');
+      const fields = {email: email.value, ...(game ? {game} : {})};
+      try {
+        if (mode === 'signin') {
+          await api('login', {email: email.value, password: password.value});
+          await selectGame();
+          location.assign(myGames);
+          return;
+        }
+        const result = mode === 'register' ? await api('register', {...fields, password: password.value})
+          : mode === 'resend' ? await api('resend-verification', fields)
+          : mode === 'recover' ? await api('request-reset', fields)
+          : await api('reset', {token: tokenMatch[2], password: password.value});
+        if (mode === 'reset') display('signin');
+        status(result.message);
+      } catch (error) {
+        status(error.message);
+      } finally {
+        password.value = '';
+        busy = action.disabled = false;
+      }
+    });
+    email.disabled = password.disabled = false;
+    const openMode = async () => {
+      const next = location.hash.slice(1);
+      display(tokenMatch?.[1] === 'reset' ? 'reset' :
+        tokenMatch?.[1] === 'verify' ? 'signin' :
+        ['signin', 'recover', 'resend'].includes(next) ? next : 'register');
+      status('Staging accounts');
+      if (tokenMatch?.[1] !== 'verify') return;
+      status('Verifying your email…');
+      busy = action.disabled = true;
+      try {
+        status((await api('verify', {token: tokenMatch[2]})).message);
+      } catch (error) {
+        status(error.message);
+      } finally {
+        busy = action.disabled = false;
+      }
+    };
+    addEventListener('hashchange', () => {
+      tokenMatch = readLink();
+      if (tokenMatch) history.replaceState(null, '', location.pathname + location.search);
+      void openMode();
+    });
+    await openMode();
+    if (game && !tokenMatch) {
+      try {
+        await api('me');
+        await selectGame();
+        location.assign(myGames);
+      } catch (error) {
+        if (error.status !== 401) status(error.message);
+      }
+    }
+    return;
+  }
+
+  library.hidden = true;
+  const accountLinks = document.querySelector('.account-links');
+  accountLinks.hidden = true;
+  notice.textContent = 'Loading your games…';
+  try {
+    const [{email}, {games}] = await Promise.all([api('me'), api('library')]);
+    const owned = new Set(games.map(item => item.game));
+    library.querySelectorAll('.library-card').forEach((card, index) => {
+      const id = known[index], registered = owned.has(id);
+      const button = card.querySelector('.button');
+      card.querySelector('.status').textContent = registered ? 'Free edition' : 'Discover another adventure';
+      button.textContent = registered ? 'Play' : 'Find out more';
+      button.href = registered ? '../preview-500/launch-candidate/index.html?game=' + id : id + '.html';
+      card.querySelector('.secondary')?.remove();
+      if (registered) {
+        const upgrade = document.createElement('a');
+        upgrade.className = 'secondary';
+        upgrade.href = id + '.html';
+        upgrade.textContent = 'Explore upgrade';
+        card.append(upgrade);
+      }
+    });
+    const signOut = document.createElement('button');
+    signOut.type = 'button';
+    signOut.className = 'button';
+    signOut.textContent = 'Sign out';
+    accountLinks.replaceChildren(signOut);
+    signOut.addEventListener('click', async () => {
+      signOut.disabled = true;
+      try {
+        await api('logout', {});
+        location.assign('account.html#signin');
+      } catch (error) {
+        notice.textContent = error.message;
+        signOut.disabled = false;
+      }
+    });
+    notice.textContent = query.get('intent') === 'upgrade' ? 'Checkout is unavailable. Your free game is ready.' : 'Signed in as ' + email;
+    library.hidden = accountLinks.hidden = false;
+  } catch (error) {
+    if (error.status === 401) location.replace('account.html' + queryString + '#signin');
+    else notice.textContent = error.message;
+  }
+})();

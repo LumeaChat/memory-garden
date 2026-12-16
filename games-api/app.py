@@ -6,18 +6,22 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlsplit
 
-import httpx
-from argon2 import PasswordHasher
+import logging
+from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerificationError, InvalidHashError
-from fastapi import FastAPI, Request, Response, HTTPException, Depends
+from fastapi import FastAPI, Request, Response, HTTPException, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import create_engine, String, DateTime, ForeignKey, UniqueConstraint, select, delete
-from sqlalchemy.exc import IntegrityError
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import create_engine, String, DateTime, Integer, ForeignKey, UniqueConstraint, select, delete, event
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 
-COOKIE = "mystic_session"
-PH = PasswordHasher()
+COOKIE = "__Host-mystic_session"
+PH = PasswordHasher(type=Type.ID)
 DUMMY = PH.hash(secrets.token_urlsafe(32))
 GAMES = ("memory", "treasures")
 
@@ -51,8 +55,16 @@ class Library(Base):
     player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), index=True)
     game: Mapped[str] = mapped_column(String(20))
 
+class RateLimit(Base):
+    __tablename__ = "mystic_rate_limits"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer)
+    expires: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
 class Credentials(BaseModel):
     email: EmailStr
+    game: Literal["memory", "treasures"] | None = None
     password: str = Field(min_length=12, max_length=128)
 
 class Login(BaseModel):
@@ -61,6 +73,7 @@ class Login(BaseModel):
 
 class EmailOnly(BaseModel):
     email: EmailStr
+    game: Literal["memory", "treasures"] | None = None
 
 class TokenOnly(BaseModel):
     token: str = Field(min_length=32, max_length=128)
@@ -71,88 +84,198 @@ class Reset(TokenOnly):
 class AddGame(BaseModel):
     game: Literal["memory", "treasures"]
 
-def create_app(database_url, origin, send_mail, *, testing=False):
-    parsed = urlsplit(origin)
-    if not parsed.hostname or parsed.path not in ("", "/") or parsed.query or parsed.fragment or parsed.username or (parsed.scheme != "https" and not testing):
-        raise RuntimeError("An exact HTTPS public origin is required.")
-    origin = origin.rstrip("/")
+GENERIC = {"message": "If eligible, check your email."}
+INVALID_LINK = "This link is invalid or expired."
+INVALID_LOGIN = "Invalid sign-in or email not verified."
+LOG = logging.getLogger("mystic.accounts")
+
+
+def make_engine(database_url, *, testing=False):
     if not testing and not database_url.startswith("postgresql"):
         raise RuntimeError("Use a separate PostgreSQL database for deployment.")
-    engine = create_engine(database_url, connect_args={"check_same_thread": False} if database_url.startswith("sqlite") else {})
+    engine = create_engine(database_url, hide_parameters=True, pool_pre_ping=True)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def sqlite_constraints(connection, _):
+            connection.execute("PRAGMA foreign_keys=ON")
+    return engine
+
+
+def cleanup(session, timestamp):
+    session.execute(delete(Ticket).where(Ticket.expires <= timestamp))
+    session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
+
+
+def create_app(database_url, origin, send_mail, *, testing=False):
+    parsed = urlsplit(origin)
+    local_http = testing and parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
+    if (not parsed.hostname or parsed.path not in ("", "/") or parsed.query or parsed.fragment or
+            parsed.username is not None or any(c.isspace() for c in origin) or not (parsed.scheme == "https" or local_http)):
+        raise RuntimeError("An exact HTTPS origin is required outside loopback tests.")
+    origin = origin.rstrip("/")
+    cookie_name = "mystic_session" if local_http else COOKIE
+    engine = make_engine(database_url, testing=testing)
     sessions = sessionmaker(bind=engine, expire_on_commit=False)
     if testing:
         Base.metadata.create_all(engine)
+    insert = sqlite_insert if engine.dialect.name == "sqlite" else pg_insert
     app = FastAPI(title="Mystic Games account staging", docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(CORSMiddleware, allow_origins=[origin], allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    app.add_middleware(CORSMiddleware, allow_origins=[origin], allow_credentials=True,
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
     @app.middleware("http")
     async def protect(request: Request, call_next):
-        if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("origin") != origin:
-            return Response(status_code=403)
+        source = request.headers.get("origin")
+        if (source is not None and source != origin) or (
+                request.method not in ("GET", "HEAD", "OPTIONS") and source != origin):
+            return Response(status_code=403, headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request, error):
+        return JSONResponse({"detail": "Check the submitted fields."}, status_code=422)
+
+    @app.exception_handler(SQLAlchemyError)
+    async def unavailable(request, error):
+        LOG.warning("Account storage unavailable")
+        return JSONResponse({"detail": "Accounts are temporarily unavailable."}, status_code=503)
 
     def db():
         with sessions() as session:
             yield session
 
-    def player(request: Request, session: Session = Depends(db)):
-        raw = request.cookies.get(COOKIE, "")
+    def begin_write(session):
+        # SQLite is an isolated test backend. PostgreSQL uses per-player row locks.
+        if engine.dialect.name == "sqlite":
+            session.connection().exec_driver_sql("BEGIN IMMEDIATE")
+
+    def limit(request, action, email=""):
+        peer = request.client.host if request.client else "unknown"
+        timestamp = now()
+        window = timestamp.replace(minute=0, second=0, microsecond=0)
+        rules = [("all", 480), (peer, 30 if action == "login" else 10)]
+        if email:
+            rules.append((peer + "|" + email, 12 if action == "login" else 4))
+            if action == "register" or action.startswith("mail-"):
+                rules.append(("mailbox|" + email, 6))
+        with sessions.begin() as session:
+            begin_write(session)
+            for identity, cap in rules:
+                key = digest(f"{action}|{window.isoformat()}|{identity}")
+                stmt = insert(RateLimit).values(key=key, count=1, expires=window+timedelta(hours=1))
+                stmt = stmt.on_conflict_do_update(index_elements=["key"], set_={"count": RateLimit.count+1},
+                                                   where=RateLimit.count < cap).returning(RateLimit.count)
+                if session.scalar(stmt) is None:
+                    # Commit preceding increments to bound work even for rejected requests.
+                    allowed = False
+                    break
+            else:
+                allowed = True
+            if allowed:
+                session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
+        if not allowed:
+            raise HTTPException(429, "Too many attempts. Try again later.",
+                                headers={"Retry-After": str(max(1, int((window+timedelta(hours=1)-timestamp).total_seconds())))})
+
+    def lock_account(session, **where):
+        return session.scalar(select(Player).filter_by(**where).with_for_update())
+
+    def session_ticket(request, session, *, lock=False):
+        raw = request.cookies.get(cookie_name, "")
         if not raw or len(raw) > 128:
             raise HTTPException(401, "Please sign in.")
-        ticket = session.get(Ticket, digest(raw))
+        key = digest(raw)
+        ticket = session.get(Ticket, key)
         if not ticket or ticket.purpose != "session" or ticket.expires <= now():
             raise HTTPException(401, "Please sign in.")
-        account = session.get(Player, ticket.player_id)
-        if not account or not account.verified_at:
+        account = lock_account(session, id=ticket.player_id) if lock else session.get(Player, ticket.player_id)
+        if lock:
+            ticket = session.get(Ticket, key, populate_existing=True)
+        if not account or not account.verified_at or not ticket or ticket.expires <= now():
             raise HTTPException(401, "Please sign in.")
         return account
+
+    def player(request: Request, session: Session = Depends(db)):
+        return session_ticket(request, session)
 
     def issue(session, account, purpose, duration):
         raw = secrets.token_urlsafe(32)
         session.add(Ticket(token_hash=digest(raw), player_id=account.id, purpose=purpose, expires=now()+duration))
         return raw
 
-    def send_link(email, purpose, token):
-        # The frontend will consume fragment tokens and POST them, not leak them in URLs or GET requests.
-        send_mail(email, purpose, origin + "/account.html#" + purpose + "=" + token)
+    def mail(email, purpose, token, game=None):
+        link = origin + "/platform-preview/account.html"
+        if game in GAMES:
+            link += "?game=" + game
+        try:
+            send_mail(email, purpose, link + "#" + purpose + "=" + token)
+        except Exception:
+            # Providers may include addresses or URLs in their exceptions.
+            LOG.warning("Account mail delivery failed")
+
+    def replace_link(session, account, purpose):
+        session.execute(delete(Ticket).where(Ticket.player_id == account.id, Ticket.purpose == purpose))
+        return issue(session, account, purpose, timedelta(hours=24) if purpose == "verify" else timedelta(minutes=30))
 
     def consume(session, raw, purpose):
-        ticket = session.scalar(select(Ticket).where(Ticket.token_hash == digest(raw)).with_for_update())
-        if not ticket or ticket.purpose != purpose or ticket.expires <= now():
-            raise HTTPException(400, "This link is invalid or expired.")
-        account = session.scalar(select(Player).where(Player.id == ticket.player_id).with_for_update())
-        if not account:
-            raise HTTPException(400, "This link is invalid or expired.")
-        session.delete(ticket)
+        key = digest(raw)
+        candidate = session.scalar(select(Ticket.player_id).where(Ticket.token_hash == key, Ticket.purpose == purpose))
+        account = lock_account(session, id=candidate) if candidate else None
+        if not account or session.scalar(delete(Ticket).where(
+                Ticket.token_hash == key, Ticket.purpose == purpose, Ticket.expires > now()
+        ).returning(Ticket.player_id)) is None:
+            raise HTTPException(400, INVALID_LINK)
         return account
 
     @app.get("/health")
     def health():
-        return {"status": "ok"}
+        return {"status": "ok", "accounts": "staging"}
 
     @app.post("/register", status_code=202)
-    def register(data: Credentials, session: Session = Depends(db)):
+    def register(data: Credentials, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
         email = str(data.email).casefold()
+        limit(request, "register", email)
         password = PH.hash(data.password)
-        existing = session.scalar(select(Player).where(Player.email == email))
-        if not existing:
-            account = Player(id=secrets.token_hex(24), email=email, password=password)
-            session.add(account)
-            try:
-                session.flush()
-                raw = issue(session, account, "verify", timedelta(hours=24))
-                session.commit()
-            except IntegrityError:
-                session.rollback()
-                return {"message": "If eligible, check your email."}
-            send_link(email, "verify", raw)
-        return {"message": "If eligible, check your email."}
+        begin_write(session)
+        account = Player(id=secrets.token_hex(24), email=email, password=password)
+        result = session.scalar(insert(Player).values(id=account.id, email=email, password=password)
+                                .on_conflict_do_nothing(index_elements=["email"]).returning(Player.id))
+        if result:
+            raw = issue(session, account, "verify", timedelta(hours=24))
+        session.commit()
+        if result:
+            tasks.add_task(mail, email, "verify", raw, data.game)
+        return GENERIC
+
+    def request_link(data, request, tasks, session, purpose):
+        email = str(data.email).casefold()
+        limit(request, "mail-" + purpose, email)
+        begin_write(session)
+        account = lock_account(session, email=email)
+        raw = None
+        if account and bool(account.verified_at) == (purpose == "reset"):
+            raw = replace_link(session, account, purpose)
+        session.commit()
+        if raw:
+            tasks.add_task(mail, email, purpose, raw, data.game)
+        return GENERIC
+
+    @app.post("/resend-verification", status_code=202)
+    def resend(data: EmailOnly, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
+        return request_link(data, request, tasks, session, "verify")
+
+    @app.post("/request-reset", status_code=202)
+    def request_reset(data: EmailOnly, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
+        return request_link(data, request, tasks, session, "reset")
 
     @app.post("/verify")
-    def verify(data: TokenOnly, session: Session = Depends(db)):
+    def verify(data: TokenOnly, request: Request, session: Session = Depends(db)):
+        limit(request, "verify")
+        begin_write(session)
         account = consume(session, data.token, "verify")
         account.verified_at = account.verified_at or now()
         session.commit()
@@ -160,44 +283,42 @@ def create_app(database_url, origin, send_mail, *, testing=False):
 
     @app.post("/login")
     def login(data: Login, response: Response, request: Request, session: Session = Depends(db)):
-        account = session.scalar(select(Player).where(Player.email == str(data.email).casefold()))
+        email = str(data.email).casefold()
+        limit(request, "login", email)
+        begin_write(session)
+        account = lock_account(session, email=email)
         try:
             valid = PH.verify(account.password if account else DUMMY, data.password)
         except (VerificationError, InvalidHashError):
             valid = False
         if not valid or not account or not account.verified_at:
-            raise HTTPException(401, "Invalid sign-in or email not verified.")
-        old = request.cookies.get(COOKIE)
+            raise HTTPException(401, INVALID_LOGIN)
+        old = request.cookies.get(cookie_name)
         if old and len(old) <= 128:
             session.execute(delete(Ticket).where(Ticket.token_hash == digest(old), Ticket.purpose == "session"))
         raw = issue(session, account, "session", timedelta(days=14))
         session.commit()
-        response.set_cookie(COOKIE, raw, max_age=14*86400, secure=True, httponly=True, samesite="lax", path="/")
+        response.set_cookie(cookie_name, raw, max_age=14*86400, secure=not local_http,
+                            httponly=True, samesite="lax", path="/")
         return {"message": "Signed in."}
 
     @app.post("/logout")
     def logout(request: Request, response: Response, session: Session = Depends(db)):
-        raw = request.cookies.get(COOKIE, "")
+        raw = request.cookies.get(cookie_name, "")
         if raw and len(raw) <= 128:
+            begin_write(session)
             session.execute(delete(Ticket).where(Ticket.token_hash == digest(raw), Ticket.purpose == "session"))
             session.commit()
-        response.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="lax")
+        response.delete_cookie(cookie_name, path="/", secure=not local_http, httponly=True, samesite="lax")
         return {"message": "Signed out."}
 
-    @app.post("/request-reset", status_code=202)
-    def request_reset(data: EmailOnly, session: Session = Depends(db)):
-        account = session.scalar(select(Player).where(Player.email == str(data.email).casefold()))
-        if account and account.verified_at:
-            raw = issue(session, account, "reset", timedelta(minutes=30))
-            session.commit()
-            send_link(account.email, "reset", raw)
-        return {"message": "If eligible, check your email."}
-
     @app.post("/reset")
-    def reset(data: Reset, session: Session = Depends(db)):
+    def reset(data: Reset, request: Request, session: Session = Depends(db)):
+        limit(request, "reset")
+        password = PH.hash(data.password)
+        begin_write(session)
         account = consume(session, data.token, "reset")
-        account.password = PH.hash(data.password)
-        session.flush()
+        account.password = password
         session.execute(delete(Ticket).where(Ticket.player_id == account.id, Ticket.purpose.in_(["session", "reset"])))
         session.commit()
         return {"message": "Password changed. Please sign in again."}
@@ -212,26 +333,12 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         return {"games": [{"game": game, "access": "free"} for game in sorted(games)]}
 
     @app.post("/library")
-    def add_game(data: AddGame, account: Player = Depends(player), session: Session = Depends(db)):
-        session.add(Library(id=secrets.token_hex(24), player_id=account.id, game=data.game))
-        try:
-            session.commit()
-        except IntegrityError:
-            session.rollback()
+    def add_game(data: AddGame, request: Request, session: Session = Depends(db)):
+        begin_write(session)
+        account = session_ticket(request, session, lock=True)
+        session.execute(insert(Library).values(id=secrets.token_hex(24), player_id=account.id, game=data.game)
+                        .on_conflict_do_nothing(index_elements=["player_id", "game"]))
+        session.commit()
         return {"game": data.game, "access": "free"}
 
     return app
-
-def configured_app():
-    # A missing secret/configuration fails closed; never reuse Lumea's DATABASE_URL.
-    key = os.environ["MYSTIC_RESEND_API_KEY"]
-    sender = os.environ["MYSTIC_FROM_EMAIL"]
-    def send_mail(email, purpose, link):
-        subject = "Verify your Mystic Games email" if purpose == "verify" else "Reset your Mystic Games password"
-        with httpx.Client(timeout=10) as client:
-            response = client.post("https://api.resend.com/emails", headers={"Authorization": "Bearer " + key},
-                json={"from": sender, "to": [email], "subject": subject, "text": subject + ":\n" + link + "\nIf you did not request this, ignore this email."})
-            response.raise_for_status()
-    return create_app(os.environ["MYSTIC_DATABASE_URL"], os.environ["MYSTIC_PUBLIC_ORIGIN"], send_mail)
-
-# Use uvicorn app:configured_app --factory. No implicit database initialization in production.
