@@ -9,7 +9,7 @@
   const library = '../../platform-preview/my-games.html';
   const signalKey = 'mystic-staging-sign-in-change';
   const maxBytes = 512 * 1024;
-  let player, key, journal, data, ledger, limits, collections, cardOrders, crystalCollections, failure, confirmedCommand, timer, expiry, pending, stop, status, closed = false, blocked = false;
+  let player, key, journal, data, ledger, limits, collections, cardOrders, crystalCollections, timedAvailable, failure, confirmedCommand, timer, expiry, pending, stop, status, closed = false, blocked = false;
 
   function message(text) {
     if (!status) {
@@ -106,7 +106,7 @@
       const saved = await request(savePayload(revision, inFlight.mutation, inFlight.data, inFlight.command));
       if (closed || blocked) return;
       if (saved.player !== player || saved.world !== world) throw Object.assign(Error(), {status:403});
-      ({limits, collections, cardOrders, crystalCollections} = saved);
+      ({limits, collections, cardOrders, crystalCollections, timedAvailable} = saved);
       watchExpiry(saved.sessionExpires);
       ledger = saved.ledger;
       if (journal.draft === inFlight.data) {
@@ -114,6 +114,9 @@
         journal = {revision: saved.revision};
         data = saved.data;
         if (inFlight.command) confirmedCommand = inFlight.command;
+        if (inFlight.command?.type === 'timer') {
+          dispatchEvent(new CustomEvent('mystic-timer-synced', {detail:inFlight.command}));
+        }
         message('Saved across devices');
         setTimeout(() => { if (!journal.draft && !blocked) message(''); }, 2500);
       } else {
@@ -194,7 +197,7 @@
         JSON.stringify(cached.draft) === JSON.stringify(cached.inFlight.data) ? cached.inFlight.data : cached.draft}
         : {revision: current.revision};
       data = journal.draft || current.data;
-      ({ledger, limits, collections, cardOrders, crystalCollections} = current);
+      ({ledger, limits, collections, cardOrders, crystalCollections, timedAvailable} = current);
       if (journal.draft) await flush();
       return !closed && !blocked;
     } catch (error) {
@@ -223,7 +226,7 @@
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
   window.MysticCloudSaves = {
-    game, world, ready, checkpoint, library, get ledger() { return ledger; },
+    game, world, ready, checkpoint, library, get timedAvailable() { return timedAvailable; }, get timerPending() { return journal?.command?.type === 'timer'; }, get ledger() { return ledger; },
     get limits() { return limits; }, get collections() { return collections; }, get cardOrders() { return cardOrders; }, get crystalCollections() { return crystalCollections; }, get data() { return closed || blocked ? undefined : data; },
     preference(key) { return !blocked && !closed && player ? localStorage.getItem('mystic-staging-pref:' + player + ':' + key) : null; },
     remember(key, value) { if (!blocked && !closed && player) localStorage.setItem('mystic-staging-pref:' + player + ':' + key, value); },

@@ -49,7 +49,8 @@ const pass = 'disposable browser save password';
     }
     async function round(page, game, resume = false, mode) {
       await page.locator('#map-play').tap();
-      if (mode) await page.locator('[data-map-option="' + mode + '"]').tap();
+      if (game === 'memory') assert(await page.locator('[data-map-option="timed"]').isDisabled());
+    if (mode) await page.locator('[data-map-option="' + mode + '"]').tap();
       await page.locator(resume ? '#resume-level' : '#play-level').tap();
       await page.locator(game === 'memory' ? '#board .tile' : '#shelves .slot').first().waitFor();
     }

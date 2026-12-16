@@ -515,14 +515,14 @@ function setup(level, selectedMode = launch.preference(game)) {
     '<h3 class="setupheading">' + (game === 'memory' ? 'Choose your mode' : 'Choose your difficulty') +
     '</h3><div class="setupoptions">' + Object.entries(modeOptions[game]).map(([mode, detail]) =>
     '<button type="button" data-map-option="' + mode + '"' +
-    (launch.cloud && mode === 'timed' ? ' disabled' : '') + '><strong>' + launch.games[game][mode] +
-    '</strong><small>' + (launch.cloud && mode === 'timed' ? 'Timed rewards are unavailable in staging.' : detail) + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
+    (launch.cloud && !launch.cloud.timedAvailable && mode === 'timed' ? ' disabled' : '') + '><strong>' + launch.games[game][mode] +
+    '</strong><small>' + (launch.cloud && !launch.cloud.timedAvailable && mode === 'timed' ? 'Timed rewards are unavailable in staging.' : launch.cloud && mode === 'timed' ? 'Online play. Pause and Save & exit require confirmation.' : detail) + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
     '<button type="button" class="buybtn setupstart" id="play-level">' + (saved ? 'Start a new round' : 'Play') +
     '</button><button type="button" class="howto" id="level-help">How to play</button>'));
   panel.querySelector('#resume-level')?.addEventListener('click', () => location.assign(launch.roundUrl(game, level, saved.mode, 'resume')));
   if (saved?.won) return;
   const options = [...panel.querySelectorAll('[data-map-option]')];
-  if (launch.cloud && selectedMode === 'timed') selectedMode = 'classic';
+  if (launch.cloud && !launch.cloud.timedAvailable && selectedMode === 'timed') selectedMode = 'classic';
   function updateOption(mode) {
     selectedMode = mode;
     for (const button of options) button.setAttribute('aria-pressed', button.dataset.mapOption === mode);

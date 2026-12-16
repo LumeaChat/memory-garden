@@ -307,7 +307,10 @@
     const saved = loadRound(game, level);
     const resume = saved || legacyMemoryForGame(game, level, state);
     if (args.get('action') === 'resume') {
+      const finished = cloud?.ledger.receipt?.round;
+      if (!resume && finished?.level === level && finished.mode === mode) return {level, mode, round:finished, state};
       if (!resume) throw Error('There is no saved round for this level.');
+      if (cloud && resume.mode === 'timed' && !cloud.timedAvailable) throw Error('Verified timed play is unavailable.');
       startRound(game, resume);
       return {level, mode: resume.mode, round: resume, state};
     }

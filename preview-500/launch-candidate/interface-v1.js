@@ -29,10 +29,11 @@ window.MysticInterface = (() => {
       };
     }
   }
-  function roundSettings(game, getSound, setSound) {
+  function roundSettings(game, getSound, setSound, beforeOpen) {
     applyMotion();
     const settings = document.getElementById('round-settings');
-    document.getElementById('round-settings-button').onclick = () => {
+    document.getElementById('round-settings-button').onclick = async () => {
+      if (beforeOpen && !await beforeOpen()) return;
       bindSettings(settings.querySelector('[data-settings-panel]'), [game], getSound, (_, enabled) => setSound(enabled));
       settings.showModal();
     };

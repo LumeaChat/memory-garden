@@ -17,7 +17,7 @@ CARD_ORDERS = json.loads(Path(__file__).with_name("card-orders-v1.json").read_te
 WORLDS = ("life", "moon", "tropical", "forest")
 Level = Annotated[int, Field(ge=1, le=500)]
 MODES = {"memory": {"classic": 2, "memory": 0}, "treasures": {"easy": 0, "medium": 1, "hard": 2}}
-COINS = {"classic": 1, "memory": 1, "easy": 1, "medium": 2, "hard": 3}
+COINS = {"classic": 1, "memory": 1, "timed": 1, "easy": 1, "medium": 2, "hard": 3}
 MILESTONES = (25, 75, 150, 250, 375, 500)
 MAX_ACTIONS = 1200
 RoundID = Annotated[str, Field(pattern=r"^[a-f0-9-]{36}$")]
@@ -26,8 +26,15 @@ RoundID = Annotated[str, Field(pattern=r"^[a-f0-9-]{36}$")]
 class Start(StrictModel):
     type: Literal["start"]
     level: Level
-    mode: Literal["classic", "memory", "easy", "medium", "hard"]
+    mode: Literal["classic", "memory", "timed", "easy", "medium", "hard"]
     replaces: RoundID | None
+
+
+class Timer(StrictModel):
+    type: Literal["timer"]
+    round: RoundID
+    operation: Literal["resume", "pause", "flip"]
+    tile: Annotated[int, Field(ge=0, le=19)] | None = None
 
 
 class Peek(StrictModel):
@@ -57,7 +64,7 @@ class EconomyWrite(StrictModel):
     revision: int = Field(ge=0, lt=2147483647)
     mutation: RoundID
     data: EconomyData
-    command: Annotated[Start | Peek | Exchange, Field(discriminator="type")] | None = None
+    command: Annotated[Start | Peek | Exchange | Timer, Field(discriminator="type")] | None = None
 
 
 def blank():
@@ -216,7 +223,52 @@ def award(state, round_):
     return {"id": round_["id"], "first": first, "earned": earned, "coins": coins}
 
 
-def apply(game, state, payload, cap=100):
+def time_left(round_, now):
+    timer = round_["timer"]
+    started = timer["started"]
+    return max(0, timer["remaining"] - (max(0, now - started) if started is not None else 0))
+
+
+def visible_round(round_, now):
+    if round_["mode"] != "timed":
+        return round_
+    left = time_left(round_, now)
+    return {**round_, "clockLeft":left, "clockExpired":left == 0,
+            "clockRunning":round_["timer"]["started"] is not None and left > 0}
+
+
+def timer_command(state, command, received, now):
+    round_ = state["rounds"].get(command.round)
+    if not round_ or round_["mode"] != "timed" or ((command.operation == "flip") != (command.tile is not None)):
+        reject("Invalid timed round operation.")
+    timer = round_["timer"]
+    # Requests received out of order cannot backdate a transition.
+    at = max(received, timer["last"])
+    left = time_left(round_, at)
+    if not left:
+        timer.update(remaining=0, started=None, last=at)
+        return
+    if command.operation == "pause":
+        timer.update(remaining=left, started=None, last=at)
+    elif command.operation == "resume":
+        if timer["started"] is None:
+            start = max(now, at)
+            timer.update(started=start, last=start)
+    else:
+        if timer["started"] is None:
+            reject("Resume the timer before turning a tile.")
+        if len(round_["actions"]) >= MAX_ACTIONS:
+            reject("This round reached the verified action limit.")
+        action = [0, command.tile]
+        memory_action(round_, action)
+        round_["actions"].append(action)
+        timer["last"] = at
+        if round_["won"]:
+            state["receipt"] = {**award(state, round_), "round":visible_round(round_, at)}
+            del state["rounds"][command.round]
+
+
+def apply(game, state, payload, cap=100, *, timed_enabled=False, received=0, now=0):
     if payload.data.completedThrough != state["completed"]:
         reject("Only verified rounds advance progress.")
     rounds = state["rounds"]
@@ -227,7 +279,13 @@ def apply(game, state, payload, cap=100):
     for key, submission in submitted.items():
         if rounds[key]["level"] > min(cap, state["completed"] + 1):
             reject("This round is unavailable for verified account play.")
-        round_ = apply_actions(game, rounds[key], submission, state["purchases"].get(key, 0))
+        previous = rounds[key]
+        if previous["mode"] == "timed":
+            if submission.actions != previous["actions"]:
+                reject("Use the verified timer to turn tiles.")
+            previous["sound"] = submission.sound
+            continue
+        round_ = apply_actions(game, previous, submission, state["purchases"].get(key, 0))
         if not round_["won"]:
             rounds[key] = round_
             continue
@@ -238,17 +296,27 @@ def apply(game, state, payload, cap=100):
         state["purchases"].pop(key, None)
 
     command = payload.command
-    if isinstance(command, Start):
-        if command.mode not in MODES[game] or command.level > min(cap, state["completed"] + 1):
+    if isinstance(command, Timer):
+        if game != "memory" or not timed_enabled:
+            reject("Verified timed play is unavailable.")
+        timer_command(state, command, received, now)
+    elif isinstance(command, Start):
+        valid_mode = command.mode in MODES[game] or game == "memory" and timed_enabled and command.mode == "timed"
+        if not valid_mode or command.level > min(cap, state["completed"] + 1):
             reject("This mode or level is unavailable for verified account play.")
         replaced = next((r["id"] for r in rounds.values() if r["level"] == command.level), None)
         if replaced != command.replaces:
             reject("Confirm which saved round to replace.")
         if replaced:
+            if rounds[replaced]["mode"] == "timed" and time_left(rounds[replaced], max(received, rounds[replaced]["timer"]["last"])):
+                reject("Resume the existing timed round. Its time cannot be reset.")
             del rounds[replaced]
             state["purchases"].pop(replaced, None)
         key = str(uuid4())
-        rounds[key] = canonical(game, command.level, command.mode, key)
+        round_ = canonical(game, command.level, command.mode, key)
+        if command.mode == "timed":
+            round_["timer"] = {"remaining":round_["clockTotal"], "started":None, "last":now}
+        rounds[key] = round_
     elif isinstance(command, Peek):
         round_ = rounds.get(command.round)
         paid = state["purchases"].get(command.round, 0)

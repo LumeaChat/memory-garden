@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import secrets
+import time
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from typing import Literal
@@ -143,7 +144,8 @@ def cleanup(session, timestamp):
     session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
 
 
-def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None):
+def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None):
+    timing_clock = timing_clock or (lambda: time.time_ns() // 1_000_000)
     from commerce import install, owned
 
     parsed = urlsplit(origin)
@@ -198,7 +200,9 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         timestamp = now()
         window = timestamp.replace(minute=0, second=0, microsecond=0)
         rules = [("all", 480), (peer, 30 if action == "login" else 10)]
-        if action.startswith("save-") or action == "commerce-read":
+        if action == "timed-write":
+            rules = [("all", 60000), (peer, 12000), ("player|" + email, 2400)]
+        elif action.startswith("save-") or action == "commerce-read":
             rules = [("all", 12000), (peer, 2400), ("player|" + email, 480)]
         elif action.startswith("commerce-"):
             rules = [("all", 480), (peer, 90), ("player|" + email, 24)]
@@ -406,7 +410,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
     def authorize_save(game: str, request: Request, session: Session = Depends(db)):
         account = session_ticket(request, session)
         require_game(session, account, game)
-        limit(request, "save-write", account.id)
+        limit(request, "timed-write" if verified_timing and game == "memory" and "/economy/" in request.url.path
+              else "save-write", account.id)
         return account.id
 
     async def read_bounded(request, model):
@@ -470,9 +475,11 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             select(EconomySave.sanctuary, EconomySave.state["cards"], EconomySave.state["cardOrder"],
                    EconomySave.state["earnedCrystals"]).where(EconomySave.player_id == account.id,
                                                              EconomySave.game == game))}
+        at = timing_clock()
         return {"player":account.id, "sessionExpires":request.state.session_expires, "world":world,
+                "timedAvailable":verified_timing and game == "memory",
                 "limits":limits, "revision":life.revision if life else 0, "mutation":life.mutation if life else None,
-                "data":{"version":1, "completedThrough":state["completed"], "rounds":list(state["rounds"].values())},
+                "data":{"version":1, "completedThrough":state["completed"], "rounds":[economy.visible_round(round_, at) for round_ in state["rounds"].values()]},
                 "collections":[gallery.get(key, (None, None, None))[0] or [] for key in economy.WORLDS],
                 "cardOrders":[gallery.get(key, (None, None, None))[1] or economy.CARD_ORDERS[key][game]
                               for key in economy.WORLDS],
@@ -498,7 +505,9 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         return economy_view(request, account, session, game, world, life, row, limits)
 
     async def economy_body(request: Request):
-        return await read_bounded(request, economy.EconomyWrite)
+        payload = await read_bounded(request, economy.EconomyWrite)
+        request.state.timing_received = timing_clock()
+        return payload
 
     @app.post("/economy/{game}")
     def write_economy(game: str, request: Request, world: str = "life", authorized: str = Depends(authorize_save),
@@ -526,7 +535,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         old_coins, old_crystals = wallet["coins"], wallet["crystals"]
         state.update(coins=old_coins, crystals=old_crystals)
         state.setdefault("cardOrder", economy.CARD_ORDERS[world][game])
-        economy.apply(game, state, payload, cap)
+        economy.apply(game, state, payload, cap, timed_enabled=verified_timing,
+                      received=request.state.timing_received, now=timing_clock())
         if len(json.dumps(state, separators=(",", ":")).encode()) > MAX_SAVE_BYTES:
             raise HTTPException(413, "Finish or replace an existing round to make room in your save.")
         if life is None:
@@ -552,7 +562,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             session.add(EconomyEvent(player_id=account.id, game=game, sanctuary=world, revision=life.revision,
                                      operation=command.type if command else "completion",
                                      coins=coins - old_coins, crystals=crystals - old_crystals,
-                                     detail=receipt or command.model_dump()))
+                                     detail={key:value for key,value in receipt.items() if key != "round"} if receipt else command.model_dump()))
         session.flush()
         result = economy_view(request, account, session, game, world, life, row, limits)
         session.commit()

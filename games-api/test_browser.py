@@ -18,12 +18,13 @@ from economy import blank
 
 from local_site import create_site
 from test_commerce import FakeCheckout, signed_event
+from test_timing import Clock
 
 PLAYWRIGHT = os.environ.get("MYSTIC_TEST_PLAYWRIGHT")
 pytestmark = pytest.mark.skipif(not PLAYWRIGHT, reason="Set MYSTIC_TEST_PLAYWRIGHT to run the browser flow")
 
 
-@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-saves.cjs", "browser-commerce.cjs"])
+@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-saves.cjs", "browser-commerce.cjs", "browser-timing.cjs"])
 def test_staging_flows(tmp_path, flow):
     inbox = []
     with socket.socket() as listener:
@@ -31,9 +32,11 @@ def test_staging_flows(tmp_path, flow):
         port = listener.getsockname()[1]
         origin = f"http://127.0.0.1:{port}"
         provider = FakeCheckout() if flow == "browser-commerce.cjs" else None
+        clock = Clock() if flow == "browser-timing.cjs" else None
         database_url = "sqlite:///" + str(tmp_path / "browser.db")
         site = create_site(database_url, origin,
-                           lambda *message: inbox.append(message), checkout_provider=provider)
+                           lambda *message: inbox.append(message), checkout_provider=provider,
+                           verified_timing=clock is not None, timing_clock=clock)
 
         @site.get("/fixture-inbox")
         def fake_inbox(email: str | None = None):
@@ -64,6 +67,12 @@ def test_staging_flows(tmp_path, flow):
                     row.state = {**row.state, "completed":499, "cards":[25,75,150,250,375]}
                     db.commit()
                 return {"ok":True}
+
+        if clock:
+            @site.post("/fixture-advance-clock")
+            def advance_clock(milliseconds: int):
+                clock.advance(milliseconds)
+                return {"ok": True}
 
         server = uvicorn.Server(uvicorn.Config(site, host="127.0.0.1", port=port,
                                               access_log=False, log_level="warning"))
