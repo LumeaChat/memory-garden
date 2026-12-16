@@ -20,9 +20,9 @@ Agreed direction, 13–15 December 2026.
 - Mystic Treasures starts with 0/1/2 peeks on Easy/Medium/Hard. Memory Gardens offers peeks in Classic Pairs only. Extra peeks apply to the current round, unused peeks do not carry to a new round, and saved rounds retain their remaining peeks.
 - Persist actual balances and atomic reward/spend transactions; no sample balances or duplicate completion awards.
 
-## Friend invitations — agreed post-launch direction, 14 December 2026
+## Friend invitations — launch direction updated 16 December 2026
 - Both free and paying players may share unique referral links and earn 5 Mystic Coins for introducing a genuine new free player, or one rare crystal for introducing a new paying player. Free players can accumulate coins and crystals but cannot access additional sanctuaries until upgrading the relevant game. Retain all earned rewards on upgrade.
-- Revisit after launch once we have paying players. Not a launch requirement or authorised for implementation now. Decide qualifying free-player activity, whether a later upgrade earns an additional reward, and anti-abuse rules before coding.
+- MiMi now wants referrals included in the first-party platform launch, as the primary organic growth mechanism rather than paid advertising. Decide qualifying free-player activity, whether a later upgrade earns an additional reward, and anti-abuse rules before coding. Referrals are voluntary, with no forced sharing or advertising interruptions. Referral growth still requires an initial audience and is not guaranteed.
 - Reliable cross-device attribution and payment verification require a shared trusted backend/database (not necessarily a new paid server). Assess reuse of existing Lumea infrastructure with separate game data and appropriate access isolation; never expose secrets in the static game. Verify paying referrals through confirmed payment events, not client-side claims.
 
 ## Value proposition
@@ -35,7 +35,7 @@ At an illustrative average of 90 seconds per completed level:
 These are planned content and pricing, not currently available product claims. Use figures publicly only after verifying implemented content and representative playtime. Future games and ten-sanctuary expansion are not launch requirements.
 
 ## Launch priorities
-Finish reward/progression rules, independent sanctuary progress and save/resume; implement free/paid entitlements, shared ownership and Stripe checkout; launch on itch.io first; defer dedicated storefront design. Resolve browser payment and secure entitlement delivery before paid launch; focused mobile checks. No extra games before launch.
+Finish reward/progression rules, independent sanctuary progress and save/resume; implement free/paid entitlements, shared ownership and Stripe checkout; launch on our own Mystic Games browser platform first, with voluntary referrals at launch; itch.io and downloadable/app-store distribution deferred as optional additional channels. Proposed domain games.lumealuminaries.com (not yet confirmed). Assess reuse of existing infrastructure, isolated game accounts/data and capacity before choosing hosting. Resolve secure browser payments, purchase restoration, tax handling, referral attribution and abuse protection before paid launch; focused mobile checks. No extra games before launch.
 
 ## Automatic sanctuary maps — approved 15 December 2026
 - Generate 50 ten-level map segments per sanctuary from ten approved landscape assets, repeated five times; no new landscape art for levels 101–500. Use sanctuary-specific scene, water, wildlife and pebble definitions, indexed modulo ten, while level numbers and progression remain absolute 1–500.
