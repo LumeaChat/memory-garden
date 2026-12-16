@@ -147,8 +147,8 @@ dialog.gallery-viewer{width:min(94%,440px);padding:12px}
   50%{opacity:1}
   100%{transform:translateX(100px);opacity:0}
 }
-/* Small flocks pass beneath the translucent clouds and above the scenery. */
-.seam-flock{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* Small flocks pass visibly in front of the clouds and above the scenery. */
+.seam-flock{position:absolute;inset:0;pointer-events:none;z-index:3}
 .seam-bird{
   position:absolute;top:0;left:var(--bird-x);width:22px;height:13px;
   color:#524650;stroke:#fff4db;stroke-width:.35;overflow:visible;
