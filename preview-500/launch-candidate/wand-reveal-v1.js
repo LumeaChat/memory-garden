@@ -33,8 +33,10 @@ window.MysticWandReveal = {
         get('magic-title').textContent = 'New collectible!';
         get('magic-description').textContent = name + ' is yours.';
       } else {
-        const gem = document.createElement('div');
-        gem.className = 'crystal-icon';
+        const gem = document.createElement('img');
+        gem.className = 'sanctuary-crystal';
+        gem.src = './assets/reward-crystals/' + MysticLaunch.world + '.png';
+        gem.alt = MysticArt.sets[MysticLaunch.world].name + ' rare crystal';
         prize.append(gem);
         get('magic-title').textContent = 'A rare crystal!';
         get('magic-description').textContent = item === 'record-crystal' ? 'A new personal record!'
