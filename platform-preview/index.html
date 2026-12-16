@@ -41,9 +41,19 @@ h1{font-size:clamp(44px,6.5vw,84px)}
 .button:hover{background:linear-gradient(180deg,#fff8d5,#f7dda4 48%,#e5b970)}
 .button:active{transform:translateY(3px);box-shadow:inset 0 1px 3px #8e602e50,0 1px 0 #96703e,0 3px 6px #081d1a66}
 @media(prefers-reduced-motion:reduce){.button{transition:none}}
+
+/* A little magic, without competing with the game artwork. */
+.adventure-divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 15px;max-width:230px}
+.adventure-divider span{height:1px;flex:1;background:linear-gradient(90deg,transparent,#d7b575)}
+.adventure-divider span:last-child{transform:rotate(180deg)}
+.adventure-divider i{width:12px;height:12px;transform:rotate(45deg);border:1px solid #fff0c2;background:linear-gradient(135deg,#fff3cb,#d5a752 60%,#9f723a);box-shadow:0 0 9px #f4d18c88;animation:adventure-glimmer 4.8s ease-in-out infinite}
+@keyframes adventure-glimmer{0%,100%{box-shadow:0 0 6px #f4d18c66}50%{box-shadow:0 0 13px 3px #f4d18caa}}
+.intro h2{color:#f5d28a;text-shadow:0 1px 0 #9c753d,0 2px 0 #654827,0 4px 8px #081c17aa}
+.intro .free-levels{color:#81d4ff;font-weight:700;font-size:clamp(16px,2.4vw,19px);margin-top:9px}
+@media(prefers-reduced-motion:reduce){.adventure-divider i{animation:none}}
 </style></head><body><header><a class="brand" href="./">Mystic Games</a><span class="preview">Design preview</span></header>
 <main><section class="hero"><div class="hero-scene" aria-hidden="true"><div class="hero-painting"><img src="../preview-500/assets/map-webp/tree-of-life/01.webp" alt=""><svg class="journey-water-layer" preserveAspectRatio="none"></svg><canvas class="journey-wildlife" hidden></canvas></div></div><div class="hero-inner"><div class="eyebrow">A world of wonder awaits</div><h1>Mystic Games</h1><p>Discover enchanting sanctuaries, uncover hidden treasures and enjoy a little time for yourself.</p><div class="promise"><strong>No ads. No subscriptions.</strong><span>Just the joy of playing.</span></div><a class="button" href="#games">Explore our games</a></div></section>
-<section class="games" id="games"><div class="intro"><h2>Choose your adventure</h2><p>Explore the first 100 levels of each game for free.</p></div><div class="grid">
+<section class="games" id="games"><div class="intro"><div class="adventure-divider" aria-hidden="true"><span></span><i></i><span></span></div><h2>Choose your adventure</h2><p>Discover your first sanctuary and let the magic unfold.</p><p class="free-levels">100 free levels in every game</p></div><div class="grid">
 <article class="gateway"><img src="https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png" alt="Memory Garden matching game artwork" loading="lazy"><div class="details"><h3>Memory Garden</h3><p>Find matching pairs and watch your mystical sanctuary come to life.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=memory">Play for free</a></div></article>
 <article class="gateway"><div class="treasure-cover" role="img" aria-label="Mystic Treasures matching game artwork"></div><div class="details"><h3>Mystic Treasures</h3><p>Match three treasures, uncover hidden wonders and enjoy a new challenge.</p><a class="button" href="../preview-500/launch-candidate/index.html?game=treasures">Play for free</a></div></article>
 </div><p class="note">Homepage design preview · Purchases and referrals are not yet enabled.</p></section></main>
