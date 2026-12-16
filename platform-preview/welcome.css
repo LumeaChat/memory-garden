@@ -6,12 +6,15 @@
 .memory-motion .fall-upper{clip-path:polygon(94% 24%,97% 23%,97% 43%,96% 49%,93% 48%)}
 .memory-motion .fall-lower{clip-path:polygon(88% 55%,92% 54%,96% 54%,97% 56%,94% 59%,90% 60%,87% 59%)}
 .memory-motion .pool-right{clip-path:polygon(84% 64%,89% 62%,96% 63%,96% 68%,93% 70%,90% 69%,87% 72%,84% 71%)}
-.memory-motion .pool-front{clip-path:polygon(30% 84%,39% 85%,51% 85%,62% 84%,73% 84%,77% 86%,75% 90%,68% 91%,63% 94%,48% 93%,43% 96%,36% 93%)}
+.memory-motion .pool-front{clip-path:polygon(27% 94%,35% 93%,48% 93%,61% 93%,73% 92%,79% 91%,76% 95%,70% 96%,66% 98%,59% 100%,38% 100%,33% 98%)}
 .treasure-motion .fall-upper{clip-path:polygon(45% 1%,51% 1%,53% 4%,52% 12%,49% 13%,46% 9%)}
 .treasure-motion .fall-center{clip-path:polygon(49.6% 53%,50.6% 53%,50.6% 84%,51.6% 90%,49% 91%,48.6% 87%,49.6% 80%)}
 .treasure-motion .pool-front{clip-path:polygon(9% 93%,25% 94%,42% 93%,48% 94%,54% 93%,72% 94%,88% 93%,90% 96%,83% 98%,65% 98%,47% 98%,30% 97%,13% 97%)}
 .cover-motion .water::after{content:"";position:absolute;inset:-12%;background:repeating-linear-gradient(176deg,transparent 0 7px,#e6fbff9c 10px,#e6ffff22 13px,transparent 17px 26px);animation:gateway-water-flow 3.2s linear infinite;opacity:.72}
 .cover-motion .pool::after{background:repeating-linear-gradient(96deg,transparent 0 12px,#d9ffff88 15px,#e6ffff22 18px,transparent 22px 32px);animation:gateway-pool-flow 6.4s linear infinite;opacity:.58}
+/* The cave pool spreads out from the central cascade toward both sides. */
+.treasure-motion .pool-front::after{inset:0;background:repeating-radial-gradient(ellipse 65% 12% at 50% 92%,transparent 0 8px,#d9ffff88 10px,#e6ffff22 12px,transparent 15px 20px);background-size:100% 100%;animation:treasure-pool-ripple 7s linear infinite;transform-origin:50% 92%}
+@keyframes treasure-pool-ripple{0%{transform:scale(.92);opacity:0}20%{opacity:.55}80%{opacity:.55}100%{transform:scale(1.16);opacity:0}}
 @keyframes gateway-water-flow{from{transform:translateY(-13px)}to{transform:translateY(13px)}}
 @keyframes gateway-pool-flow{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
 .magic-dust{position:absolute;inset:0;pointer-events:none}
