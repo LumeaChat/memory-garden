@@ -1,7 +1,9 @@
 """Isolated staging account API. No Lumea database or payment integration."""
 import hashlib
+import json
 import os
 import secrets
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 from urllib.parse import urlsplit
@@ -21,6 +23,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 
 from save_schema import MAX_SAVE_BYTES, Memory, SaveWrite
+import economy
 
 COOKIE = "__Host-mystic_session"
 PH = PasswordHasher(type=Type.ID)
@@ -64,6 +67,29 @@ class CloudSave(Base):
     revision: Mapped[int] = mapped_column(Integer)
     mutation: Mapped[str] = mapped_column(String(36))
     data: Mapped[dict] = mapped_column(JSON)
+
+
+class EconomySave(Base):
+    __tablename__ = "mystic_economy_saves"
+    player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), primary_key=True)
+    game: Mapped[str] = mapped_column(String(20), primary_key=True)
+    sanctuary: Mapped[str] = mapped_column(String(20), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    mutation: Mapped[str] = mapped_column(String(36))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    state: Mapped[dict] = mapped_column(JSON)
+
+
+class EconomyEvent(Base):
+    __tablename__ = "mystic_economy_events"
+    player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), primary_key=True)
+    game: Mapped[str] = mapped_column(String(20), primary_key=True)
+    sanctuary: Mapped[str] = mapped_column(String(20), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True)
+    operation: Mapped[str] = mapped_column(String(16))
+    coins: Mapped[int] = mapped_column(Integer)
+    crystals: Mapped[int] = mapped_column(Integer)
+    detail: Mapped[dict] = mapped_column(JSON)
 
 
 class RateLimit(Base):
@@ -378,16 +404,19 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         limit(request, "save-write", account.id)
         return account.id
 
-    async def save_body(request: Request):
+    async def read_bounded(request, model):
         raw = bytearray()
         async for chunk in request.stream():
             if len(raw) + len(chunk) > MAX_SAVE_BYTES:
                 raise HTTPException(413, "This save is too large.")
             raw.extend(chunk)
         try:
-            return SaveWrite.model_validate_json(raw)
+            return model.model_validate_json(raw)
         except ValidationError:
             raise HTTPException(422, "This save format is invalid.") from None
+
+    async def save_body(request: Request):
+        return await read_bounded(request, SaveWrite)
 
     @app.post("/saves/{game}")
     def write_save(game: str, request: Request, authorized: str = Depends(authorize_save),
@@ -416,5 +445,62 @@ def create_app(database_url, origin, send_mail, *, testing=False):
         row.data = data
         session.commit()
         return save_view(request, account, row)
+
+    def economy_view(request, account, row):
+        state = row.state if row else economy.blank()
+        return {"player": account.id, "sessionExpires": request.state.session_expires,
+                "revision": row.revision if row else 0, "mutation": row.mutation if row else None,
+                "data": {"version":1, "completedThrough":state["completed"], "rounds":list(state["rounds"].values())},
+                "ledger": {key: state[key] for key in ("coins", "crystals", "cards", "purchases", "receipt")}}
+
+    @app.get("/economy/{game}")
+    def read_economy(game: str, request: Request, session: Session = Depends(db)):
+        account = session_ticket(request, session)
+        require_game(session, account, game)
+        limit(request, "save-read", account.id)
+        return economy_view(request, account, session.get(EconomySave, (account.id, game, "life")))
+
+    async def economy_body(request: Request):
+        return await read_bounded(request, economy.EconomyWrite)
+
+    @app.post("/economy/{game}")
+    def write_economy(game: str, request: Request, authorized: str = Depends(authorize_save),
+                      payload: economy.EconomyWrite = Depends(economy_body), session: Session = Depends(db)):
+        if authorized != payload.player:
+            raise HTTPException(403, "Your sign-in has changed.")
+        session.rollback()
+        begin_write(session)
+        account = session_ticket(request, session, lock=True)
+        require_game(session, account, game)
+        key = (account.id, game, "life")
+        row = session.get(EconomySave, key)
+        fingerprint = digest(payload.model_dump_json())
+        if row and row.mutation == payload.mutation and row.request_hash == fingerprint:
+            return economy_view(request, account, row)
+        revision = row.revision if row else 0
+        if payload.revision != revision or row and row.mutation == payload.mutation:
+            raise HTTPException(409, "A newer save is available.")
+        # Work on a private copy so a rejected replay cannot modify the ORM state.
+        state = deepcopy(row.state) if row else economy.blank()
+        old_coins, old_crystals = state["coins"], state["crystals"]
+        economy.apply(game, state, payload)
+        if len(json.dumps(state, separators=(",", ":")).encode()) > MAX_SAVE_BYTES:
+            raise HTTPException(413, "Finish or replace an existing round to make room in your save.")
+        if row is None:
+            row = EconomySave(player_id=account.id, game=game, sanctuary="life")
+            session.add(row)
+        row.revision = revision + 1
+        row.mutation = payload.mutation
+        row.request_hash = fingerprint
+        row.state = state
+        receipt = state["receipt"]
+        command = payload.command
+        if (receipt and (receipt["coins"] or receipt["earned"])) or isinstance(command, (economy.Peek, economy.Exchange)):
+            session.add(EconomyEvent(player_id=account.id, game=game, sanctuary="life", revision=row.revision,
+                                     operation=command.type if command else "completion",
+                                     coins=state["coins"] - old_coins, crystals=state["crystals"] - old_crystals,
+                                     detail=receipt or command.model_dump()))
+        session.commit()
+        return economy_view(request, account, row)
 
     return app

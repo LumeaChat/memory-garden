@@ -4,10 +4,11 @@ import os
 
 from sqlalchemy import Integer, Table, Column, MetaData, select
 
-from app import CloudSave, Library, Player, RateLimit, Ticket, cleanup, make_engine, now
+from app import CloudSave, EconomyEvent, EconomySave, Library, Player, RateLimit, Ticket, cleanup, make_engine, now
 
 versions = Table("mystic_schema_versions", MetaData(), Column("version", Integer, primary_key=True))
-migrations = ((Player.__table__, Ticket.__table__, Library.__table__), (RateLimit.__table__,), (CloudSave.__table__,))
+migrations = ((Player.__table__, Ticket.__table__, Library.__table__), (RateLimit.__table__,), (CloudSave.__table__,),
+              (EconomySave.__table__, EconomyEvent.__table__))
 
 
 def upgrade(engine):

@@ -4,11 +4,11 @@
   const game = params.get('game');
   if (params.get('account') !== '1' || params.get('dev') === '1' ||
       location.hostname.endsWith('.github.io') || location.hostname === 'github.io') return;
-  const endpoint = '/games-api/saves/' + game;
+  const endpoint = '/games-api/economy/' + game;
   const library = '../../platform-preview/my-games.html';
   const signalKey = 'mystic-staging-sign-in-change';
   const maxBytes = 512 * 1024;
-  let player, key, journal, data, timer, expiry, pending, stop, status, closed = false, blocked = false;
+  let player, key, journal, data, ledger, failure, confirmedCommand, timer, expiry, pending, stop, status, closed = false, blocked = false;
 
   function message(text) {
     if (!status) {
@@ -66,7 +66,10 @@
       signal: AbortSignal.timeout(6000),
       ...(body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body})
     });
-    if (!response.ok) throw Object.assign(Error('Cloud save unavailable.'), {status: response.status});
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw Object.assign(Error(problem.detail || 'Cloud save unavailable.'), {status: response.status});
+    }
     return response.json();
   }
 
@@ -75,8 +78,9 @@
     journal = next;
   }
 
-  function savePayload(revision, mutation, snapshot) {
-    return JSON.stringify({player, revision, mutation, data: snapshot});
+  function savePayload(revision, mutation, snapshot, command) {
+    const rounds = snapshot.rounds.map(({id, actions, sound, selected}) => ({id, actions, sound, selected}));
+    return JSON.stringify({player, revision, mutation, data: {...snapshot, rounds}, command});
   }
 
   function watchExpiry(sessionExpires) {
@@ -95,16 +99,19 @@
   async function send() {
     try {
       if (!journal.inFlight) {
-        persist({...journal, inFlight: {mutation: crypto.randomUUID(), data: journal.draft}});
+        persist({...journal, inFlight: {mutation: crypto.randomUUID(), data: journal.draft, command:journal.command}});
       }
       const {inFlight, revision} = journal;
-      const saved = await request(savePayload(revision, inFlight.mutation, inFlight.data));
+      const saved = await request(savePayload(revision, inFlight.mutation, inFlight.data, inFlight.command));
       if (closed || blocked) return;
       if (saved.player !== player) throw Object.assign(Error(), {status:403});
       watchExpiry(saved.sessionExpires);
+      ledger = saved.ledger;
       if (journal.draft === inFlight.data) {
         localStorage.removeItem(key);
         journal = {revision: saved.revision};
+        data = saved.data;
+        if (inFlight.command) confirmedCommand = inFlight.command;
         message('Saved across devices');
         setTimeout(() => { if (!journal.draft && !blocked) message(''); }, 2500);
       } else {
@@ -119,7 +126,12 @@
       } else if (error.status === 409) {
         protect('Another device saved newer progress. Your unsynced round is still on this device.', true);
       } else if (error.status === 413 || error.status === 422) {
-        message('Saved on this device. This round could not sync.');
+        failure = error.message;
+        if (journal.inFlight?.command) {
+          localStorage.removeItem(key);
+          journal = {revision:journal.revision};
+        }
+        message('Saved on this device. This operation was declined.');
       } else {
         message('Saved on this device. Waiting to sync.');
         schedule(error.status === 429 ? 60000 : 15000);
@@ -139,12 +151,13 @@
     if (await flush() && journal?.draft) await flush();
   }
 
-  function update(snapshot) {
+  function update(snapshot, command) {
     if (closed || blocked || !journal) throw Error('Reopen the account game to save.');
-    const body = savePayload(journal.revision, '00000000-0000-0000-0000-000000000000', snapshot);
+    const body = savePayload(journal.revision, '00000000-0000-0000-0000-000000000000', snapshot, command);
+    if (snapshot.rounds.some(round => round.actions.length > 1200)) throw Error('This round reached the verified action limit.');
     if (new TextEncoder().encode(body).length > maxBytes) throw Error('The saved rounds exceed the cloud save limit.');
-    if (JSON.stringify(data) === JSON.stringify(snapshot)) return;
-    persist({...journal, draft: snapshot});
+    if (!command && JSON.stringify(data) === JSON.stringify(snapshot)) return;
+    persist({...journal, draft: snapshot, ...(command ? {command} : {})});
     data = snapshot;
     message('Saved on this device. Sync pending.');
     schedule();
@@ -167,7 +180,7 @@
       const remote = await request();
       if (!/^[a-f0-9]{48}$/.test(remote.player)) throw Error('Cannot identify this account.');
       player = remote.player;
-      key = 'mystic-staging-save:' + player + ':' + game;
+      key = 'mystic-verified-save:' + player + ':' + game;
       await lock();
       // Fetch again after acquiring the local writer lock.
       const current = await request();
@@ -178,6 +191,7 @@
         JSON.stringify(cached.draft) === JSON.stringify(cached.inFlight.data) ? cached.inFlight.data : cached.draft}
         : {revision: current.revision};
       data = journal.draft || current.data;
+      ledger = current.ledger;
       if (journal.draft) await flush();
       return !closed && !blocked;
     } catch (error) {
@@ -206,17 +220,41 @@
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
   window.MysticCloudSaves = {
-    game, ready, checkpoint, library, get data() { return closed || blocked ? undefined : data; },
+    game, ready, checkpoint, library, get ledger() { return ledger; }, get data() { return closed || blocked ? undefined : data; },
     preference(key) { return !blocked && !closed && player ? localStorage.getItem('mystic-staging-pref:' + player + ':' + key) : null; },
     remember(key, value) { if (!blocked && !closed && player) localStorage.setItem('mystic-staging-pref:' + player + ':' + key, value); },
     save(round) {
       if (round.won) return;
+      if (journal?.command) throw Error('Wait for the pending operation to sync.');
+      if (!data.rounds.some(item => item.id === round.id)) throw Error('Reopen the saved round to continue.');
       update({...data, rounds: [...data.rounds.filter(item => item.level !== round.level), structuredClone(round)]});
     },
-    finish(round) {
-      update({...data, completedThrough: Math.max(data.completedThrough, round.level),
-        rounds: data.rounds.filter(item => item.level !== round.level)});
-      void flush();
+    async finish(round) {
+      if (ledger.receipt?.id === round.id) return ledger.receipt;
+      if (!data.rounds.some(item => item.id === round.id)) throw Error('This round is no longer active.');
+      failure = undefined;
+      update({...data, rounds: data.rounds.map(item => item.id === round.id ? structuredClone(round) : item)});
+      await checkpoint();
+      if (ledger.receipt?.id !== round.id) throw Error(failure || 'Reward verification is pending.');
+      return ledger.receipt;
+    },
+    async command(command) {
+      if (confirmedCommand && JSON.stringify(confirmedCommand) === JSON.stringify(command)) {
+        confirmedCommand = undefined;
+        return;
+      }
+      const queued = journal.command;
+      if (queued) {
+        if (JSON.stringify(queued) !== JSON.stringify(command)) throw Error('A previous operation is still syncing.');
+      } else {
+        await checkpoint();
+        if (journal.draft) throw Error('Sync the current round before continuing.');
+        update(data, command);
+      }
+      failure = undefined;
+      await checkpoint();
+      if (failure || journal.draft) throw Error(failure || 'This operation is pending confirmation.');
+      confirmedCommand = undefined;
     }
   };
 })();

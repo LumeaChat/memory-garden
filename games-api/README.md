@@ -33,24 +33,32 @@ Use a complete checkout containing `platform-preview` and `preview-500` for the 
 
 The focused automated tests use SQLite and fake mail. PostgreSQL was unavailable in the test environment. The scope excludes a currency ledger, referral rewards, payment entitlement, and live commerce.
 
-## Cross-device saves in staging
+## Verified play, rewards and spending in staging
 
-Open an owned game using **Play** in staging My Games. The game verifies that session and game registration before reading any account save. The stock preview and developer area keep their original, independent storage. Each account/game uses an opaque player ID and its own browser journal. Web Locks limits each browser profile to one active writer tab per account/game. A signed-in game can keep recording checkpoints through network loss. A fresh game page needs an online session check before it opens any account data.
+Open an owned game using **Play** in staging My Games. The game verifies the session and library registration before opening the account save. Local previews and developer tools retain their original saves and economies. Account play keeps an isolated journal and a single writer tab per browser, player and game. Existing rounds can record actions offline. Issuing a new round and confirming a spend require a connection.
 
-Run the account and save API checks and the two mobile Chromium flows together:
+Verified modes are Classic Pairs and Memory Challenge, plus Easy, Medium and Hard Treasures. The staging mode selector disables Against the Clock. Its current clock pauses on the client for dialogs and hidden tabs, so the server cannot independently attest elapsed active time. The local timed mode stays available. A reward-enabled timed mode requires an approved server-verifiable timing model.
+
+### Rules and validation
+
+- Verified first completions earn one Memory coin or one, two or three Treasures coins by difficulty. Replays can improve the existing same-puzzle, same-mode record but award no completion coins. Only unassisted improvements earn a record crystal, at most one per level and mode. Peeks and Treasures undo mark the round as assisted.
+- Every 25 first completions earns a crystal. Level 100 adds one bonus crystal. Policy includes two more at level 500, which free staging cannot reach. Cards retain the existing order and milestones at 25, 75, 150, 250, 375 and 500. Only Tree of Life levels 1–100 can be issued here.
+- Spend five coins for an extra peek in an eligible live round after using all its available peeks. Classic Pairs starts with two. Memory Challenge has zero and cannot buy peeks. Treasures starts with zero, one or two according to difficulty and requires a hidden rear layer. Purchased peeks stay with the issued round. A crystal exchange costs 200 coins. Wallets remain per game. The SALES_PLAN shared wallet and replay coins were proposals and differ from the current rules.
+- The server issues the round ID and locks level and mode to the candidate’s canonical puzzle. Memory uses the candidate's seeded shuffle. Treasures uses frozen generator output for all 300 free puzzles. `node games-api/build-treasure-boards.cjs` regenerates that fixture from the existing round engine. The focused API tests compare the fixture to the candidate generator.
+- The server reconstructs moves, undo, matches, peeks and wins from legal action suffixes applied to an already verified checkpoint. It rejects client boards, win flags, balances, arbitrary mode or level claims, and action rewrites. Snapshot transport is limited to 512 KiB, replay to 1,200 actions per round, and server state to 512 KiB. Reads and writes share the account save rate limits. Deterministic boards and browser UI can still be inspected or automated. Validation establishes legal play and prevents direct reward claims. It cannot establish human skill or that a player never used an external aid.
+
+### Transactions, migration and recovery
+
+The free account game uses `GET /games-api/economy/{game}` and `POST /games-api/economy/{game}`. Each write includes the expected revision, opaque player ID and stable mutation ID. A player row lock serializes changes. Completion, verified progress, wallet, audit event, receipt, and round removal commit together. Spend and exchange operations use the same transaction. An exact retry of the latest accepted mutation returns the same committed revision. Older requests get a conflict, with a retained local backup before explicitly loading the newer save.
+
+Pending actions are recorded on the device and uploaded on the existing debounced checkpoints, Save & exit and completion. A pending reward cannot be spent. The wand and wallet use the server receipt and confirmed balances. A fresh game page verifies the session online before opening account data. A disconnected device retries its original mutation when connectivity returns. A conflicting save preserves the local journal and stops the stale writer.
+
+Apply migration 4 with `python migrate.py upgrade`. It creates new account, game and sanctuary-scoped economy and audit tables. Migration 3's provisional cloud snapshots and the corresponding browser journals remain separate. Accounts start verified progression at level 1 with an empty wallet. Provisional wins, rewards and unfinished rounds cannot be promoted because they lack issued round IDs and validated actions. There is no automatic migration of legacy browser saves. Any future import has to distinguish historical presentation data from verified progression and account ownership. Include verified economy data, event history and pending browser backups in the account deletion and retention design.
+
+Run the account, save, reward replay and two mobile Chromium flows together:
 
 ```sh
-MYSTIC_TEST_PLAYWRIGHT=/absolute/path/to/node_modules/playwright \
-  .venv/bin/python -m pytest -q -s games-api
+MYSTIC_TEST_PLAYWRIGHT=/absolute/path/to/node_modules/playwright   .venv/bin/python -m pytest -q -s games-api
 ```
 
-The save flows use separate browser contexts with a shared disposable account and a second account in the first browser. The browser fixtures use private fake mail. The API tests use SQLite and exercise authorization, revision contention, replay and validation. Apply migration 3 with `python migrate.py upgrade` before using PostgreSQL staging. PostgreSQL and hosted HTTPS require runtime verification.
-
-### Snapshot format and recovery
-
-- `GET /games-api/saves/{game}` returns the authenticated player's opaque identifier, revision, last accepted mutation, session expiry, and snapshot. `POST` takes the expected player, prior revision, stable mutation ID and snapshot. The database row belongs to the verified and registered player/game. Under the player lock, a stale revision is rejected, and an exact retry of the latest accepted mutation returns its original revision.
-- The version 1 snapshot is a contiguous Tree of Life completion boundary from 0 to 100 and at most one unfinished round per accessible level. Memory carries mode, deck, matched and opened positions, moves, peek state and clock. Treasures carries difficulty, board, move budget, selection, and bounded undo history. Completed rounds are removed in the same revision that records completion. Collectible identities use the existing fixed order and are derived from supported milestones.
-- Writes are capped at 512 KiB, with schema, level and game-specific bounds. Reads and writes each have fixed hourly limits of 480 per player, 2,400 per peer and 12,000 sitewide. Checkpoints write to the local journal immediately and upload at most once per 10-second checkpoint interval during normal play. Completion and Save & exit request an immediate upload. Retries reuse their mutation ID after an interrupted response.
-- Conflicts pause account play and retain unsynced data for that player and game. Choosing **Load cloud save** with confirmation keeps a separate local backup and then loads the server version. The backup has no automatic upload or replay path. A stale device cannot overwrite a completed game's newer revision. Closing the page preserves the pending journal. Clear site data only after pending changes are synced.
-- Progress and collectible milestones are provisional staging data. Snapshots contain no spendable coins, crystals, record bonuses, reward receipts, payments, unlocks, or entitlements. In account mode the free cap remains 100 and the wallet stays empty. Full reward and purchase portability depends on a separate server-authoritative ledger.
-- Legacy and preview saves stay in their original keys. Any future migration needs explicit account confirmation, origin and schema checks, and a policy for conflicting progress. Importing developer fixtures or treating legacy balances and entitlements as authoritative would violate those boundaries. Account deletion must include that player's cloud rows and retention policy for isolated staging browser backups.
+The test site uses disposable SQLite, private fake mail, and two independent browser contexts. PostgreSQL and hosted HTTPS require runtime verification before inviting staging testers. There is no live mail, deployment, paid entitlement or cross-game wallet in this implementation.

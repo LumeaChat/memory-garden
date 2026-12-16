@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 const { chromium } = require(process.env.MYSTIC_TEST_PLAYWRIGHT);
 const origin = process.argv[2];
 const platform = origin + '/platform-preview/';
@@ -39,7 +41,7 @@ const pass = 'disposable browser save password';
     const email = 'save-browser@example.com';
     await verified(a,email);
     await verified(b,email,false);
-    const get = (context, game) => context.request.get(origin + '/games-api/saves/' + game).then(r => r.json());
+    const get = (context, game) => context.request.get(origin + '/games-api/economy/' + game).then(r => r.json());
     const snapshot = (page, level = 1) => page.evaluate(level => MysticCloudSaves.data.rounds.find(round => round.level === level), level);
     async function map(page, game, level = 1) {
       await page.goto(gameUrl(game),{waitUntil:'domcontentloaded'});
@@ -74,7 +76,9 @@ const pass = 'disposable browser save password';
     await round(two,'memory',true);
     assert.deepEqual(await snapshot(two),memory);
 
-    step = 'Memory completion';
+    step = 'Memory completion and pending offline reward';
+    const interrupt = route => route.request().method() === 'POST' ? route.abort() : route.fallback();
+    await b.route('**/games-api/economy/memory',interrupt);
     const initialTile = memory.deck[0];
     const partner = memory.deck.findIndex((tile,i) => i > 0 && tile === initialTile);
     await two.locator('#board .tile').nth(partner).tap();
@@ -86,12 +90,16 @@ const pass = 'disposable browser save password';
       if (found < memory.deck.length) await two.waitForFunction(found =>
         MysticCloudSaves.data.rounds[0]?.found.length === found,found);
     }
+    await two.getByText('Reward verification is pending.',{exact:false}).waitFor();
+    assert.equal((await get(a,'memory')).ledger.coins,0);
+    await b.unroute('**/games-api/economy/memory',interrupt);
+    await two.evaluate(() => dispatchEvent(new Event('online')));
     await two.waitForFunction(() => MysticCloudSaves.data.completedThrough === 1);
-    await two.waitForFunction(async () => (await fetch('/games-api/saves/memory').then(r => r.json())).data.completedThrough === 1,
+    await two.waitForFunction(async () => (await fetch('/games-api/economy/memory').then(r => r.json())).data.completedThrough === 1,
       undefined,{polling:250});
     assert.deepEqual((await get(a,'memory')).data,{version:1,completedThrough:1,rounds:[]});
     await map(one,'memory',2);
-    assert.equal(await one.locator('#coin-count').textContent(),'0');
+    assert.equal(await one.locator('#coin-count').textContent(),'1');
 
     step = 'Treasures offline checkpoint and retry';
     await map(one,'treasures');
@@ -102,14 +110,15 @@ const pass = 'disposable browser save password';
     const free = front.findIndex(tile => tile === null);
     assert(filled >= 0 && free >= 0);
     const route = route => route.request().method() === 'POST' ? route.abort() : route.fallback();
-    await a.route('**/games-api/saves/treasures',route);
+    const beforeRevision = (await get(a,'treasures')).revision;
+    await a.route('**/games-api/economy/treasures',route);
     await one.locator('#shelves .slot').nth(filled).press('Enter');
     await one.locator('#shelves .slot').nth(free).press('Enter');
     const treasure = await snapshot(one);
     assert.equal(treasure.moves,1,'Treasure selection should make one move');
     await exit(one);
-    assert.equal((await get(a,'treasures')).revision,0,'The interrupted upload should not reach the server');
-    await a.unroute('**/games-api/saves/treasures',route);
+    assert.equal((await get(a,'treasures')).revision,beforeRevision,'The interrupted upload should not reach the server');
+    await a.unroute('**/games-api/economy/treasures',route);
     await one.reload({waitUntil:'domcontentloaded'});
     await one.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
     assert.deepEqual((await get(a,'treasures')).data.rounds,[treasure]);
@@ -135,15 +144,28 @@ const pass = 'disposable browser save password';
     await exit(one);
     await one.getByText('Another device saved newer progress.',{exact:false}).waitFor();
     assert.equal((await get(a,'treasures')).revision,old.revision);
-    const pendingKey = 'mystic-staging-save:' + old.player + ':treasures';
+    const pendingKey = 'mystic-verified-save:' + old.player + ':treasures';
     assert(await one.evaluate(key => !!JSON.parse(localStorage.getItem(key)).draft,pendingKey));
     one.once('dialog', dialog => dialog.accept());
     await one.getByRole('button',{name:'Load cloud save'}).tap();
     await one.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
     assert(await one.evaluate(key => Object.keys(localStorage).some(candidate => candidate.startsWith(key + ':backup:')),pendingKey));
 
-    step = 'account switch';
+    step = 'Treasures completion and game-scoped wallet';
+    const boards = JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'build-treasure-boards.cjs'),'--solutions']));
+    await round(one,'treasures',true);
+    for (const [source,target] of boards.hard[0].solution) {
+      await one.locator('#shelves .slot').nth(source).press('Enter');
+      await one.locator('#shelves .slot').nth(target).press('Enter');
+      if (await one.locator('#win').isVisible()) break;
+    }
+    await one.waitForFunction(() => MysticCloudSaves.ledger.coins === 3);
+    const earned = await get(a,'treasures');
+    assert.equal(earned.data.completedThrough,1);
+    assert.deepEqual(earned.data.rounds,[]);
+    assert.equal((await get(a,'memory')).ledger.coins,1);
 
+    step = 'account switch';
     await one.goto(platform + 'my-games.html');
     await one.getByRole('button',{name:'Sign out'}).tap();
     await one.waitForURL(/account\.html#signin/);
@@ -156,7 +178,7 @@ const pass = 'disposable browser save password';
     await one.locator('#map-play').tap();
     assert.equal(await one.locator('#resume-level').count(),0);
     assert.notEqual((await get(a,'treasures')).player,old.player);
-    assert.deepEqual((await get(b,'treasures')).data,old.data);
+    assert.deepEqual((await get(b,'treasures')).data,earned.data);
     assert.equal(await one.evaluate(() => JSON.parse(localStorage.getItem('mystic-preview-500:player:mystic-free-tree-v1:memory')).crystals),7);
     await one.goto(gameUrl('memory') + '&dev=1');
     assert(await one.evaluate(() => MysticLaunch.dev && !MysticLaunch.cloud));

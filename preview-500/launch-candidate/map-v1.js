@@ -504,20 +504,20 @@ function setup(level, selectedMode = launch.preference(game)) {
   showDialog(title, art.sets[worldId].name+' · '+launch.names[game], resume + (saved?.won ? '' :
     '<h3 class="setupheading">' + (game === 'memory' ? 'Choose your mode' : 'Choose your difficulty') +
     '</h3><div class="setupoptions">' + Object.entries(modeOptions[game]).map(([mode, detail]) =>
-    '<button type="button" data-map-option="' + mode + '"><strong>' + launch.games[game][mode] +
-    '</strong><small>' + detail + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
+    '<button type="button" data-map-option="' + mode + '"' +
+    (launch.cloud && mode === 'timed' ? ' disabled' : '') + '><strong>' + launch.games[game][mode] +
+    '</strong><small>' + (launch.cloud && mode === 'timed' ? 'Timed rewards are unavailable in staging.' : detail) + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
     '<button type="button" class="buybtn setupstart" id="play-level">' + (saved ? 'Start a new round' : 'Play') +
     '</button><button type="button" class="howto" id="level-help">How to play</button>'));
   panel.querySelector('#resume-level')?.addEventListener('click', () => location.assign(launch.roundUrl(game, level, saved.mode, 'resume')));
   if (saved?.won) return;
   const options = [...panel.querySelectorAll('[data-map-option]')];
+  if (launch.cloud && selectedMode === 'timed') selectedMode = 'classic';
   function updateOption(mode) {
     selectedMode = mode;
     for (const button of options) button.setAttribute('aria-pressed', button.dataset.mapOption === mode);
     const coins = game === 'memory' ? 1 : {easy:1, medium:2, hard:3}[mode];
-    panel.querySelector('#levelreward').textContent = launch.cloud
-      ? 'Staging progress syncs across devices. Currency and purchases are unavailable.'
-      : state.rewards.completed.includes(level)
+    panel.querySelector('#levelreward').textContent = state.rewards.completed.includes(level)
       ? 'Replay · no additional completion coins'
       : '✦ Earn ' + coins + ' Mystic Coin' + (coins === 1 ? '' : 's') + ' on first completion';
   }
@@ -667,7 +667,7 @@ navbar.querySelector('[data-action=cards]').onclick = () => gallery();
 navbar.querySelector('[data-action=shop]').onclick = shop;
 document.querySelector('[data-action=profile]').onclick = () =>
   showDialog('Profile', launch.cloud
-    ? 'Tree of Life progress and unfinished rounds sync to your account. Collectibles are provisional and currency is unavailable in staging.'
+    ? 'Verified Tree of Life progress, unfinished rounds and rewards sync to your account. Each game has its own wallet.'
     : 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
 document.querySelector('[data-action=settings]').onclick = () => {
   showDialog('Settings');

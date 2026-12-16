@@ -90,10 +90,10 @@
         throw Error('Open the registered free game from My Games.');
       }
       const completed = Array.from({length:cloud.data.completedThrough}, (_, i) => i + 1);
-      const cards = milestones.filter(level => level <= completed.length);
+      const {cards, coins, crystals, purchases} = cloud.ledger;
       const cardOrder = MysticArt.cardOrder(game,'life');
-      return {wallet:walletDefaults(), crystals:0, cap:100, limits:[100,0,0,0],
-        rewards:{completed, cards}, collections:[cards,[],[],[]], cardOrder,
+      return {wallet:{...walletDefaults(), coins, purchases}, crystals, cap:100, limits:[100,0,0,0],
+        rewards:{completed, cards, crystals}, collections:[cards,[],[],[]], cardOrder,
         collectionOrders:worlds.map(id => MysticArt.cardOrder(game,id)),
         legacyCards:[], next:completed.length < 100 ? completed.length + 1 : null};
     }
@@ -218,14 +218,8 @@
 
   async function complete(game, round) {
     if (cloud) {
-      const current = await transaction(game);
-      if (!canPlay(current, round.level)) throw Error('This level is locked.');
-      if (game === 'memory') memoryCompletion(round);
-      else treasureCompletion(round);
-      const first = !current.rewards.completed.includes(round.level);
-      cloud.finish(round);
-      const earned = first && milestones.includes(round.level) ? ['card-' + round.level] : [];
-      return {...await transaction(game), first, earned, coins:0};
+      const receipt = await cloud.finish(round);
+      return {...await transaction(game), ...receipt};
     }
     const result = await transaction(game, (state, progress, root, cap) => {
       if (!validMode(game, round.mode) || !canPlay({cap, next: progress.nextLevel(), rewards: state.rewards}, round.level)) {
@@ -250,6 +244,11 @@
     return result;
   }
   async function buyPeek(game, round) {
+    if (cloud) {
+      saveRound(game, round);
+      await cloud.command({type:'peek', round:round.id});
+      return transaction(game);
+    }
     return transaction(game, (_, progress, state, cap) => {
       if (!canPlay({cap,next:progress.nextLevel(),rewards:progress.snapshot()},round.level) || loadRound(game, round.level)?.id !== round.id || loadRound(game, round.level)?.won) {
         throw Error('This round is no longer active.');
@@ -259,11 +258,17 @@
       state.wallet.purchases[round.id] = (state.wallet.purchases[round.id] || 0) + 1;
     });
   }
-  const buyCrystal = game => transaction(game, (_, progress, state) => {
-    if (state.wallet.coins < 200) throw Error('You need 200 Mystic Coins for a rare crystal.');
-    state.wallet.coins -= 200;
-    state.wallet.exchanges++;
-  });
+  async function buyCrystal(game) {
+    if (cloud) {
+      await cloud.command({type:'exchange'});
+      return transaction(game);
+    }
+    return transaction(game, (_, progress, state) => {
+      if (state.wallet.coins < 200) throw Error('You need 200 Mystic Coins for a rare crystal.');
+      state.wallet.coins -= 200;
+      state.wallet.exchanges++;
+    });
+  }
   const crystals = state => state.crystals;
   function unlock(game, target, cost) {
     return transaction(game, (_,progress,root) => {
@@ -287,6 +292,10 @@
     if (cloud) await cloud.checkpoint();
     location.assign(candidateUrl('index', {game, ...(from ? {from} : {})}));
   }
+  async function issueRound(game, level, mode, replaces) {
+    await cloud.command({type:'start', level, mode, replaces});
+    return cloud.data.rounds.find(round => round.level === level);
+  }
   async function openRound(game) {
     const args = new URLSearchParams(location.search);
     const level = Number(args.get('level'));
@@ -301,6 +310,10 @@
       return {level, mode: resume.mode, round: resume, state};
     }
     if (saved?.won) throw Error('Resume this level to finish saving its result.');
+    if (cloud) {
+      const round = await issueRound(game, level, mode, saved?.id || null);
+      return {level, mode, round, state:await transaction(game)};
+    }
     return {level, mode, round: null, state};
   }
   function legacyMemoryForGame(game, level, state) {
@@ -361,7 +374,7 @@
   window.MysticLaunch = {
     dev, cloud, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
     snapshot: (game,id) => transaction(game,null,id), loadRound, saveRound, startRound, clearRound,
-    legacyMemory: legacyMemoryForGame, complete, buyPeek, buyCrystal, crystals,
+    legacyMemory: legacyMemoryForGame, issueRound, complete, buyPeek, buyCrystal, crystals,
     ...(dev ? {prepareTest, recordFixture, resetTest} : {})
   };
 })();
