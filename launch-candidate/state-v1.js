@@ -90,8 +90,8 @@
           const root = request.result || {wallet: walletDefaults(), rewards: null};
           root.worlds ??= {};
           root.rewards ??= withProgress(game,root,'life',100).snapshot();
-          // Keep the original collectibles as additional Gallery entries. Existing
-          // milestones also qualify for the new set without a second payout.
+          // Preserve legacy collectibles in storage. Existing milestones also
+          // qualify for the current set without a second payout.
           if (game === 'treasures' && !root.legacyCards) {
             root.legacyCards = root.rewards.cards.filter(n => n === 25 || n === 75);
           }
@@ -227,7 +227,7 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'journey-500', world, ...values, ...(dev ? {dev: '1'} : {})
+      v: 'art-audit-1', world, ...values, ...(dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {

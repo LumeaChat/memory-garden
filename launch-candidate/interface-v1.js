@@ -51,5 +51,14 @@ window.MysticInterface = (() => {
       if (dialog.returnValue === 'buy') purchase();
     });
   }
-  return {motion, sound, applyMotion, bindSettings, roundSettings, bindPeek};
+  async function waitForRoundArt(images) {
+    let deadline;
+    try {
+      await Promise.race([
+        Promise.allSettled(images.map(image => image.decode())),
+        new Promise(resolve => { deadline = setTimeout(resolve, 3500); })
+      ]);
+    } finally { clearTimeout(deadline); }
+  }
+  return {motion, sound, applyMotion, bindSettings, roundSettings, bindPeek, waitForRoundArt};
 })();

@@ -573,16 +573,13 @@ async function gallery(selected = game, sanctuary = null) {
   } else {
     const cards = launch.milestones.map(level => earned.includes(level) ?
       art.card(game,launch.worlds[sanctuary],level) : null);
-    const legacy = sanctuary===0 && game==='treasures' ? state.legacyCards : [];
-    for (const level of legacy) cards.push(art.card('memory','life',level));
     const thumbnail = (card,i) => card ? '<button class="gallery-reward" data-reward-index="'+i+'">'+
       '<img loading="lazy" src="'+card.src+'" alt="'+card.name+'"><span>'+card.name+'</span></button>' :
       '<div class="gallery-mystery" aria-label="Undiscovered card"><span aria-hidden="true">✧</span><small>Mystery card</small></div>';
     const tiles = cards.map(thumbnail);
     screen.innerHTML = header + '<button class="gallery-back" id="gallery-back">‹ All sanctuaries</button>'+
       '<h2 class="gallery-world-title">'+sanctuaries[sanctuary][0]+'</h2><p class="note gallery-count">'+
-      earned.length+' / 6 cards collected</p><div class="gallery-card-grid">'+tiles.slice(0,6).join('')+'</div>'+
-      (legacy.length ? '<h3>Original collection</h3><div class="gallery-card-grid">'+tiles.slice(6).join('')+'</div>' : '');
+      earned.length+' / 6 cards collected</p><div class="gallery-card-grid">'+tiles.join('')+'</div>';
     screen.querySelector('#gallery-back').onclick = () => gallery(game);
     for (const button of screen.querySelectorAll('[data-reward-index]')) button.onclick = () => {
       const card = cards[Number(button.dataset.rewardIndex)];
