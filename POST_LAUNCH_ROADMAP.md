@@ -40,3 +40,11 @@ Reinvest first game earnings into higher-quality reusable animation assets, incl
 
 ### Mystic Tapestries — future booster idea
 Earn coins or spools through completing levels and redeem them for an extra machine working space. No ads. Currency, cost, duration and limits undecided; not approved for implementation yet.
+
+
+### Mystic Tapestries — approved progressive weave assistance (17 December 2026)
+- Levels 1–5: highlight currently stitchable front spools without restricting selection.
+- Levels 6–10: highlight a spool after 10 seconds of inactivity.
+- Level 11 onward: optional hint button.
+- Hard levels: no automatic hints; Super Hard: more intricate patterns and challenging queues.
+- Current prototype implements level 1 only. Weave adjacency: two same-colour or one different-colour completed neighbours, diagonals included, with central seed exception.
