@@ -14,7 +14,7 @@ body{background:radial-gradient(ellipse at 50% 35%,#315e51 0%,#142c2c 46%,#080e1
 .back-preview .rear-item{position:relative;align-items:end;height:100%;transform:none}
 .rear-item .art{align-self:end;width:65%;max-height:none;filter:brightness(.85);clip-path:inset(5% 10% 3%)}
 .back-preview .rear-item:before{content:"";position:absolute;bottom:0;width:58%;height:9%;border-radius:50%;background:#120a05a0;filter:blur(2px);pointer-events:none;z-index:-1}
-.shelf.revealing .slot:not(.empty) .art{animation:groundedReveal .8s ease-out both}
+.shelf.revealing .slot.emerging .art{animation:groundedReveal 150ms ease-out both}
 .shelf.clear{animation:groundedGlow .4s ease}
 @keyframes groundedReveal{0%{opacity:.55;filter:blur(3px) brightness(.8)}100%{opacity:1;filter:drop-shadow(1px 2px 1px #080501) drop-shadow(0 0 2px #ffc47544)}}
 @keyframes groundedGlow{50%{filter:drop-shadow(0 0 6px #f7d98099)}}
@@ -676,6 +676,21 @@ body.round-page[data-game-theme="treasures"] #game #shelves[data-shelf-count="5"
 body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf .slot .art {
   max-height: 100%;
 }
+#shelves .cascade-glow .slot {filter: drop-shadow(0 0 8px #ffd466) brightness(1.2)}
+#shelves .cascade-dissolve .slot {filter:none}
+#shelves .cascade-dissolve .slot :is(.art,.fallback) {animation:treasure-dissolve 350ms ease-out both}
+#shelves .cascade-particle {
+  position:absolute; z-index:4; left:50%; top:50%;
+  width:5px; height:5px; border-radius:50%;
+  background:var(--particle); box-shadow:0 0 6px var(--particle);
+  pointer-events:none; animation:treasure-particle 350ms ease-out both;
+}
+#shelves .cascade-particle:nth-child(odd) {border-radius:1px}
+@keyframes treasure-dissolve {to {opacity:0; filter:brightness(1.8)}}
+@keyframes treasure-particle {
+  from {opacity:1; transform:translate(-50%,-50%) scale(.6)}
+  to {opacity:0; transform:translate(var(--x),var(--y)) scale(.15)}
+}
 </style><style id="treasure-compact-results">
 body.round-page[data-game-theme="treasures"].victory-navigation #game>#win{background:linear-gradient(150deg,#302b46,#181e33);align-content:center}
 body.round-page[data-game-theme="treasures"].victory-navigation #win article{width:min(100%,400px);max-width:400px;padding:12px 8px;background:none;border:0;box-shadow:none;text-align:center}
@@ -724,7 +739,7 @@ try {
   if (Object.hasOwn(sanctuaries, saved)) world = saved;
 } catch {}
 let {names, emoji} = sanctuaries[world];
-const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true,flash=-1;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));
+const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));
 let puzzleSeed = 1;
 function randomPuzzle() {
   puzzleSeed ^= puzzleSeed << 13;
@@ -780,18 +795,200 @@ function generatePuzzle(count,config){
  }
  throw Error('Could not generate puzzle');
 }
-function start(){puzzleSeed = Math.imul(level, 2654435761) ^ ({easy: 17, medium: 23, hard: 47})[difficulty];revealed.clear();let config=settings[difficulty];puzzleVersion=config.shelves===4?1:2;total=Math.min(30,config.base+Math.floor((level-1)/2));let built=generatePuzzle(total,config);moveLimit=built.solution.length+Math.ceil(built.solution.length*config.extra);shelves=built.shelves;initial=clone(shelves);moves=matched=0;selected=null;history=[];flash=-1;$('win').hidden=true;$('difficultyReadout').textContent=difficulty[0].toUpperCase()+difficulty.slice(1)+' mode';render('Drag a treasure to an empty space. Match three to uncover more.')}
+function start(){puzzleSeed = Math.imul(level, 2654435761) ^ ({easy: 17, medium: 23, hard: 47})[difficulty];revealed.clear();let config=settings[difficulty];puzzleVersion=config.shelves===4?1:2;total=Math.min(30,config.base+Math.floor((level-1)/2));let built=generatePuzzle(total,config);moveLimit=built.solution.length+Math.ceil(built.solution.length*config.extra);shelves=built.shelves;initial=clone(shelves);moves=matched=0;selected=null;history=[];$('win').hidden=true;$('difficultyReadout').textContent=difficulty[0].toUpperCase()+difficulty.slice(1)+' mode';render('Drag a treasure to an empty space. Match three to uncover more.')}
 function treasureMarkup(v){if(world==='moon'){const boxes=[[0,250,258,300],[249,250,246,300],[490,250,198,300],[687,230,200,320],[884,260,285,290],[0,575,235,345],[235,600,230,320],[465,590,216,330],[676,620,245,300],[921,600,248,320]];let [x,y,w,h]=boxes[v];return '<span class="art moon-art" style="--ratio:'+w+'/'+h+';background-size:'+(1169/w*100)+'% '+(1279/h*100)+'%;background-position:'+(x/(1169-w)*100)+'% '+(y/(1279-h)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}return '<span class="art" style="background-position:'+(v%5*25)+'% '+(Math.floor(v/5)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}
-function render(msg=''){ $('shelves').dataset.shelfCount=shelves.length; clearShelfPeek(); refreshTools(); $('level').textContent='Level '+level;$('moves').textContent=Math.max(0,moveLimit-moves);$('moves').classList.toggle('low',moveLimit-moves<=2);$('count').textContent=matched+' / '+total+' trios';$('bar').style.width=100*matched/total+'%';const warning = matched < total ? (moves >= moveLimit ? 'No moves left. Undo or restart to try again.' : !shelves.some(s=>s.front.includes(null)) ? 'No empty spaces left. Undo a move to continue.' : '') : '';const notice=$('round-warning');if(notice.textContent!==warning)notice.textContent=warning;notice.hidden=!warning;$('message').textContent=warning?'':msg;$('undo').hidden=!history.length||matched===total;$('undo').disabled=!history.length||matched===total;$('shelves').replaceChildren();shelves.forEach((s,i)=>{let el=document.createElement('section');el.className='shelf'+(flash===i?' clear':'')+([0,1,2].some(j=>revealed.has(i*3+j))?' revealing':'');let slots=document.createElement('div');slots.className='slots';s.front.forEach((v,j)=>{let b=document.createElement('button');b.className='slot'+(v===null?' empty':'')+(selected&&selected[0]===i&&selected[1]===j?' selected':'');b.setAttribute('aria-label',v===null?'Empty space on shelf '+(i+1):names[v]+' on shelf '+(i+1));if(v!==null)b.innerHTML=treasureMarkup(v);if(revealed.has(i*3+j)){b.classList.add('emerging');let mist=document.createElement('span');mist.className='reveal-mist';mist.setAttribute('aria-hidden','true');b.append(mist)}b.dataset.shelf=i;b.dataset.slot=j;b.onclick=e=>{if(e.detail===0)tap(i,j)};if(v!==null)b.onpointerdown=e=>beginDrag(e,i,j,b);slots.append(b)});el.append(slots);let d=document.createElement('div');d.className='depth';d.textContent=s.back.flat().length?s.back.flat().length+' hidden':' ';el.append(d);$('shelves').append(el)});flash=-1;revealed.clear()}
+function render(msg='', board=shelves, shownMatches=matched) {
+  const displayingCascade = cascade !== null;
+  $('shelves').dataset.shelfCount = board.length;
+  clearShelfPeek();
+  refreshTools();
+  $('level').textContent = 'Level '+level;
+  $('moves').textContent = Math.max(0,moveLimit-moves);
+  $('moves').classList.toggle('low',moveLimit-moves<=2);
+  $('count').textContent = shownMatches+' / '+total+' trios';
+  $('bar').style.width = 100*shownMatches/total+'%';
+  const warning = displayingCascade || matched === total ? '' :
+    moves >= moveLimit ? 'No moves left. Undo or restart to try again.' :
+    !shelves.some(s=>s.front.includes(null)) ? 'No empty spaces left. Undo a move to continue.' : '';
+  const notice = $('round-warning');
+  if (notice.textContent !== warning) notice.textContent = warning;
+  notice.hidden = !warning;
+  $('message').textContent = warning ? '' : msg;
+  $('undo').hidden = !history.length || matched === total;
+  $('undo').disabled = $('undo').hidden;
+  $('shelves').replaceChildren();
+  board.forEach((s,i)=>{
+    const shelf = document.createElement('section');
+    shelf.className = 'shelf'+([0,1,2].some(j=>revealed.has(i*3+j))?' revealing':'');
+    const slots = document.createElement('div');
+    slots.className = 'slots';
+    s.front.forEach((v,j)=>{
+      const b = document.createElement('button');
+      b.className = 'slot'+(v===null?' empty':'')+(selected&&selected[0]===i&&selected[1]===j?' selected':'');
+      b.setAttribute('aria-label',v===null?'Empty space on shelf '+(i+1):names[v]+' on shelf '+(i+1));
+      if(v!==null)b.innerHTML=treasureMarkup(v);
+      if(revealed.has(i*3+j)){
+        b.classList.add('emerging');
+        const mist=document.createElement('span');
+        mist.className='reveal-mist';
+        mist.setAttribute('aria-hidden','true');
+        b.append(mist);
+      }
+      b.dataset.shelf=i;
+      b.dataset.slot=j;
+      b.disabled=displayingCascade;
+      b.onclick=e=>{if(e.detail===0)tap(i,j)};
+      if(v!==null)b.onpointerdown=e=>beginDrag(e,i,j,b);
+      slots.append(b);
+    });
+    shelf.append(slots);
+    const depth=document.createElement('div');
+    depth.className='depth';
+    const hidden=s.back.flat().length;
+    depth.textContent=hidden?hidden+' hidden':' ';
+    shelf.append(depth);
+    $('shelves').append(shelf);
+  });
+  revealed.clear();
+}
 let drag=null;
 function targetAt(x,y){let b=document.elementFromPoint(x,y)?.closest('.slot.empty');return b&&b.dataset.shelf!==undefined?b:null}
-function beginDrag(e,i,j,b){if(drag||buying||e.button!==0||moves>=moveLimit||matched===total)return;e.preventDefault();selected=null;let ghost=b.cloneNode(true),rect=b.getBoundingClientRect();ghost.className='slot dragghost';ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);b.classList.add('origin');drag={id:e.pointerId,i,j,b,ghost};b.setPointerCapture?.(e.pointerId);dragMove(e)}
+function beginDrag(e,i,j,b){if(cascade||drag||buying||e.button!==0||moves>=moveLimit||matched===total)return;e.preventDefault();selected=null;let ghost=b.cloneNode(true),rect=b.getBoundingClientRect();ghost.className='slot dragghost';ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);b.classList.add('origin');drag={id:e.pointerId,i,j,b,ghost};b.setPointerCapture?.(e.pointerId);dragMove(e)}
 function dragMove(e){if(!drag||e.pointerId!==drag.id)return;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));targetAt(e.clientX,e.clientY)?.classList.add('drop')}
 function finishDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;let d=drag,t=cancel?null:targetAt(e.clientX,e.clientY);drag=null;d.ghost.remove();d.b.classList.remove('origin');document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));if(t){MysticAudio.effect('tap');selected=[d.i,d.j];tap(Number(t.dataset.shelf),Number(t.dataset.slot))}}
 window.addEventListener('pointermove',dragMove);window.addEventListener('pointerup',e=>finishDrag(e));window.addEventListener('pointercancel',e=>finishDrag(e,true));
-function reveal(i,j){let s=shelves[i];if(s.front[j]===null&&s.back[j].length){s.front[j]=s.back[j].shift();revealed.add(i*3+j)}}
-function settleMatches(){let cleared=0;for(let i=0;i<shelves.length;i++){let row=shelves[i].front;while(row[0]!==null&&row.every(x=>x===row[0])){shelves[i].front=[null,null,null];matched++;cleared++;flash=i;for(let k=0;k<3;k++)reveal(i,k);row=shelves[i].front}}return cleared}
-function tap(i,j){if(buying||moves>=moveLimit||matched===total)return;let v=shelves[i].front[j];if(v!==null){MysticAudio.effect('tap');if(selected&&selected[0]===i&&selected[1]===j){selected=null;save();render('Selection cleared.');return}selected=[i,j];save();render('Choose an empty space for '+names[v].toLowerCase()+'.');return}if(!selected){render('Select a treasure first.');return}let [a,b]=selected;history.push({shelves:clone(shelves),moves,matched});shelves[i].front[j]=shelves[a].front[b];shelves[a].front[b]=null;selected=null;moves++;reveal(a,b);let match=settleMatches()>0;if(match&&matched!==total)MysticAudio.effect('match');render(match?'Beautiful match! ✧':'');save();if(matched===total){$('win').hidden=false;finishRound();return}if(moves>=moveLimit){MysticAudio.effect('fail');render('No moves left. Undo or restart to try again.')}else if(!shelves.some(s=>s.front.includes(null))){MysticAudio.effect('fail');render('No empty spaces left. Undo a move to continue.')}}
+function reveal(i,j, slots) {
+  const shelf = shelves[i];
+  if (shelf.front[j] === null && shelf.back[j].length) {
+    shelf.front[j] = shelf.back[j].shift();
+    slots.add(i*3+j);
+  }
+}
+function settleMatches() {
+  const stages = [];
+  for (let i=0; i<shelves.length; i++) {
+    const shelf = shelves[i];
+    while (shelf.front[0] !== null && shelf.front.every(tile=>tile===shelf.front[0])) {
+      const before = clone(shelves);
+      shelf.front = [null,null,null];
+      matched++;
+      const uncovered = new Set();
+      for (let j=0; j<3; j++) reveal(i,j,uncovered);
+      stages.push({shelf:i,before,after:clone(shelves),uncovered,matched});
+    }
+  }
+  return stages;
+}
+let cascade = null;
+let cascadeInterrupted = false;
+function cancelCascade() {
+  if (!cascade) return;
+  clearTimeout(cascade.timer);
+  cascade = null;
+  revealed.clear();
+}
+function showSettledMove(didMatch, resumed=false) {
+  render(didMatch?'Beautiful match! ✧':'');
+  if (matched === total) {
+    $('win').hidden = false;
+    finishRound(resumed);
+  } else if (!resumed && (moves >= moveLimit || !shelves.some(s=>s.front.includes(null)))) {
+    MysticAudio.effect('fail');
+  }
+}
+const cascadeColors = {
+  life:['#ffe7a0','#f5a6b7','#fff5ce'],
+  moon:['#dceaff','#9cbfff','#c5a4ff'],
+  tropical:['#ff886c','#ffd15d','#6ce6e6'],
+  forest:['#ffe29a','#ffd06a','#f5f9b2'],
+  crystal:['#c7fcff','#dc9eff','#ffffff'],
+  celestial:['#ffebad','#ffe6f4','#cdb9ff']
+};
+function dissolveTrio(shelf) {
+  shelf.classList.add('cascade-dissolve');
+  const colors = cascadeColors[world] || cascadeColors.life;
+  for (const tile of shelf.querySelectorAll('.slot')) {
+    for (let i=0; i<6; i++) {
+      const particle=document.createElement('i');
+      const angle=Math.PI*i/3 + Math.random()*.4;
+      const distance=13+i*3;
+      particle.className='cascade-particle';
+      particle.setAttribute('aria-hidden','true');
+      particle.style.setProperty('--particle',colors[i%colors.length]);
+      particle.style.setProperty('--x',Math.cos(angle)*distance+'px');
+      particle.style.setProperty('--y',Math.sin(angle)*distance+'px');
+      tile.append(particle);
+    }
+  }
+}
+function playCascade(stages) {
+  const playback = {timer:null};
+  cascade = playback;
+  const wait = (ms, next) => {
+    playback.timer = setTimeout(()=>{
+      if (cascade !== playback) return;
+      if (!MysticInterface.motion()) {
+        cancelCascade();
+        showSettledMove(true);
+      } else next();
+    },ms);
+  };
+  function play(index) {
+    const stage = stages[index];
+    render('',stage.before,stage.matched-1);
+    const shelf = $('shelves').children[stage.shelf];
+    wait(250,()=>{
+      shelf.classList.add('cascade-glow');
+      MysticAudio.effect('match');
+      wait(150,()=>{
+        dissolveTrio(shelf);
+        wait(350,()=>{
+          for (const slot of stage.uncovered) revealed.add(slot);
+          render('',stage.after,stage.matched);
+          wait(150,()=>{
+            if (index+1 < stages.length) play(index+1);
+            else {
+              cancelCascade();
+              showSettledMove(true);
+            }
+          });
+        });
+      });
+    });
+  }
+  play(0);
+}
+function tap(i,j) {
+  if (cascade || buying || moves>=moveLimit || matched===total) return;
+  const value = shelves[i].front[j];
+  if (value !== null) {
+    MysticAudio.effect('tap');
+    const same = selected?.[0]===i && selected[1]===j;
+    selected = same ? null : [i,j];
+    save();
+    render(same?'Selection cleared.':'Choose an empty space for '+names[value].toLowerCase()+'.');
+    return;
+  }
+  if (!selected) {
+    render('Select a treasure first.');
+    return;
+  }
+  const [a,b] = selected;
+  history.push({shelves:clone(shelves),moves,matched});
+  shelves[i].front[j] = shelves[a].front[b];
+  shelves[a].front[b] = null;
+  selected = null;
+  moves++;
+  reveal(a,b,revealed);
+  const stages = settleMatches();
+  const saved = save();
+  if (saved && stages.length && MysticInterface.motion() && !document.hidden) playCascade(stages);
+  else {
+    if (stages.length) MysticAudio.effect('match');
+    showSettledMove(stages.length>0);
+  }
+  if (!saved) $('message').textContent = 'This round could not be saved. Check your site storage.';
+}
 const cavern = document.querySelector('.cavern');
 let alignRoundWater;
 cavern.prepend($('treasure-garden-template').content.cloneNode(true));
@@ -838,9 +1035,9 @@ function refreshTools() {
   const count = availablePeeks();
   const hidden = shelves.some(s => s.back.some(p => p.length));
   $('peeks').textContent = count;
-  $('peek').disabled = count === 0 || matched === total || !hidden || peekTimer !== null;
+  $('peek').disabled = cascade !== null || count === 0 || matched === total || !hidden || peekTimer !== null;
   $('peek').closest('.peekgroup').hidden = matched === total;
-  $('buy-peek').disabled = count > 0 || !hidden || peekTimer !== null;
+  $('buy-peek').disabled = cascade !== null || count > 0 || !hidden || peekTimer !== null;
   $('coins').textContent = launchState.wallet.coins;
 }
 function replaceRoundUrl() {
@@ -848,11 +1045,17 @@ function replaceRoundUrl() {
 }
 function backToMap() {
   if (drag || savingWin || buying) return;
-  if (completedRound || save()) launch.returnToMap('treasures', firstCompletion ? level : 0);
+  if (completedRound || save()) {
+    if (cascade) {
+      cancelCascade();
+      render();
+    }
+    launch.returnToMap('treasures', firstCompletion ? level : 0);
+  }
 }
 const showMagicRewards = MysticWandReveal.create({game: 'treasures'});
 async function finishRound(resumed = false) {
-  if (savingWin || completedRound || matched !== total) return;
+  if (cascade || savingWin || completedRound || matched !== total) return;
   savingWin = true;
   const round = roundSnapshot();
   $('next').disabled = true;
@@ -894,7 +1097,7 @@ function clearShelfPeek() {
   $('shelves').querySelectorAll('.back-preview').forEach(el => el.remove());
 }
 function takePeek() {
-  if (!availablePeeks() || buying || drag || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
+  if (cascade || !availablePeeks() || buying || drag || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
   peekUses++;
   assisted = true;
   if (!save()) {
@@ -930,7 +1133,7 @@ function takePeek() {
   }, 4000);
 }
 async function purchasePeek() {
-  if (availablePeeks() || buying || savingWin || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
+  if (cascade || availablePeeks() || buying || savingWin || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
   buying = true;
   try {
     launchState = await launch.buyPeek('treasures', roundSnapshot());
@@ -945,8 +1148,9 @@ $('peek').onclick = takePeek;
 MysticInterface.bindPeek(() => launchState.wallet.coins, purchasePeek);
 $('next').onclick = () => completedRound ? backToMap() : finishRound();
 $('undo').onclick = () => {
+  if (!history.length || matched === total || buying) return;
+  cancelCascade();
   const prior = history.pop();
-  if (!prior || matched === total || buying) return;
   ({shelves, moves, matched} = prior);
   selected = null;
   assisted = true;
@@ -955,6 +1159,7 @@ $('undo').onclick = () => {
 };
 $('restart').onclick = () => {
   if (savingWin || buying || matched === total || (moves && !confirm('Restart this level?'))) return;
+  cancelCascade();
   roundId = launch.newId();
   peekUses = 0;
   assisted = false;
@@ -967,7 +1172,27 @@ $('restart').onclick = () => {
   replaceRoundUrl();
 };
 MysticInterface.roundSettings('treasures', () => sound, enabled => {sound = enabled; save();});
-window.addEventListener('pagehide', save);
+window.addEventListener('pagehide', () => {
+  save();
+  if (cascade) {
+    cascadeInterrupted = true;
+    cancelCascade();
+  }
+});
+window.addEventListener('pageshow', () => {
+  if (!cascadeInterrupted) return;
+  cascadeInterrupted = false;
+  showSettledMove(true,true);
+});
+function skipDisabledMotion() {
+  if (cascade && !MysticInterface.motion()) {
+    cancelCascade();
+    showSettledMove(true);
+  }
+}
+document.addEventListener('change',skipDisabledMotion);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',skipDisabledMotion);
+window.addEventListener('storage',skipDisabledMotion);
 (async () => {
   try {
     const boot = await launch.openRound('treasures');
@@ -1002,7 +1227,7 @@ window.addEventListener('pagehide', save);
     }
     if (!completedRound) replaceRoundUrl();
     if (launch.dev && !completedRound) MysticDeveloper.addFinish(async () => {
-      if (drag || savingWin || buying || completedRound) throw Error('Wait for the current action to finish.');
+      if (cascade || drag || savingWin || buying || completedRound) throw Error('Wait for the current action to finish.');
       const fixtureMoves = Math.max(moves, total);
       await launch.recordFixture('treasures', level, difficulty, launch.treasurePuzzleId(roundSnapshot()), fixtureMoves);
       clearShelfPeek();
