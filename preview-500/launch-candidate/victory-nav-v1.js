@@ -13,7 +13,14 @@ window.showVictoryNavigation = function(game, state, from) {
   document.getElementById('victory-crystals').textContent = MysticLaunch.crystals(state);
   document.getElementById('victory-coins').textContent = state.wallet.coins;
   addVictoryPurchaseReminder(game, state);
-  wrap.querySelector('[data-action=profile]').onclick = () => document.getElementById('victory-profile').showModal();
+  const profile = document.getElementById('victory-profile');
+  if (MysticLaunch.guest) {
+    profile.querySelector('h2').textContent = 'Guest session';
+    const panel = document.createElement('div');
+    profile.querySelector('p').replaceWith(panel);
+    MysticGuestPolicy.profile(panel, game);
+  }
+  wrap.querySelector('[data-action=profile]').onclick = () => profile.showModal();
   wrap.querySelector('[data-action=settings]').onclick = () => document.getElementById('round-settings-button').click();
   for (const button of wrap.querySelectorAll('#victory-nav button')) button.onclick = () => {
     const view = button.dataset.action;
@@ -71,7 +78,12 @@ async function addVictoryPurchaseReminder(game, state) {
     document.body.append(info);
     section.querySelector('a').onclick = event => {event.preventDefault();info.showModal();};
     if (launch.cloud) info.querySelector('p:nth-of-type(3)').textContent = 'Test checkout confirms your upgrade.';
+    if (launch.guest) {
+      info.querySelector('p').textContent = 'Continue Tree of Life through level 500 and choose one complimentary sanctuary. Further sanctuaries cost £0.99 or 10 crystals each.';
+      info.querySelector('p:nth-of-type(3)').textContent = 'Upgrades require a confirmed account. Guest progress and rewards are temporary.';
+    }
     section.querySelector('button').onclick = async event => {
+      if (launch.guest) return MysticGuestPolicy.account(game, 'upgrade');
       if (!launch.cloud) return info.showModal();
       const button = event.currentTarget;
       button.disabled = true;

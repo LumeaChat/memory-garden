@@ -3,7 +3,7 @@
   const params = new URLSearchParams(location.search);
   const game = params.get('game');
   const world = params.get('world') || 'life';
-  if (params.get('account') !== '1' || params.get('dev') === '1' ||
+  if (params.get('guest') === '1' || params.get('account') !== '1' || params.get('dev') === '1' ||
       location.hostname.endsWith('.github.io') || location.hostname === 'github.io') return;
   const endpoint = '/games-api/economy/' + game + (world === 'life' ? '' : '?world=' + encodeURIComponent(world));
   const library = '../../platform-preview/my-games.html';

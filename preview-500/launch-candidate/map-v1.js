@@ -256,7 +256,8 @@ function checkoutSelection(selection) {
 function buyGame(id) {
   return checkoutSelection({type:'games', games:[id]});
 }
-function showUpgrade() {
+function showUpgrade(gameId = game) {
+  if (launch.guest) return MysticGuestPolicy.account(Object.hasOwn(launch.names, gameId) ? gameId : game, 'upgrade');
   const account = !!launch.cloud;
   showDialog('Unlock the full game · £1.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
     account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £1.99</button><p class="note">One-off test payment · No subscription</p>' :
@@ -545,6 +546,7 @@ async function openGame(selected, from = 0) {
 function setup(level, selectedMode = launch.preference(game)) {
   if (!launch.canPlay(state, level)) return;
   const saved = launch.loadRound(game, level) || launch.legacyMemory(game, level, state);
+  const timedUnavailable = launch.guest || (launch.cloud && !launch.cloud.timedAvailable);
   const title = 'Level ' + level;
   const resume = saved ? '<button id="resume-level" type="button" class="buybtn setupstart" data-saved-mode="' + saved.mode + '">' +
     (saved.won ? 'Finish saving result' : 'Resume · ' + launch.games[game][saved.mode]) + '</button>' : '';
@@ -552,14 +554,14 @@ function setup(level, selectedMode = launch.preference(game)) {
     '<h3 class="setupheading">' + (game === 'memory' ? 'Choose your mode' : 'Choose your difficulty') +
     '</h3><div class="setupoptions">' + Object.entries(modeOptions[game]).map(([mode, detail]) =>
     '<button type="button" data-map-option="' + mode + '"' +
-    (launch.cloud && !launch.cloud.timedAvailable && mode === 'timed' ? ' disabled' : '') + '><strong>' + launch.games[game][mode] +
-    '</strong><small>' + (launch.cloud && !launch.cloud.timedAvailable && mode === 'timed' ? 'Timed rewards are unavailable in staging.' : launch.cloud && mode === 'timed' ? 'Online play. Pause and Save & exit require confirmation.' : detail) + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
+    (timedUnavailable && mode === 'timed' ? ' disabled' : '') + '><strong>' + launch.games[game][mode] +
+    '</strong><small>' + (timedUnavailable && mode === 'timed' ? 'Timed rewards are unavailable in staging.' : launch.cloud && mode === 'timed' ? 'Online play. Pause and Save & exit require confirmation.' : detail) + '</small></button>').join('') + '</div><p class="levelreward" id="levelreward"></p>' +
     '<button type="button" class="buybtn setupstart" id="play-level">' + (saved ? 'Start a new round' : 'Play') +
     '</button><button type="button" class="howto" id="level-help">How to play</button>'));
   panel.querySelector('#resume-level')?.addEventListener('click', () => location.assign(launch.roundUrl(game, level, saved.mode, 'resume')));
   if (saved?.won) return;
   const options = [...panel.querySelectorAll('[data-map-option]')];
-  if (launch.cloud && !launch.cloud.timedAvailable && selectedMode === 'timed') selectedMode = 'classic';
+  if (timedUnavailable && selectedMode === 'timed') selectedMode = 'classic';
   function updateOption(mode) {
     selectedMode = mode;
     for (const button of options) button.setAttribute('aria-pressed', button.dataset.mapOption === mode);
@@ -748,6 +750,14 @@ function shop() {
     }
     screen.querySelector('.shopfoot').textContent = 'Sandbox checkout · One-off payment · No subscription';
   }
+  if (launch.guest) {
+    for (const id of Object.keys(launch.names)) {
+      const upgrade = screen.querySelector('[data-action="shopbuy-' + id + '"]');
+      upgrade.disabled = false;
+      upgrade.onclick = () => showUpgrade(id);
+    }
+    screen.querySelector('.shopfoot').textContent = 'Upgrades require a confirmed account · One-off payment · No ads · No subscription';
+  }
   addShopExchange();
   for (const id of Object.keys(launch.names)) {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);
@@ -775,7 +785,7 @@ async function exploreGames(current) {
         if (launch.cloud) location.assign('../platform-preview/account.html?game=' + id + '#register');
         else openGame(id);
       };
-      buttons[1].onclick = () => launch.cloud ? buyGame(id) : showUpgrade();
+      buttons[1].onclick = () => launch.cloud ? buyGame(id) : showUpgrade(id);
       list.append(card);
     }
     screen.append(list);
@@ -795,10 +805,16 @@ navbar.querySelector('[data-action=home]').onclick = home;
 navbar.querySelector('[data-action=garden]').onclick = openSanctuaries;
 navbar.querySelector('[data-action=cards]').onclick = () => gallery();
 navbar.querySelector('[data-action=shop]').onclick = shop;
-document.querySelector('[data-action=profile]').onclick = () =>
+document.querySelector('[data-action=profile]').onclick = () => {
+  if (launch.guest) {
+    showDialog('Guest session', '', '<div data-guest-profile></div>');
+    MysticGuestPolicy.profile(panel.querySelector('[data-guest-profile]'), game);
+    return;
+  }
   showDialog('Profile', launch.cloud
     ? 'Verified Tree of Life progress, unfinished rounds and rewards sync to your account. Each game has its own wallet.'
     : 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
+};
 document.querySelector('[data-action=settings]').onclick = () => {
   showDialog('Settings');
   MysticInterface.bindSettings(panel, Object.keys(launch.names));

@@ -6,22 +6,26 @@
   };
   const names = {memory: 'Memory Gardens', treasures: 'Mystic Treasures'};
   const worlds = ['life','moon','tropical','forest'];
-  const world = new URLSearchParams(location.search).get('world') ?? 'life';
+  const args = new URLSearchParams(location.search);
+  const world = args.get('world') ?? 'life';
+  const guest = args.get('guest') === '1';
   const milestones = [25,75,150,250,375,500];
-  const dev = new URLSearchParams(location.search).get('dev') === '1' ||
-    location.pathname.endsWith('/launch-candidate/developer.html');
-  const cloud = dev ? null : window.MysticCloudSaves;
+  const dev = !guest && (args.get('dev') === '1' ||
+    location.pathname.endsWith('/launch-candidate/developer.html'));
+  const cloud = dev || guest ? null : window.MysticCloudSaves;
   const winning = new Map();
   // Pages previews share the site's origin. Never read or reset candidate data.
-  const scope = 'mystic-preview-500:' + (dev ? 'developer' : 'player');
+  const scope = 'mystic-preview-500:' + (guest ? 'guest' : dev ? 'developer' : 'player');
   const prefix = scope + ':';
   const generationKey = prefix + 'generation';
-  if (dev && !localStorage.getItem(generationKey)) {
-    localStorage.setItem(generationKey, crypto.randomUUID());
+  const backing = guest ? sessionStorage : localStorage;
+  if ((dev || guest) && !backing.getItem(generationKey)) {
+    backing.setItem(generationKey, crypto.randomUUID());
   }
-  const generation = dev ? localStorage.getItem(generationKey) : null;
+  const generation = dev || guest ? backing.getItem(generationKey) : null;
   function activeTest() {
-    if (dev && localStorage.getItem(generationKey) !== generation) {
+    if (guest && backing.getItem(generationKey) !== generation) throw Error('This guest session has ended.');
+    if (dev && backing.getItem(generationKey) !== generation) {
       throw Error('This test session was reset. Reopen the developer test area.');
     }
   }
@@ -29,10 +33,18 @@
     getItem: key => cloud.preference(key),
     setItem: (key, value) => cloud.remember(key, value)
   } : {
-    getItem: key => localStorage.getItem(prefix + key),
-    setItem: (key, value) => { activeTest(); localStorage.setItem(prefix + key, value); },
-    removeItem: key => { activeTest(); localStorage.removeItem(prefix + key); }
+    getItem: key => guest && backing.getItem(generationKey) !== generation ? null : backing.getItem(prefix + key),
+    setItem: (key, value) => { activeTest(); backing.setItem(prefix + key, value); },
+    removeItem: key => { activeTest(); backing.removeItem(prefix + key); }
   };
+  function endGuest() {
+    if (!guest) return;
+    activeTest();
+    MysticGuestPolicy.clearGuestSession();
+  }
+  if (guest) addEventListener('pageshow', event => {
+    if (event.persisted && backing.getItem(generationKey) !== generation) location.reload();
+  });
   const walletDefaults = () => ({coins: 0, exchanges: 0, purchases: {}});
   // Preserve the original Tree of Life keys, including unfinished rounds.
   const scoped = (game, id = world) => id === 'life' ? game : game + ':' + id;
@@ -42,10 +54,10 @@
   const read = key => {
     try { return JSON.parse(storage.getItem(key)); } catch { return null; }
   };
-  const validMode = (game, mode) => Object.hasOwn(games[game] || {}, mode);
+  const validMode = (game, mode) => (!guest || mode !== "timed") && Object.hasOwn(games[game] || {}, mode);
   const preference = game => {
     const saved = storage.getItem(schema + ':mode:' + game);
-    const legacy = dev || cloud ? null : game === 'memory'
+    const legacy = dev || cloud || guest ? null : game === 'memory'
       ? storage.getItem('memory-free-preview-mode') || storage.getItem('memory-garden-mode')
       : storage.getItem('mysticDifficulty');
     return [saved, legacy].find(mode => validMode(game, mode)) || Object.keys(games[game])[0];
@@ -83,6 +95,31 @@
     return root.rewards.crystals + Object.values(root.worlds).reduce((sum,w) =>
       sum + (w.rewards?.crystals || 0), 0) + root.wallet.exchanges - (root.spent || 0);
   }
+  function applyLocal(game, id, saved, mutate) {
+    const root = saved || {wallet: walletDefaults(), rewards: null};
+    root.worlds ??= {};
+    root.rewards ??= withProgress(game,root,'life',100).snapshot();
+    // Preserve legacy collectibles in storage. Existing milestones also
+    // qualify for the current set without a second payout.
+    if (game === 'treasures' && !root.legacyCards) {
+      root.legacyCards = root.rewards.cards.filter(n => n === 25 || n === 75);
+    }
+    const state = id === 'life' ? root : (root.worlds[id] ??= {});
+    const cap = access(root,id);
+    const progress = withProgress(game,state,id,cap || 100);
+    state.rewards ??= progress.snapshot();
+    // Freeze the mapping before a transaction can award another milestone.
+    state.cardOrder ??= MysticArt.cardOrder(game,id,state.rewards.cards);
+    const extra = mutate?.(state,progress,root,cap);
+    const limits = worlds.map(key => access(root,key));
+    const collections = worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.cards || []);
+    const collectionOrders = worlds.map((key,i) => (key === 'life' ? root : root.worlds[key])?.cardOrder ??
+      MysticArt.cardOrder(game,key,collections[i]));
+    return {...extra, rewards:state.rewards, wallet:root.wallet, cap, limits, collections,
+      cardOrder:state.cardOrder, collectionOrders,
+      crystalCollections:worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.crystals || 0),
+      legacyCards:root.legacyCards || [], crystals:balance(root), next:cap ? progress.nextLevel() : null};
+  }
   async function transaction(game, mutate, id = world) {
     if (!Object.hasOwn(games,game) || !worlds.includes(id)) throw Error('Unknown journey.');
     if (cloud) {
@@ -99,6 +136,13 @@
         legacyCards:[], next:completed.length < cap ? completed.length + 1 : null};
     }
     activeTest();
+    if (guest) {
+      const key = 'ledger:' + game;
+      const root = read(key) || {wallet: walletDefaults(), rewards: null};
+      const result = applyLocal(game, id, root, mutate);
+      if (mutate) storage.setItem(key, JSON.stringify(root));
+      return result;
+    }
     const db = await database();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('games', mutate ? 'readwrite' : 'readonly');
@@ -108,28 +152,7 @@
       request.onsuccess = () => {
         try {
           const root = request.result || {wallet: walletDefaults(), rewards: null};
-          root.worlds ??= {};
-          root.rewards ??= withProgress(game,root,'life',100).snapshot();
-          // Preserve legacy collectibles in storage. Existing milestones also
-          // qualify for the current set without a second payout.
-          if (game === 'treasures' && !root.legacyCards) {
-            root.legacyCards = root.rewards.cards.filter(n => n === 25 || n === 75);
-          }
-          const state = id === 'life' ? root : (root.worlds[id] ??= {});
-          const cap = access(root,id);
-          const progress = withProgress(game,state,id,cap || 100);
-          state.rewards ??= progress.snapshot();
-          // Freeze the mapping before a transaction can award another milestone.
-          state.cardOrder ??= MysticArt.cardOrder(game,id,state.rewards.cards);
-          const extra = mutate?.(state,progress,root,cap);
-          const limits = worlds.map(key => access(root,key));
-          const collections = worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.cards || []);
-          const collectionOrders = worlds.map((key,i) => (key === 'life' ? root : root.worlds[key])?.cardOrder ??
-            MysticArt.cardOrder(game,key,collections[i]));
-          result = {...extra, rewards:state.rewards, wallet:root.wallet, cap, limits, collections,
-            cardOrder:state.cardOrder, collectionOrders,
-            crystalCollections:worlds.map(key => (key === 'life' ? root : root.worlds[key])?.rewards?.crystals || 0),
-            legacyCards:root.legacyCards || [], crystals:balance(root), next:cap ? progress.nextLevel() : null};
+          result = applyLocal(game, id, root, mutate);
           if (mutate) store.put(root, game);
         } catch (error) {
           failure = error;
@@ -165,7 +188,7 @@
     storage.setItem(roundKey(game, round.level), JSON.stringify(round));
   }
   function legacyMemory(level, state) {
-    if (dev || cloud || world !== 'life') return null;
+    if (dev || cloud || guest || world !== 'life') return null;
     const round = read('memory-free-preview-v1');
     const size = 2 * Math.min(10, 6 + Math.floor((level - 1) / 2));
     if (!canPlay(state, level) || round?.level !== level || !Array.isArray(round.deck) ||
@@ -296,7 +319,7 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'compact-1', world, ...values, ...(cloud ? {account:'1', game:cloud.game} : {}), ...(dev ? {dev: '1'} : {})
+      v: 'compact-1', world, ...values, ...(cloud ? {account:'1', game:cloud.game} : {}), ...(guest ? {guest:'1'} : dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {
@@ -389,7 +412,7 @@
   }
 
   window.MysticLaunch = {
-    dev, cloud, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
+    dev, cloud, guest, endGuest, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
     snapshot: (game,id) => transaction(game,null,id), loadRound, saveRound, startRound, clearRound,
     legacyMemory: legacyMemoryForGame, issueRound, complete, buyPeek, buyCrystal, crystals,
     ...(dev ? {prepareTest, recordFixture, treasurePuzzleId, resetTest} : {})

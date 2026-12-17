@@ -8,6 +8,16 @@ Agreed direction, 13–15 December 2026.
 - Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
 - Surprise cards at levels 25, 75, 150, 250, 375 and 500; mark reward milestones on the map without revealing the collectible identity. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each or £0.99. Cash-only sanctuary bundles for unowned sanctuaries: 2 for £1.49, 3 for £1.99, 4 for £2.49, 5 for £2.99; permanent access, separate from cross-game bundles. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
 
+## Free play and temporary guest progress — approved 17 December 2026
+
+Both games offer ad-free Tree of Life levels 1–100 with free-tier rewards and the first two collectibles. Guests use a temporary browser-tab session. A confirmed account is required for payments and ownership.
+
+- **Play as a guest** — No account needed. Your progress and rewards are temporary. If you leave your guest session or create an account later, you’ll lose them and start again at level 1.
+- **Create a free account** — Save your progress, coins, crystals and collectibles. Continue on another device and keep your rewards if you upgrade.
+- **Before registration, sign-in or upgrade from guest play** — Guest progress and rewards cannot be transferred to an account. A new account starts at level 1. If you already have an account, your saved account progress will be restored.
+
+Explicitly ending the guest session clears its state. Refresh and ordinary navigation in the same tab can resume it. A browser that restores the same tab session after interruption may restore its temporary state. No guest data is imported into a registered account. Draft terms remain subject to final review.
+
 ## Sanctuary access interface
 - Free players: locked sanctuary cards display “Upgrade to unlock”.
 - After purchasing the relevant game, while its complimentary first additional sanctuary remains unclaimed: eligible locked cards display “Unlock for free”; do not deduct crystals.

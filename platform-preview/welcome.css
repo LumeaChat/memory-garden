@@ -31,3 +31,10 @@
 @keyframes gateway-dust{0%{opacity:0;transform:translate(0,0) scale(.45)}22%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}42%{opacity:var(--alpha);transform:translate(calc(var(--dx) * .4),-4px) scale(.9)}72%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}100%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}}
 .cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) .water::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.cover-motion{display:none}}
+
+#free-play-choice {max-height:calc(100dvh - 2rem);overflow:auto;padding:16px}
+#free-play-choice h2 {margin:0 0 8px}
+#free-play-choice form {margin-top:5px}
+#free-play-choice .guest-options {display:grid;gap:9px}
+#free-play-choice .guest-options p {margin:5px 0;line-height:1.35}
+#free-play-choice .guest-options a {min-height:44px}
