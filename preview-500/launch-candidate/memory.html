@@ -1245,7 +1245,17 @@ body.round-page.complete[data-game-theme="memory"] #world #celebrate button{min-
 body.round-page.complete[data-game-theme="memory"] #world :is(#island-art,#moon-art,#tropical-art,#forest-art,#new-world-art){position:relative;inset:auto;grid-row:2;grid-column:1;min-width:0;min-height:0;container-type:size;background:transparent}
 body.round-page.complete[data-game-theme="memory"] #world :is(#island-picture,.moon-picture,.tropical-picture,.forest-picture,.new-world-picture){width:min(100%,177.9cqh);height:auto;max-height:100%;flex:none}
 body.round-page.complete[data-game-theme="memory"] #world canvas{position:relative;inset:auto;grid-row:2;grid-column:1;min-height:0;object-fit:contain}
-body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #world{grid-template-rows:auto 0 auto;align-content:center}
+/* Compact results when the optional sanctuary is hidden. Match the main layout specificity. */
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #world{
+ grid-template-rows:auto 0 auto;align-content:center;gap:8px;
+ background:linear-gradient(150deg,#183d36,#102824);
+}
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #celebrate>div:first-child{padding:18px 16px 8px;width:min(90%,400px)}
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #celebrate>div:last-child{padding:0 16px 18px;width:min(90%,400px)}
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #celebrate h2{margin-bottom:10px}
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #celebrate #reward-earned{color:#e4bd70;margin-top:8px}
+body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #game-main #celebrate #celebrate-view{background:transparent;border-color:transparent;box-shadow:none;font-size:14px}
+
 body.round-page.complete[data-game-theme="memory"].memory-hide-sanctuary #world :is(#island-art,#moon-art,#tropical-art,#forest-art,#new-world-art,canvas){display:none!important}
 body.round-page.complete[data-game-theme="memory"].memory-full-sanctuary #world{grid-template-rows:0 minmax(0,1fr) 44px}
 body.round-page.complete[data-game-theme="memory"].memory-full-sanctuary #celebrate>div:first-child,body.round-page.complete[data-game-theme="memory"].memory-full-sanctuary #celebrate>div:last-child>*:not(#celebrate-view){display:none!important}
