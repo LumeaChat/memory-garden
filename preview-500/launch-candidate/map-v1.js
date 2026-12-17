@@ -676,6 +676,39 @@ function shop() {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);
   }
 }
+async function exploreGames(current) {
+  selectScreen('shop');
+  const ticket = request;
+  screen.innerHTML = pageHeading('shop','Explore our games') + '<p class="shopintro">Discover your next adventure.</p>';
+  const ids = Object.keys(launch.names).filter(id => id !== current);
+  try {
+    const snapshots = await Promise.all(ids.map(id => launch.snapshot(id,'life')));
+    if (ticket !== request) return;
+    const available = ids.filter((id,i) => snapshots[i].limits[0] === 100);
+    const list = document.createElement('div');
+    list.className = 'shoplist';
+    for (const id of available) {
+      const card = document.createElement('article');
+      card.className = 'shopcard';
+      card.innerHTML = '<img class="shopcover" data-cover="'+id+'" src="'+covers[id]+'" alt=""><div class="shopdetails"><h2>'+launch.names[id]+'</h2><p>'+(id==='memory'?'Find matching pairs and bring your sanctuary to life.':'Match magical treasures in threes and uncover hidden layers.')+'</p><small>First 100 levels free</small><div class="shopactions"><button type="button" class="previewbtn">Start Free Play</button><button type="button" class="buybtn">Upgrade · £1.99</button></div></div>';
+      const buttons = card.querySelectorAll('button');
+      buttons[0].onclick = () => openGame(id);
+      buttons[1].onclick = showUpgrade;
+      list.append(card);
+    }
+    screen.append(list);
+    if (!available.length) screen.insertAdjacentHTML('beforeend','<p class="note">You already own all our other available games.</p>');
+    else screen.insertAdjacentHTML('beforeend','<p class="shopfoot">One-off payment · No ads · No subscription. Payments unavailable in this preview.</p>');
+    animateTreasureCover(list.querySelector('[data-cover="treasures"]'));
+  } catch (error) {
+    if (ticket === request) screen.insertAdjacentHTML('beforeend','<p class="note">Games could not be loaded. Please try again.</p>');
+  }
+  if (ticket !== request) return;
+  const back = document.createElement('button');
+  back.type = 'button'; back.className = 'previewbtn'; back.textContent = 'Back to game';
+  back.onclick = () => openGame(current);
+  screen.append(back);
+}
 navbar.querySelector('[data-action=home]').onclick = home;
 navbar.querySelector('[data-action=garden]').onclick = openSanctuaries;
 navbar.querySelector('[data-action=cards]').onclick = () => gallery();
@@ -690,8 +723,8 @@ const query = new URLSearchParams(location.search);
 const selected = query.get('game');
 if (Object.hasOwn(launch.games, selected)) {
   const view = query.get('view');
-  if (['home','cards','shop'].includes(view)) {
-    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'cards') gallery(selected); else shop(); });
+  if (['home','cards','shop','explore'].includes(view)) {
+    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'cards') gallery(selected); else if (view === 'explore') exploreGames(selected); else shop(); });
   } else openGame(selected, Number(query.get('from')));
 }
 else {
