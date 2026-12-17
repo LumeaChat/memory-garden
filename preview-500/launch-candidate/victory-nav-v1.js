@@ -63,7 +63,7 @@ async function addVictoryPurchaseReminder(game, state) {
     section.insertAdjacentHTML('beforeend','<div class="offer-panel"><strong>Upgrade this game</strong><span>500 levels and more sanctuaries.</span><div class="offer-links"><a href="#victory-upgrade-info">Find out more</a><button type="button">Upgrade · £1.99</button></div></div><small class="offer-footer">One-off payment · No ads · No subscription</small>');
     const info = document.createElement('dialog');
     info.id = 'victory-upgrade-info';
-    info.innerHTML = '<h2>Unlock the full game · £1.99</h2><p>Continue this free sanctuary through level 500 and immediately choose your first full game sanctuary with 500 levels. No crystals required. Keep all your rewards and progress. Unlock further sanctuaries for ten collected crystals each.</p><p>One-off payment • No ads • No subscription</p><p>Payments are not enabled in this preview.</p><form method="dialog"><button>Close</button></form>';
+    info.innerHTML = '<h2>Unlock the full game · £1.99</h2><p>Continue this free sanctuary through level 500 and immediately choose your first full game sanctuary with 500 levels. No crystals required. Keep all your rewards and progress. Unlock further sanctuaries for £0.99 each or ten collected crystals.</p><p>One-off payment • No ads • No subscription</p><p>Payments are not enabled in this preview.</p><form method="dialog"><button>Close</button></form>';
     document.body.append(info);
     section.querySelector('a').onclick = event => {event.preventDefault();info.showModal();};
     section.querySelector('button').onclick = () => info.showModal();
