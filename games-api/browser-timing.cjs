@@ -36,15 +36,19 @@ const password = 'a disposable timing password';
     const tile = (device, index) => device.page.locator('#board .tile').nth(index);
     const pauseDialog = ({page}) => page.locator('#round-pause[open]').getByRole('button',{name:'Resume'});
     async function begin({page}) {
+      step = 'open timing map';
       await page.goto(game,{waitUntil:'domcontentloaded'});
       await page.locator('#map-play').tap();
+      step = 'select timing pilot';
       await page.locator('[data-map-option="timed"]').tap();
       await page.locator('#play-level').tap();
+      step = 'start issued timer';
       await pauseDialog({page}).tap();
       await page.waitForFunction(() => MysticCloudSaves.data.rounds[0]?.clockRunning);
     }
     step = 'play, confirmed settings pause and save';
     await begin(a);
+    step = "confirm timed move and settings pause";
     await advance(12000);
     await tile(a,0).tap();
     await a.page.waitForFunction(() => MysticCloudSaves.data.rounds[0]?.opened[0] === 0);

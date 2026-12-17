@@ -8,7 +8,7 @@ window.MysticWandReveal = {
     const next = get('magic-next');
     const gallery = get('magic-collection');
     const freeComplete = get('magic-free-complete');
-    let queue = [], cardOrder;
+    let queue = [], cardOrder, audible;
 
     function showPrize(item) {
       prize.replaceChildren();
@@ -75,6 +75,7 @@ window.MysticWandReveal = {
         return;
       }
       showPrize(item);
+      if (audible) MysticAudio.effect(item.startsWith('card-') ? 'reward' : 'crystal');
       if (MysticInterface.motion()) showSparks();
       else sparks.replaceChildren();
       next.textContent = queue.length ? 'Reveal next reward' : 'Continue';
@@ -103,7 +104,8 @@ window.MysticWandReveal = {
       prize.replaceChildren();
       sparks.replaceChildren();
     });
-    return (earned, order) => {
+    return (earned, order, playSound = true) => {
+      audible = playSound;
       cardOrder = order;
       queue = earned.slice();
       if (queue.length) advance();

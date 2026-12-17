@@ -6,7 +6,7 @@ window.showVictoryNavigation = function(game, state, from) {
   wrap.innerHTML = "<header id=\"victory-header\"><button data-action=\"profile\" aria-label=\"Profile\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 22v-3a8 8 0 0 1 16 0v3\"/></svg></button><div class=\"wallet\" role=\"group\" aria-label=\"Rare crystals\"><i class=\"gem\" aria-hidden=\"true\"></i><span id=\"victory-crystals\">—</span></div><div class=\"wallet gold\" role=\"group\" aria-label=\"Mystic Coins\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z\"/></svg><span class=\"coins\" id=\"victory-coins\">—</span></div><button data-action=\"settings\" aria-label=\"Settings\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3h6l1 3 3 1 3 5-2 2v3l-5 4-3-1-3 1-5-4v-3l-2-2 3-5 3-1z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></header><footer id=\"victory-nav\" aria-label=\"Main navigation\"><button type=\"button\" class=\"nav\" data-action=\"home\" aria-label=\"Home\" title=\"Home\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11 12 3l9 8\" fill=\"none\" stroke=\"#ffe8b0\" stroke-width=\"2.4\"/><path d=\"M5 10 12 4l7 6v11h-5v-6h-4v6H5z\" fill=\"#eacb87\" stroke=\"#fff0c8\" stroke-width=\".7\"/></svg></button><button type=\"button\" class=\"nav\" data-action=\"garden\" aria-label=\"Sanctuaries\" title=\"Sanctuaries\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 19v-8m0 5-4-3m4 0 4-4\"/></svg></button><button type=\"button\" class=\"nav\" data-action=\"cards\" aria-label=\"Mystic Gallery\" title=\"Mystic Gallery\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"15\" height=\"16\" rx=\"2\" transform=\"rotate(-12 10 13)\"/><rect x=\"8\" y=\"3\" width=\"14\" height=\"16\" rx=\"2\" fill=\"#326657\"/><circle cx=\"17.5\" cy=\"7\" r=\"1.5\" fill=\"currentColor\"/><path d=\"m9 17 5-6 3 3 2-2 2 5z\" fill=\"currentColor\" stroke=\"none\"/></svg></button><button type=\"button\" class=\"nav\" data-action=\"shop\" aria-label=\"Shop\" title=\"Shop\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 8h14l2 13H3zM8 8V6a4 4 0 0 1 8 0v2\"/></svg></button></footer><dialog id=\"victory-profile\"><h2>Profile</h2><p>Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.</p><form method=\"dialog\"><button>Close</button></form></dialog>";
   if (MysticLaunch.cloud) {
     wrap.querySelector('#victory-profile p').textContent =
-      'Verified Tree of Life progress and rewards sync to your account. Each game has its own wallet.';
+      'Verified sanctuary progress and rewards sync to your account. Each game has its own wallet.';
   }
   document.body.append(wrap);
   document.body.classList.add('victory-navigation');
@@ -42,7 +42,7 @@ async function addVictoryPurchaseReminder(game, state) {
     #victory-purchase .offer-panel strong{font-size:14px}
     #victory-purchase .offer-panel span{font-size:12px;line-height:1.25}
     #victory-purchase .offer-links{display:grid;justify-items:center;gap:0;margin-top:auto;width:100%}
-    #victory-purchase a,#victory-purchase button{box-sizing:border-box;font:600 13px/1.2 system-ui!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto!important;margin:0!important;padding:4px 6px!important;cursor:pointer;text-align:center}
+    #victory-purchase a,#victory-purchase button{box-sizing:border-box;font:600 13px/1.2 system-ui!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto!important;margin:0!important;padding:4px 6px!important;cursor:pointer;text-align:center;text-shadow:none!important}
     #victory-purchase a{color:#ffe2a2;text-decoration:underline}
     #victory-purchase button{background:#e0c17f!important;color:#17372f!important;border:1px solid #f1d8a0!important;border-radius:10px;box-shadow:none!important}
     body.round-page.complete[data-game-theme="memory"] #world #celebrate #celebrate-next,body.round-page[data-game-theme="treasures"].victory-navigation #win #next{width:fit-content!important;max-width:100%;padding:10px 24px!important;align-self:center;display:block;margin-inline:auto}
@@ -106,5 +106,12 @@ async function addVictoryPurchaseReminder(game, state) {
       section.hidden = false;
     }
   } catch (error) { console.warn('Explore catalogue unavailable',error); }
-  if (section.hidden) section.remove();
+  if (section.hidden) {
+    const panel = document.createElement('div');
+    panel.className = 'offer-panel';
+    panel.innerHTML = '<strong>Revisit your discoveries</strong><a class="offer-button">View your collection</a>';
+    panel.querySelector('a').href = launch.candidateUrl('index',{game,view:'cards'});
+    section.append(panel);
+    section.hidden = false;
+  }
 }

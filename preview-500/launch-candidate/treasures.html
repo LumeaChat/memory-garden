@@ -14,7 +14,7 @@ body{background:radial-gradient(ellipse at 50% 35%,#315e51 0%,#142c2c 46%,#080e1
 .back-preview .rear-item{position:relative;align-items:end;height:100%;transform:none}
 .rear-item .art{align-self:end;width:65%;max-height:none;filter:brightness(.85);clip-path:inset(5% 10% 3%)}
 .back-preview .rear-item:before{content:"";position:absolute;bottom:0;width:58%;height:9%;border-radius:50%;background:#120a05a0;filter:blur(2px);pointer-events:none;z-index:-1}
-.shelf.revealing .slot:not(.empty) .art{animation:groundedReveal .8s ease-out both}
+.shelf.revealing .slot.emerging .art{animation:groundedReveal 150ms ease-out both}
 .shelf.clear{animation:groundedGlow .4s ease}
 @keyframes groundedReveal{0%{opacity:.55;filter:blur(3px) brightness(.8)}100%{opacity:1;filter:drop-shadow(1px 2px 1px #080501) drop-shadow(0 0 2px #ffc47544)}}
 @keyframes groundedGlow{50%{filter:drop-shadow(0 0 6px #f7d98099)}}
@@ -662,6 +662,59 @@ body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game .she
 body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game .shelf .slot .moon-art{width:min(91%,calc(100cqh * .12));}
 body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game #round-warning:not([hidden]){flex:none;top:0}
 @media (orientation:landscape) and (min-width:700px){body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game .cavern{width:min(100%,max(320px,calc(100cqh * .85)));margin-inline:auto}}
+/* Keep the painted ledges for four-shelf boards; the larger boards use shelf-free sanctuary art. */
+body[data-world="moon"][data-expanded-shelves] .cavern {
+  background-image:url('https://gcdn.picsart.com/picsart-mcp/fa80ad46-9a84-4ca3-98c8-46496470a906.png');
+  --shelf-edge:#bddcffb8;
+  --shelf-glass:#203761c9;
+  --shelf-light:#a4d5fb63;
+}
+body[data-world="forest"][data-expanded-shelves] .cavern {
+  background-image:url('https://gcdn.picsart.com/picsart-mcp/77ac69bc-854b-404b-be45-f56699a84e0e.png');
+  --shelf-edge:#e5ca87b8;
+  --shelf-glass:#26392bc9;
+  --shelf-light:#d3d49963;
+}
+body[data-world="forest"][data-expanded-shelves] .cave-header {
+  top:0;
+  height:17%;
+  gap:3px;
+}
+body[data-expanded-shelves] #shelves .shelf {
+  border:1px solid var(--shelf-edge);
+  border-radius:14px 14px 6px 6px;
+  background:linear-gradient(180deg,var(--shelf-glass),var(--shelf-light));
+  box-shadow:inset 0 -4px 0 var(--shelf-edge), 0 4px 10px #0e162a70;
+}
+/* Six-shelf boards use three compact rows in the playable part of the cavern. */
+body.round-page[data-game-theme="treasures"] #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf {
+  top: 17%;
+  left: 5%;
+  width: 43%;
+  height: 15%;
+}
+body.round-page[data-game-theme="treasures"] #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf:nth-child(even) {left:52%}
+body.round-page[data-game-theme="treasures"] #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf:nth-child(n+3) {top:38%}
+body.round-page[data-game-theme="treasures"] #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf:nth-child(n+5) {top:59%}
+body.round-page[data-game-theme="treasures"] #game #shelves[data-shelf-count="5"] .shelf:last-child {left:28.5%}
+body.round-page[data-game-theme="treasures"]:not(.victory-navigation) #game #shelves:is([data-shelf-count="5"],[data-shelf-count="6"]) .shelf .slot .art {
+  max-height: 100%;
+}
+#shelves .cascade-glow .slot {filter: drop-shadow(0 0 8px #ffd466) brightness(1.2)}
+#shelves .cascade-dissolve .slot {filter:none}
+#shelves .cascade-dissolve .slot :is(.art,.fallback) {animation:treasure-dissolve 350ms ease-out both}
+#shelves .cascade-particle {
+  position:absolute; z-index:4; left:50%; top:50%;
+  width:5px; height:5px; border-radius:50%;
+  background:var(--particle); box-shadow:0 0 6px var(--particle);
+  pointer-events:none; animation:treasure-particle 350ms ease-out both;
+}
+#shelves .cascade-particle:nth-child(odd) {border-radius:1px}
+@keyframes treasure-dissolve {to {opacity:0; filter:brightness(1.8)}}
+@keyframes treasure-particle {
+  from {opacity:1; transform:translate(-50%,-50%) scale(.6)}
+  to {opacity:0; transform:translate(var(--x),var(--y)) scale(.15)}
+}
 </style><style id="treasure-compact-results">
 body.round-page[data-game-theme="treasures"].victory-navigation #game>#win{background:linear-gradient(150deg,#302b46,#181e33);align-content:center}
 body.round-page[data-game-theme="treasures"].victory-navigation #win article{width:min(100%,400px);max-width:400px;padding:12px 8px;background:none;border:0;box-shadow:none;text-align:center}
@@ -674,8 +727,9 @@ body.round-page[data-game-theme="treasures"].victory-navigation #win h2{line-hei
 body.round-page[data-game-theme="treasures"].victory-navigation #win #result{font-size:clamp(17px,4.7vw,21px);line-height:1.35}
 body.round-page[data-game-theme="treasures"].victory-navigation #win #treasure-rewards-earned{font-size:clamp(15px,4.2vw,18px);line-height:1.45}
 body.round-page[data-game-theme="treasures"].victory-navigation #win #next{font-size:clamp(18px,5vw,23px)}
-</style><link rel="stylesheet" href="launch-candidate/animation-preference-v1.css?v=1"></head><body class="round-page" data-game-theme="treasures"><template id="treasure-garden-template"><div class="new-flight-field" aria-hidden="true"><span class="new-flight"></span><span class="new-flight"></span></div><div class="new-treasure-art" aria-hidden="true"><div class="sanctuary-effects" aria-hidden="true"><i class="new-fall"></i><i class="new-pool"></i><span class="new-drift"></span><span class="sanctuary-twinkle" style="--x:12%;--y:30%;--size:9px;--period:7.8s;--phase:-1.7s"></span><span class="sanctuary-twinkle" style="--x:27%;--y:48%;--size:13px;--period:6.7s;--phase:-2.8s"></span><span class="sanctuary-twinkle" style="--x:38%;--y:23%;--size:10px;--period:8.1s;--phase:-4.2s"></span><span class="sanctuary-twinkle" style="--x:48%;--y:67%;--size:13px;--period:7.1s;--phase:-0.8s"></span><span class="sanctuary-twinkle" style="--x:55%;--y:37%;--size:11px;--period:6.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:58%;--y:57%;--size:14px;--period:7.5s;--phase:-1.2s"></span><span class="sanctuary-twinkle" style="--x:63%;--y:26%;--size:10px;--period:8.2s;--phase:-4.5s"></span><span class="sanctuary-twinkle" style="--x:66%;--y:73%;--size:12px;--period:6.8s;--phase:-2.5s"></span><span class="sanctuary-twinkle" style="--x:69%;--y:49%;--size:12px;--period:7.8s;--phase:-5.7s"></span><span class="sanctuary-twinkle" style="--x:76%;--y:15%;--size:14px;--period:7.2s;--phase:-1.5s"></span><span class="sanctuary-twinkle" style="--x:79%;--y:67%;--size:9px;--period:6.9s;--phase:-4s"></span><span class="sanctuary-twinkle" style="--x:90%;--y:36%;--size:13px;--period:8.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:94%;--y:77%;--size:11px;--period:7.6s;--phase:-5.2s"></span><span class="new-glint"></span><span class="new-glint"></span></div></div><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><div id="candidate-entry"><p id="candidate-status" role="status">Loading sanctuary…</p><a id="candidate-back" hidden href="launch-candidate/index.html?v=1&amp;game=treasures">Back to Tree of Life</a></div><main id="game" class="play-round" hidden><header id="playheader"><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coins">—</span></div><div class="candidate-tools treasure-header-tools"><button type="button" id="restart" aria-label="Restart level" title="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button><button type="button" id="round-settings-button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 3-1 3-3 1-1 3H9l-1-3-3-1-1-3-2-3 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="stat"><small>Moves left</small><span id="moves">0</span></div></header><div class="play-content" tabindex="0" role="region" aria-label="Gameplay"><div id="round-warning" role="alert" hidden></div><div class="cavern"><div class="scene-motion" aria-hidden="true"><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><div class="play-backdrop" aria-hidden="true"><span class="play-backdrop-star" style="--x:4%;--y:26%;--dx:7px;--time:8s;--phase:-1.0s"></span><span style="--x:95%;--y:31%;--dx:-7px;--time:9s;--phase:-2.1s"></span><span class="play-backdrop-star" style="--x:4%;--y:45%;--dx:7px;--time:10s;--phase:-3.2s"></span><span class="play-backdrop-star" style="--x:95%;--y:51%;--dx:-7px;--time:11s;--phase:-4.3s"></span><span style="--x:49%;--y:47%;--dx:7px;--time:8s;--phase:-5.4s"></span><span class="play-backdrop-star" style="--x:50%;--y:58%;--dx:-7px;--time:9s;--phase:-6.5s"></span><span class="play-backdrop-star" style="--x:8%;--y:73%;--dx:7px;--time:10s;--phase:-7.6s"></span><span style="--x:91%;--y:75%;--dx:-7px;--time:11s;--phase:-8.7s"></span><span class="play-backdrop-star" style="--x:29%;--y:77%;--dx:7px;--time:8s;--phase:-9.8s"></span><span class="play-backdrop-star" style="--x:72%;--y:79%;--dx:-7px;--time:9s;--phase:-10.9s"></span></div><header class="cave-header"><div class="theme">Tree of Life</div><div class="difficulty-label"><span id="difficultyReadout"></span> · <span id="level"></span> · <span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div></footer></div></div><footer id="playnav"><button class="nav" data-action="exit" id="menuButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3H4v18h7M9 12h13m-5-5 5 5-5 5"/></svg><span>Save & exit</span></button><div class="peekgroup"><button class="nav" data-action="peek" id="peek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.7"/><path d="M7 7l3-2h4l3 2M5 8h14M6 9l2 11h8l2-11M7 22h10M9 20h6"/><path d="M12 10l1 3 2 1-2 1-1 3-1-3-2-1 2-1z" fill="#e4bd70" stroke="none"/></svg><span>Peeks <b id="peeks">0</b></span></button><button class="add" data-action="buy" id="buy-peek" aria-label="Buy a peek for 5 Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div><button type="button" class="nav" data-action="undo" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg><span>Undo</span></button></footer><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Level complete. Congratulations!</h2><p id="result"></p><p id="treasure-rewards-earned" aria-live="polite" hidden></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><dialog id="round-settings"><form method="dialog"><div data-settings-panel></div><button>Close</button></form></dialog><dialog id="buy-peek-dialog"><form method="dialog"><h2>Extra peek</h2><p id="peek-price"></p><button value="buy" id="confirm-peek">Buy for 5 Mystic Coins</button><button value="cancel">Cancel</button></form></dialog><dialog id="peek-view"><h2>Hidden treasures</h2><ol id="peek-contents"></ol><form method="dialog"><button>Close</button></form></dialog><dialog id="magic-reward" aria-labelledby="magic-title"><h2 id="magic-title">A magical reward!</h2><div id="magic-stage"><div id="magic-prize"></div><div id="magic-wand" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="wand-shaft" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#161b29"/><stop offset=".55" stop-color="#424352"/><stop offset="1" stop-color="#151927"/></linearGradient><radialGradient id="wand-star"><stop stop-color="#fffde9"/><stop offset=".6" stop-color="#ffe7a0"/><stop offset="1" stop-color="#e4af53"/></radialGradient></defs><path d="M17 86L75 25" stroke="#151927" stroke-width="5.5" stroke-linecap="round"/><path d="M17 86L75 25" stroke="url(#wand-shaft)" stroke-width="3.6" stroke-linecap="round"/><path d="M18 84L25 77M68 32L74 26" stroke="#fff0c1" stroke-width="4" stroke-linecap="round"/><path d="M75 12L78.5 21L88 25L78.5 28.5L75 38L71.5 28.5L62 25L71.5 21Z" fill="url(#wand-star)" stroke="#fff4c2" stroke-width=".8"/><path d="M91 7v12m-6-6h12M54 9v8m-4-4h8" stroke="#ffe8aa" stroke-width="1.5" stroke-linecap="round"/></svg></div><div id="magic-sparks" aria-hidden="true"></div></div><p id="magic-description"></p><button class="reward-close" id="magic-next" type="button">Continue</button><button class="upgrade-action" id="magic-collection" type="button">View Mystic Gallery</button></dialog><script src="launch-candidate/card-water-v1.js?v=1"></script><script src="launch-candidate/tropical-surf-v1.js?v=2"></script><script src="launch-candidate/illustrated-water-v1.js?v=mixed-surf-1"></script><script src="launch-candidate/round-water-v1.js?v=2"></script><script src="launch-candidate/reward-effects-v1.js?v=water-1"></script><script src="free-tree-progression.js?v=journey-500"></script><script src="launch-candidate/art-v1.js?v=mixed-surf-1"></script>
-<script src="launch-candidate/cloud-saves-v1.js?v=integrated-1"></script><script src="launch-candidate/state-v1.js?v=integrated-1"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script><script src="launch-candidate/interface-v1.js?v=integrated-1"></script><script src="launch-candidate/wand-reveal-v1.js?v=animation-2"></script><script src="launch-candidate/victory-nav-v1.js?v=integrated-1"></script><script>
+body.round-page[data-game-theme="treasures"] #game .cave-footer{top:77%;bottom:1%;justify-content:flex-start;gap:10px}#game .cave-footer #message{position:static;flex:0 0 auto;margin:0;padding:6px 9px;background:#102e29e8;border:1px solid #d5bd8577;border-radius:10px;color:#fff4d6;font-weight:600;line-height:1.25}#game .cave-footer #message:empty{display:none}#game .cave-footer #quick-sound{margin-top:auto}#quick-sound{position:static;display:flex;justify-content:center;gap:8px;pointer-events:none;width:100%;flex:0 0 auto}#quick-sound[hidden]{display:none!important}#quick-sound button{pointer-events:auto;min-height:44px;padding:8px 12px;border:1px solid #d5bd85;border-radius:12px;background:#193b35e8;color:#fff4d6;font:600 13px system-ui;white-space:nowrap}#quick-sound button[hidden],body.victory-navigation #quick-sound{display:none!important}
+</style><link rel="stylesheet" href="launch-candidate/animation-preference-v1.css?v=1"></head><body class="round-page" data-game-theme="treasures"><template id="treasure-garden-template"><div class="new-flight-field" aria-hidden="true"><span class="new-flight"></span><span class="new-flight"></span></div><div class="new-treasure-art" aria-hidden="true"><div class="sanctuary-effects" aria-hidden="true"><i class="new-fall"></i><i class="new-pool"></i><span class="new-drift"></span><span class="sanctuary-twinkle" style="--x:12%;--y:30%;--size:9px;--period:7.8s;--phase:-1.7s"></span><span class="sanctuary-twinkle" style="--x:27%;--y:48%;--size:13px;--period:6.7s;--phase:-2.8s"></span><span class="sanctuary-twinkle" style="--x:38%;--y:23%;--size:10px;--period:8.1s;--phase:-4.2s"></span><span class="sanctuary-twinkle" style="--x:48%;--y:67%;--size:13px;--period:7.1s;--phase:-0.8s"></span><span class="sanctuary-twinkle" style="--x:55%;--y:37%;--size:11px;--period:6.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:58%;--y:57%;--size:14px;--period:7.5s;--phase:-1.2s"></span><span class="sanctuary-twinkle" style="--x:63%;--y:26%;--size:10px;--period:8.2s;--phase:-4.5s"></span><span class="sanctuary-twinkle" style="--x:66%;--y:73%;--size:12px;--period:6.8s;--phase:-2.5s"></span><span class="sanctuary-twinkle" style="--x:69%;--y:49%;--size:12px;--period:7.8s;--phase:-5.7s"></span><span class="sanctuary-twinkle" style="--x:76%;--y:15%;--size:14px;--period:7.2s;--phase:-1.5s"></span><span class="sanctuary-twinkle" style="--x:79%;--y:67%;--size:9px;--period:6.9s;--phase:-4s"></span><span class="sanctuary-twinkle" style="--x:90%;--y:36%;--size:13px;--period:8.4s;--phase:-3.3s"></span><span class="sanctuary-twinkle" style="--x:94%;--y:77%;--size:11px;--period:7.6s;--phase:-5.2s"></span><span class="new-glint"></span><span class="new-glint"></span></div></div><div class="treasure-garden" aria-hidden="true"><div class="treasure-garden-leaves"></div><i class="treasure-garden-butterfly"></i><i class="treasure-garden-butterfly"></i></div></template><div id="candidate-entry"><p id="candidate-status" role="status">Loading sanctuary…</p><a id="candidate-back" hidden href="launch-candidate/index.html?v=1&amp;game=treasures">Back to Tree of Life</a></div><main id="game" class="play-round" hidden><header id="playheader"><div class="wallet gold" role="group" aria-label="Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 6 1.5 4.5L18 12l-4.5 1.5L12 18l-1.5-4.5L6 12l4.5-1.5z"/></svg><span class="coins" id="coins">—</span></div><div class="candidate-tools treasure-header-tools"><button type="button" id="restart" aria-label="Restart level" title="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button><button type="button" id="round-settings-button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 3 5-2 3-1 3-3 1-1 3H9l-1-3-3-1-1-3-2-3 3-5 3-1z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="stat"><small>Moves left</small><span id="moves">0</span></div></header><div class="play-content" tabindex="0" role="region" aria-label="Gameplay"><div id="round-warning" role="alert" hidden></div><div class="cavern"><div class="scene-motion" aria-hidden="true"><i class="firefly" style="--x:13%;--y:25%;--delay:-0s;--duration:5s"></i><i class="firefly" style="--x:8%;--y:43%;--delay:-1.17s;--duration:6s"></i><i class="firefly" style="--x:91%;--y:41%;--delay:-2.34s;--duration:7s"></i><i class="firefly" style="--x:9%;--y:61%;--delay:-3.51s;--duration:8s"></i><i class="firefly" style="--x:91%;--y:69%;--delay:-4.68s;--duration:5s"></i><i class="firefly" style="--x:17%;--y:76%;--delay:-5.85s;--duration:6s"></i><i class="firefly" style="--x:82%;--y:79%;--delay:-7.02s;--duration:7s"></i><i class="firefly" style="--x:78%;--y:19%;--delay:-8.19s;--duration:8s"></i><i class="firefly" style="--x:24%;--y:18%;--delay:-9.36s;--duration:5s"></i><i class="crystal-glint" style="--x:5%;--y:74%;--delay:-0s"></i><i class="crystal-glint" style="--x:95%;--y:75%;--delay:-1.3s"></i><i class="crystal-glint" style="--x:12%;--y:82%;--delay:-2.6s"></i><i class="crystal-glint" style="--x:89%;--y:83%;--delay:-3.9000000000000004s"></i><i class="crystal-glint" style="--x:4%;--y:96%;--delay:-5.2s"></i><i class="crystal-glint" style="--x:95%;--y:94%;--delay:-6.5s"></i></div><div class="play-backdrop" aria-hidden="true"><span class="play-backdrop-star" style="--x:4%;--y:26%;--dx:7px;--time:8s;--phase:-1.0s"></span><span style="--x:95%;--y:31%;--dx:-7px;--time:9s;--phase:-2.1s"></span><span class="play-backdrop-star" style="--x:4%;--y:45%;--dx:7px;--time:10s;--phase:-3.2s"></span><span class="play-backdrop-star" style="--x:95%;--y:51%;--dx:-7px;--time:11s;--phase:-4.3s"></span><span style="--x:49%;--y:47%;--dx:7px;--time:8s;--phase:-5.4s"></span><span class="play-backdrop-star" style="--x:50%;--y:58%;--dx:-7px;--time:9s;--phase:-6.5s"></span><span class="play-backdrop-star" style="--x:8%;--y:73%;--dx:7px;--time:10s;--phase:-7.6s"></span><span style="--x:91%;--y:75%;--dx:-7px;--time:11s;--phase:-8.7s"></span><span class="play-backdrop-star" style="--x:29%;--y:77%;--dx:7px;--time:8s;--phase:-9.8s"></span><span class="play-backdrop-star" style="--x:72%;--y:79%;--dx:-7px;--time:9s;--phase:-10.9s"></span></div><header class="cave-header"><div class="theme">Tree of Life</div><div class="difficulty-label"><span id="difficultyReadout"></span> · <span id="level"></span> · <span id="count"></span></div><div class="progress"><i id="bar"></i></div></header><div id="shelves" class="shelves"></div><footer class="cave-footer"><div id="message" class="message" aria-live="polite"></div><div id="quick-sound" hidden><button type="button" data-quick-sound="ambient" aria-pressed="false" hidden>Background on</button><button type="button" data-quick-sound="gameplay" aria-pressed="false" hidden>Effects on</button></div></footer></div></div><footer id="playnav"><button class="nav" data-action="exit" id="menuButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3H4v18h7M9 12h13m-5-5 5 5-5 5"/></svg><span>Save & exit</span></button><div class="peekgroup"><button class="nav" data-action="peek" id="peek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3" r="1.7"/><path d="M7 7l3-2h4l3 2M5 8h14M6 9l2 11h8l2-11M7 22h10M9 20h6"/><path d="M12 10l1 3 2 1-2 1-1 3-1-3-2-1 2-1z" fill="#e4bd70" stroke="none"/></svg><span>Peeks <b id="peeks">0</b></span></button><button class="add" data-action="buy" id="buy-peek" aria-label="Buy a peek for 5 Mystic Coins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div><button type="button" class="nav" data-action="undo" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg><span>Undo</span></button></footer><section class="win" id="win" hidden><article><div class="spark">✧</div><h2>Level complete. Congratulations!</h2><p id="result"></p><p id="treasure-rewards-earned" aria-live="polite" hidden></p><div class="win-actions"><button class="next" id="next">Next level</button><button class="next" id="winMenu" type="button">Back to menu</button></div></article></section></main><dialog id="round-settings"><form method="dialog"><div data-settings-panel></div><button>Close</button></form></dialog><dialog id="buy-peek-dialog"><form method="dialog"><h2>Extra peek</h2><p id="peek-price"></p><button value="buy" id="confirm-peek">Buy for 5 Mystic Coins</button><button value="cancel">Cancel</button></form></dialog><dialog id="peek-view"><h2>Hidden treasures</h2><ol id="peek-contents"></ol><form method="dialog"><button>Close</button></form></dialog><dialog id="magic-reward" aria-labelledby="magic-title"><h2 id="magic-title">A magical reward!</h2><div id="magic-stage"><div id="magic-prize"></div><div id="magic-wand" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="wand-shaft" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#161b29"/><stop offset=".55" stop-color="#424352"/><stop offset="1" stop-color="#151927"/></linearGradient><radialGradient id="wand-star"><stop stop-color="#fffde9"/><stop offset=".6" stop-color="#ffe7a0"/><stop offset="1" stop-color="#e4af53"/></radialGradient></defs><path d="M17 86L75 25" stroke="#151927" stroke-width="5.5" stroke-linecap="round"/><path d="M17 86L75 25" stroke="url(#wand-shaft)" stroke-width="3.6" stroke-linecap="round"/><path d="M18 84L25 77M68 32L74 26" stroke="#fff0c1" stroke-width="4" stroke-linecap="round"/><path d="M75 12L78.5 21L88 25L78.5 28.5L75 38L71.5 28.5L62 25L71.5 21Z" fill="url(#wand-star)" stroke="#fff4c2" stroke-width=".8"/><path d="M91 7v12m-6-6h12M54 9v8m-4-4h8" stroke="#ffe8aa" stroke-width="1.5" stroke-linecap="round"/></svg></div><div id="magic-sparks" aria-hidden="true"></div></div><p id="magic-description"></p><button class="reward-close" id="magic-next" type="button">Continue</button><button class="upgrade-action" id="magic-collection" type="button">View Mystic Gallery</button></dialog><script src="launch-candidate/card-water-v1.js?v=1"></script><script src="launch-candidate/tropical-surf-v1.js?v=2"></script><script src="launch-candidate/illustrated-water-v1.js?v=mixed-surf-1"></script><script src="launch-candidate/round-water-v1.js?v=expanded-shelves-1"></script><script src="launch-candidate/reward-effects-v1.js?v=water-1"></script><script src="free-tree-progression.js?v=journey-500"></script><script src="launch-candidate/art-v1.js?v=mixed-surf-1"></script>
+<script src="launch-candidate/cloud-saves-v1.js?v=launch-2"></script><script src="launch-candidate/state-v1.js?v=account-launch-2"></script><script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script><script src="launch-candidate/audio-v1.js?v=quick-5"></script><script src="launch-candidate/interface-v1.js?v=account-launch-2"></script><script src="launch-candidate/wand-reveal-v1.js?v=approved-audio-1"></script><script src="launch-candidate/victory-nav-v1.js?v=account-launch-2"></script><script>
 const sanctuaries = {
   crystal: {"title": "Crystal Sanctuary", "win": "Crystal treasures found!", "names": ["Amethyst cluster", "Aquamarine shard", "Violet gem", "Hanging crystal", "Golden ring", "Crystal blossom", "Luminous lotus", "Golden vine", "Crystal lantern", "Small waterfall ornament"], "emoji": ["🔮", "💎", "💠", "🌸", "🔹", "🔻", "🟣", "🪷", "🌿", "💧"], "sheet": "./sanctuary-art/crystal-tiles.webp?v=layers-1"},
   celestial: {"title": "Celestial Sanctuary", "win": "Celestial treasures found!", "names": ["Celestial star", "Golden brazier", "Sun medallion", "White dove", "Temple dome", "Orchid bloom", "Feather", "Temple lantern", "Blossom branch", "White lily"], "emoji": ["⭐", "🔥", "☀️", "🕊️", "🏛️", "🌸", "🌠", "🏮", "🌳", "🌼"], "sheet": "./sanctuary-art/celestial-tiles.webp?v=layers-1"},
@@ -710,7 +764,7 @@ try {
   if (Object.hasOwn(sanctuaries, saved)) world = saved;
 } catch {}
 let {names, emoji} = sanctuaries[world];
-const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true,ctx,flash=-1;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));
+const $=id=>document.getElementById(id);let level=1,moves=0,matched=0,total=0,shelves=[],selected=null,history=[],initial=null,sound=true;const revealed=new Set();const clone=x=>JSON.parse(JSON.stringify(x));
 let puzzleSeed = 1;
 function randomPuzzle() {
   puzzleSeed ^= puzzleSeed << 13;
@@ -719,18 +773,20 @@ function randomPuzzle() {
   return (puzzleSeed >>> 0) / 4294967296;
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(randomPuzzle()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const settings={easy:{holes:4,types:4,base:4,extra:.5,scramble:1},medium:{holes:3,types:6,base:6,extra:.25,scramble:2},hard:{holes:2,types:10,base:10,extra:.1,scramble:4}};
+const settings={easy:{shelves:4,holes:4,types:4,base:4,extra:.5,scramble:1},medium:{shelves:5,holes:3,types:6,base:6,extra:.25,scramble:2},hard:{shelves:6,holes:2,types:10,base:10,extra:.1,scramble:4}};
+let puzzleVersion=1;
 let moveLimit=0;let difficulty='easy';try{if(!MysticLaunch.dev&&settings[MysticLaunch.storage.getItem('mysticDifficulty')])difficulty=MysticLaunch.storage.getItem('mysticDifficulty')}catch(e){}
-function validSolution(piles,solution){let p=clone(piles);let clear=()=>{for(let g=0;g<12;g+=3){while(p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]){for(let k=0;k<3;k++)p[g+k].shift()}}};if([0,3,6,9].some(g=>p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]))return false;for(let [a,b] of solution){if(!p.some(q=>q.length))return true;if(!p[a].length||p[b].length)return false;p[b].unshift(p[a].shift());clear()}return p.every(q=>!q.length)}
+function validSolution(piles,solution){let p=clone(piles);let clear=()=>{for(let g=0;g<p.length;g+=3){while(p[g].length&&p[g+1][0]===p[g][0]&&p[g+2][0]===p[g][0]){for(let k=0;k<3;k++)p[g+k].shift()}}};if(p.some((stack,g)=>g%3===0&&stack.length&&p[g+1][0]===stack[0]&&p[g+2][0]===stack[0]))return false;for(let [a,b] of solution){if(!p.some(q=>q.length))return true;if(!p[a].length||p[b].length)return false;p[b].unshift(p[a].shift());clear()}return p.every(q=>!q.length)}
 function generatePuzzle(count,config){
- const target=12-config.holes;
+ const slotCount=3*config.shelves;
+ const target=slotCount-config.holes;
  // Build backwards: every step is the inverse of one legal move and match.
  for(let attempt=0;attempt<120;attempt++){
-  let piles=Array.from({length:12},()=>[]),solution=[],types=shuffle([...names.keys()]).slice(0,config.types);
+  let piles=Array.from({length:slotCount},()=>[]),solution=[],types=shuffle([...names.keys()]).slice(0,config.types);
   for(let step=0;step<count;step++){
    let options=[],occupied=piles.filter(p=>p.length).length;
-   for(let dest=0;dest<12;dest++){if(piles[dest].length)continue;let group=Math.floor(dest/3),pair=[group*3,group*3+1,group*3+2].filter(x=>x!==dest);
-    for(let src=0;src<12;src++){if(Math.floor(src/3)===group)continue;
+   for(let dest=0;dest<slotCount;dest++){if(piles[dest].length)continue;let group=Math.floor(dest/3),pair=[group*3,group*3+1,group*3+2].filter(x=>x!==dest);
+    for(let src=0;src<slotCount;src++){if(Math.floor(src/3)===group)continue;
      let gain=[...pair,src].filter(x=>!piles[x].length).length, next=occupied+gain;
      if(next>target||next+3*(count-step-1)<target)continue;
      for(let v of types){let sg=Math.floor(src/3)*3;
@@ -746,8 +802,8 @@ function generatePuzzle(count,config){
    // Reverse ordinary non-matching moves too, retaining the number of open slots.
    if(step%2===0||step===count-1){
     let swaps=[],previous=solution[0];
-    for(let from=0;from<12;from++){if(piles[from].length!==1)continue;
-     for(let to=0;to<12;to++){if(piles[to].length||Math.floor(from/3)===Math.floor(to/3))continue;
+    for(let from=0;from<slotCount;from++){if(piles[from].length!==1)continue;
+     for(let to=0;to<slotCount;to++){if(piles[to].length||Math.floor(from/3)===Math.floor(to/3))continue;
       if(previous&&previous[0]===from&&previous[1]===to)continue;
       let v=piles[from][0],g=Math.floor(to/3)*3;
       if([g,g+1,g+2].every(x=>x===to||piles[x][0]===v))continue;
@@ -760,23 +816,205 @@ function generatePuzzle(count,config){
   }
   if(solution.filter(x=>x[2]).length!==count||piles.filter(p=>p.length).length!==target||[0,1,2,3].some(g=>!piles.slice(g*3,g*3+3).some(p=>p.length)))continue;
   if(!validSolution(piles,solution))continue;
-  return {shelves:Array.from({length:4},(_,i)=>({front:piles.slice(i*3,i*3+3).map(p=>p[0]??null),back:piles.slice(i*3,i*3+3).map(p=>p.slice(1))})),solution};
+  return {shelves:Array.from({length:config.shelves},(_,i)=>({front:piles.slice(i*3,i*3+3).map(p=>p[0]??null),back:piles.slice(i*3,i*3+3).map(p=>p.slice(1))})),solution};
  }
  throw Error('Could not generate puzzle');
 }
-function start(){puzzleSeed = Math.imul(level, 2654435761) ^ ({easy: 17, medium: 23, hard: 47})[difficulty];revealed.clear();let config=settings[difficulty];total=Math.min(30,config.base+Math.floor((level-1)/2));let built=generatePuzzle(total,config);moveLimit=built.solution.length+Math.ceil(built.solution.length*config.extra);shelves=built.shelves;initial=clone(shelves);moves=matched=0;selected=null;history=[];flash=-1;$('win').hidden=true;$('difficultyReadout').textContent=difficulty[0].toUpperCase()+difficulty.slice(1)+' mode';render('Drag a treasure to an empty space. Match three to uncover more.')}
-function playNote(match){if(!sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();let t=ctx.currentTime;(match?[523,659,784]:[260]).forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.09;o.type=match?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(match?.08:.04,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+(match?.4:.10));o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+(match?.42:.12))})}catch(e){}}
+function start(){puzzleSeed = Math.imul(level, 2654435761) ^ ({easy: 17, medium: 23, hard: 47})[difficulty];revealed.clear();let config=settings[difficulty];puzzleVersion=config.shelves===4?1:2;total=Math.min(30,config.base+Math.floor((level-1)/2));let built=generatePuzzle(total,config);moveLimit=built.solution.length+Math.ceil(built.solution.length*config.extra);shelves=built.shelves;initial=clone(shelves);moves=matched=0;selected=null;history=[];$('win').hidden=true;$('difficultyReadout').textContent=difficulty[0].toUpperCase()+difficulty.slice(1)+' mode';render('Drag a treasure to an empty space. Match three to uncover more.')}
 function treasureMarkup(v){if(world==='moon'){const boxes=[[0,250,258,300],[249,250,246,300],[490,250,198,300],[687,230,200,320],[884,260,285,290],[0,575,235,345],[235,600,230,320],[465,590,216,330],[676,620,245,300],[921,600,248,320]];let [x,y,w,h]=boxes[v];return '<span class="art moon-art" style="--ratio:'+w+'/'+h+';background-size:'+(1169/w*100)+'% '+(1279/h*100)+'%;background-position:'+(x/(1169-w)*100)+'% '+(y/(1279-h)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}return '<span class="art" style="background-position:'+(v%5*25)+'% '+(Math.floor(v/5)*100)+'%"></span><span class="fallback">'+emoji[v]+'</span>'}
-function render(msg=''){ clearShelfPeek(); refreshTools(); $('level').textContent='Level '+level;$('moves').textContent=Math.max(0,moveLimit-moves);$('moves').classList.toggle('low',moveLimit-moves<=2);$('count').textContent=matched+' / '+total+' trios';$('bar').style.width=100*matched/total+'%';const warning = matched < total ? (moves >= moveLimit ? 'No moves left. Undo or restart to try again.' : !shelves.some(s=>s.front.includes(null)) ? 'No empty spaces left. Undo a move to continue.' : '') : '';const notice=$('round-warning');if(notice.textContent!==warning)notice.textContent=warning;notice.hidden=!warning;$('message').textContent=warning?'':msg;$('undo').hidden=!history.length||matched===total;$('undo').disabled=!history.length||matched===total;$('shelves').replaceChildren();shelves.forEach((s,i)=>{let el=document.createElement('section');el.className='shelf'+(flash===i?' clear':'')+([0,1,2].some(j=>revealed.has(i*3+j))?' revealing':'');let slots=document.createElement('div');slots.className='slots';s.front.forEach((v,j)=>{let b=document.createElement('button');b.className='slot'+(v===null?' empty':'')+(selected&&selected[0]===i&&selected[1]===j?' selected':'');b.setAttribute('aria-label',v===null?'Empty space on shelf '+(i+1):names[v]+' on shelf '+(i+1));if(v!==null)b.innerHTML=treasureMarkup(v);if(revealed.has(i*3+j)){b.classList.add('emerging');let mist=document.createElement('span');mist.className='reveal-mist';mist.setAttribute('aria-hidden','true');b.append(mist)}b.dataset.shelf=i;b.dataset.slot=j;b.onclick=e=>{if(e.detail===0)tap(i,j)};if(v!==null)b.onpointerdown=e=>beginDrag(e,i,j,b);slots.append(b)});el.append(slots);let d=document.createElement('div');d.className='depth';d.textContent=s.back.flat().length?s.back.flat().length+' hidden':' ';el.append(d);$('shelves').append(el)});flash=-1;revealed.clear()}
+function render(msg='', board=shelves, shownMatches=matched) {
+  const displayingCascade = cascade !== null;
+  $('shelves').dataset.shelfCount = board.length;
+  clearShelfPeek();
+  refreshTools();
+  $('level').textContent = 'Level '+level;
+  $('moves').textContent = Math.max(0,moveLimit-moves);
+  $('moves').classList.toggle('low',moveLimit-moves<=2);
+  $('count').textContent = shownMatches+' / '+total+' trios';
+  $('bar').style.width = 100*shownMatches/total+'%';
+  const warning = displayingCascade || matched === total ? '' :
+    moves >= moveLimit ? 'No moves left. Undo or restart to try again.' :
+    !shelves.some(s=>s.front.includes(null)) ? 'No empty spaces left. Undo a move to continue.' : '';
+  const notice = $('round-warning');
+  if (notice.textContent !== warning) notice.textContent = warning;
+  notice.hidden = !warning;
+  $('message').textContent = warning ? '' : msg;
+  $('undo').hidden = !history.length || matched === total;
+  $('undo').disabled = $('undo').hidden;
+  $('shelves').replaceChildren();
+  board.forEach((s,i)=>{
+    const shelf = document.createElement('section');
+    shelf.className = 'shelf'+([0,1,2].some(j=>revealed.has(i*3+j))?' revealing':'');
+    const slots = document.createElement('div');
+    slots.className = 'slots';
+    s.front.forEach((v,j)=>{
+      const b = document.createElement('button');
+      b.className = 'slot'+(v===null?' empty':'')+(selected&&selected[0]===i&&selected[1]===j?' selected':'');
+      b.setAttribute('aria-label',v===null?'Empty space on shelf '+(i+1):names[v]+' on shelf '+(i+1));
+      if(v!==null)b.innerHTML=treasureMarkup(v);
+      if(revealed.has(i*3+j)){
+        b.classList.add('emerging');
+        const mist=document.createElement('span');
+        mist.className='reveal-mist';
+        mist.setAttribute('aria-hidden','true');
+        b.append(mist);
+      }
+      b.dataset.shelf=i;
+      b.dataset.slot=j;
+      b.disabled=displayingCascade;
+      b.onclick=e=>{if(e.detail===0)tap(i,j)};
+      if(v!==null)b.onpointerdown=e=>beginDrag(e,i,j,b);
+      slots.append(b);
+    });
+    shelf.append(slots);
+    const depth=document.createElement('div');
+    depth.className='depth';
+    const hidden=s.back.flat().length;
+    depth.textContent=hidden?hidden+' hidden':' ';
+    shelf.append(depth);
+    $('shelves').append(shelf);
+  });
+  revealed.clear();
+}
 let drag=null;
 function targetAt(x,y){let b=document.elementFromPoint(x,y)?.closest('.slot.empty');return b&&b.dataset.shelf!==undefined?b:null}
-function beginDrag(e,i,j,b){if(drag||buying||e.button!==0||moves>=moveLimit||matched===total)return;e.preventDefault();selected=null;let ghost=b.cloneNode(true),rect=b.getBoundingClientRect();ghost.className='slot dragghost';ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);b.classList.add('origin');drag={id:e.pointerId,i,j,b,ghost};b.setPointerCapture?.(e.pointerId);dragMove(e)}
+function beginDrag(e,i,j,b){if(cascade||drag||buying||e.button!==0||moves>=moveLimit||matched===total)return;e.preventDefault();selected=null;let ghost=b.cloneNode(true),rect=b.getBoundingClientRect();ghost.className='slot dragghost';ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';document.body.append(ghost);b.classList.add('origin');drag={id:e.pointerId,i,j,b,ghost};b.setPointerCapture?.(e.pointerId);dragMove(e)}
 function dragMove(e){if(!drag||e.pointerId!==drag.id)return;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));targetAt(e.clientX,e.clientY)?.classList.add('drop')}
-function finishDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;let d=drag,t=cancel?null:targetAt(e.clientX,e.clientY);drag=null;d.ghost.remove();d.b.classList.remove('origin');document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));if(t){selected=[d.i,d.j];tap(Number(t.dataset.shelf),Number(t.dataset.slot))}}
+function finishDrag(e,cancel=false){if(!drag||e.pointerId!==drag.id)return;let d=drag,t=cancel?null:targetAt(e.clientX,e.clientY);drag=null;d.ghost.remove();d.b.classList.remove('origin');document.querySelectorAll('.drop').forEach(b=>b.classList.remove('drop'));if(t){MysticAudio.effect('tap');selected=[d.i,d.j];tap(Number(t.dataset.shelf),Number(t.dataset.slot))}}
 window.addEventListener('pointermove',dragMove);window.addEventListener('pointerup',e=>finishDrag(e));window.addEventListener('pointercancel',e=>finishDrag(e,true));
-function reveal(i,j){let s=shelves[i];if(s.front[j]===null&&s.back[j].length){s.front[j]=s.back[j].shift();revealed.add(i*3+j)}}
-function settleMatches(){let cleared=0;for(let i=0;i<shelves.length;i++){let row=shelves[i].front;while(row[0]!==null&&row.every(x=>x===row[0])){shelves[i].front=[null,null,null];matched++;cleared++;flash=i;for(let k=0;k<3;k++)reveal(i,k);row=shelves[i].front}}return cleared}
-function tap(i,j){if(buying||moves>=moveLimit||matched===total)return;let v=shelves[i].front[j];if(v!==null){if(selected&&selected[0]===i&&selected[1]===j){selected=null;save();render('Selection cleared.');return}selected=[i,j];save();render('Choose an empty space for '+names[v].toLowerCase()+'.');return}if(!selected){render('Select a treasure first.');return}let [a,b]=selected;if(launch.cloud)verifiedActions.push([0,a*3+b,i*3+j]);history.push({shelves:clone(shelves),moves,matched});shelves[i].front[j]=shelves[a].front[b];shelves[a].front[b]=null;selected=null;moves++;reveal(a,b);let match=settleMatches()>0;playNote(match);render(match?'Beautiful match! ✧':'');save();if(matched===total){$('win').hidden=false;finishRound();return}if(moves>=moveLimit)render('No moves left. Undo or restart to try again.');else if(!shelves.some(s=>s.front.includes(null)))render('No empty spaces left. Undo a move to continue.')}
+function reveal(i,j, slots) {
+  const shelf = shelves[i];
+  if (shelf.front[j] === null && shelf.back[j].length) {
+    shelf.front[j] = shelf.back[j].shift();
+    slots.add(i*3+j);
+  }
+}
+function settleMatches() {
+  const stages = [];
+  for (let i=0; i<shelves.length; i++) {
+    const shelf = shelves[i];
+    while (shelf.front[0] !== null && shelf.front.every(tile=>tile===shelf.front[0])) {
+      const before = clone(shelves);
+      shelf.front = [null,null,null];
+      matched++;
+      const uncovered = new Set();
+      for (let j=0; j<3; j++) reveal(i,j,uncovered);
+      stages.push({shelf:i,before,after:clone(shelves),uncovered,matched});
+    }
+  }
+  return stages;
+}
+let cascade = null;
+let cascadeInterrupted = false;
+function cancelCascade() {
+  if (!cascade) return;
+  clearTimeout(cascade.timer);
+  cascade = null;
+  revealed.clear();
+}
+function showSettledMove(didMatch, resumed=false) {
+  render(didMatch?'Beautiful match! ✧':'');
+  if (matched === total) {
+    $('win').hidden = false;
+    finishRound(resumed);
+  } else if (!resumed && (moves >= moveLimit || !shelves.some(s=>s.front.includes(null)))) {
+    MysticAudio.effect('fail');
+  }
+}
+const cascadeColors = {
+  life:['#ffe7a0','#f5a6b7','#fff5ce'],
+  moon:['#dceaff','#9cbfff','#c5a4ff'],
+  tropical:['#ff886c','#ffd15d','#6ce6e6'],
+  forest:['#ffe29a','#ffd06a','#f5f9b2'],
+  crystal:['#c7fcff','#dc9eff','#ffffff'],
+  celestial:['#ffebad','#ffe6f4','#cdb9ff']
+};
+function dissolveTrio(shelf) {
+  shelf.classList.add('cascade-dissolve');
+  const colors = cascadeColors[world] || cascadeColors.life;
+  for (const tile of shelf.querySelectorAll('.slot')) {
+    for (let i=0; i<6; i++) {
+      const particle=document.createElement('i');
+      const angle=Math.PI*i/3 + Math.random()*.4;
+      const distance=13+i*3;
+      particle.className='cascade-particle';
+      particle.setAttribute('aria-hidden','true');
+      particle.style.setProperty('--particle',colors[i%colors.length]);
+      particle.style.setProperty('--x',Math.cos(angle)*distance+'px');
+      particle.style.setProperty('--y',Math.sin(angle)*distance+'px');
+      tile.append(particle);
+    }
+  }
+}
+function playCascade(stages) {
+  const playback = {timer:null};
+  cascade = playback;
+  const wait = (ms, next) => {
+    playback.timer = setTimeout(()=>{
+      if (cascade !== playback) return;
+      if (!MysticInterface.motion()) {
+        cancelCascade();
+        showSettledMove(true);
+      } else next();
+    },ms);
+  };
+  function play(index) {
+    const stage = stages[index];
+    render('',stage.before,stage.matched-1);
+    const shelf = $('shelves').children[stage.shelf];
+    wait(250,()=>{
+      shelf.classList.add('cascade-glow');
+      MysticAudio.effect('match');
+      wait(150,()=>{
+        dissolveTrio(shelf);
+        wait(350,()=>{
+          for (const slot of stage.uncovered) revealed.add(slot);
+          render('',stage.after,stage.matched);
+          wait(150,()=>{
+            if (index+1 < stages.length) play(index+1);
+            else {
+              cancelCascade();
+              showSettledMove(true);
+            }
+          });
+        });
+      });
+    });
+  }
+  play(0);
+}
+function tap(i,j) {
+  if (cascade || buying || moves>=moveLimit || matched===total) return;
+  const value = shelves[i].front[j];
+  if (value !== null) {
+    MysticAudio.effect('tap');
+    const same = selected?.[0]===i && selected[1]===j;
+    selected = same ? null : [i,j];
+    save();
+    render(same?'Selection cleared.':'Choose an empty space for '+names[value].toLowerCase()+'.');
+    return;
+  }
+  if (!selected) {
+    render('Select a treasure first.');
+    return;
+  }
+  const [a,b] = selected;
+  if (launch.cloud) verifiedActions.push([0,a*3+b,i*3+j]);
+  history.push({shelves:clone(shelves),moves,matched});
+  shelves[i].front[j] = shelves[a].front[b];
+  shelves[a].front[b] = null;
+  selected = null;
+  moves++;
+  reveal(a,b,revealed);
+  const stages = settleMatches();
+  const saved = save();
+  if (saved && stages.length && MysticInterface.motion() && !document.hidden) playCascade(stages);
+  else {
+    if (stages.length) MysticAudio.effect('match');
+    showSettledMove(stages.length>0);
+  }
+  if (!saved) $('message').textContent = 'This round could not be saved. Check your site storage.';
+}
 const cavern = document.querySelector('.cavern');
 let alignRoundWater;
 cavern.prepend($('treasure-garden-template').content.cloneNode(true));
@@ -809,7 +1047,7 @@ const beginningPeeks = () => ({easy: 0, medium: 1, hard: 2})[difficulty];
 const availablePeeks = () => Math.max(0, beginningPeeks() + (launchState?.wallet.purchases[roundId] || 0) - peekUses);
 
 function roundSnapshot() {
-  return {id: roundId, level, mode: difficulty, moves, matched, total, moveLimit, shelves,
+  return {id: roundId, level, mode: difficulty, puzzleVersion, moves, matched, total, moveLimit, shelves,
     selected, history, initial, sound, peekUses, assisted, won: matched === total,
     ...(launch.cloud ? {actions:verifiedActions} : {})};
 }
@@ -825,9 +1063,9 @@ function refreshTools() {
   const count = availablePeeks();
   const hidden = shelves.some(s => s.back.some(p => p.length));
   $('peeks').textContent = count;
-  $('peek').disabled = count === 0 || matched === total || !hidden || peekTimer !== null;
+  $('peek').disabled = cascade !== null || count === 0 || matched === total || !hidden || peekTimer !== null;
   $('peek').closest('.peekgroup').hidden = matched === total;
-  $('buy-peek').disabled = count > 0 || !hidden || peekTimer !== null;
+  $('buy-peek').disabled = cascade !== null || count > 0 || !hidden || peekTimer !== null;
   $('coins').textContent = launchState.wallet.coins;
 }
 function replaceRoundUrl() {
@@ -835,11 +1073,17 @@ function replaceRoundUrl() {
 }
 function backToMap() {
   if (drag || savingWin || buying) return;
-  if (completedRound || save()) launch.returnToMap('treasures', firstCompletion ? level : 0);
+  if (completedRound || save()) {
+    if (cascade) {
+      cancelCascade();
+      render();
+    }
+    launch.returnToMap('treasures', firstCompletion ? level : 0);
+  }
 }
 const showMagicRewards = MysticWandReveal.create({game: 'treasures'});
-async function finishRound() {
-  if (savingWin || completedRound || matched !== total) return;
+async function finishRound(resumed = false) {
+  if (cascade || savingWin || completedRound || matched !== total) return;
   savingWin = true;
   const round = roundSnapshot();
   $('next').disabled = true;
@@ -862,7 +1106,11 @@ async function finishRound() {
     $('next').textContent = launchState.next === null ? 'Return to map' : 'Next Level';
     refreshTools();
     showVictoryNavigation('treasures', result, firstCompletion ? level : 0);
-    showMagicRewards(result.earned,result.cardOrder);
+    if (!resumed) {
+      MysticAudio.effect('complete');
+      if (result.coins) MysticAudio.effect('coin');
+    }
+    showMagicRewards(result.earned,result.cardOrder,!resumed);
   } catch (error) {
     $('result').textContent = error.message;
     $('next').textContent = 'Retry saving result';
@@ -877,7 +1125,7 @@ function clearShelfPeek() {
   $('shelves').querySelectorAll('.back-preview').forEach(el => el.remove());
 }
 function takePeek() {
-  if (!availablePeeks() || buying || drag || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
+  if (cascade || !availablePeeks() || buying || drag || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
   peekUses++;
   const previousAssisted = assisted;
   assisted = true;
@@ -917,7 +1165,7 @@ function takePeek() {
   }, 4000);
 }
 async function purchasePeek() {
-  if (availablePeeks() || buying || savingWin || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
+  if (cascade || availablePeeks() || buying || savingWin || matched === total || peekTimer !== null || !shelves.some(s => s.back.some(p => p.length))) return;
   buying = true;
   try {
     launchState = await launch.buyPeek('treasures', roundSnapshot());
@@ -933,7 +1181,9 @@ MysticInterface.bindPeek(() => launchState.wallet.coins, purchasePeek);
 $('next').onclick = () => completedRound ? backToMap() : finishRound();
 $('undo').onclick = () => {
   if (!history.length || matched === total || buying) return;
-  ({shelves, moves, matched} = history.pop());
+  cancelCascade();
+  const prior = history.pop();
+  ({shelves, moves, matched} = prior);
   if (launch.cloud) verifiedActions.push([2]);
   selected = null;
   assisted = true;
@@ -942,15 +1192,20 @@ $('undo').onclick = () => {
 };
 $('restart').onclick = async () => {
   if (savingWin || buying || matched === total || (moves && !confirm('Restart this level?'))) return;
+  cancelCascade();
   if (launch.cloud) {
     buying = true;
     try {
       const round = await launch.issueRound('treasures', requestedLevel, difficulty, roundId);
       roundId = round.id;
+      puzzleVersion = round.puzzleVersion ?? 1;
+      initial = clone(round.initial);
+      total = round.total;
+      moveLimit = round.moveLimit;
       launchState = await launch.snapshot('treasures');
       verifiedActions = [];
     } catch (error) {
-      $('message').textContent = error.message;
+      render(error.message);
       return;
     } finally { buying = false; }
   } else roundId = launch.newId();
@@ -965,23 +1220,55 @@ $('restart').onclick = async () => {
   replaceRoundUrl();
 };
 MysticInterface.roundSettings('treasures', () => sound, enabled => {sound = enabled; save();});
-window.addEventListener('pagehide', save);
+function updateQuickSound(){const group=$('quick-sound');let visible=false;for(const b of group.querySelectorAll('[data-quick-sound]')){const kind=b.dataset.quickSound,label=kind==='ambient'?'Background':'Effects',allowed=kind==='ambient'?MysticAudio.ambient('treasures'):MysticAudio.gameplay('treasures');b.hidden=!allowed;visible=visible||allowed;const on=MysticAudio.playing(kind);b.textContent=label+(on?' off':' on');b.setAttribute('aria-label','Turn '+(kind==='ambient'?'background sounds':'sound effects')+(on?' off':' on'));b.setAttribute('aria-pressed',String(on));}group.hidden=!visible;}
+for(const b of $('quick-sound').querySelectorAll('[data-quick-sound]'))b.onclick=event=>{MysticAudio.toggleQuick(b.dataset.quickSound,event);updateQuickSound();};
+document.addEventListener('mystic-audio-state',updateQuickSound);
+$('round-settings').addEventListener('close',updateQuickSound);
+document.addEventListener('change',event=>{if(event.target.matches?.('[data-ambient],[data-sound]'))updateQuickSound();});
+window.addEventListener('pageshow',updateQuickSound);
+updateQuickSound();
+window.addEventListener('pagehide', () => {
+  save();
+  if (cascade) {
+    cascadeInterrupted = true;
+    cancelCascade();
+  }
+});
+window.addEventListener('pageshow', () => {
+  if (!cascadeInterrupted) return;
+  cascadeInterrupted = false;
+  showSettledMove(true,true);
+});
+function skipDisabledMotion() {
+  if (cascade && !MysticInterface.motion()) {
+    cancelCascade();
+    showSettledMove(true);
+  }
+}
+document.addEventListener('change',skipDisabledMotion);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',skipDisabledMotion);
+window.addEventListener('storage',skipDisabledMotion);
 (async () => {
   try {
     const boot = await launch.openRound('treasures');
     requestedLevel = level = boot.level;
     difficulty = boot.mode;
     world = launch.world;
+    MysticAudio.select('treasures', world);
+    const shelfCount = boot.round?.shelves.length ?? settings[difficulty].shelves;
+    const shelfFree = shelfCount > 4 && (world === 'moon' || world === 'forest');
+    document.body.toggleAttribute('data-expanded-shelves', shelfFree);
     applyWorld();
     const images = [...getComputedStyle(cavern).backgroundImage.matchAll(/url\("([^"]+)"\)/g)]
       .map(([,src]) => { const image = new Image(); image.src = src; return image; });
     await MysticInterface.waitForRoundArt(images);
-    alignRoundWater = MysticRoundWater.mountTreasures(world, cavern, images[0]);
+    alignRoundWater = MysticRoundWater.mountTreasures(world, cavern, images[0], shelfFree);
     launchState = boot.state;
     roundId = boot.round?.id || launch.newId();
     sound = MysticInterface.sound('treasures');
     if (boot.round) {
       verifiedActions = [...(boot.round.actions || [])];
+      puzzleVersion = boot.round.puzzleVersion ?? 1;
       ({moves, matched, total, moveLimit, shelves, selected, history, initial, sound, peekUses, assisted} = boot.round);
       sound = MysticInterface.sound('treasures', sound);
       $('difficultyReadout').textContent = launch.games.treasures[difficulty] + ' mode';
@@ -991,17 +1278,19 @@ window.addEventListener('pagehide', save);
       save();
     }
     $('candidate-entry').hidden = true;
+    updateQuickSound();
     $('game').hidden = false;
+    updateQuickSound();
     alignRoundWater();
     if (boot.round?.won) {
       $('win').hidden = false;
-      await finishRound();
+      await finishRound(true);
     }
     if (!completedRound) replaceRoundUrl();
     if (launch.dev && !completedRound) MysticDeveloper.addFinish(async () => {
-      if (drag || savingWin || buying || completedRound) throw Error('Wait for the current action to finish.');
+      if (cascade || drag || savingWin || buying || completedRound) throw Error('Wait for the current action to finish.');
       const fixtureMoves = Math.max(moves, total);
-      await launch.recordFixture('treasures', level, difficulty, JSON.stringify(initial), fixtureMoves);
+      await launch.recordFixture('treasures', level, difficulty, launch.treasurePuzzleId(roundSnapshot()), fixtureMoves);
       clearShelfPeek();
       shelves = initial.map(() => ({front: [null,null,null], back: [[],[],[]]}));
       matched = total;

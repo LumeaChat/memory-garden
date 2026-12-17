@@ -41,8 +41,9 @@
   document.querySelector('header small').textContent = 'Staging';
   const notice = document.querySelector('.demo');
   notice.setAttribute('role', 'status');
-  const queryString = game ? '?game=' + game : '';
-  const myGames = 'my-games.html' + (query.get('intent') === 'upgrade' ? '?intent=upgrade' + (game ? '&game=' + game : '') : '');
+  const intent = game && query.get('intent') === 'upgrade' ? 'upgrade' : '';
+  const queryString = game ? '?game=' + game + (intent ? '&intent=upgrade' : '') : '';
+  const myGames = 'my-games.html' + (intent ? queryString : '');
   const selectGame = () => game ? api('library', {game}) : Promise.resolve();
 
   if (account) {
@@ -66,7 +67,7 @@
     links.className = 'account-links';
     links.innerHTML = '<a href="#recover">Forgot password?</a> · <a href="#resend">Resend verification</a>';
     form.after(links);
-    document.querySelector('.notice').textContent = 'Use a disposable test account. Game progress stays on this device.';
+    document.querySelector('.notice').textContent = 'Use a disposable test account. Verified game progress syncs to your account.';
     const toggle = $('toggle');
     const names = {
       register: ['Create your account', 'Create account'],
@@ -100,7 +101,7 @@
       if (busy) return;
       busy = action.disabled = true;
       status('Working…');
-      const fields = {email: email.value, ...(game ? {game} : {})};
+      const fields = {email: email.value, ...(game ? {game} : {}), ...(intent ? {intent} : {})};
       try {
         if (mode === 'signin') {
           await api('login', {email: email.value, password: password.value});

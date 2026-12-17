@@ -231,7 +231,7 @@
     preference(key) { return !blocked && !closed && player ? localStorage.getItem('mystic-staging-pref:' + player + ':' + key) : null; },
     remember(key, value) { if (!blocked && !closed && player) localStorage.setItem('mystic-staging-pref:' + player + ':' + key, value); },
     save(round) {
-      if (round.won) return;
+      if (round.won && game !== 'treasures') return;
       if (journal?.command) throw Error('Wait for the pending operation to sync.');
       if (!data.rounds.some(item => item.id === round.id)) throw Error('Reopen the saved round to continue.');
       update({...data, rounds: [...data.rounds.filter(item => item.level !== round.level), structuredClone(round)]});

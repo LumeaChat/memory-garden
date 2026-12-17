@@ -103,6 +103,7 @@ class RateLimit(Base):
 class Credentials(BaseModel):
     email: EmailStr
     game: Literal["memory", "treasures"] | None = None
+    intent: Literal["upgrade"] | None = None
     password: str = Field(min_length=12, max_length=128)
 
 class Login(BaseModel):
@@ -112,6 +113,7 @@ class Login(BaseModel):
 class EmailOnly(BaseModel):
     email: EmailStr
     game: Literal["memory", "treasures"] | None = None
+    intent: Literal["upgrade"] | None = None
 
 class TokenOnly(BaseModel):
     token: str = Field(min_length=32, max_length=128)
@@ -256,10 +258,12 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         session.add(Ticket(token_hash=digest(raw), player_id=account.id, purpose=purpose, expires=now()+duration))
         return raw
 
-    def mail(email, purpose, token, game=None):
+    def mail(email, purpose, token, game=None, intent=None):
         link = origin + "/platform-preview/account.html"
         if game in GAMES:
             link += "?game=" + game
+            if intent == "upgrade":
+                link += "&intent=upgrade"
         try:
             send_mail(email, purpose, link + "#" + purpose + "=" + token)
         except Exception:
@@ -297,7 +301,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             raw = issue(session, account, "verify", timedelta(hours=24))
         session.commit()
         if result:
-            tasks.add_task(mail, email, "verify", raw, data.game)
+            tasks.add_task(mail, email, "verify", raw, data.game, data.intent)
         return GENERIC
 
     def request_link(data, request, tasks, session, purpose):
@@ -310,7 +314,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             raw = replace_link(session, account, purpose)
         session.commit()
         if raw:
-            tasks.add_task(mail, email, purpose, raw, data.game)
+            tasks.add_task(mail, email, purpose, raw, data.game, data.intent)
         return GENERIC
 
     @app.post("/resend-verification", status_code=202)

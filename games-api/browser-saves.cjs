@@ -14,7 +14,7 @@ const pass = 'disposable browser save password';
   let step = 'setup';
   try {
     async function device() {
-      const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+      const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"});
       await context.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
       return context;
     }
@@ -153,9 +153,10 @@ const pass = 'disposable browser save password';
     assert(await one.evaluate(key => Object.keys(localStorage).some(candidate => candidate.startsWith(key + ':backup:')),pendingKey));
 
     step = 'Treasures completion and game-scoped wallet';
-    const boards = JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'build-treasure-boards.cjs'),'--solutions'],{maxBuffer:8 * 1024 * 1024}));
+    const boards = JSON.parse(execFileSync(process.execPath,[path.join(__dirname,'build-treasure-boards.cjs'),'--solutions','--mode=hard','--level=1'],{maxBuffer:8 * 1024 * 1024}));
     await round(one,'treasures',true);
     for (const [source,target] of boards.hard[0].solution) {
+      await one.waitForFunction(() => !cascade);
       await one.locator('#shelves .slot').nth(source).press('Enter');
       await one.locator('#shelves .slot').nth(target).press('Enter');
       if (await one.locator('#win').isVisible()) break;

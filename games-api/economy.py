@@ -12,7 +12,9 @@ from pydantic import Field
 from save_schema import PlayerID, StrictModel
 
 with gzip.open(Path(__file__).with_name("treasure-boards-v1.json.gz"), "rt") as fixture:
-    BOARDS = json.load(fixture)
+    LEGACY_BOARDS = json.load(fixture)
+with gzip.open(Path(__file__).with_name("treasure-boards-v2.json.gz"), "rt") as fixture:
+    BOARDS = {"easy": LEGACY_BOARDS["easy"], **json.load(fixture)}
 CARD_ORDERS = json.loads(Path(__file__).with_name("card-orders-v1.json").read_text())
 WORLDS = ("life", "moon", "tropical", "forest")
 Level = Annotated[int, Field(ge=1, le=500)]
@@ -50,7 +52,7 @@ class SubmittedRound(StrictModel):
     id: RoundID
     actions: list[Annotated[list[int], Field(min_length=1, max_length=3)]] = Field(max_length=MAX_ACTIONS)
     sound: bool
-    selected: tuple[Annotated[int, Field(ge=0, le=3)], Annotated[int, Field(ge=0, le=2)]] | None = None
+    selected: tuple[Annotated[int, Field(ge=0, le=5)], Annotated[int, Field(ge=0, le=2)]] | None = None
 
 
 class EconomyData(StrictModel):
@@ -87,7 +89,7 @@ def memory_deck(level):
     return deck
 
 
-def canonical(game, level, mode, round_id):
+def canonical(game, level, mode, round_id, puzzle_version=None):
     common = {"id": round_id, "level": level, "mode": mode, "moves": 0, "peekUses": 0,
               "assisted": False, "won": False, "sound": True, "actions": []}
     if game == "memory":
@@ -95,8 +97,10 @@ def canonical(game, level, mode, round_id):
         clock = len(deck) * 5000
         return {**common, "deck": deck, "found": [], "opened": [], "clockLeft": clock,
                 "clockTotal": clock, "clockExpired": False}
-    board = BOARDS[mode][level - 1]
-    return {**common, "total": board["total"], "moveLimit": board["moveLimit"],
+    if puzzle_version is None:
+        puzzle_version = 1 if mode == "easy" else 2
+    board = (LEGACY_BOARDS if puzzle_version == 1 else BOARDS)[mode][level - 1]
+    return {**common, "puzzleVersion": puzzle_version, "total": board["total"], "moveLimit": board["moveLimit"],
             "shelves": deepcopy(board["shelves"]), "initial": board["shelves"],
             "selected": None, "matched": 0, "history": []}
 
@@ -130,9 +134,10 @@ def treasure_action(round_, action):
     if len(action) != 3 or action[0] != 0 or round_["moves"] >= round_["moveLimit"]:
         reject()
     source, target = action[1:]
-    if not 0 <= source < 12 or not 0 <= target < 12:
-        reject()
     shelves = round_["shelves"]
+    slot_count = 3 * len(shelves)
+    if not 0 <= source < slot_count or not 0 <= target < slot_count:
+        reject()
     a, i = divmod(source, 3)
     b, j = divmod(target, 3)
     tile = shelves[a]["front"][i]
@@ -184,7 +189,7 @@ def apply_actions(game, previous, submitted, purchased):
     round_["sound"] = submitted.sound
     if game == "treasures":
         selected = submitted.selected
-        if selected and round_["shelves"][selected[0]]["front"][selected[1]] is None:
+        if selected and (selected[0] >= len(round_["shelves"]) or round_["shelves"][selected[0]]["front"][selected[1]] is None):
             reject("That treasure is no longer available.")
         round_["selected"] = list(selected) if selected else None
     return round_
@@ -208,7 +213,7 @@ def award(state, round_):
         if level == 500:
             earned.extend(["sanctuary-crystal"] * 2)
     # The canonical puzzle is fixed by game, round format, level and mode.
-    record = f"1:{level}:{mode}"
+    record = f"{round_.get('puzzleVersion', 1)}:{level}:{mode}"
     award_key = f"{level}:{mode}"
     if not round_["assisted"]:
         previous = state["records"].get(record)
@@ -292,6 +297,9 @@ def apply(game, state, payload, cap=100, *, timed_enabled=False, received=0, now
         if state["receipt"] or payload.command is not None:
             reject("Save each completed round before starting another operation.")
         state["receipt"] = award(state, round_)
+        if game == "treasures":
+            # A reload after cloud verification can still display this settled win.
+            state["receipt"]["round"] = {**round_, "history": [], "actions": []}
         del rounds[key]
         state["purchases"].pop(key, None)
 
@@ -307,13 +315,16 @@ def apply(game, state, payload, cap=100, *, timed_enabled=False, received=0, now
         replaced = next((r["id"] for r in rounds.values() if r["level"] == command.level), None)
         if replaced != command.replaces:
             reject("Confirm which saved round to replace.")
+        puzzle_version = None
         if replaced:
+            if game == "treasures" and rounds[replaced]["mode"] == command.mode:
+                puzzle_version = rounds[replaced].get("puzzleVersion", 1)
             if rounds[replaced]["mode"] == "timed" and time_left(rounds[replaced], max(received, rounds[replaced]["timer"]["last"])):
                 reject("Resume the existing timed round. Its time cannot be reset.")
             del rounds[replaced]
             state["purchases"].pop(replaced, None)
         key = str(uuid4())
-        round_ = canonical(game, command.level, command.mode, key)
+        round_ = canonical(game, command.level, command.mode, key, puzzle_version)
         if command.mode == "timed":
             round_["timer"] = {"remaining":round_["clockTotal"], "started":None, "last":now}
         rounds[key] = round_

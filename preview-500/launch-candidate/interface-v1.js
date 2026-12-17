@@ -24,7 +24,16 @@ window.MysticInterface = (() => {
 
   function bindSettings(panel, games, currentSound = game => sound(game), onSound = () => {}) {
     panel.innerHTML = '<h2>Settings</h2><label>Animations <input type="checkbox" data-motion></label>' +
-      games.map(game => '<label>Sound · ' + MysticLaunch.names[game] + ' <input type="checkbox" data-sound="' + game + '"></label>').join('');
+      games.map(game => {
+        const name = games.length > 1 ? ' · ' + MysticLaunch.names[game] : '';
+        return '<label>Ambient sounds' + name + ' <input type="checkbox" data-ambient="' + game + '"></label>' +
+          '<label>Gameplay sounds' + name + ' <input type="checkbox" data-sound="' + game + '"></label>';
+      }).join('');
+    for (const input of panel.querySelectorAll('[data-ambient]')) {
+      const game = input.dataset.ambient;
+      input.checked = MysticAudio.ambient(game);
+      input.onchange = () => MysticAudio.setAmbient(game, input.checked);
+    }
     if (games.includes('memory')) {
       const label = document.createElement('label');
       label.textContent = 'Show sanctuary after each level ';
@@ -54,8 +63,10 @@ window.MysticInterface = (() => {
       const game = input.dataset.sound;
       input.checked = currentSound(game);
       input.onchange = () => {
+        MysticAudio.preserveAmbient(game);
         MysticLaunch.storage.setItem(soundKey(game), input.checked ? 'on' : 'off');
         onSound(game, input.checked);
+        MysticAudio.sync();
       };
     }
   }

@@ -21,7 +21,9 @@ const password = 'a disposable test password';
       }
     };
     await page.route('https://gcdn.picsart.com/**', route => route.abort());
-    await page.goto(platform + 'memory.html', { waitUntil: 'domcontentloaded' });
+    await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('link', {name:'Play for free'}).first().tap();
+    await page.waitForURL(/platform-preview\/memory\.html/);
     await page.getByRole('link', { name: 'Play for free' }).tap();
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
@@ -53,6 +55,17 @@ const password = 'a disposable test password';
     }));
     assert(geometry[0].right <= geometry[1].x && geometry[0].y === geometry[1].y && geometry[1].right <= 390);
     if (process.env.MYSTIC_TEST_SCREENSHOT) await page.screenshot({path: process.env.MYSTIC_TEST_SCREENSHOT});
+    await page.getByRole('link', {name:'Play',exact:true}).tap();
+    await page.waitForURL(/launch-candidate\/index\.html.*account=1/);
+    await page.getByRole('button',{name:'Play level 1',exact:true}).tap();
+    await page.locator('[data-map-option="memory"]').tap();
+    await page.locator('#play-level').tap();
+    await page.waitForFunction(() => typeof preview !== 'undefined' && preview && playMode === 'memory');
+    await page.waitForURL(/action=resume/);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#board .tile').first().waitFor();
+    assert.equal(await page.evaluate(() => preview),false);
+    await page.goto(platform+'my-games.html');
     await page.getByRole('button', { name: 'Sign out' }).tap();
     await page.waitForURL(/account\.html#signin/);
 

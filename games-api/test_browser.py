@@ -85,7 +85,7 @@ def test_staging_flows(tmp_path, flow):
         thread.start()
         try:
             subprocess.run(["node", str(Path(__file__).with_name(flow)), origin],
-                           check=True, timeout=100)
+                           check=True, timeout=150)
         finally:
             server.should_exit = True
             thread.join(timeout=10)
