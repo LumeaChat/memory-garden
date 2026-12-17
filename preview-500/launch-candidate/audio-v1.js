@@ -13,7 +13,9 @@ window.MysticAudio = (() => {
     MysticLaunch.storage.getItem(gameplayKey(game))) !== 'off';
   const gameplay = game => MysticLaunch.storage.getItem(gameplayKey(game)) !== 'off';
   let game, track, context, bed, effects, interval, nextTone, nextWater, lastRoot;
-  let fxUntil = 0, armed = false, inactive = false, restoring = false;
+  let fxUntil = 0, armed = false, inactive = false, restoring = false, quickMuted = false;
+  const notify = () => document.dispatchEvent(new Event('mystic-audio-state'));
+  const playing = () => !!(armed && context?.state === 'running' && !quickMuted && !inactive && !document.hidden && game && (ambient(game) || gameplay(game)));
 
   function bus(gain) {
     const output = context.createGain();
@@ -138,7 +140,9 @@ window.MysticAudio = (() => {
 
   function sync() {
     if (!game || !context || !armed || inactive || document.hidden) return;
+    if (quickMuted) { quiet(); notify(); return; }
     if (!gameplay(game)) stopEffects();
+    notify();
     if (!track || !ambient(game)) {
       stopBed();
       return;
@@ -157,7 +161,9 @@ window.MysticAudio = (() => {
   }
 
   function wake(event) {
-    if (!game || !event.isTrusted || document.hidden || (!ambient(game) && !gameplay(game))) return;
+    if (!game || !event.isTrusted || document.hidden || quickMuted || (!ambient(game) && !gameplay(game))) return;
+    if (event.target?.closest?.('#quick-sound') && event.type !== 'click') return;
+    if (event.target?.closest?.('#quick-sound') && event.type === 'click' && event.eventPhase === 1) return;
     try {
       context ??= new (window.AudioContext || window.webkitAudioContext)();
       armed = true;
@@ -178,7 +184,7 @@ window.MysticAudio = (() => {
   }
 
   function effect(id) {
-    if (!game || !context || !armed || inactive || document.hidden || !gameplay(game)) return;
+    if (!game || !context || !armed || inactive || document.hidden || quickMuted || !gameplay(game)) return;
     const now = context.currentTime;
     // Keep an effects lane so the short feedback never masks earned rewards.
     if ((id === 'tap' || id === 'match') && fxUntil > now+.12) return;
@@ -234,7 +240,12 @@ window.MysticAudio = (() => {
   addEventListener('pageshow',() => { inactive = false; foreground(); });
   addEventListener('storage',sync);
 
-  return {select, effect, ambient, gameplay, setAmbient(game,enabled) {
+  return {select, effect, ambient, gameplay, playing, toggleQuick(event) {
+    if (!game || (!ambient(game) && !gameplay(game))) return false;
+    if (playing()) { quickMuted = true; quiet(); notify(); }
+    else { quickMuted = false; wake(event); notify(); }
+    return true;
+  }, setAmbient(game,enabled) {
     MysticLaunch.storage.setItem(ambientKey(game),enabled?'on':'off');
     sync();
   }, preserveAmbient(game) {
