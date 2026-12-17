@@ -18,10 +18,12 @@ Offer a language selector for Nederlands (Dutch), English, Français (French) an
 
 ## Future games — concept only, 16 December 2026
 
+- **Unravel Tapestries (working title):** MiMi's selected next game after the launch of Memory Garden and Mystic Treasures (17 December 2026). Distinct from Mystic Twisted Threads. Gameplay details to be confirmed before implementation.
+
 - **Mystic Twisted Threads:** coloured thread/rope untangling puzzles requiring logical moves.
 - **Mystic Mysteries:** story-led fantasy logic adventures combining deductive reasoning, doors unlocked by riddles and miniature puzzles (including untangling), exploration, evidence and an interactive detective journal. Earn coins and rewards; optionally spend earned coins on books that offer clues. Mysteries must be solvable without buying help. Creatures of light and darkness, good and evil, recurring characters and twists are welcome; avoid gore and bloody violence. Consider additional adventure collections after launch. No timer required; save and resume. Initial scope, pricing and schedule remain undecided.
 
-Both are post-launch ideas only. Prioritise finishing and launching Memory Garden and Mystic Treasures; no development or READY handoff authorised.
+These are post-launch ideas only. Prioritise finishing and launching Memory Garden and Mystic Treasures; no development or READY handoff authorised.
 
 ### Mystic Mysteries — wealth and money through storytelling
 
@@ -30,3 +32,8 @@ Explore a healthier relationship with money through entertaining fantasy mysteri
 ### Mystic Mysteries — practical life and money simulation
 
 MiMi proposes adding realistic financial choices to the fantasy adventures: offer players ways to generate in-game coins, pay bills, shop, and save for travel or book simulated flights. Explore earning through mysteries, commissions, skills or business activities, with player choice rather than a single prescribed route. Potential extensions include savings goals and voluntary generosity. Keep finances simulated, with no real-money wagering or actual travel purchases. Exact economy, expense cadence, consequences and progression remain undecided; avoid punitive pressure and manipulative monetisation. Post-launch concept only; no implementation authorised.
+
+
+## Animation investment — agreed 17 December 2026
+
+Reinvest first game earnings into higher-quality reusable animation assets, including 3D wildlife and takeoff, flight and landing animations. Explore existing Canva/Picsart allowances, Blender, Three.js and paid generation as appropriate. No spending amount, purchase or implementation authorised yet; preserve launch scope.
