@@ -1206,15 +1206,24 @@ body:has(#game-main[hidden]) > .garden-ambient,body:has(#game-main[hidden])::bef
 :is(body[data-sanctuary="life"] #world:not(.art-ready),body[data-sanctuary="moon"] #world:not(.moon-ready),body[data-sanctuary="tropical"] #world:not(.tropical-ready),body[data-sanctuary="forest"] #world:not(.forest-ready)) .found{visibility:hidden}
 </style><link rel="stylesheet" href="launch-candidate/illustrated-water-v1.css?v=mixed-surf-1"><link rel="stylesheet" href="launch-candidate/play-interface-v1.css?v=compact-1"><link rel="stylesheet" href="launch-candidate/wand-motion-v1.css?v=1"><link rel="stylesheet" href="launch-candidate/game-identity-v1.css?v=1"><style id="memory-compact-round-controls">/* Keep legacy nodes for existing round logic, but reclaim gameplay space. */
 body.round-page[data-game-theme="memory"] :is(#free-rewards,.round-collection,.candidate-tools){display:none!important}
-/* Fit square tiles in both dimensions, reserving room for sanctuary and status. Scroll only below the usable minimum. */
+/* The live sanctuary and matching board share one grid area. Keep the existing reveal and victory DOM intact. */
 body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main .play-content{
-  --memory-gap:6px;
-  --memory-art:max(84px,min(calc(70cqw / 1.757),calc(100cqh - 85px - var(--tile-rows,3) * 55px)));
-  --memory-tile:max(44px,min(calc((100cqw - 38px) / 4),calc((100cqh - var(--memory-art) - 85px - (var(--tile-rows,3) - 1) * var(--memory-gap)) / var(--tile-rows,3))));
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;align-content:start;
+  --memory-gap:8px;
+  --memory-tile:max(44px,min(calc((100cqw - 50px) / 4),calc((100cqh - 85px - (var(--tile-rows,3) - 1) * var(--memory-gap)) / var(--tile-rows,3))));
 }
-body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #world{width:min(100%,calc(var(--memory-art) * 1.757));margin-inline:auto}
-body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #board{width:min(100%,calc(var(--memory-tile) * 4 + 36px));margin-inline:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--memory-gap);padding:8px}
+body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main .candidate-level{grid-row:1;grid-column:1}
+body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #world{
+  grid-row:2;grid-column:1;width:100%;height:auto;min-height:0;aspect-ratio:auto;margin:0;align-self:stretch;pointer-events:none;z-index:0;
+}
+body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #world .sanctuary-label{display:none}
+body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #board{
+  grid-row:2;grid-column:1;align-self:center;justify-self:center;z-index:2;
+  width:min(100%,calc(var(--memory-tile) * 4 + 42px));margin:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--memory-gap);padding:8px;
+  background:transparent!important;border-color:transparent;box-shadow:none;
+}
 body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #board .tile{width:100%;height:auto;min-height:0;aspect-ratio:1 / 1}
+body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #msg{grid-row:3;grid-column:1}
 /* The original sheet cells were sized for a 1.16:1 tile: preserve that icon viewport ratio independently of the square tile. */
 body.round-page[data-game-theme="memory"]:not([data-sanctuary="crystal"]):not([data-sanctuary="celestial"]) #board .tile-icon{top:50%;bottom:auto;left:50%;height:88%;width:auto;aspect-ratio:0.82434;transform:translate(-50%,-50%)}
 body.round-page[data-game-theme="memory"] #game-main #playnav{background:transparent!important;box-shadow:none;border:0}
