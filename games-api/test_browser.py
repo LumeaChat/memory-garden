@@ -55,7 +55,7 @@ def test_staging_flows(tmp_path, flow):
                 return RedirectResponse("/platform-preview/my-games.html?checkout=returned", status_code=303)
 
             @site.post("/fixture-progress/{player}/{game}/{world}")
-            def seed_progress(player: str, game: str, world: str):
+            def seed_progress(player: str, game: str, world: str, crystals: int | None = None):
                 with Session(make_engine(database_url, testing=True)) as db:
                     if not db.get(Ownership, (player, game, world)):
                         raise HTTPException(403)
@@ -64,7 +64,12 @@ def test_staging_flows(tmp_path, flow):
                         row = EconomySave(player_id=player, game=game, sanctuary=world, revision=0,
                                           mutation="fixture", request_hash="fixture", state=blank())
                         db.add(row)
-                    row.state = {**row.state, "completed":499, "cards":[25,75,150,250,375]}
+                    if crystals is None:
+                        row.state = {**row.state, "completed":499, "cards":[25,75,150,250,375]}
+                    elif world == "life" and 0 <= crystals <= 10:
+                        row.state = {**row.state, "crystals":crystals}
+                    else:
+                        raise HTTPException(422)
                     db.commit()
                 return {"ok":True}
 

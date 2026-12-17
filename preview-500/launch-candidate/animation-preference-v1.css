@@ -1,0 +1,38 @@
+/* Switch decorative motion off without concealing progress or rewards. */
+body.launch-motion-off,
+body.launch-motion-off::before,
+body.launch-motion-off::after,
+body.launch-motion-off *,
+body.launch-motion-off *::before,
+body.launch-motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+body.launch-motion-off #magic-reward[open] #magic-prize {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+body.launch-motion-off :is(#magic-wand,#magic-sparks,.living-effects,.play-backdrop,.sanctuary-effects,.new-flight-field),
+body.launch-motion-off #magic-stage::after {
+  display: none !important;
+}
+body.launch-tab-hidden::before,
+body.launch-tab-hidden::after,
+body.launch-tab-hidden *,
+body.launch-tab-hidden *::before,
+body.launch-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+.moving-game-cover { position: relative; width: 100%; overflow: hidden; }
+.moving-game-cover > img { display: block; }
+/* Match the approved, centered top crop behind both Treasures covers. */
+.moving-game-cover > .illustrated-water {
+  inset: 0 auto auto 50%;
+  width: auto;
+  height: 129%;
+  aspect-ratio: var(--cover-image-ratio);
+  transform: translateX(-50%);
+}

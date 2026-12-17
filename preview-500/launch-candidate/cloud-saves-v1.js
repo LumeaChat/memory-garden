@@ -226,7 +226,7 @@
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
   window.MysticCloudSaves = {
-    game, world, ready, checkpoint, library, get timedAvailable() { return timedAvailable; }, get timerPending() { return journal?.command?.type === 'timer'; }, get ledger() { return ledger; },
+    game, world, ready, checkpoint, library, get timedAvailable() { return timedAvailable; }, get syncPending() { return blocked || !!journal?.draft; }, get timerPending() { return journal?.command?.type === 'timer'; }, get ledger() { return ledger; },
     get limits() { return limits; }, get collections() { return collections; }, get cardOrders() { return cardOrders; }, get crystalCollections() { return crystalCollections; }, get data() { return closed || blocked ? undefined : data; },
     preference(key) { return !blocked && !closed && player ? localStorage.getItem('mystic-staging-pref:' + player + ':' + key) : null; },
     remember(key, value) { if (!blocked && !closed && player) localStorage.setItem('mystic-staging-pref:' + player + ':' + key, value); },

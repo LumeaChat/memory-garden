@@ -2,20 +2,50 @@
 window.MysticInterface = (() => {
   const motionKey = 'mystic-launch-motion-v1';
   const soundKey = game => 'mystic-launch-sound:' + game;
-  const motion = () => MysticLaunch.storage.getItem(motionKey) !== 'off';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const preferred = () => MysticLaunch.storage.getItem(motionKey) !== 'off';
+  const motion = () => preferred() && !reduced.matches;
   const sound = (game, fallback = true) => {
     const saved = MysticLaunch.storage.getItem(soundKey(game));
     return saved === null ? fallback : saved !== 'off';
   };
   function applyMotion() {
-    document.body.classList.toggle('no-motion', !motion());
-    document.body.classList.toggle('launch-motion-off', !motion());
+    const off = !motion();
+    document.body.classList.toggle('no-motion', off);
+    document.body.classList.toggle('launch-motion-off', off);
+    for (const input of document.querySelectorAll('[data-motion]')) input.checked = preferred();
   }
+  reduced.addEventListener('change', applyMotion);
+  addEventListener('storage', applyMotion);
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('launch-tab-hidden', document.hidden);
+  });
+  document.body.classList.toggle('launch-tab-hidden', document.hidden);
+
   function bindSettings(panel, games, currentSound = game => sound(game), onSound = () => {}) {
-    panel.innerHTML = '<h2>Settings</h2><label>Background motion <input type="checkbox" data-motion></label>' +
+    panel.innerHTML = '<h2>Settings</h2><label>Animations <input type="checkbox" data-motion></label>' +
       games.map(game => '<label>Sound · ' + MysticLaunch.names[game] + ' <input type="checkbox" data-sound="' + game + '"></label>').join('');
+    if (games.includes('memory')) {
+      const label = document.createElement('label');
+      label.textContent = 'Show sanctuary after each level ';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      const key = 'mystic-memory-show-sanctuary-v1';
+      input.checked = MysticLaunch.storage.getItem(key) !== 'off';
+      input.onchange = () => {
+        MysticLaunch.storage.setItem(key, input.checked ? 'on' : 'off');
+        if (document.body.classList.contains('complete') && document.body.dataset.gameTheme === 'memory') {
+          document.body.classList.remove('memory-full-sanctuary');
+          document.body.classList.toggle('memory-hide-sanctuary', !input.checked);
+          const view = document.getElementById('celebrate-view');
+          if (view) view.textContent = 'View full sanctuary';
+        }
+      };
+      label.append(input);
+      panel.append(label);
+    }
     const checkbox = panel.querySelector('[data-motion]');
-    checkbox.checked = motion();
+    checkbox.checked = preferred();
     checkbox.onchange = () => {
       MysticLaunch.storage.setItem(motionKey, checkbox.checked ? 'on' : 'off');
       applyMotion();
@@ -52,6 +82,32 @@ window.MysticInterface = (() => {
       if (dialog.returnValue === 'buy') purchase();
     });
   }
+  async function commerce(path = '', data) {
+    const response = await fetch('/games-api/commerce' + path, {
+      cache:'no-store', credentials:'same-origin', redirect:'error',
+      ...(data === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+    });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.detail || 'Test checkout is temporarily unavailable.');
+    return result;
+  }
+
+  const unownedGames = (ids, ownership) => ids.filter(id =>
+    !ownership.some(item => item.game === id && item.world === 'life'));
+
+  async function checkout(selection) {
+    const result = await commerce('/checkout', {selection});
+    if (result.url) {
+      const url = new URL(result.url);
+      if (url.origin !== 'https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/')) {
+        throw Error('Checkout could not be verified.');
+      }
+      location.assign(url.href);
+      return;
+    }
+    location.assign('../platform-preview/my-games.html?checkout=returned');
+  }
+
   async function waitForRoundArt(images) {
     let deadline;
     try {
@@ -61,5 +117,5 @@ window.MysticInterface = (() => {
       ]);
     } finally { clearTimeout(deadline); }
   }
-  return {motion, sound, applyMotion, bindSettings, roundSettings, bindPeek, waitForRoundArt};
+  return {motion, sound, applyMotion, bindSettings, roundSettings, bindPeek, commerce, unownedGames, checkout, waitForRoundArt};
 })();

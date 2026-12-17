@@ -95,10 +95,12 @@
     for (const card of document.querySelectorAll('.library-card')) {
       const upgrade = card.querySelector('.secondary');
       if (!upgrade) continue;
-      const game = upgrade.getAttribute('href')?.split('.')[0];
+      const game = card.dataset.game;
       if (!Object.hasOwn(games,game)) continue;
       upgrade.href = '#staging-commerce';
-      upgrade.textContent = ownership(game,'life') ? 'View ownership' : 'Test upgrade';
+      const owned = ownership(game,'life');
+      upgrade.textContent = owned ? 'View ownership' : 'Test upgrade';
+      if (owned && state.paidPlay) card.querySelector('.status').textContent = 'Full game · 500 levels';
     }
     if (state.pending) {
       const order = state.pending;

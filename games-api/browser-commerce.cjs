@@ -39,9 +39,35 @@ const password = 'a disposable browser checkout password';
     assert.equal((await post(context,'verify',{token:new URL(link).hash.slice(8)})).status(),200);
     assert.equal((await post(context,'login',{email,password})).status(),200);
     assert.equal((await post(context,'library',{game:'memory'})).status(),200);
-    await page.goto(platform + 'my-games.html?intent=upgrade&game=memory');
-    step = 'checkout and pending return';
-    await page.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).first().tap();
+    const gameURL = (game,world) => origin + '/preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
+    const garden = page => page.locator('#menunav [data-action="garden"]');
+    const sanctuary = (page, name) => page.locator('.sanctuary-row').filter({hasText:name});
+    const get = (context, game, world) => context.request.get(origin + '/games-api/economy/' + game + '?world=' + world)
+      .then(response => response.json());
+    step = 'free locked card, approved victory and secure upgrade';
+    await page.goto(gameURL('memory','life'));
+    await garden(page).tap();
+    await sanctuary(page,'Moonlight').getByRole('heading').tap();
+    await page.getByRole('heading',{name:'Unlock the full game · £1.99',exact:true}).waitFor();
+    await page.locator('#modal').getByRole('button',{name:'Close',exact:true}).tap();
+    await page.goto(gameURL('memory','life') + '&view=explore');
+    await page.locator('.shopcard').filter({hasText:'Mystic Treasures'}).waitFor();
+    await page.goto(gameURL('memory','life'));
+    await page.getByRole('button',{name:'Play level 1',exact:true}).tap();
+    await page.locator('#play-level').tap();
+    await page.locator('#board .tile').first().waitFor();
+    assert.equal(await page.locator('#board img.tile-icon').count(),12);
+    const deck = await page.evaluate(() => MysticCloudSaves.data.rounds[0].deck);
+    for (const value of new Set(deck)) {
+      const pair = deck.flatMap((id,index) => id === value ? [index] : []);
+      const found = await page.evaluate(() => MysticCloudSaves.data.rounds[0].found.length + 2);
+      for (const index of pair) await page.locator('#board .tile').nth(index).tap();
+      if (found < deck.length) await page.waitForFunction(found =>
+        MysticCloudSaves.data.rounds[0]?.found.length === found,found);
+    }
+    await page.getByText('Level complete. Congratulations!',{exact:true}).waitFor();
+    await page.locator('#victory-purchase').getByRole('link',{name:'Explore our games'}).waitFor();
+    await page.locator('#victory-purchase').getByRole('button',{name:'Upgrade · £1.99',exact:true}).tap();
     await page.waitForURL(/checkout\.stripe\.com/);
     const checkout = page.url();
     await page.goto(platform + 'my-games.html?checkout=returned');
@@ -53,9 +79,33 @@ const password = 'a disposable browser checkout password';
     await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await page.waitForURL(/my-games\.html\?checkout=returned/);
     await page.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).waitFor();
+    await page.getByText('Full game · 500 levels',{exact:true}).waitFor();
+    await page.goto(gameURL('memory','life'));
+    await page.getByRole('button',{name:'Choose your free sanctuary'}).tap();
     page.once('dialog', dialog => dialog.accept());
-    await page.getByRole('button',{name:'Choose for free',exact:true}).first().tap();
-    await page.getByRole('link',{name:'Play Moonlight in Memory Gardens',exact:true}).waitFor();
+    await sanctuary(page,'Moonlight').getByRole('heading').tap();
+    await page.waitForURL(/world=moon/);
+    await page.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
+    assert.equal((await get(context,'memory','life')).ledger.crystals,0);
+
+    step = 'cash remains available and crystal spending uses server balance';
+    await garden(page).tap();
+    await sanctuary(page,'Tropical Paradise').getByRole('heading').tap();
+    assert(await page.getByRole('button',{name:'Unlock · 10 crystals',exact:true}).isDisabled());
+    await page.getByRole('button',{name:'Unlock · £0.99',exact:true}).tap();
+    await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
+    await page.getByRole('link',{name:'Play Tropical Paradise in Memory Gardens',exact:true}).waitFor();
+    const {player} = await get(context,'memory','life');
+    const funded = await context.request.post(origin + '/fixture-progress/' + player + '/memory/life?crystals=10');
+    assert.equal(funded.status(),200);
+    await page.goto(gameURL('memory','life'));
+    await garden(page).tap();
+    await sanctuary(page,'Enchanted Forest').getByRole('heading').tap();
+    page.once('dialog', dialog => dialog.accept());
+    await page.getByRole('button',{name:'Unlock · 10 crystals',exact:true}).tap();
+    await page.waitForURL(/world=forest/);
+    assert.deepEqual((await get(context,'memory','life')).limits,[500,500,500,500]);
+    assert.equal((await get(context,'memory','life')).ledger.crystals,0);
     step = 'fresh device restores ownership';
     const fresh = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
     await fresh.route('**/*', route => {
@@ -76,7 +126,7 @@ const password = 'a disposable browser checkout password';
     await restored.getByRole('link',{name:'Play Moonlight in Memory Gardens',exact:true}).waitFor({timeout:7500});
     step = 'owned sanctuary opens from the game map';
     await restored.getByRole('link',{name:'Play',exact:true}).tap();
-    await restored.getByRole('button',{name:'Play level 1',exact:true}).waitFor({timeout:7500});
+    await restored.getByRole('button',{name:'Play level 2',exact:true}).waitFor({timeout:7500});
     await restored.locator('#menunav [data-action="garden"]').tap();
     const owned = restored.locator('.sanctuary-row').filter({hasText:'Moonlight'}).getByRole('button',{name:'Play',exact:true});
     await owned.tap();
@@ -84,14 +134,11 @@ const password = 'a disposable browser checkout password';
     await restored.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
     assert.equal(await restored.locator('#map-world').inputValue(),'moon');
     step = 'level 500 on two devices and gallery artwork';
-    const get = (context, game, world) => context.request.get(origin + '/games-api/economy/' + game + '?world=' + world)
-      .then(response => response.json());
     const seed = async (context,game,world) => {
       const {player} = await get(context,game,world);
       const response = await context.request.post(origin + '/fixture-progress/' + player + '/' + game + '/' + world);
       assert.equal(response.status(),200);
     };
-    const gameURL = (game,world) => origin + '/preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
     const play = page => page.getByRole('button',{name:'Play level 500',exact:true});
     await seed(fresh,'memory','moon');
     await restored.reload({waitUntil:'domcontentloaded'});
@@ -133,6 +180,9 @@ const password = 'a disposable browser checkout password';
     await restored.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).tap();
     await restored.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await restored.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).last().waitFor();
+    await restored.goto(gameURL('memory','life') + '&view=explore');
+    await restored.getByText('You already own all our other available games.').waitFor();
+    assert.equal(await restored.locator('.shopcard').count(),0);
     await seed(fresh,'treasures','life');
     await restored.goto(gameURL('treasures','life'));
     await play(restored).tap();
@@ -150,7 +200,7 @@ const password = 'a disposable browser checkout password';
     }
     await restored.waitForFunction(() => MysticCloudSaves.data.completedThrough === 500);
     assert.equal((await get(fresh,'treasures','life')).ledger.coins,3);
-    console.log('Mobile Chromium passed fake Checkout, paid world navigation, level 500 resume and wins, and gallery artwork.');
+    console.log('Mobile Chromium passed victory checkout, complimentary choice, cash and crystal unlocks, owned-game filtering, level 500 gameplay and gallery artwork.');
   } catch (error) {
     throw Error(step + ': ' + (error.message || '').split('\n')[0]);
   } finally { await browser.close(); }

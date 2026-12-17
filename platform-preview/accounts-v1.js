@@ -167,6 +167,7 @@
     const owned = new Set(games.map(item => item.game));
     library.querySelectorAll('.library-card').forEach((card, index) => {
       const id = known[index], registered = owned.has(id);
+      card.dataset.game = id;
       const button = card.querySelector('.button');
       card.querySelector('.status').textContent = registered ? 'Free edition' : 'Discover another adventure';
       button.textContent = registered ? 'Play' : 'Find out more';

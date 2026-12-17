@@ -1,6 +1,6 @@
 # Mystic Games accounts
 
-The account flow is implemented on the isolated feature branch. GitHub Pages keeps the approved design preview and its disabled credential fields. The account screens activate only when a same-origin `/games-api/health` endpoint confirms staging mode, and explicitly skip this check on GitHub Pages. The registered games list comes from the signed-in player’s library. Each free game can be added once. Checkout remains unavailable. Staging My Games opens the account-bound save flow described below.
+The account flow is implemented on the isolated feature branch. GitHub Pages keeps the approved design preview and its disabled credential fields. The account screens activate only when a same-origin `/games-api/health` endpoint confirms staging mode, and explicitly skip this check on GitHub Pages. The registered games list comes from the signed-in player’s library. Each free game can be added once. Test checkout activates when a staging provider is configured. Staging My Games opens the account-bound save flow described below.
 
 ## Local verification
 
@@ -31,7 +31,7 @@ Use a complete checkout containing `platform-preview` and `preview-500` for the 
 - Existing Render capacity is unconfirmed. This branch has no verified Render service or database allocation. Sharing an existing database cluster would require an approved separate database and roles, sufficient memory/disk/connections, and separately reviewed backup and access boundaries. A separate service or database may require an additional paid plan. Confirm the current workspace plan, existing service quotas, account ownership, and current provider pricing before provisioning anything. No service, DNS, paid hosting, mail delivery, or billing was enabled.
 - Before launch, publish final terms and a privacy notice explaining account email, credential hashes, library data, limited abuse-prevention records, and data retention. Provide a verified account-deletion request flow that revokes sessions and deletes library ownership, account and tokens, with a documented backup expiration schedule. Review email verification and reset expiry, support recovery, and access controls before using real player data. These are launch gates, not features of the public design preview.
 
-The focused automated tests use SQLite and fake mail. PostgreSQL was unavailable in the test environment. The scope excludes a currency ledger, referral rewards, payment entitlement, and live commerce.
+The focused automated tests use SQLite and fake mail. PostgreSQL was unavailable in the test environment. The scope excludes referral rewards and live commerce.
 
 ## Verified play, rewards and spending in staging
 
@@ -99,3 +99,5 @@ A new timed round starts paused with 10 seconds per pair. Resume starts the serv
 Pause, opening settings, and Save & exit wait for the server to confirm the pause. Resume is explicit after a confirmed pause. The client attempts a pause when hidden, but backgrounding, closing the page, or losing connectivity can prevent that request from reaching the server. In that case the server countdown continues, even while the player is away. An unacknowledged request stays in the account journal. A retry of an accepted mutation preserves the original result. A pending move that reaches the server after expiry cannot be credited. Network transit can consume time while the timer is running. The countdown in the browser is an estimate based on the last server response. Keep hosting clocks synchronized when testing beyond loopback.
 
 Approval is needed for these differences from the existing local pause model: a server-confirmed pause is required, losing the connection may let the timer expire, and closing settings leaves the timer paused until the player explicitly resumes. Keep standard staging disabled until that behavior is approved. Verify it on hosted HTTPS and PostgreSQL before inviting users. The protocol verifies legal moves within the server window. Browser puzzles remain open to automation.
+
+The [shared Render deployment plan](RENDER_PLAN.md) documents the proposed host routing, database isolation checks, operator access, and rollout gates.

@@ -206,9 +206,29 @@ async function loadGame(selected) {
     return false;
   }
 }
+const treasureCoverWater = [
+  ['fall','49,2 55,2 54,9 50,9'],
+  ['fall','81,34 88,35 87,56 84,62 80,62'],
+  ['pool','24,72 41,71 58,71 76,70 76,76 25,76']
+];
+let stopCoverMotion = () => {};
+function animateTreasureCover(image) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'moving-game-cover';
+  image.before(wrapper);
+  wrapper.append(image);
+  let surface;
+  image.decode().then(() => {
+    if (!wrapper.isConnected) return;
+    wrapper.style.setProperty('--cover-image-ratio', image.naturalWidth + ' / ' + image.naturalHeight);
+    surface = MysticWater.mount(wrapper, treasureCoverWater, {trackVisibility:true});
+  }, () => {});
+  stopCoverMotion = () => MysticWater.unmount(surface);
+}
 function selectScreen(name) {
   ++request;
   stopMotion();
+  stopCoverMotion();
   if (dialog.open) dialog.close();
   for (const button of navbar.querySelectorAll('button')) {
     const active = button.dataset.action === name;
@@ -226,12 +246,24 @@ function showDialog(title, description = '', content = '') {
 function showCommerce(gameId) {
   location.assign('../platform-preview/my-games.html?intent=upgrade&game=' + gameId);
 }
+function checkoutSelection(selection) {
+  return MysticInterface.checkout(selection).catch(error => {
+    showDialog('Test checkout unavailable', '', '<p role="status"></p>');
+    panel.querySelector('[role=status]').textContent = error.message;
+  });
+}
+function buyGame(id) {
+  return checkoutSelection({type:'games', games:[id]});
+}
 function showUpgrade() {
-  if (launch.cloud) {
-    showCommerce(game);
-    return;
-  }
-  showDialog('Full game · £1.99','One payment per game unlocks Tree of Life levels 101–500 and your first additional sanctuary. Keep your progress and crystals.','<p class="note">Purchases are unavailable in this candidate.</p>');
+  const account = !!launch.cloud;
+  showDialog('Unlock the full game · £1.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
+    account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £1.99</button><p class="note">One-off test payment · No subscription</p>' :
+      '<p class="note">Payments are unavailable in this preview.</p>');
+  if (account) panel.querySelector('#confirm-game-upgrade').onclick = event => {
+    event.currentTarget.disabled = true;
+    void buyGame(game);
+  };
 }
 function home() {
   if (launch.cloud) {
@@ -242,6 +274,7 @@ function home() {
   history.replaceState(null, '', launch.candidateUrl('index'));
   screen.innerHTML = pageHeading('home','Mystic Games') + '<div class="game-grid">' + Object.entries(launch.names).map(([id, name]) =>
     '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('') + '</div>';
+  animateTreasureCover(screen.querySelector('[data-game="treasures"] img'));
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
 }
 
@@ -422,8 +455,11 @@ function renderMap() {
     });
     const scene = slots[n].firstElementChild;
     const wildlife = worldId==='moon' ? 'firefly' : 'butterfly';
-    const stopWildlife = worldId==='life' ? startTreeWater(scene,journeyWater[n%10],journeyWildlife[n%10]) :
-      startTreeWater(scene,[],[[wildlife,8,36,23,42],['firefly',74,63,90,71]]);
+    const index = n % 10;
+    const zones = worldId === 'life' ? journeyWater[index] : MysticMapWater[worldId]?.[index] || [];
+    const corridors = worldId === 'life' ? journeyWildlife[index] :
+      [[wildlife,8,36,23,42],['firefly',74,63,90,71]];
+    const stopWildlife = startTreeWater(scene,zones,corridors);
     const stopSurf = worldId==='tropical' ? MysticSurf.mountMap(scene,n%10) : () => {};
     stopScene = () => { stopWildlife(); stopSurf(); };
     previous.disabled = !n;
@@ -462,7 +498,7 @@ function renderMap() {
   later.onclick = () => position(segment+1);
   screen.querySelector('#map-world').onchange = e=>goToWorld(e.target.value);
   screen.querySelector('#cap-upgrade')?.addEventListener('click',showUpgrade);
-  screen.querySelector('#complimentary-sanctuary')?.addEventListener('click',showUpgrade);
+  screen.querySelector('#complimentary-sanctuary')?.addEventListener('click',openSanctuaries);
   screen.querySelector('#map-play')?.addEventListener('click',()=>setup(current));
   position(segment,current || state.cap);
   // Developer links can center a boundary by the lower landscape's final level.
@@ -549,32 +585,58 @@ function setup(level, selectedMode = launch.preference(game)) {
 async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
-  const upgraded = state.limits[0] === 500;
   const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
   screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,src],i)=>{
     const limit=state.limits[i];
-    const label=limit?'Play':launch.cloud && upgraded
-      ? (cost?'View unlock options':'Choose for free')
-      : state.limits[0]===100?'Upgrade to unlock':cost?'Unlock · 10 crystals':'Unlock for free';
+    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock · £1.99':cost?'Unlock · £0.99 or 10 crystals':'Unlock for free';
     return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
       '<img loading="lazy" src="'+src+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
       '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
       (limit?'<small>'+(limit===100?'Free · ':'')+limit+' levels</small>':'')+
       '<button data-world="'+i+'" class="'+(limit?'previewbtn':'sanctuary-upgrade')+'" '+
-      (!launch.cloud && !limit && cost>state.crystals?'disabled':'')+'>'+label+'</button></div></div>';
+      ''+'>'+label+'</button></div></div>';
   }).join('');
+  for (const row of screen.querySelectorAll('.sanctuary-row')) {
+    const button = row.querySelector('[data-world]');
+    const i = Number(button.dataset.world);
+    if (!state.limits[i]) {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', event => { if (!event.target.closest('button')) button.click(); });
+    }
+  }
   for (const button of screen.querySelectorAll('[data-world]')) button.onclick=async()=>{
     const i=Number(button.dataset.world), id=launch.worlds[i];
     if (state.limits[i]) return goToWorld(id);
-    if (launch.cloud || state.limits[0]===100) return showUpgrade();
-    if (!confirm('Unlock '+sanctuaries[i][0]+(cost?' for 10 crystals?':' for free?'))) return;
+    if (state.limits[0]===100) return showUpgrade();
+    if (cost) {
+      showDialog('Unlock '+sanctuaries[i][0], 'Choose how to unlock all 500 levels. You have '+state.crystals+' rare crystals.', '<button type="button" class="buybtn" id="sanctuary-cash">Unlock · £0.99</button><button type="button" class="previewbtn" id="sanctuary-crystals" '+(state.crystals<10?'disabled':'')+'>Unlock · 10 crystals</button><p class="note">One-off payment · No ads · No subscription</p>');
+      panel.querySelector('#sanctuary-cash').onclick = event => {
+        if (launch.cloud) {
+          event.currentTarget.disabled = true;
+          void checkoutSelection({type:'sanctuaries', game, worlds:[id]});
+        } else showDialog('Unlock '+sanctuaries[i][0]+' · £0.99','Permanent access to all 500 levels in this sanctuary.','<p class="note">Payments are not enabled in this preview.</p>');
+      };
+      panel.querySelector('#sanctuary-crystals').onclick=()=>{if(confirm('Unlock '+sanctuaries[i][0]+' for 10 crystals?')) {dialog.close();spend();}};
+      return;
+    }
+    if (!confirm('Unlock '+sanctuaries[i][0]+' for free?')) return;
+    await spend();
+    async function spend() {
     button.disabled=true;
     try {
+      if (launch.cloud) {
+        await launch.cloud.checkpoint();
+        if (cost && launch.cloud.syncPending) throw Error('Sync your saved progress before spending crystals.');
+        await MysticInterface.commerce('/claim',{game, world:id, method:cost ? 'crystals' : 'complimentary'});
+        goToWorld(id);
+        return;
+      }
       state=await launch.unlock(game,id,cost);
       renderWallet();
       await openSanctuaries();
       showDialog('Sanctuary unlocked',sanctuaries[i][0]+' is ready to play.');
     } catch(error) {button.disabled=false;showDialog('Unable to unlock',error.message);}
+    }
   };
 }
 function pageHeading(action, label) {
@@ -669,6 +731,7 @@ function shop() {
   selectScreen('shop');
   screen.innerHTML = pageHeading("shop","Mystic Shop") + "<p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"memory\" src=\""+ covers.memory +"\" alt=\"Memory Gardens artwork\"><div class=\"shopdetails\"><h2>Memory Gardens</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"treasures\" src=\""+ covers.treasures +"\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
   screen.insertAdjacentHTML('beforeend','<section class="bundle shop-exchange" id="shop-exchange-area"></section>');
+  animateTreasureCover(screen.querySelector('.shopcard:has([data-action="shoppreview-treasures"]) img'));
   if (launch.cloud) {
     const button = screen.querySelector('[data-action="bundle-select"]');
     button.disabled = false;
@@ -687,6 +750,44 @@ function shop() {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);
   }
 }
+async function exploreGames(current) {
+  selectScreen('shop');
+  const ticket = request;
+  screen.innerHTML = pageHeading('shop','Explore our games') + '<p class="shopintro">Discover your next adventure.</p>';
+  const ids = Object.keys(launch.names).filter(id => id !== current);
+  try {
+    const snapshots = launch.cloud ? [] : await Promise.all(ids.map(id => launch.snapshot(id,'life')));
+    const available = launch.cloud
+      ? MysticInterface.unownedGames(ids, (await MysticInterface.commerce()).ownership)
+      : ids.filter((_,i) => snapshots[i].limits[0] === 100);
+    if (ticket !== request) return;
+    const list = document.createElement('div');
+    list.className = 'shoplist';
+    for (const id of available) {
+      const card = document.createElement('article');
+      card.className = 'shopcard';
+      card.innerHTML = '<img class="shopcover" data-cover="'+id+'" src="'+covers[id]+'" alt=""><div class="shopdetails"><h2>'+launch.names[id]+'</h2><p>'+(id==='memory'?'Find matching pairs and bring your sanctuary to life.':'Match magical treasures in threes and uncover hidden layers.')+'</p><small>First 100 levels free</small><div class="shopactions"><button type="button" class="previewbtn">Start Free Play</button><button type="button" class="buybtn">Upgrade · £1.99</button></div></div>';
+      const buttons = card.querySelectorAll('button');
+      buttons[0].onclick = () => {
+        if (launch.cloud) location.assign('../platform-preview/account.html?game=' + id + '#register');
+        else openGame(id);
+      };
+      buttons[1].onclick = () => launch.cloud ? buyGame(id) : showUpgrade();
+      list.append(card);
+    }
+    screen.append(list);
+    if (!available.length) screen.insertAdjacentHTML('beforeend','<p class="note">You already own all our other available games.</p>');
+    else screen.insertAdjacentHTML('beforeend','<p class="shopfoot">One-off payment · No ads · No subscription</p>');
+    animateTreasureCover(list.querySelector('[data-cover="treasures"]'));
+  } catch (error) {
+    if (ticket === request) screen.insertAdjacentHTML('beforeend','<p class="note">Games could not be loaded. Please try again.</p>');
+  }
+  if (ticket !== request) return;
+  const back = document.createElement('button');
+  back.type = 'button'; back.className = 'previewbtn'; back.textContent = 'Back to game';
+  back.onclick = () => openGame(current);
+  screen.append(back);
+}
 navbar.querySelector('[data-action=home]').onclick = home;
 navbar.querySelector('[data-action=garden]').onclick = openSanctuaries;
 navbar.querySelector('[data-action=cards]').onclick = () => gallery();
@@ -703,8 +804,8 @@ const query = new URLSearchParams(location.search);
 const selected = query.get('game');
 if (Object.hasOwn(launch.games, selected)) {
   const view = query.get('view');
-  if (['home','cards','shop'].includes(view)) {
-    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'cards') gallery(selected); else shop(); });
+  if (['home','cards','shop','explore'].includes(view)) {
+    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'cards') gallery(selected); else if (view === 'explore') exploreGames(selected); else shop(); });
   } else openGame(selected, Number(query.get('from')));
 }
 else {

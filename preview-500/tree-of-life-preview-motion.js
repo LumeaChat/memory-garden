@@ -4,6 +4,7 @@
   const random = (from, to) => from + Math.random() * (to - from);
   const clamp = value => Math.max(0, Math.min(1, value));
 
+  let waterSerial = 0;
   const svgNS = 'http://www.w3.org/2000/svg';
   function svgElement(tag, attributes = {}) {
     const element = document.createElementNS(svgNS, tag);
@@ -22,6 +23,7 @@
 
   function buildWater(svg, zones, height) {
     const coordinate = number => Math.round(number * 100) / 100;
+    const prefix = 'journey-water-' + ++waterSerial + '-';
     const defs = svgElement('defs');
     const fragment = document.createDocumentFragment();
     fragment.append(defs);
@@ -69,7 +71,7 @@
         if (points > 1) tracks[variant] += track;
       }
       if (!tracks.some(Boolean)) continue;
-      const id = 'journey-water-clip-' + index;
+      const id = prefix + index;
       const clip = svgElement('clipPath', {id});
       clip.append(svgElement('path', {d: shape, 'clip-rule': 'evenodd'}));
       defs.append(clip);
@@ -195,7 +197,7 @@
     let ready = false, stopped = false, visible = true, error = '';
     let regions = 0, wildlifeFrame, last = -Infinity, time = 0, drawWildlife, wildlifeAttempted = false;
     let diagnosticTimer;
-    const allowed = () => !stopped && !document.hidden &&
+    const allowed = () => !stopped && visible && !document.hidden &&
       !reduced.matches && !document.body.classList.contains('no-motion');
 
     function report() {
@@ -239,6 +241,10 @@
 
     function refresh() {
       if (stopped) return;
+      if (!ready && !error && allowed() && image.complete) {
+        initialize();
+        return;
+      }
       if (ready) {
         if (allowed()) water.unpauseAnimations();
         else water.pauseAnimations();
@@ -264,7 +270,7 @@
 
     function initialize() {
       if (stopped || ready || error) return;
-      if (!image.complete) return;
+      if (!image.complete || !allowed()) return;
       try {
         if (!image.naturalWidth) throw Error('painting unavailable');
         if (typeof water.pauseAnimations !== 'function' ||
@@ -304,6 +310,7 @@
       stopped = true;
       if (ready) water.pauseAnimations();
       water.classList.remove('is-visible');
+      water.replaceChildren();
       cancelAnimationFrame(wildlifeFrame);
       clearInterval(diagnosticTimer);
       releaseWildlife();

@@ -75,7 +75,8 @@ window.MysticWandReveal = {
         return;
       }
       showPrize(item);
-      showSparks();
+      if (MysticInterface.motion()) showSparks();
+      else sparks.replaceChildren();
       next.textContent = queue.length ? 'Reveal next reward' : 'Continue';
       gallery.hidden = queue.length > 0;
       if (freeComplete) freeComplete.hidden = queue.length > 0 || !isJourneyComplete();
