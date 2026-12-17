@@ -14,6 +14,25 @@ window.MysticInterface = (() => {
   function bindSettings(panel, games, currentSound = game => sound(game), onSound = () => {}) {
     panel.innerHTML = '<h2>Settings</h2><label>Background motion <input type="checkbox" data-motion></label>' +
       games.map(game => '<label>Sound · ' + MysticLaunch.names[game] + ' <input type="checkbox" data-sound="' + game + '"></label>').join('');
+    if (games.includes('memory')) {
+      const label = document.createElement('label');
+      label.textContent = 'Show sanctuary after each level ';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      const key = 'mystic-memory-show-sanctuary-v1';
+      input.checked = MysticLaunch.storage.getItem(key) !== 'off';
+      input.onchange = () => {
+        MysticLaunch.storage.setItem(key, input.checked ? 'on' : 'off');
+        if (document.body.classList.contains('complete') && document.body.dataset.gameTheme === 'memory') {
+          document.body.classList.remove('memory-full-sanctuary');
+          document.body.classList.toggle('memory-hide-sanctuary', !input.checked);
+          const view = document.getElementById('celebrate-view');
+          if (view) view.textContent = 'View full sanctuary';
+        }
+      };
+      label.append(input);
+      panel.append(label);
+    }
     const checkbox = panel.querySelector('[data-motion]');
     checkbox.checked = motion();
     checkbox.onchange = () => {
