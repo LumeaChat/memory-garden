@@ -150,12 +150,20 @@
     if (loadRound(game, round.level)?.id === round.id) storage.removeItem(roundKey(game, round.level));
   }
   const award = (game, mode) => game === 'memory' ? 1 : {easy: 1, medium: 2, hard: 3}[mode];
+  function treasureShelfCount(round) {
+    if ((round.puzzleVersion ?? 1) === 1) return 4;
+    if (round.puzzleVersion === 2) return {medium: 5, hard: 6}[round.mode];
+  }
+  function treasurePuzzleId(round) {
+    const board = JSON.stringify(round.initial);
+    return round.puzzleVersion === 2 ? 'v2:' + board : board;
+  }
   function isTreasureWin(round) {
     return round?.won === true &&
       Number.isInteger(round.total) && round.total > 0 && round.matched === round.total &&
       Number.isInteger(round.moves) && round.moves > 0 &&
       Number.isInteger(round.moveLimit) && round.moves <= round.moveLimit &&
-      Array.isArray(round.shelves) && round.shelves.length === 4 &&
+      Array.isArray(round.shelves) && round.shelves.length === treasureShelfCount(round) &&
       round.shelves.every(shelf =>
         Array.isArray(shelf?.front) && shelf.front.length === 3 && shelf.front.every(tile => tile === null) &&
         Array.isArray(shelf.back) && shelf.back.length === 3 &&
@@ -165,10 +173,11 @@
     const saved = loadRound('treasures', round.level);
     if (!isTreasureWin(saved) || !round.id || saved.id !== round.id || saved.mode !== round.mode ||
         saved.moves !== round.moves || saved.total !== round.total || saved.moveLimit !== round.moveLimit ||
-        !Array.isArray(saved.initial) || saved.initial.length !== 4) {
+        !Array.isArray(saved.initial) || saved.initial.length !== treasureShelfCount(saved) ||
+        (saved.puzzleVersion ?? 1) !== (round.puzzleVersion ?? 1)) {
       throw Error('A valid won Treasures round must be saved before rewards can be awarded.');
     }
-    return {puzzleId: JSON.stringify(saved.initial), moves: saved.moves, assisted: saved.assisted};
+    return {puzzleId: treasurePuzzleId(saved), moves: saved.moves, assisted: saved.assisted};
   }
 
   function memoryCompletion(round) {
@@ -319,6 +328,6 @@
     dev, storage, candidateUrl, games, names, world, worlds, milestones, unlock, preference, remember, canPlay, roundUrl, returnToMap, openRound, newId,
     snapshot: (game,id) => transaction(game,null,id), loadRound, saveRound, startRound, clearRound,
     legacyMemory: legacyMemoryForGame, complete, buyPeek, buyCrystal, crystals,
-    ...(dev ? {prepareTest, recordFixture, resetTest} : {})
+    ...(dev ? {prepareTest, recordFixture, treasurePuzzleId, resetTest} : {})
   };
 })();
