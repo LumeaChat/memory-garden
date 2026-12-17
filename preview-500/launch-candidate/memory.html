@@ -1432,7 +1432,13 @@ async function finishRound() {
     document.body.classList.toggle('memory-hide-sanctuary', launch.storage.getItem('mystic-memory-show-sanctuary-v1') === 'off');
     document.body.classList.remove('memory-full-sanctuary');
     $('celebrate-view').textContent = 'View full sanctuary';
-    $('reward-earned').textContent = result.coins ? '+' + result.coins + ' Mystic Coin' : 'Replay complete';
+    const cardsEarned = result.earned.filter(reward => reward.startsWith('card-')).length;
+    const crystalsEarned = result.earned.length - cardsEarned;
+    const rewards = [];
+    if (result.coins) rewards.push(result.coins + ' Mystic Coin' + (result.coins === 1 ? '' : 's'));
+    if (crystalsEarned) rewards.push(crystalsEarned + ' rare crystal' + (crystalsEarned === 1 ? '' : 's'));
+    if (cardsEarned) rewards.push(cardsEarned + ' collectible card' + (cardsEarned === 1 ? '' : 's'));
+    $('reward-earned').textContent = rewards.length ? 'Earned: ' + rewards.join(' · ') : 'Replay complete';
     document.body.classList.add('complete');
     $('celebrate-next').textContent = result.next === null ? 'Return to map' : 'Next Level';
     showVictoryNavigation('memory', result, firstCompletion ? level : 0);
