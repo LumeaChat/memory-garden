@@ -41,6 +41,9 @@ async function addVictoryPurchaseReminder(game, state) {
     #victory-purchase a,#victory-purchase button{box-sizing:border-box;font:600 13px/1.2 system-ui!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto!important;margin:0!important;padding:4px 6px!important;cursor:pointer;text-align:center}
     #victory-purchase a{color:#ffe2a2;text-decoration:underline}
     #victory-purchase button{background:#e0c17f!important;color:#17372f!important;border:1px solid #f1d8a0!important;border-radius:10px;box-shadow:none!important}
+    body.round-page.complete[data-game-theme="memory"] #world #celebrate #celebrate-next,body.round-page[data-game-theme="treasures"].victory-navigation #win #next{width:fit-content!important;max-width:100%;padding:10px 24px!important;align-self:center;display:block;margin-inline:auto}
+    body.round-page.complete[data-game-theme="memory"] #world #celebrate #celebrate-view{display:block;width:fit-content!important;max-width:100%;margin:0 auto!important;padding:4px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#ffe2a2!important;text-decoration:underline;text-shadow:none;font-weight:600;min-height:44px}
+    #victory-purchase a.offer-button{background:#e0c17f!important;color:#17372f!important;border:1px solid #f1d8a0!important;border-radius:10px;box-shadow:none!important;text-decoration:none}
     #victory-purchase small{font-size:10px;color:#fff4d9}
     #victory-purchase .explore{border-left:1px solid #d5bd8550}
     #victory-purchase.single{grid-template-columns:1fr}
@@ -72,7 +75,7 @@ async function addVictoryPurchaseReminder(game, state) {
     if (snapshots.some(s => s.limits[0] === 100)) {
       const explore = document.createElement('div');
       explore.className = 'offer-panel' + (!paid ? ' explore' : '');
-      explore.innerHTML = paid ? '<strong>Enjoying Mystic Games?</strong><a>Explore our games</a>' : '<strong>Explore our games</strong><span>Discover more Mystic Games.</span><div class="offer-links"><a>Explore our games</a></div>';
+      explore.innerHTML = paid ? '<strong>Enjoying Mystic Games?</strong><a class="offer-button">Explore our games</a>' : '<strong>Explore our games</strong><span>Discover more Mystic Games.</span><div class="offer-links"><a class="offer-button">Explore our games</a></div>';
       explore.querySelector('a').href = launch.candidateUrl('index',{game,view:'explore'});
       section.insertBefore(explore,section.querySelector('.offer-footer'));
       if (!paid) section.classList.remove('single');
