@@ -240,7 +240,7 @@ function showDialog(title, description = '', content = '') {
   if (!dialog.open) dialog.showModal();
 }
 function showUpgrade() {
-  showDialog('Full game · £1.99','One payment per game unlocks Tree of Life levels 101–500 and your first additional sanctuary. Keep your progress and crystals.','<p class="note">Purchases are unavailable in this candidate.</p>');
+  showDialog('Unlock the full game · £1.99','Continue this free sanctuary through level 500 and immediately choose your first full game sanctuary with 500 levels. No crystals required. Keep all your rewards and progress. Unlock further sanctuaries for ten collected crystals each.','<p>One-off payment • No ads • No subscription</p><p class="note">Payments are not enabled in this preview.</p>');
 }
 function home() {
   selectScreen('home');
@@ -556,7 +556,7 @@ async function openSanctuaries() {
   const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
   screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,src],i)=>{
     const limit=state.limits[i];
-    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock':cost?'Unlock · 10 crystals':'Unlock for free';
+    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock · £1.99':cost?'Unlock · 10 crystals':'Unlock for free';
     return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
       '<img loading="lazy" src="'+src+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
       '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
@@ -564,6 +564,14 @@ async function openSanctuaries() {
       '<button data-world="'+i+'" class="'+(limit?'previewbtn':'sanctuary-upgrade')+'" '+
       (!limit && cost>state.crystals?'disabled':'')+'>'+label+'</button></div></div>';
   }).join('');
+  for (const row of screen.querySelectorAll('.sanctuary-row')) {
+    const button = row.querySelector('[data-world]');
+    const i = Number(button.dataset.world);
+    if (!state.limits[i] && state.limits[0] === 100) {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', event => { if (!event.target.closest('button')) showUpgrade(); });
+    }
+  }
   for (const button of screen.querySelectorAll('[data-world]')) button.onclick=async()=>{
     const i=Number(button.dataset.world), id=launch.worlds[i];
     if (state.limits[i]) return goToWorld(id);
