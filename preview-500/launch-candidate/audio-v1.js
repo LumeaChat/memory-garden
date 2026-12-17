@@ -181,10 +181,9 @@ window.MysticAudio = (() => {
     if (!game || !context || !armed || inactive || document.hidden || !gameplay(game)) return;
     const now = context.currentTime;
     // Keep an effects lane so the short feedback never masks earned rewards.
-    if (id === 'tap' && fxUntil > now+.12) return;
+    if ((id === 'tap' || id === 'match') && fxUntil > now+.12) return;
     effects ??= bus(.65);
     const start = Math.max(now,fxUntil);
-    if (start > now+3) return;
     let end = start;
     const play = (f,t,d,v,type,pitch) => {
       note(effects,f,start+t,d,v,type,pitch);
