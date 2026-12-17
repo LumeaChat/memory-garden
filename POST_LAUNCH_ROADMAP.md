@@ -37,3 +37,6 @@ MiMi proposes adding realistic financial choices to the fantasy adventures: offe
 ## Animation investment — agreed 17 December 2026
 
 Reinvest first game earnings into higher-quality reusable animation assets, including 3D wildlife and takeoff, flight and landing animations. Explore existing Canva/Picsart allowances, Blender, Three.js and paid generation as appropriate. No spending amount, purchase or implementation authorised yet; preserve launch scope.
+
+### Mystic Tapestries — future booster idea
+Earn coins or spools through completing levels and redeem them for an extra machine working space. No ads. Currency, cost, duration and limits undecided; not approved for implementation yet.
