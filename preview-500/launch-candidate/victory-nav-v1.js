@@ -82,5 +82,12 @@ async function addVictoryPurchaseReminder(game, state) {
       section.hidden = false;
     }
   } catch (error) { console.warn('Explore catalogue unavailable',error); }
-  if (section.hidden) section.remove();
+  if (section.hidden) {
+    const panel = document.createElement('div');
+    panel.className = 'offer-panel';
+    panel.innerHTML = '<strong>Revisit your discoveries</strong><a class="offer-button">View your collection</a>';
+    panel.querySelector('a').href = launch.candidateUrl('index',{game,view:'cards'});
+    section.append(panel);
+    section.hidden = false;
+  }
 }

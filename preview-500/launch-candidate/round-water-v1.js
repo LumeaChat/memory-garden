@@ -178,8 +178,9 @@ window.MysticRoundWater = (() => {
     };
   }
 
-  function mountTreasures(world, cavern, image) {
-    const surface = MysticWater.mount(cavern, backdrops['treasures-' + world] || backdrops[world], {trackVisibility:true});
+  function mountTreasures(world, cavern, image, shelfFree = false) {
+    const regions = (!shelfFree && backdrops['treasures-' + world]) || backdrops[world];
+    const surface = MysticWater.mount(cavern, regions, {trackVisibility:true});
     if (!surface) return () => {};
     waitForPainting(surface, image);
     return MysticWater.excludeControls(surface, cavern, '.shelf, .cave-header .theme, .cave-footer .stats span, .cave-footer button');
