@@ -1209,6 +1209,11 @@ body:has(#game-main[hidden]) > .garden-ambient,body:has(#game-main[hidden])::bef
 :is(body[data-sanctuary="life"] #world:not(.art-ready),body[data-sanctuary="moon"] #world:not(.moon-ready),body[data-sanctuary="tropical"] #world:not(.tropical-ready),body[data-sanctuary="forest"] #world:not(.forest-ready)) .found{visibility:hidden}
 </style><link rel="stylesheet" href="launch-candidate/illustrated-water-v1.css?v=mixed-surf-1"><link rel="stylesheet" href="launch-candidate/play-interface-v1.css?v=compact-1"><link rel="stylesheet" href="launch-candidate/wand-motion-v1.css?v=1"><link rel="stylesheet" href="launch-candidate/game-identity-v1.css?v=1"><style id="memory-compact-round-controls">/* Keep legacy nodes for existing round logic, but reclaim gameplay space. */
 body.round-page[data-game-theme="memory"] :is(#free-rewards,.round-collection,.candidate-tools){display:none!important}
+/* Use the entire mobile gameplay viewport without changing square tile sizing or victory layout. */
+@media(max-width:600px){
+ body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main:not([hidden]){max-width:none;padding-inline:0;grid-template-rows:auto minmax(0,1fr) auto}
+ body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main #world{border-radius:0;border-inline:0}
+}
 /* The live sanctuary and matching board share one grid area. Keep the existing reveal and victory DOM intact. */
 body.round-page[data-game-theme="memory"]:not(.complete):not(.victory-navigation) #game-main .play-content{
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;align-content:start;
