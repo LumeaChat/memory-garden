@@ -193,6 +193,7 @@ async function loadGame(selected) {
     const next = await launch.snapshot(selected);
     if (id !== request) return false;
     game = selected;
+    MysticAudio.select(game, worldId);
     document.body.dataset.gameTheme = selected;
     state = next;
     renderWallet();
@@ -588,6 +589,7 @@ async function openSanctuaries() {
     button.disabled=true;
     try {
       state=await launch.unlock(game,id,cost);
+      MysticAudio.effect('unlock');
       renderWallet();
       await openSanctuaries();
       showDialog('Sanctuary unlocked',sanctuaries[i][0]+' is ready to play.');
@@ -672,6 +674,7 @@ async function addShopExchange() {
     button.disabled = true;
     try {
       await launch.buyCrystal(selected);
+      MysticAudio.effect('crystal');
       if (!target.isConnected || selected !== game) return;
       await addShopExchange();
       const status = screen.querySelector('#exchange-status');
