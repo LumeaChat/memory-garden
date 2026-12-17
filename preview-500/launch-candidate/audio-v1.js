@@ -223,6 +223,9 @@ window.MysticAudio = (() => {
   addEventListener('click',wake,true);
   addEventListener('keydown',wake,true);
   addEventListener('pointerup',wake,true);
+  // Touch release is an activation event on iOS Safari, including drag gestures.
+  addEventListener('touchend',wake,{capture:true,passive:true});
+  addEventListener('pointerdown',event => { if (event.pointerType === 'mouse') wake(event); },true);
   addEventListener('change', event => {
     if (event.target.matches?.('[data-ambient], [data-sound]')) wake(event);
   });
