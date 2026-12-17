@@ -120,5 +120,10 @@ window.MysticWater = (() => {
     if (surface) surface.dataset.waterCard = key;
   }
 
-  return {mount, mountCard, excludeControls};
+  function unmount(surface) {
+    if (!surface) return;
+    observer?.unobserve(surface);
+    surface.remove();
+  }
+  return {mount, unmount, mountCard, excludeControls};
 })();

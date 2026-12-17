@@ -202,9 +202,29 @@ async function loadGame(selected) {
     return false;
   }
 }
+const treasureCoverWater = [
+  ['fall','49,2 55,2 54,9 50,9'],
+  ['fall','81,34 88,35 87,56 84,62 80,62'],
+  ['pool','24,72 41,71 58,71 76,70 76,76 25,76']
+];
+let stopCoverMotion = () => {};
+function animateTreasureCover(image) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'moving-game-cover';
+  image.before(wrapper);
+  wrapper.append(image);
+  let surface;
+  image.decode().then(() => {
+    if (!wrapper.isConnected) return;
+    wrapper.style.setProperty('--cover-image-ratio', image.naturalWidth + ' / ' + image.naturalHeight);
+    surface = MysticWater.mount(wrapper, treasureCoverWater, {trackVisibility:true});
+  }, () => {});
+  stopCoverMotion = () => MysticWater.unmount(surface);
+}
 function selectScreen(name) {
   ++request;
   stopMotion();
+  stopCoverMotion();
   if (dialog.open) dialog.close();
   for (const button of navbar.querySelectorAll('button')) {
     const active = button.dataset.action === name;
@@ -227,6 +247,7 @@ function home() {
   history.replaceState(null, '', launch.candidateUrl('index'));
   screen.innerHTML = pageHeading('home','Mystic Games') + '<div class="game-grid">' + Object.entries(launch.names).map(([id, name]) =>
     '<button class="gamecard" data-game="' + id + '"><img src="' + covers[id] + '" alt=""><span>' + name + '</span></button>').join('') + '</div>';
+  animateTreasureCover(screen.querySelector('[data-game="treasures"] img'));
   for (const card of screen.querySelectorAll('[data-game]')) card.onclick = () => openGame(card.dataset.game);
 }
 
@@ -405,8 +426,11 @@ function renderMap() {
     });
     const scene = slots[n].firstElementChild;
     const wildlife = worldId==='moon' ? 'firefly' : 'butterfly';
-    const stopWildlife = worldId==='life' ? startTreeWater(scene,journeyWater[n%10],journeyWildlife[n%10]) :
-      startTreeWater(scene,[],[[wildlife,8,36,23,42],['firefly',74,63,90,71]]);
+    const index = n % 10;
+    const zones = worldId === 'life' ? journeyWater[index] : MysticMapWater[worldId]?.[index] || [];
+    const corridors = worldId === 'life' ? journeyWildlife[index] :
+      [[wildlife,8,36,23,42],['firefly',74,63,90,71]];
+    const stopWildlife = startTreeWater(scene,zones,corridors);
     const stopSurf = worldId==='tropical' ? MysticSurf.mountMap(scene,n%10) : () => {};
     stopScene = () => { stopWildlife(); stopSurf(); };
     previous.disabled = !n;
@@ -646,6 +670,7 @@ function shop() {
   selectScreen('shop');
   screen.innerHTML = pageHeading("shop","Mystic Shop") + "<p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"memory\" src=\""+ covers.memory +"\" alt=\"Memory Gardens artwork\"><div class=\"shopdetails\"><h2>Memory Gardens</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"treasures\" src=\""+ covers.treasures +"\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
   screen.insertAdjacentHTML('beforeend','<section class="bundle shop-exchange" id="shop-exchange-area"></section>');
+  animateTreasureCover(screen.querySelector('.shopcard:has([data-action="shoppreview-treasures"]) img'));
   addShopExchange();
   for (const id of Object.keys(launch.names)) {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);

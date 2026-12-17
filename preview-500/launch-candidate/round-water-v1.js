@@ -180,6 +180,7 @@ window.MysticRoundWater = (() => {
 
   function mountTreasures(world, cavern, image) {
     const surface = MysticWater.mount(cavern, backdrops['treasures-' + world] || backdrops[world], {trackVisibility:true});
+    if (!surface) return () => {};
     waitForPainting(surface, image);
     return MysticWater.excludeControls(surface, cavern, '.shelf, .cave-header .theme, .cave-footer .stats span, .cave-footer button');
   }

@@ -2,17 +2,28 @@
 window.MysticInterface = (() => {
   const motionKey = 'mystic-launch-motion-v1';
   const soundKey = game => 'mystic-launch-sound:' + game;
-  const motion = () => MysticLaunch.storage.getItem(motionKey) !== 'off';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const preferred = () => MysticLaunch.storage.getItem(motionKey) !== 'off';
+  const motion = () => preferred() && !reduced.matches;
   const sound = (game, fallback = true) => {
     const saved = MysticLaunch.storage.getItem(soundKey(game));
     return saved === null ? fallback : saved !== 'off';
   };
   function applyMotion() {
-    document.body.classList.toggle('no-motion', !motion());
-    document.body.classList.toggle('launch-motion-off', !motion());
+    const off = !motion();
+    document.body.classList.toggle('no-motion', off);
+    document.body.classList.toggle('launch-motion-off', off);
+    for (const input of document.querySelectorAll('[data-motion]')) input.checked = preferred();
   }
+  reduced.addEventListener('change', applyMotion);
+  addEventListener('storage', applyMotion);
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('launch-tab-hidden', document.hidden);
+  });
+  document.body.classList.toggle('launch-tab-hidden', document.hidden);
+
   function bindSettings(panel, games, currentSound = game => sound(game), onSound = () => {}) {
-    panel.innerHTML = '<h2>Settings</h2><label>Background motion <input type="checkbox" data-motion></label>' +
+    panel.innerHTML = '<h2>Settings</h2><label>Animations <input type="checkbox" data-motion></label>' +
       games.map(game => '<label>Sound · ' + MysticLaunch.names[game] + ' <input type="checkbox" data-sound="' + game + '"></label>').join('');
     if (games.includes('memory')) {
       const label = document.createElement('label');
@@ -34,7 +45,7 @@ window.MysticInterface = (() => {
       panel.append(label);
     }
     const checkbox = panel.querySelector('[data-motion]');
-    checkbox.checked = motion();
+    checkbox.checked = preferred();
     checkbox.onchange = () => {
       MysticLaunch.storage.setItem(motionKey, checkbox.checked ? 'on' : 'off');
       applyMotion();
