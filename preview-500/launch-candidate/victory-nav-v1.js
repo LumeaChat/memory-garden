@@ -8,6 +8,7 @@ window.showVictoryNavigation = function(game, state, from) {
   document.body.classList.add('victory-navigation');
   document.getElementById('victory-crystals').textContent = MysticLaunch.crystals(state);
   document.getElementById('victory-coins').textContent = state.wallet.coins;
+  addVictoryPurchaseReminder(game, state);
   wrap.querySelector('[data-action=profile]').onclick = () => document.getElementById('victory-profile').showModal();
   wrap.querySelector('[data-action=settings]').onclick = () => document.getElementById('round-settings-button').click();
   for (const button of wrap.querySelectorAll('#victory-nav button')) button.onclick = () => {
@@ -16,3 +17,57 @@ window.showVictoryNavigation = function(game, state, from) {
     location.assign(MysticLaunch.candidateUrl('index',{game,view}));
   };
 };
+
+/* A quiet invitation after a committed win; preview entitlements only. */
+async function addVictoryPurchaseReminder(game, state) {
+  const next = document.getElementById(game === 'memory' ? 'celebrate-next' : 'next');
+  if (!next || document.getElementById('victory-purchase')) return;
+  const launch = window.MysticLaunch;
+  const paid = state.limits[0] > 100;
+  const section = document.createElement('section');
+  section.id = 'victory-purchase';
+  section.setAttribute('aria-label','Discover Mystic Games');
+  const css = document.createElement('style');
+  css.textContent = `
+    #victory-purchase{display:grid;gap:4px;text-align:center;margin:8px auto 0;padding:8px 4px 0;border-top:1px solid #d5bd8570;width:100%;max-width:340px;color:#fff4d9;font:14px/1.35 system-ui}
+    #victory-purchase [hidden]{display:none!important}
+    #victory-purchase strong,#victory-purchase span{display:block}
+    #victory-purchase .offer-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+    #victory-purchase a,#victory-purchase button{font:600 14px/1.2 system-ui!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;width:auto!important;margin:0!important;padding:7px 12px!important;cursor:pointer}
+    #victory-purchase a{color:#ffe2a2;text-decoration:underline}
+    #victory-purchase button{background:#e0c17f;color:#17372f;border:1px solid #f1d8a0;border-radius:12px}
+    #victory-purchase small{font-size:11px;color:#fff4d9}
+    #victory-purchase .explore{border-top:1px solid #d5bd8550;padding-top:6px}
+    #victory-purchase a:focus-visible,#victory-purchase button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    body.round-page.complete[data-game-theme="memory"] #world #celebrate>div:last-child{max-height:49dvh;overflow-y:auto}
+    body.round-page.complete[data-game-theme="memory"].memory-full-sanctuary #world #celebrate>div:last-child{max-height:none;overflow:visible}
+    #victory-upgrade-info{width:min(90%,360px);box-sizing:border-box;background:#1a3932;color:#fff0d2;border:1px solid #bba475;border-radius:16px;padding:20px}
+    #victory-upgrade-info::backdrop{background:#0009}
+    #victory-upgrade-info button{min-height:44px}
+  `;
+  document.head.append(css);
+  next.parentElement.append(section);
+  if (!paid) {
+    section.innerHTML = '<div><strong>Enjoying the game?</strong><span>Consider upgrading.</span><div class="offer-links"><a href="#victory-upgrade-info">Find out more</a><button type="button">Upgrade · £1.99</button></div><small>One-off payment · No ads · No subscription</small></div>';
+    const info = document.createElement('dialog');
+    info.id = 'victory-upgrade-info';
+    info.innerHTML = '<h2>Unlock the full game · £1.99</h2><p>Continue this free sanctuary through level 500 and immediately choose your first full game sanctuary with 500 levels. No crystals required. Keep all your rewards and progress. Unlock further sanctuaries for ten collected crystals each.</p><p>One-off payment • No ads • No subscription</p><p>Payments are not enabled in this preview.</p><form method="dialog"><button>Close</button></form>';
+    document.body.append(info);
+    section.querySelector('a').onclick = event => {event.preventDefault();info.showModal();};
+    section.querySelector('button').onclick = () => info.showModal();
+  }
+  section.hidden = paid;
+  try {
+    const others = Object.keys(launch.names).filter(id => id !== game);
+    const snapshots = await Promise.all(others.map(id => launch.snapshot(id,'life')));
+    if (snapshots.some(s => s.limits[0] === 100)) {
+      const explore = document.createElement('div');
+      if (!paid) explore.className = 'explore';
+      explore.innerHTML = '<strong>Enjoying Mystic Games?</strong><span>Discover your next adventure.</span><a>Explore our games</a>';
+      explore.querySelector('a').href = launch.candidateUrl('index',{game,view:'explore'});
+      section.append(explore);
+      section.hidden = false;
+    }
+  } catch (error) { console.warn('Explore catalogue unavailable',error); }
+  if (section.hidden) section.remove();
+}
