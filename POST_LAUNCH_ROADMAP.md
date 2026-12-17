@@ -18,7 +18,7 @@ Offer a language selector for Nederlands (Dutch), English, Français (French) an
 
 ## Future games — concept only, 16 December 2026
 
-- **Unravel Tapestries (working title):** MiMi's selected next game after the launch of Memory Garden and Mystic Treasures (17 December 2026). Distinct from Mystic Twisted Threads. Gameplay details to be confirmed before implementation.
+- **Mystic Tapestries:** MiMi's selected next game after the launch of Memory Garden and Mystic Treasures (17 December 2026). Distinct from Mystic Twisted Threads. Approved concept: coloured sewing machines unravel exposed matching threads, limited working spaces, hidden upcoming machines with difficulty-dependent visibility, frozen machines thaw as threads are removed. Golden Threads earned through play weave special animated tapestries in themed library books; no expiry or duplicate rewards. Isolated exploratory prototype at mystic-tapestries-preview/index.html authorised on 17 December; final artwork, economy and production implementation remain undecided.
 
 - **Mystic Twisted Threads:** coloured thread/rope untangling puzzles requiring logical moves.
 - **Mystic Mysteries:** story-led fantasy logic adventures combining deductive reasoning, doors unlocked by riddles and miniature puzzles (including untangling), exploration, evidence and an interactive detective journal. Earn coins and rewards; optionally spend earned coins on books that offer clues. Mysteries must be solvable without buying help. Creatures of light and darkness, good and evil, recurring characters and twists are welcome; avoid gore and bloody violence. Consider additional adventure collections after launch. No timer required; save and resume. Initial scope, pricing and schedule remain undecided.
