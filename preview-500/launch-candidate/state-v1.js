@@ -248,7 +248,7 @@
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {
-    return candidateUrl(game, {level, mode, action, world:worldId});
+    return candidateUrl(game, {level, mode, action, world:worldId, ...(game === 'treasures' ? {v:'treasure-footer-2'} : {})});
   }
   function returnToMap(game, from) {
     location.assign(candidateUrl('index', {game, ...(from ? {from} : {})}));
