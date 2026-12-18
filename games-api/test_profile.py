@@ -97,3 +97,25 @@ def test_registration_avatar_selection_skip_and_invalid_ids(service):
         assert post(skipped, "verify", token=token(inbox[-1])).status_code == 200
         assert post(skipped, "login", **skip).status_code == 200
         assert skipped.get("/profile").json()["avatarId"] is None
+
+
+def test_registration_display_name_is_optional_and_independent_of_avatar(service):
+    app, inbox, _, _ = service
+    with client(app) as chosen, client(app) as skipped:
+        first = {"email": "duplicate-name-one@example.com", "password": PASSWORD}
+        second = {"email": "duplicate-name-two@example.com", "password": PASSWORD}
+        for invalid in ("x" * 41, "No\u0000Name"):
+            assert post(chosen, "register", **first, display_name=invalid).status_code == 422
+        assert not inbox
+        assert post(chosen, "register", **first, display_name="  Willow  ", avatar_id="avatar-16").status_code == 202
+        assert post(chosen, "register", **first, display_name="Unwanted change").status_code == 202
+        assert len(inbox) == 1
+        assert post(chosen, "verify", token=token(inbox[-1])).status_code == 200
+        assert post(skipped, "register", **second, display_name="Willow", avatar_id=None).status_code == 202
+        assert post(skipped, "verify", token=token(inbox[-1])).status_code == 200
+        for browser, credentials, avatar in ((chosen, first, "avatar-16"), (skipped, second, None)):
+            assert post(browser, "login", **credentials).status_code == 200
+            profile = browser.get("/profile").json()
+            assert profile["email"] == credentials["email"]
+            assert profile["displayName"] == "Willow"
+            assert profile["avatarId"] == avatar

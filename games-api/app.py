@@ -126,7 +126,15 @@ class RateLimit(Base):
     expires: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+def validated_display_name(value: str) -> str:
+    name = value.strip()
+    if any(unicodedata.category(char).startswith("C") for char in name):
+        raise HTTPException(422, "Enter a plain display name.")
+    return name
+
+
 class Credentials(BaseModel):
+    display_name: str = Field(default="", max_length=40)
     avatar_id: Literal[*AVATARS] | None = None
     terms_accepted: StrictBool
     terms_version: str = Field(max_length=48)
@@ -350,6 +358,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             raise HTTPException(422, "Accept the Terms & Conditions to register.")
         if data.terms_version != TERMS_VERSION:
             raise HTTPException(409, "The terms have changed. Reload and read the current terms.")
+        name = validated_display_name(data.display_name)
         email = str(data.email).casefold()
         limit(request, "register", email)
         password = PH.hash(data.password)
@@ -358,8 +367,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         result = session.scalar(insert(Player).values(id=account.id, email=email, password=password)
                                 .on_conflict_do_nothing(index_elements=["email"]).returning(Player.id))
         if result:
-            if data.avatar_id is not None:
-                session.add(PlayerProfile(player_id=account.id, display_name="", avatar_id=data.avatar_id))
+            if name or data.avatar_id is not None:
+                session.add(PlayerProfile(player_id=account.id, display_name=name, avatar_id=data.avatar_id))
             session.add(TermsAcceptance(player_id=account.id, terms_version=TERMS_VERSION,
                                         privacy_version=PRIVACY_VERSION, accepted_at=now()))
             raw = issue(session, account, "verify", timedelta(hours=24))
@@ -473,10 +482,9 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
 
     @app.post("/profile")
     def update_profile(data: ProfileEdit, request: Request, session: Session = Depends(db)):
-        name = data.display_name.strip()
-        if (data.avatar_id is not None and data.avatar_id not in AVATARS) or any(
-                unicodedata.category(char).startswith("C") for char in name):
-            raise HTTPException(422, "Choose an available avatar and enter a plain display name.")
+        name = validated_display_name(data.display_name)
+        if data.avatar_id is not None and data.avatar_id not in AVATARS:
+            raise HTTPException(422, "Choose an available avatar.")
         account = profile_writer(request, session, "profile-edit")
         session.merge(PlayerProfile(player_id=account.id, display_name=name, avatar_id=data.avatar_id))
         session.commit()

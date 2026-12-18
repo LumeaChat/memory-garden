@@ -59,6 +59,15 @@
     original.before(form);
     const emailLabel = document.querySelector('label[for=email]');
     const passLabel = document.querySelector('label[for=password]');
+    const displayNameLabel = document.createElement('label');
+    displayNameLabel.htmlFor = 'registration-display-name';
+    displayNameLabel.textContent = 'Display name (optional)';
+    const displayName = document.createElement('input');
+    displayName.id = displayNameLabel.htmlFor;
+    displayName.className = email.className;
+    displayName.type = 'text';
+    displayName.maxLength = 40;
+    displayName.autocomplete = 'nickname';
     const avatars = document.createElement('details');
     avatars.className = 'registration-avatars';
     const avatarSummary = document.createElement('summary');
@@ -70,7 +79,7 @@
     MysticAvatars.picker(legal.avatarIds, null, avatarGrid, 'Skip for now');
     avatarFields.append(avatarLegend, avatarGrid);
     avatars.append(avatarSummary, avatarFields);
-    form.append(emailLabel, email, passLabel, password, avatars, $('terms-copy'), action);
+    form.append(emailLabel, email, passLabel, password, displayNameLabel, displayName, avatars, $('terms-copy'), action);
     original.remove();
     const termsCopy = $('terms-copy');
     const termsInput = document.createElement('input');
@@ -124,7 +133,8 @@
       $('intro').textContent = game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
       const registering = mode === 'register';
       termsCopy.hidden = !registering;
-      avatars.hidden = !registering;
+      avatars.hidden = displayName.hidden = displayNameLabel.hidden = !registering;
+      displayName.disabled = !registering;
       avatarFields.disabled = !registering;
       termsInput.required = registering;
       termsInput.checked = false;
@@ -152,7 +162,7 @@
         }
         const result = mode === 'register' ? await api('register', {...fields, password: password.value,
               terms_accepted: termsInput.checked, terms_version: legal.termsVersion,
-              avatar_id: new FormData(form).get('avatar') || null})
+              display_name: displayName.value, avatar_id: new FormData(form).get('avatar') || null})
           : mode === 'resend' ? await api('resend-verification', fields)
           : mode === 'recover' ? await api('request-reset', fields)
           : await api('reset', {token: tokenMatch[2], password: password.value});
