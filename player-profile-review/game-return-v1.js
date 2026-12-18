@@ -2,6 +2,7 @@
   const from = new URLSearchParams(location.search).get('from');
   const game = from === 'treasures' ? 'treasures' : 'memory';
   document.getElementById('review-return-game').href = '../preview-500/launch-candidate/index.html?game=' + game + '&avatar-review=1';
+  for(const link of document.querySelectorAll('.game-bottom-nav a')) link.href='../preview-500/launch-candidate/index.html?game='+game+'&avatar-review=1&view='+link.dataset.gameView;
   const save = id => { try { sessionStorage.setItem('mystic-fictional-avatar', id || ''); } catch {} };
   try {
     const id = sessionStorage.getItem('mystic-fictional-avatar');
