@@ -35,7 +35,40 @@
     mode.value = launch.preference(game.value);
     get('dev-map').href = launch.candidateUrl('index', {game: game.value,world:world.value});
   }
-  game.onchange = updateGame;
+  let previewLevel = 21;
+  function showObjects(number) {
+    previewLevel = number;
+    for (const button of document.querySelectorAll('[data-tree]')) {
+      button.setAttribute('aria-pressed', Number(button.dataset.tree) === number);
+      button.style.textDecoration = Number(button.dataset.tree) === number ? 'underline' : '';
+    }
+    get('tree-objects').replaceChildren(...Array.from({length:10}, (_, value) => {
+      const sprite = TreeSprites.get(game.value, 1, number, value);
+      const image = new Image();
+      image.src = sprite.src;
+      image.alt = image.title = sprite.name;
+      image.style.width = '100%';
+      return image;
+    }));
+  }
+  get('tree-preview').ontoggle = () => {
+    if (get('tree-preview').open) showObjects(previewLevel);
+  };
+  for (const button of document.querySelectorAll('[data-tree]')) {
+    button.onclick = () => showObjects(Number(button.dataset.tree));
+  }
+  get('tree-play').onclick = () => {
+    world.value = 'life';
+    updateAccess();
+    level.value = previewLevel;
+    mode.value = game.value === 'memory' ? 'classic' : 'hard';
+    get('dev-scenario').value = 'completion';
+    get('scenario').requestSubmit();
+  };
+  game.onchange = () => {
+    updateGame();
+    if (get('tree-preview').open) showObjects(previewLevel);
+  };
   updateAccess();
   get('scenario').onsubmit = async event => {
     event.preventDefault();

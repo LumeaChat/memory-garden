@@ -711,6 +711,11 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         state.setdefault("cardOrder", economy.CARD_ORDERS[world][game])
         economy.apply(game, state, payload, cap, timed_enabled=verified_timing,
                       received=request.state.timing_received, now=timing_clock())
+        # Version only newly issued Tree of Life artwork. Older rounds keep their original art.
+        if world == "life" and isinstance(payload.command, economy.Start):
+            for issued in state["rounds"].values():
+                if issued["level"] == payload.command.level:
+                    issued["spriteVersion"] = 1
         if len(json.dumps(state, separators=(",", ":")).encode()) > MAX_SAVE_BYTES:
             raise HTTPException(413, "Finish or replace an existing round to make room in your save.")
         if life is None:
