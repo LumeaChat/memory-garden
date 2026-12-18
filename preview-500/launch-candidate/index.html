@@ -195,3 +195,49 @@ body.no-motion .seam-flock{display:none}
 <script src="tree-of-life-preview-motion.js?v=animation-2"></script>
 <script src="launch-candidate/audio-v1.js?v=2"></script><script src="../platform-preview/checkout-consent-v1.js"></script><script src="launch-candidate/interface-v1.js?v=legal-1"></script>
 <script src="launch-candidate/map-water-v1.js?v=1"></script><script src="launch-candidate/map-v1.js?v=profile-1"></script>
+<style>#menuheader [data-action="profile"].has-player-avatar{padding:0;border-color:transparent;background:transparent;width:44px;height:44px;min-width:44px;display:grid;place-items:center}#menuheader [data-action="profile"] .avatar-portrait{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}</style>
+<script src="../platform-preview/avatar-picker-v1.js?v=1"></script>
+<script>
+(() => {
+  const button = document.querySelector('#menuheader [data-action="profile"]');
+  const neutral = button.querySelector('svg');
+  const cloud = window.MysticCloudSaves;
+  if (!cloud || !window.MysticAvatars) return;
+  let revision = 0, controller;
+  function clear() {
+    revision++;
+    controller?.abort();
+    button.querySelector('img')?.remove();
+    neutral.style.display = '';
+    button.classList.remove('has-player-avatar');
+  }
+  async function refresh() {
+    clear();
+    const ticket = revision;
+    try {
+      if (!await cloud.ready || ticket !== revision || document.hidden || !cloud.data) return;
+      controller = new AbortController();
+      const response = await fetch('/games-api/profile', {credentials:'same-origin', cache:'no-store', redirect:'error', signal:controller.signal});
+      if (!response.ok) return;
+      const {avatarId} = await response.json();
+      if (ticket !== revision || document.hidden || !cloud.data || !MysticAvatars.ids.includes(avatarId)) return;
+      const image = MysticAvatars.portrait(avatarId, true);
+      image.addEventListener('load', () => {
+        if (ticket !== revision || document.hidden || !cloud.data) return;
+        neutral.style.display = 'none';
+        button.classList.add('has-player-avatar');
+        button.append(image);
+      }, {once:true});
+    } catch { /* Keep the original icon when profile data is unavailable. */ }
+  }
+  addEventListener('storage', event => {
+    if (event.key === 'mystic-staging-sign-in-change' || event.key === null) clear();
+  });
+  addEventListener('pagehide', clear);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clear();
+    else void refresh();
+  });
+  void refresh();
+})();
+</script>
