@@ -195,3 +195,22 @@ body.no-motion .seam-flock{display:none}
 <script src="tree-of-life-preview-motion.js?v=animation-2"></script>
 <script src="launch-candidate/audio-v1.js?v=2"></script><script src="launch-candidate/interface-v1.js?v=approved-audio-1"></script>
 <script src="launch-candidate/map-water-v1.js?v=1"></script><script src="launch-candidate/map-v1.js?v=sanctuary-art-1"></script>
+<style>#menuheader [data-action="profile"].has-player-avatar{padding:0;border-color:transparent;background:transparent;width:44px;height:44px;min-width:44px;display:grid;place-items:center}#menuheader [data-action="profile"] .avatar-portrait{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}</style>
+<script>
+/* Fictional visual review only. No account data or API requests. */
+(() => {
+  if (!location.hostname.endsWith('.github.io') || new URLSearchParams(location.search).get('avatar-review') !== '1') return;
+  const button = document.querySelector('#menuheader [data-action="profile"]');
+  const icon = button.querySelector('svg');
+  const image = document.createElement('img');
+  image.className = 'avatar-portrait';
+  image.alt = '';
+  image.src = '../player-profile-review/avatars/avatar-03.jpg';
+  image.addEventListener('load', () => {
+    icon.style.display = 'none';
+    button.classList.add('has-player-avatar');
+    button.append(image);
+  }, {once:true});
+  button.onclick = () => location.assign('../player-profile-review/');
+})();
+</script>
