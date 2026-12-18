@@ -26,6 +26,7 @@
   });
   function exit(message) {
     $('review-panels').hidden = true;
+    $('edit-identity').hidden = true;
     $('signed-out').firstChild.textContent = message + ' ';
     $('signed-out').hidden = false;
     MysticProfile.showIdentity('', null);
