@@ -1,14 +1,3 @@
-/* Reuse the map paintings' traced water and the game's visibility-aware renderer. */
-for (const scene of document.querySelectorAll('[data-gallery-water]')) {
-  const regions = MysticMapWater[scene.dataset.galleryWater]?.[Number(scene.dataset.scene)];
-  const image = scene.querySelector('img');
-  const mount = () => {
-    if (image.naturalWidth) MysticWater.mount(scene, regions?.map(([kind, outline]) => [kind, outline]), {trackVisibility:true});
-  };
-  if (image.complete) mount();
-  else image.addEventListener('load', mount, {once:true});
-}
-
 for (const track of document.querySelectorAll('.gallery-track')) {
   track.addEventListener('keydown', event => {
     if (event.target !== track || track.scrollWidth <= track.clientWidth) return;
