@@ -1,7 +1,17 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const avatarIds = Array.from({length:12}, (_, index) => 'avatar-' + String(index + 1).padStart(2, '0'));
-  MysticProfile.picker(avatarIds, 'avatar-03', $('avatar-grid'));
+  MysticAvatars.picker(MysticAvatars.ids, 'avatar-03', $('avatar-grid'));
+  MysticAvatars.picker(MysticAvatars.ids, null, $('registration-avatar-grid'), 'Skip for now');
+  MysticProfile.showIdentity('Willow', 'avatar-03');
+  $('registration-demo').addEventListener('submit', event => {
+    event.preventDefault();
+    const avatar = new FormData(event.currentTarget).get('avatar') || null;
+    MysticAvatars.picker(MysticAvatars.ids, avatar, $('avatar-grid'));
+    MysticProfile.showIdentity($('identity').elements['display-name'].value.trim(), avatar);
+    $('registration-status').textContent = avatar
+      ? 'Sample registration complete. Your choice is shown in the sample profile above.'
+      : 'Sample registration complete with the neutral avatar. You can choose an avatar later.';
+  });
   $('identity').addEventListener('submit', event => {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
