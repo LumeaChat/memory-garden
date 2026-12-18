@@ -34,7 +34,7 @@ window.MysticInterface = (() => {
       input.checked = MysticAudio.ambient(game);
       input.onchange = () => MysticAudio.setAmbient(game, input.checked);
     }
-    if (games.includes('memory')) {
+    if (games.includes('memory') || games.includes('treasures')) {
       const label = document.createElement('label');
       label.textContent = 'Show sanctuary after each level ';
       const input = document.createElement('input');
@@ -45,7 +45,7 @@ window.MysticInterface = (() => {
         MysticLaunch.storage.setItem(key, input.checked ? 'on' : 'off');
         if (document.body.classList.contains('complete') && document.body.dataset.gameTheme === 'memory') {
           document.body.classList.remove('memory-full-sanctuary');
-          document.body.classList.toggle('memory-hide-sanctuary', !input.checked);
+          document.body.classList.add('memory-hide-sanctuary');
           const view = document.getElementById('celebrate-view');
           if (view) view.textContent = 'View full sanctuary';
         }
@@ -101,5 +101,20 @@ window.MysticInterface = (() => {
       ]);
     } finally { clearTimeout(deadline); }
   }
-  return {motion, sound, applyMotion, bindSettings, roundSettings, bindPeek, waitForRoundArt};
+  // Called only after the win is committed. Keep the existing live scene mounted.
+  function holdSanctuary(resumed) {
+    if (resumed || MysticLaunch.storage.getItem('mystic-memory-show-sanctuary-v1') === 'off') return;
+    document.body.classList.add('sanctuary-reveal');
+    return new Promise(resolve => {
+      function finish() {
+        clearTimeout(timer);
+        removeEventListener('pagehide', finish);
+        document.body.classList.remove('sanctuary-reveal');
+        resolve();
+      }
+      const timer = setTimeout(finish, 2500);
+      addEventListener('pagehide', finish);
+    });
+  }
+  return {holdSanctuary, motion, sound, applyMotion, bindSettings, roundSettings, bindPeek, waitForRoundArt};
 })();
