@@ -6,12 +6,14 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import Depends, HTTPException, Request
-from pydantic import Field
+from fastapi.responses import PlainTextResponse
+from pydantic import Field, StrictBool
 from sqlalchemy import ForeignKey, Integer, JSON, String, select
 from sqlalchemy.orm import Mapped, mapped_column
 from starlette.concurrency import run_in_threadpool
 
 from app import Base, EconomySave, Library, Player
+from legal import SUPPORT, TERMS_VERSION, TRADER, checkout_terms
 from save_schema import StrictModel
 from stripe import SignatureVerificationError
 from stripe_checkout import EVENTS, checkout_url
@@ -44,6 +46,16 @@ class Order(Base):
         items = json.dumps(self.items, separators=(",", ":"), sort_keys=True)
         return {"order": self.id, "player": self.player_id, "quote": hashlib.sha256(items.encode()).hexdigest(),
                 "catalogue": str(self.catalogue)}
+
+
+class SupplyConsent(Base):
+    __tablename__ = "mystic_supply_consents"
+    order_id: Mapped[str] = mapped_column(ForeignKey("mystic_orders.id", ondelete="CASCADE"), primary_key=True)
+    terms: Mapped[dict] = mapped_column(JSON)
+    address: Mapped[str] = mapped_column(String(1000))
+    accepted_at: Mapped[int] = mapped_column(Integer)
+    confirmation: Mapped[str | None] = mapped_column(String)
+    emailed_at: Mapped[int | None] = mapped_column(Integer)
 
 
 class Ownership(Base):
@@ -85,7 +97,15 @@ class Sanctuaries(StrictModel):
     worlds: list[World] = Field(min_length=1, max_length=3)
 
 
+class SupplyDecision(StrictModel):
+    version: str = Field(max_length=48)
+    terms_version: str = Field(max_length=48)
+    immediate_supply: StrictBool
+    acknowledge_loss: StrictBool
+
+
 class Checkout(StrictModel):
+    consent: SupplyDecision | None = None
     selection: Annotated[Games | Sanctuaries, Field(discriminator="type")]
 
 
@@ -151,7 +171,32 @@ def session_matches(order, checkout, *, lines):
             isinstance(product, dict) and product.get("metadata") == order.metadata_fields())
 
 
-def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit, insert):
+def confirmation_text(order, consent):
+    def utc(timestamp):
+        return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
+
+    items = [GAMES[game] + (" upgrade" if world == "life" else " · " + WORLDS[world])
+             for game, world in order.items]
+    return "\n".join([
+        "Mystic Games purchase confirmation",
+        "Staging test purchase. No real payment was taken.",
+        f"Order: {order.id}",
+        f"Trader: {TRADER}",
+        consent.address,
+        f"Support: {SUPPORT}",
+        f"Digital content supplied: {utc(epoch())}",
+        *items,
+        f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP",
+        f"Terms version: {consent.terms['termsVersion']}",
+        f"Checkout consent version: {consent.terms['version']}",
+        f"You confirmed both of the following at {utc(consent.accepted_at)}:",
+        consent.terms["supplyText"],
+        consent.terms["acknowledgementText"],
+        "For help, cancellation or statutory remedies, contact Mystic Games support.",
+    ]) + "\n"
+
+
+def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit, insert, legal_address, send_mail):
     def call(method, *args):
         try:
             return getattr(provider, method)(*args)
@@ -169,6 +214,34 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         if session_ticket(request, db, lock=True).id != player_id:
             raise HTTPException(403, "Your sign-in has changed.")
 
+    def email_confirmation(db, order_id):
+        db.rollback()
+        begin_write(db)
+        consent = db.scalar(select(SupplyConsent).where(SupplyConsent.order_id == order_id).with_for_update())
+        if not consent or not consent.confirmation or consent.emailed_at is not None:
+            return
+        order = db.get(Order, order_id)
+        email = db.get(Player, order.player_id).email
+        try:
+            sent = send_mail(email, "purchase", consent.confirmation)
+        except Exception:
+            raise HTTPException(503, "Confirmation delivery failed and will be retried.") from None
+        if sent is not False:
+            consent.emailed_at = epoch()
+        db.commit()
+
+    @app.get("/commerce/confirmation/{order_id}")
+    def confirmation(order_id: str, request: Request, db=Depends(get_db)):
+        player_id = identity(request, db, "commerce-read")
+        order = db.get(Order, order_id)
+        consent = db.get(SupplyConsent, order_id) if order and order.player_id == player_id else None
+        if not consent or not consent.confirmation:
+            raise HTTPException(404, "Purchase confirmation unavailable.")
+        return PlainTextResponse(consent.confirmation, headers={
+            "Content-Disposition": f'attachment; filename="mystic-order-{order.id}.txt"',
+            "Cache-Control": "no-store",
+        })
+
     @app.get("/commerce")
     def history(request: Request, db=Depends(get_db)):
         player_id = identity(request, db, "commerce-read")
@@ -176,18 +249,21 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                                 .order_by(Order.expires_at.desc(), Order.id).limit(30)))
         risks = list(db.scalars(select(PaymentEvent).where(PaymentEvent.intent.in_(
             [order.intent for order in orders if order.intent]), PaymentEvent.kind.like("charge.%"))))
-        return {"checkout":provider is not None, "paidPlay":True,
+        confirmed = set(db.scalars(select(SupplyConsent.order_id).where(
+            SupplyConsent.order_id.in_([order.id for order in orders]), SupplyConsent.confirmation.is_not(None))))
+        return {"checkout":provider is not None and bool(legal_address), "paidPlay":True,
+                "checkoutTerms":checkout_terms(), "claims":provider is not None,
                 "ownership":[{"game":game, "world":world, "source":source}
                              for (game, world), source in sorted(owned(db, player_id).items())],
                 "pending":order_view(active) if (active := pending(db, player_id)) else None,
-                "orders":[{**order_view(order), "reviewEvents": sorted({risk.kind for risk in risks if risk.intent == order.intent})}
+                "orders":[{**order_view(order), "confirmation":order.id in confirmed, "reviewEvents": sorted({risk.kind for risk in risks if risk.intent == order.intent})}
                           for order in orders]}
 
     @app.post("/commerce/checkout")
     def checkout(payload: Checkout, request: Request, db=Depends(get_db)):
-        if provider is None:
-            raise HTTPException(503, "Test checkout is unavailable.")
         player_id = identity(request, db, "commerce-checkout")
+        if provider is None or not legal_address:
+            raise HTTPException(503, "Checkout is unavailable while legal information or test payments are incomplete.")
         lock(request, db, player_id)
         selection = payload.selection.model_dump()
         key = "games" if isinstance(payload.selection, Games) else "worlds"
@@ -197,17 +273,27 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             raise HTTPException(409, "The current order is under review.")
         if order and order.selection != selection:
             raise HTTPException(409, "Finish or cancel the current checkout first.")
+        if order and not db.get(SupplyConsent, order.id):
+            raise HTTPException(409, f"This older checkout has no consent record. Cancel it or contact {SUPPORT} before starting again.")
         if not order:
+            terms = checkout_terms()
+            consent = payload.consent
+            if consent is None or not (consent.immediate_supply and consent.acknowledge_loss):
+                raise HTTPException(422, "Confirm both digital supply choices before continuing.")
+            if consent.version != terms["version"] or consent.terms_version != TERMS_VERSION:
+                raise HTTPException(409, "Checkout terms have changed. Reload and read the current terms.")
             items, amount, label = quote(payload.selection, owned(db, player_id))
             order = Order(id=secrets.token_hex(24), player_id=player_id, selection=selection,
                           items=items, amount=amount, label=label, catalogue=1, status="creating",
                           expires_at=epoch()+45*60)
             db.add(order)
+            db.flush()
+            db.add(SupplyConsent(order_id=order.id, terms=terms, address=legal_address, accepted_at=epoch()))
         db.commit()
         if not order.session_id and epoch() >= order.expires_at - 30*60:
             # Stripe requires a minimum 30 minute session window at creation.
             # Uncertain creation is kept locked for operator reconciliation.
-            raise HTTPException(409, "This checkout needs reconciliation. Contact staging support.")
+            raise HTTPException(409, f"This checkout needs reconciliation. Contact {SUPPORT}.")
         result = call("retrieve", order.session_id) if order.session_id else call("create", order, origin)
         if result.get("livemode") is not False or not (result.get("id") or "").startswith("cs_test_"):
             raise HTTPException(503, "Checkout could not be verified.")
@@ -288,7 +374,10 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             raise HTTPException(400, "Invalid test event.")
         if kind not in EVENTS:
             return {"received":True}
-        if db.get(PaymentEvent, event_id):
+        previous = db.get(PaymentEvent, event_id)
+        if previous:
+            if previous.order_id and previous.kind in PAY_EVENTS:
+                email_confirmation(db, previous.order_id)
             return {"received":True}
         obj = event.get("data", {}).get("object", {})
         if obj.get("livemode") is not False:
@@ -326,6 +415,9 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         saved = db.scalar(insert(PaymentEvent).values(id=event_id, kind=kind, order_id=order_id, intent=intent)
                           .on_conflict_do_nothing(index_elements=["id"]).returning(PaymentEvent.id))
         if not saved:
+            db.rollback()
+            if kind in PAY_EVENTS:
+                email_confirmation(db, order_id)
             return {"received":True}
         if current.get("status") == "complete" and current.get("payment_status") == "paid" and intent:
             if (kind in PAY_EVENTS and obj.get("status") == "complete" and
@@ -343,6 +435,9 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                             db.execute(insert(Library).values(id=secrets.token_hex(24), player_id=player_id, game=game)
                                        .on_conflict_do_nothing(index_elements=["player_id", "game"]))
                     order.status = "fulfilled"
+                    consent = db.get(SupplyConsent, order.id)
+                    if consent:
+                        consent.confirmation = confirmation_text(order, consent)
         elif order.status in PENDING:
             if current.get("status") == "expired" and current.get("payment_status") == "unpaid":
                 order.status = "expired"
@@ -351,6 +446,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             elif current.get("status") == "complete":
                 order.status = "processing"
         db.commit()
+        if kind in PAY_EVENTS:
+            email_confirmation(db, order_id)
         return {"received":True}
 
     @app.post("/commerce/webhook")

@@ -28,6 +28,7 @@ const password = 'a disposable test password';
     await page.getByRole('link', { name: 'Create a free account' }).tap();
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
+    await page.getByRole('checkbox', {name:'I accept the Terms & Conditions'}).check();
     await page.getByRole('button', { name: 'Create account' }).tap();
     await text('If eligible, check your email.');
 

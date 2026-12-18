@@ -21,7 +21,8 @@ const password = 'a disposable timing password';
     const a = await device(), b = await device();
     const post = (context, path, data) => context.request.post(origin + '/games-api/' + path,
       {headers:{Origin:origin},data});
-    assert.equal((await post(a.context,'register',{email,password})).status(),202);
+    const termsVersion = (await fetch(origin + '/games-api/health').then(response => response.json())).termsVersion;
+    assert.equal((await post(a.context,'register',{email,password,terms_accepted:true,terms_version:termsVersion})).status(),202);
     let link;
     for (let tries = 0; tries < 40 && !link; tries++) {
       ({link} = await a.context.request.get(origin + '/fixture-inbox').then(response => response.json()));

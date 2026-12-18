@@ -82,7 +82,8 @@ const intro = 'No account needed. Your progress and rewards are temporary. If yo
     assert.deepEqual(await guestKeys(),[]);
     const email = 'guest-switch@example.com', password = 'disposable guest account password';
     const post = (path, data) => context.request.post(origin+'/games-api/'+path,{headers:{origin},data});
-    assert.equal((await post('register',{email,password})).status(),202);
+    const termsVersion = (await fetch(origin + '/games-api/health').then(response => response.json())).termsVersion;
+    assert.equal((await post('register',{email,password,terms_accepted:true,terms_version:termsVersion})).status(),202);
     const {link} = await context.request.get(origin+'/fixture-inbox?email='+email).then(r=>r.json());
     assert.equal((await post('verify',{token:new URL(link).hash.slice(8)})).status(),200);
     assert.equal((await post('login',{email,password})).status(),200);

@@ -107,7 +107,11 @@ window.MysticInterface = (() => {
     !ownership.some(item => item.game === id && item.world === 'life'));
 
   async function checkout(selection) {
-    const result = await commerce('/checkout', {selection});
+    const state = await commerce();
+    if (!state.checkout) throw Error('Checkout is temporarily unavailable.');
+    const consent = await MysticCheckoutConsent(state.checkoutTerms, '/platform-preview/terms.html');
+    if (!consent) return;
+    const result = await commerce('/checkout', {selection, consent});
     if (result.url) {
       const url = new URL(result.url);
       if (url.origin !== 'https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/')) {

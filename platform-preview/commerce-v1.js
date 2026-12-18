@@ -51,8 +51,13 @@
     return node;
   }
   const ownership = (game, world) => state.ownership.find(item => item.game === game && item.world === world);
-  async function checkout(selection) {
-    const {url, order} = await api('/checkout', {selection});
+  async function checkout(selection, resume = false) {
+    const consent = resume ? null : await MysticCheckoutConsent(state.checkoutTerms, 'terms.html');
+    if (!resume && !consent) {
+      status.textContent = 'Checkout closed.';
+      return;
+    }
+    const {url, order} = await api('/checkout', {selection, consent});
     if (url) {
       const target = new URL(url);
       if (target.origin === 'https://checkout.stripe.com' && target.pathname.startsWith('/c/pay/')) {
@@ -105,8 +110,8 @@
     if (state.pending) {
       const order = state.pending;
       element('p','Current checkout · ' + money(order.amount) + ' · ' + order.status);
-      if (order.status === 'open' || order.status === 'creating') {
-        button('Resume test checkout', () => checkout(selectionFor(order)));
+      if (state.checkout && (order.status === 'open' || order.status === 'creating')) {
+        button('Resume test checkout', () => checkout(selectionFor(order), true));
       }
       if (order.status === 'open') button('Cancel checkout', async () => {
         if (!confirm('Cancel this test checkout?')) return;
@@ -136,14 +141,14 @@
           play.setAttribute('aria-label','Play ' + label + ' in ' + games[game]);
           play.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
         } else if (owner) line.append(' · Owned. Gameplay awaiting verification.');
-        if (owner || !state.checkout || state.pending) continue;
+        if (owner || !state.claims || state.pending) continue;
         const method = complimentary ? 'crystals' : 'complimentary';
         button(complimentary ? 'Unlock · 10 crystals' : 'Choose for free', async () => {
           if (!confirm('Unlock ' + label + (complimentary ? ' for 10 crystals?' : ' for free?'))) return;
           await api('/claim',{game,world,method});
           status.textContent = label + ' ownership confirmed.';
         });
-        if (complimentary) button('Test purchase · £0.99', () => checkout({type:'sanctuaries',game,worlds:[world]}));
+        if (complimentary && state.checkout) button('Test purchase · £0.99', () => checkout({type:'sanctuaries',game,worlds:[world]}));
       }
       if (complimentary && state.checkout && !state.pending) bundle(unowned, worlds => ({type:'sanctuaries',game,worlds}));
     }
@@ -154,8 +159,13 @@
       const list = element('ul','',history);
       for (const order of state.orders) {
         const descriptions = order.items.map(([game,world]) => games[game] + (world === 'life' ? ' upgrade' : ' · ' + worlds[world]));
-        element('li',descriptions.join(', ') + ' · ' + money(order.amount) + ' · ' + order.status +
+        const line = element('li',descriptions.join(', ') + ' · ' + money(order.amount) + ' · ' + order.status +
           (order.reviewEvents.length ? ' · Payment review recorded' : ''),list);
+        if (order.confirmation) {
+          const receipt = element('a','Download purchase confirmation',line);
+          receipt.href = '/games-api/commerce/confirmation/' + encodeURIComponent(order.id);
+          line.insertBefore(document.createTextNode(' · '),receipt);
+        }
       }
     }
   }

@@ -1,22 +1,39 @@
 """Assemble the approved gateway, games and account API on one origin."""
+from html import escape
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import create_app
+from legal import ADDRESS_PLACEHOLDER, business_address
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def create_staging_site(database_url, origin, send_mail, *, checkout_provider=None,
-                        testing=False, verified_timing=False, timing_clock=None):
+                        testing=False, verified_timing=False, timing_clock=None, legal_address=None):
+    legal_address = business_address(legal_address)
     site = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     @site.get("/", include_in_schema=False)
     def welcome():
         return RedirectResponse("/platform-preview/", status_code=307)
+
+    def legal_page(document):
+        template = (ROOT / "platform-preview" / document).read_text(encoding="utf-8")
+        address = escape(legal_address).replace("\n", "<br>") if legal_address else ADDRESS_PLACEHOLDER
+        return HTMLResponse(template.replace(ADDRESS_PLACEHOLDER, address),
+                            headers={"Cache-Control": "no-store"})
+
+    @site.get("/platform-preview/terms.html", include_in_schema=False)
+    def terms():
+        return legal_page("terms.html")
+
+    @site.get("/platform-preview/privacy.html", include_in_schema=False)
+    def privacy():
+        return legal_page("privacy.html")
 
     @site.middleware("http")
     async def game_entry(request: Request, call_next):
@@ -40,7 +57,7 @@ def create_staging_site(database_url, origin, send_mail, *, checkout_provider=No
 
     site.mount("/games-api", create_app(
         database_url, origin, send_mail, testing=testing, checkout_provider=checkout_provider,
-        verified_timing=testing and verified_timing, timing_clock=timing_clock,
+        verified_timing=testing and verified_timing, timing_clock=timing_clock, legal_address=legal_address or "",
     ))
     site.mount("/platform-preview", StaticFiles(directory=ROOT / "platform-preview", html=True))
     site.mount("/preview-500", StaticFiles(directory=ROOT / "preview-500", html=True))

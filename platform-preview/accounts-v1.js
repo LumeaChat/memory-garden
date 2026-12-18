@@ -31,8 +31,10 @@
     return result;
   };
   if (library) library.hidden = true;
+  let legal;
   try {
-    if ((await api('health')).accounts !== 'staging') throw Error();
+    legal = await api('health');
+    if (legal.accounts !== 'staging') throw Error();
   } catch {
     if (library) library.hidden = false;
     return;
@@ -59,6 +61,24 @@
     const passLabel = document.querySelector('label[for=password]');
     form.append(emailLabel, email, passLabel, password, $('terms-copy'), action);
     original.remove();
+    const termsCopy = $('terms-copy');
+    const termsInput = document.createElement('input');
+    termsInput.type = 'checkbox';
+    termsInput.setAttribute('aria-label', 'I accept the Terms & Conditions');
+    const termsLabel = document.createElement('label');
+    termsLabel.append(termsInput, ' I accept the ');
+    const termsLink = document.createElement('a');
+    termsLink.href = 'terms.html';
+    termsLink.textContent = 'Terms & Conditions';
+    termsLink.target = '_blank';
+    termsLink.rel = 'noopener';
+    const privacy = document.createElement('a');
+    privacy.href = 'privacy.html';
+    privacy.textContent = 'Privacy Notice';
+    privacy.target = '_blank';
+    privacy.rel = 'noopener';
+    termsCopy.replaceChildren(termsLabel, termsLink, '. Read the ', privacy, '.');
+
     email.type = 'email';
     email.autocomplete = 'email';
     email.maxLength = 254;
@@ -91,14 +111,21 @@
       $('heading').textContent = names[mode][0];
       action.textContent = names[mode][1];
       $('intro').textContent = game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
-      $('terms-copy').hidden = mode !== 'register';
+      const registering = mode === 'register';
+      termsCopy.hidden = !registering;
+      termsInput.required = registering;
+      termsInput.checked = false;
+      action.disabled = registering && !legal.registration;
+      if (action.disabled) status('Registration is unavailable while legal information is incomplete.');
+      else if (notice.textContent.startsWith('Registration is unavailable')) status('');
+
       toggle.href = mode === 'signin' ? '#register' : '#signin';
       toggle.textContent = mode === 'signin' ? 'Create an account' : 'Sign in';
       password.value = '';
     };
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (busy) return;
+      if (busy || action.disabled) return;
       busy = action.disabled = true;
       status('Working…');
       const fields = {email: email.value, ...(game ? {game} : {}), ...(intent ? {intent} : {})};
@@ -110,7 +137,8 @@
           location.assign(myGames);
           return;
         }
-        const result = mode === 'register' ? await api('register', {...fields, password: password.value})
+        const result = mode === 'register' ? await api('register', {...fields, password: password.value,
+              terms_accepted: termsInput.checked, terms_version: legal.termsVersion})
           : mode === 'resend' ? await api('resend-verification', fields)
           : mode === 'recover' ? await api('request-reset', fields)
           : await api('reset', {token: tokenMatch[2], password: password.value});

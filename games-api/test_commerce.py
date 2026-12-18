@@ -13,9 +13,12 @@ from sqlalchemy.orm import Session
 from app import COOKIE, EconomySave, create_app, make_engine
 from commerce import GAME_BUNDLES, WORLD_BUNDLES
 from economy import blank
-from test_accounts import ORIGIN, client, post, verify_player
+from legal import SUPPLY_VERSION, TERMS_VERSION
+from test_accounts import ORIGIN, TEST_ADDRESS, client, post, verify_player
 
 SECRET = "local-fixture-signing-key"
+CONSENT = {"version": SUPPLY_VERSION, "terms_version": TERMS_VERSION,
+           "immediate_supply": True, "acknowledge_loss": True}
 
 
 class FakeCheckout:
@@ -63,12 +66,12 @@ def signed_event(browser, obj, kind="checkout.session.completed", event_id="evt_
 def commerce_service(tmp_path):
     url = "sqlite:///" + str(tmp_path / "checkout.db")
     inbox, provider = [], FakeCheckout()
-    app = create_app(url,ORIGIN,lambda *message: inbox.append(message),testing=True,checkout_provider=provider)
+    app = create_app(url,ORIGIN,lambda *message: inbox.append(message),testing=True,checkout_provider=provider,legal_address=TEST_ADDRESS)
     return app, inbox, provider, make_engine(url, testing=True)
 
 
 def checkout(browser, *games):
-    return post(browser,"commerce/checkout",selection={"type":"games","games":list(games)})
+    return post(browser,"commerce/checkout",consent=CONSENT,selection={"type":"games","games":list(games)})
 
 
 def test_purchase_fulfillment_idempotency_and_isolation(commerce_service):
@@ -161,18 +164,18 @@ def test_checkout_recovery_and_sanctuary_claims(commerce_service):
                         mutation="1"*36,data=view["data"],command={"type":"start","level":level,
                         "mode":"classic","replaces":None}).status_code == expected
         worlds = {"type":"sanctuaries","game":"memory","worlds":["tropical","forest"]}
-        assert post(a,"commerce/checkout",selection=worlds).status_code == 409
+        assert post(a,"commerce/checkout",consent=CONSENT,selection=worlds).status_code == 409
         assert post(a,"commerce/claim",game="memory",world="moon",method="complimentary").status_code == 200
         assert a.get("/economy/memory").json()["ledger"]["crystals"] == 10
         assert post(a,"commerce/claim",game="memory",world="forest",method="complimentary").status_code == 409
-        bundle = post(a,"commerce/checkout",selection=worlds).json()["order"]
+        bundle = post(a,"commerce/checkout",consent=CONSENT,selection=worlds).json()["order"]
         assert bundle["amount"] == WORLD_BUNDLES[2] == 149
         assert post(a,"commerce/cancel").status_code == 200
         for attempt in range(2):
             assert post(a,"commerce/claim",game="memory",world="forest",method="crystals").status_code == 200
         assert a.get("/economy/memory").json()["ledger"]["crystals"] == 0
         assert post(a,"commerce/claim",game="memory",world="tropical",method="crystals").status_code == 409
-        single = post(a,"commerce/checkout",selection={**worlds,"worlds":["tropical"]}).json()["order"]
+        single = post(a,"commerce/checkout",consent=CONSENT,selection={**worlds,"worlds":["tropical"]}).json()["order"]
         assert single["amount"] == 99
         assert signed_event(stripe_client,provider.pay(single),event_id="evt_tropical").status_code == 200
         assert a.get("/economy/treasures").status_code == 403
@@ -201,3 +204,87 @@ def test_operator_binds_uncertain_session_without_fulfilling(commerce_service):
         assert signed_event(webhook,paid).status_code == 200
         assert a.get("/commerce").json()["ownership"] == [
             {"game":"treasures","world":"life","source":"checkout"}]
+
+
+def test_consent_snapshot_receipt_access_and_single_email(commerce_service):
+    from sqlalchemy import select
+    from commerce import SupplyConsent
+    from legal import ACKNOWLEDGEMENT_TEXT, SUPPLY_TEXT
+
+    app, inbox, provider, engine = commerce_service
+    with client(app) as buyer, client(app) as other, TestClient(app, base_url=ORIGIN) as webhook:
+        verify_player(buyer, inbox, "receipt@example.com")
+        verify_player(other, inbox, "other@example.com")
+        selection = {"type":"games", "games":["memory"]}
+        assert post(buyer, "commerce/checkout", selection=selection).status_code == 422
+        for field in ("immediate_supply", "acknowledge_loss"):
+            denied = post(buyer, "commerce/checkout", selection=selection, consent={**CONSENT, field:False})
+            assert denied.status_code == 422
+        assert post(buyer, "commerce/checkout", selection=selection,
+                    consent={**CONSENT, "version":"outdated"}).status_code == 409
+        assert not provider.sessions
+        order = checkout(buyer, "memory").json()["order"]
+        path = "/commerce/confirmation/" + order["id"]
+        assert buyer.get(path).status_code == 404
+        assert post(buyer, "commerce/checkout", selection=selection).json()["order"]["id"] == order["id"]
+        with Session(engine) as db:
+            consent = db.scalars(select(SupplyConsent)).one()
+            assert consent.terms["supplyText"] == SUPPLY_TEXT
+            assert consent.terms["acknowledgementText"] == ACKNOWLEDGEMENT_TEXT
+            assert consent.confirmation is None
+            receipt_time = consent.accepted_at
+        paid = provider.pay(order)
+        assert signed_event(webhook, paid).status_code == 200
+        assert signed_event(webhook, paid).status_code == 200
+        receipt = buyer.get(path)
+        assert receipt.status_code == 200
+        assert receipt.headers["content-disposition"].startswith("attachment;")
+        assert "£1.99" in receipt.text and SUPPLY_TEXT in receipt.text and ACKNOWLEDGEMENT_TEXT in receipt.text
+        assert TEST_ADDRESS in receipt.text and "support@lumealuminaries.com" in receipt.text
+        assert other.get(path).status_code == 404
+        assert buyer.get("/commerce").json()["orders"][0]["confirmation"] is True
+        assert [mail[2] for mail in inbox if mail[1] == "purchase"] == [receipt.text]
+        with Session(engine) as db:
+            consent = db.get(SupplyConsent, order["id"])
+            assert consent.accepted_at == receipt_time and consent.emailed_at is not None
+
+
+def test_checkout_closed_without_business_address(commerce_service):
+    _, inbox, provider, engine = commerce_service
+    url = str(engine.url)
+    ready = create_app(url, ORIGIN, lambda *message: inbox.append(message), testing=True,
+                       checkout_provider=provider, legal_address=TEST_ADDRESS)
+    blocked = create_app(url, ORIGIN, lambda *message: inbox.append(message), testing=True,
+                         checkout_provider=provider, legal_address="")
+    with client(ready) as buyer, client(blocked) as closed:
+        verify_player(buyer, inbox, "configuration@example.com")
+        closed.cookies.set(COOKIE, buyer.cookies[COOKIE])
+        assert closed.get("/commerce").json()["checkout"] is False
+        assert checkout(closed, "memory").status_code == 503
+        assert not provider.sessions
+
+
+def test_receipt_delivery_failure_can_retry_without_fulfilling_twice(tmp_path):
+    url = "sqlite:///" + str(tmp_path / "receipt-retry.db")
+    provider, inbox = FakeCheckout(), []
+    failed_once = False
+
+    def mail(*message):
+        nonlocal failed_once
+        if message[1] == "purchase" and not failed_once:
+            failed_once = True
+            raise RuntimeError("local mail fixture failure")
+        inbox.append(message)
+
+    app = create_app(url, ORIGIN, mail, testing=True, checkout_provider=provider,
+                     legal_address=TEST_ADDRESS)
+    with client(app) as buyer, TestClient(app, base_url=ORIGIN) as webhook:
+        verify_player(buyer, inbox, "receipt-retry@example.com")
+        order = checkout(buyer, "memory").json()["order"]
+        paid = provider.pay(order)
+        assert signed_event(webhook, paid).status_code == 503
+        assert buyer.get("/commerce/confirmation/" + order["id"]).status_code == 200
+        assert signed_event(webhook, paid).status_code == 200
+        assert signed_event(webhook, paid).status_code == 200
+        assert len(buyer.get("/commerce").json()["ownership"]) == 1
+        assert [mail[1] for mail in inbox] == ["verify", "purchase"]

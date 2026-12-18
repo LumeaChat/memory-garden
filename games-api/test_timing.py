@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app import create_app, make_engine
 from commerce import Ownership
-from test_accounts import ORIGIN, client, post
+from test_accounts import ORIGIN, TEST_ADDRESS, client, post
 from test_economy import body, memory_win, open_games
 from test_paid_play import set_progress
 
@@ -27,7 +27,7 @@ def timed_service(tmp_path):
     url = "sqlite:///" + str(tmp_path / "timing.db")
     inbox, clock = [], Clock()
     app = create_app(url, ORIGIN, lambda *message: inbox.append(message), testing=True,
-                     verified_timing=True, timing_clock=clock)
+                     verified_timing=True, timing_clock=clock, legal_address=TEST_ADDRESS)
     return app, inbox, clock, make_engine(url, testing=True)
 
 

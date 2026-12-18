@@ -21,11 +21,12 @@ const pass = 'disposable browser save password';
     const a = await device(), b = await device();
     const one = await a.newPage(), two = await b.newPage();
     for (const page of [one,two]) page.setDefaultTimeout(7500);
+    const termsVersion = (await fetch(origin + '/games-api/health').then(response => response.json())).termsVersion;
     async function verified(context, email, register = true) {
       const api = context.request, init = {headers:{Origin:origin}};
       const post = (name, data) => api.post(origin + '/games-api/' + name,{...init,data});
       if (register) {
-        assert.equal((await post('register',{email,password:pass})).status(),202);
+        assert.equal((await post('register',{email,password:pass,terms_accepted:true,terms_version:termsVersion})).status(),202);
         for (let tries = 0; tries < 40; tries++) {
           const {link} = await api.get(origin + '/fixture-inbox?email=' + encodeURIComponent(email)).then(r => r.json());
           if (link) {

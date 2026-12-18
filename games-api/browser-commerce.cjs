@@ -6,6 +6,17 @@ const platform = origin + '/platform-preview/';
 const email = 'checkout-browser@example.com';
 const password = 'a disposable browser checkout password';
 
+async function consent(page) {
+  const dialog = page.getByRole('dialog',{name:'Confirm immediate digital supply'});
+  const supply = dialog.getByRole('checkbox',{name:/expressly consent/});
+  const cancellation = dialog.getByRole('checkbox',{name:/I acknowledge/});
+  assert.equal(await supply.isChecked(), false);
+  assert.equal(await cancellation.isChecked(), false);
+  await supply.check();
+  await cancellation.check();
+  await dialog.getByRole('button',{name:'Continue to test checkout'}).tap();
+}
+
 (async () => {
   const options = process.env.MYSTIC_TEST_CHROMIUM
     ? {executablePath:process.env.MYSTIC_TEST_CHROMIUM,args:['--no-sandbox']} : {};
@@ -36,6 +47,7 @@ const password = 'a disposable browser checkout password';
     await page.getByRole('link',{name:'Continue to account'}).tap();
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
+    await page.getByRole('checkbox', {name:'I accept the Terms & Conditions'}).check();
     await page.getByRole('button',{name:'Create account'}).tap();
     await page.getByText('If eligible, check your email.',{exact:true}).waitFor();
     let link;
@@ -81,6 +93,7 @@ const password = 'a disposable browser checkout password';
     await page.getByText('Level complete. Congratulations!',{exact:true}).waitFor();
     await page.locator('#victory-purchase').getByRole('link',{name:'Explore our games'}).waitFor();
     await page.locator('#victory-purchase').getByRole('button',{name:'Upgrade · £1.99',exact:true}).tap();
+    await consent(page);
     await page.waitForURL(/checkout\.stripe\.com/);
     const checkout = page.url();
     await page.goto(platform + 'my-games.html?checkout=returned');
@@ -106,6 +119,7 @@ const password = 'a disposable browser checkout password';
     await sanctuary(page,'Tropical Paradise').getByRole('heading').tap();
     assert(await page.getByRole('button',{name:'Unlock · 10 crystals',exact:true}).isDisabled());
     await page.getByRole('button',{name:'Unlock · £0.99',exact:true}).tap();
+    await consent(page);
     await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await page.getByRole('link',{name:'Play Tropical Paradise in Memory Gardens',exact:true}).waitFor();
     const {player} = await get(context,'memory','life');
@@ -200,6 +214,7 @@ const password = 'a disposable browser checkout password';
     await restored.waitForURL(/my-games\.html\?game=treasures&intent=upgrade/);
     step = 'start Treasures Checkout';
     await restored.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).tap();
+    await consent(restored);
     step = 'confirm Treasures Checkout';
     await restored.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await restored.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).last().waitFor();

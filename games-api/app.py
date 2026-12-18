@@ -14,7 +14,7 @@ from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import FastAPI, Request, Response, HTTPException, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr, Field, ValidationError
+from pydantic import BaseModel, EmailStr, Field, StrictBool, ValidationError
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine, String, DateTime, Integer, JSON, ForeignKey, UniqueConstraint, select, delete, event
@@ -25,6 +25,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker,
 
 from save_schema import MAX_SAVE_BYTES, Memory, SaveWrite
 import economy
+from legal import PRIVACY_VERSION, TERMS_VERSION, business_address
 
 COOKIE = "__Host-mystic_session"
 PH = PasswordHasher(type=Type.ID)
@@ -46,6 +47,14 @@ class Player(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     password: Mapped[str] = mapped_column(String(512))
     verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+class TermsAcceptance(Base):
+    __tablename__ = "mystic_terms_acceptances"
+    player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), primary_key=True)
+    terms_version: Mapped[str] = mapped_column(String(48), primary_key=True)
+    privacy_version: Mapped[str] = mapped_column(String(48))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime)
+
 
 class Ticket(Base):
     __tablename__ = "mystic_tickets"
@@ -101,6 +110,8 @@ class RateLimit(Base):
 
 
 class Credentials(BaseModel):
+    terms_accepted: StrictBool
+    terms_version: str = Field(max_length=48)
     email: EmailStr
     game: Literal["memory", "treasures"] | None = None
     intent: Literal["upgrade"] | None = None
@@ -146,7 +157,8 @@ def cleanup(session, timestamp):
     session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
 
 
-def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None):
+def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None, legal_address=None):
+    legal_address = business_address(legal_address)
     timing_clock = timing_clock or (lambda: time.time_ns() // 1_000_000)
     from commerce import install, owned
 
@@ -286,10 +298,17 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "accounts": "staging"}
+        return {"status": "ok", "accounts": "staging", "registration": bool(legal_address),
+                "termsVersion": TERMS_VERSION}
 
     @app.post("/register", status_code=202)
     def register(data: Credentials, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
+        if not legal_address:
+            raise HTTPException(503, "Registration is unavailable while legal information is incomplete.")
+        if data.terms_accepted is not True:
+            raise HTTPException(422, "Accept the Terms & Conditions to register.")
+        if data.terms_version != TERMS_VERSION:
+            raise HTTPException(409, "The terms have changed. Reload and read the current terms.")
         email = str(data.email).casefold()
         limit(request, "register", email)
         password = PH.hash(data.password)
@@ -298,6 +317,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         result = session.scalar(insert(Player).values(id=account.id, email=email, password=password)
                                 .on_conflict_do_nothing(index_elements=["email"]).returning(Player.id))
         if result:
+            session.add(TermsAcceptance(player_id=account.id, terms_version=TERMS_VERSION,
+                                        privacy_version=PRIVACY_VERSION, accepted_at=now()))
             raw = issue(session, account, "verify", timedelta(hours=24))
         session.commit()
         if result:
@@ -573,5 +594,5 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         return result
 
     install(app, provider=checkout_provider, origin=origin, get_db=db, session_ticket=session_ticket,
-            begin_write=begin_write, limit=limit, insert=insert)
+            begin_write=begin_write, limit=limit, insert=insert, legal_address=legal_address, send_mail=send_mail)
     return app
