@@ -2,17 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <title>Player profile · Mystic Games</title>
-  <link rel="stylesheet" href="profile-v1.css">
-  <link rel="stylesheet" href="avatar-picker-v1.css?v=captionless">
+  <link rel="stylesheet" href="profile-v1.css?v=sticky-nav">
+  <link rel="stylesheet" href="avatar-picker-v1.css?v=circles">
   <script defer src="avatar-picker-v1.js?v=captionless"></script>
   <script defer src="profile-v1.js?v=avatars"></script>
-  <script defer src="profile-account-v1.js?v=avatars"></script>
+  <script defer src="profile-account-v1.js?v=sticky-nav"></script>
 </head>
 <body>
-<header><strong>Mystic Games</strong><a href="my-games.html">My Games</a><a href="#" id="return-game" hidden>Return to game</a></header>
+<header class="profile-bar">
+  <div class="profile-bar-inner">
+    <strong>Mystic Games</strong>
+    <nav class="profile-nav" aria-label="Profile navigation">
+      <a href="my-games.html" aria-label="My Games" title="My Games"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15M4 20h16M8 8h2v8H8zM14 8l2-.5 2 7.5-2 .5z"/></svg><span aria-hidden="true">My Games</span></a>
+      <a href="#" aria-label="Return to game" title="Return to game" id="return-game" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6-5 5 5 5M4 11h10a5 5 0 0 1 5 5v2"/></svg><span aria-hidden="true">Return to game</span></a>
+    </nav>
+  </div>
+</header>
 <main>
   <div class="hero"><span id="selected-medallion" aria-hidden="true"><span class="avatar-portrait avatar-neutral">✧</span></span><div><h1 id="display-title">Player profile</h1><p class="note">One private profile for Memory Garden and Mystic Treasures.</p></div></div>
   <p id="page-status" role="status">Sign in to manage your profile. <a href="account.html#signin">Sign in</a></p>

@@ -15,7 +15,10 @@
   if (Object.hasOwn(names, game)) {
     const link = $('return-game');
     link.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&view=home';
-    link.textContent = 'Return to ' + names[game];
+    const label = 'Return to ' + names[game];
+    link.setAttribute('aria-label', label);
+    link.title = label;
+    link.querySelector('span').textContent = label;
     link.hidden = false;
   }
 

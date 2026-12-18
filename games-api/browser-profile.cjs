@@ -5,6 +5,26 @@ const platform = origin + '/platform-preview/';
 const email = 'profile-browser@example.com';
 const password = 'a disposable browser profile password';
 
+async function checkCircularAvatar(tile, radio) {
+  const {size, radius, border, background, width, height} = await tile.evaluate(label => {
+    const image = label.querySelector('img');
+    const style = getComputedStyle(label);
+    const rect = label.getBoundingClientRect();
+    return {size:image.getBoundingClientRect().width, radius:getComputedStyle(image).borderRadius,
+      border:style.borderTopWidth, background:style.backgroundColor, width:rect.width, height:rect.height};
+  });
+  assert(size > 48 && width >= 44 && height >= 44);
+  assert.equal(radius,'50%');
+  assert.equal(border,'0px');
+  assert.equal(background,'rgba(0, 0, 0, 0)');
+  await radio.focus();
+  await radio.press('Space');
+  assert(await radio.isChecked());
+  const image = tile.locator('img');
+  assert.match(await image.evaluate(el => getComputedStyle(el).boxShadow), /rgb\(244, 203, 115\)/);
+  assert.equal(await image.evaluate(el => getComputedStyle(el).outlineStyle),'solid');
+}
+
 (async () => {
   const options = process.env.MYSTIC_TEST_CHROMIUM
     ? {executablePath:process.env.MYSTIC_TEST_CHROMIUM, args:['--no-sandbox']} : {};
@@ -22,8 +42,7 @@ const password = 'a disposable browser profile password';
     const dragon = page.getByRole('radio',{name:'Dragon',exact:true});
     const dragonTile = page.locator('.registration-avatars label').filter({has:dragon});
     assert.equal((await dragonTile.textContent()).trim(),'');
-    await dragonTile.tap();
-    assert(await dragon.isChecked());
+    await checkCircularAvatar(dragonTile, dragon);
     await page.getByLabel('Display name (optional)').fill('New Willow');
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
@@ -43,6 +62,14 @@ const password = 'a disposable browser profile password';
       return image.naturalWidth === 256;
     }));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const header = page.locator('.profile-bar');
+    const start = await header.boundingBox();
+    assert.equal(await header.evaluate(el => getComputedStyle(el).backgroundColor),'rgb(16, 40, 36)');
+    await page.evaluate(() => window.scrollTo(0, 420));
+    assert(await page.evaluate(() => window.scrollY > 0));
+    assert.equal((await header.boundingBox()).y,start.y);
+    const profileDragon = page.getByRole('radio',{name:'Dragon',exact:true});
+    await checkCircularAvatar(page.locator('#avatar-grid label').filter({has:profileDragon}), profileDragon);
     await page.getByLabel('Display name (optional)').fill('Willow');
     await page.locator('#avatar-grid label').filter({has:page.getByRole('radio',{name:'Spiral Guardian'})}).tap();
     await page.getByRole('button',{name:'Save profile'}).tap();
