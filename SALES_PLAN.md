@@ -12,7 +12,7 @@ Agreed direction, 13–15 December 2026.
 
 Both games offer ad-free Tree of Life levels 1–100 with free-tier rewards and the first two collectibles. Guests use a temporary browser-tab session. A confirmed account is required for payments and ownership.
 
-- **Play as a guest** — No account needed. Your progress and rewards are temporary. If you leave your guest session or create an account later, you’ll lose them and start again at level 1.
+- **Play as a guest** — No account needed. Your progress and rewards are lost when you leave your guest session or create an account later. You’ll have to start afresh at level 1 each time you return to play as a guest.
 - **Create a free account** — Save your progress, coins, crystals and collectibles. Continue on another device and keep your rewards if you upgrade.
 - **Before registration, sign-in or upgrade from guest play** — Guest progress and rewards cannot be transferred to an account. A new account starts at level 1. If you already have an account, your saved account progress will be restored.
 
