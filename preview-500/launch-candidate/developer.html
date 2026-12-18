@@ -13,6 +13,17 @@
     <p>These scenarios use the current game boards, rewards, and saved-round flow with separate test data. Preparing a scenario replaces only the selected sanctuary’s test progress and rounds and resets the test game’s wallet.</p>
     <form id="scenario">
       <label>Game <select id="dev-game"><option value="memory">Memory Gardens</option><option value="treasures">Mystic Treasures</option></select></label>
+    <details id="tree-preview">
+      <summary>Preview Tree of Life objects</summary>
+      <p>Select a level to see its objects. Open a test round to try Classic Pairs or Hard mode.</p>
+      <div class="dev-actions" style="grid-template-columns:repeat(3,1fr)">
+        <button type="button" data-tree="21">Level 21</button>
+        <button type="button" data-tree="41">Level 41</button>
+        <button type="button" data-tree="61">Level 61</button>
+      </div>
+      <div id="tree-objects" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0"></div>
+      <button type="button" id="tree-play">Open test round</button>
+    </details>
       <label>Test access <select id="dev-access"><option value="free">Free · Tree of Life</option><option value="paid">Simulated upgrade · 500 levels</option></select></label>
       <label>Sanctuary <select id="dev-world"></select></label>
       <label>Level <select id="dev-level"></select></label>
@@ -32,6 +43,7 @@
   <script src="launch-candidate/art-v1.js?v=mixed-surf-1"></script>
 <script src="launch-candidate/state-v1.js?v=compact-1"></script>
   <script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
-  <script src="launch-candidate/developer-entry-v1.js?v=journey-500"></script>
+  <script src="launch-candidate/tree-sprites-v1.js"></script>
+  <script src="launch-candidate/developer-entry-v1.js?v=tree-1"></script>
 </body>
 </html>
