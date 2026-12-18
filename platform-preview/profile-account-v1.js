@@ -50,6 +50,7 @@
 
   function signedOut(message) {
     $('account-panels').hidden = true;
+    $('edit-identity').hidden = true;
     $('return-game').hidden = true;
     MysticProfile.showIdentity('', null);
     pageStatus.textContent = message;
@@ -92,6 +93,7 @@
   render(profile);
   pageStatus.textContent = '';
   $('account-panels').hidden = false;
+  $('edit-identity').hidden = false;
 
   async function loadPurchases() {
     const list = $('purchase-history');

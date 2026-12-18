@@ -68,6 +68,14 @@ async function checkCircularAvatar(tile, radio) {
     await page.evaluate(() => window.scrollTo(0, 420));
     assert(await page.evaluate(() => window.scrollY > 0));
     assert.equal((await header.boundingBox()).y,start.y);
+    const shortcut = page.getByRole('navigation',{name:'Profile navigation'})
+      .getByRole('link',{name:'Name and avatar'});
+    await shortcut.focus();
+    await shortcut.press('Enter');
+    await page.waitForURL(/#identity-title$/);
+    const heading = page.getByRole('heading',{name:'Name and avatar',exact:true});
+    assert.equal(await heading.evaluate(el => document.activeElement === el),true);
+    assert((await heading.boundingBox()).y >= start.height);
     const profileDragon = page.getByRole('radio',{name:'Dragon',exact:true});
     await checkCircularAvatar(page.locator('#avatar-grid label').filter({has:profileDragon}), profileDragon);
     await page.getByLabel('Display name (optional)').fill('Willow');
