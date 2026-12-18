@@ -92,7 +92,8 @@ def test_purchase_fulfillment_idempotency_and_isolation(commerce_service):
         assert a.get("/commerce").json()["ownership"] == []
         paid = provider.pay(order)
         for override in ({"currency":"usd"},{"amount_total":1},{"client_reference_id":"wrong"},
-                         {"metadata":{**paid["metadata"],"player":"wrong"}},{"livemode":True}):
+                         {"metadata":{**paid["metadata"],"player":"wrong"}},{"livemode":True},
+                         {"payment_intent":"pi_different"},{"payment_intent":None}):
             assert signed_event(stripe_client,{**paid,**override}).status_code == 400
         assert signed_event(stripe_client,paid,live=True).status_code == 400
         assert signed_event(stripe_client,paid,signed=False).status_code == 400
@@ -288,3 +289,23 @@ def test_receipt_delivery_failure_can_retry_without_fulfilling_twice(tmp_path):
         assert signed_event(webhook, paid).status_code == 200
         assert len(buyer.get("/commerce").json()["ownership"]) == 1
         assert [mail[1] for mail in inbox] == ["verify", "purchase"]
+
+
+def test_paid_order_without_consent_requires_operator_review(commerce_service):
+    from commerce import SupplyConsent
+
+    app, inbox, provider, engine = commerce_service
+    with client(app) as buyer, TestClient(app, base_url=ORIGIN) as webhook:
+        verify_player(buyer, inbox, "legacy-checkout@example.com")
+        order = checkout(buyer, "memory").json()["order"]
+        with Session(engine) as db:
+            db.delete(db.get(SupplyConsent, order["id"]))
+            db.commit()
+        paid = provider.pay(order)
+        for event_id in ("evt_legacy", "evt_legacy", "evt_legacy_retry"):
+            assert signed_event(webhook, paid, event_id=event_id).status_code == 200
+        history = buyer.get("/commerce").json()
+        assert history["pending"]["status"] == "review"
+        assert not history["ownership"]
+        assert buyer.get("/commerce/confirmation/" + order["id"]).status_code == 404
+        assert [mail[1] for mail in inbox] == ["verify"]

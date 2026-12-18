@@ -456,8 +456,12 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         if not session_matches(order, current, lines=True):
             raise HTTPException(400, "Checkout items do not match the stored order.")
         intent = current.get("payment_intent")
-        if order.intent and intent != order.intent or intent is not None and (
-                not isinstance(intent, str) or not intent.startswith("pi_") or len(intent) > 255):
+        paid_event = (kind in PAY_EVENTS and obj.get("status") == "complete" and
+                      obj.get("payment_status") == "paid")
+        if ((order.intent and intent != order.intent) or
+                (intent is not None and (not isinstance(intent, str) or
+                                         not intent.startswith("pi_") or len(intent) > 255)) or
+                (paid_event and (not intent or obj.get("payment_intent") != intent))):
             raise HTTPException(400, "Checkout payment reference does not match.")
         saved = db.scalar(insert(PaymentEvent).values(id=event_id, kind=kind, order_id=order_id, intent=intent)
                           .on_conflict_do_nothing(index_elements=["id"]).returning(PaymentEvent.id))
@@ -467,13 +471,13 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 email_confirmation(db, order_id)
             return {"received":True}
         if current.get("status") == "complete" and current.get("payment_status") == "paid" and intent:
-            if (kind in PAY_EVENTS and obj.get("status") == "complete" and
-                    obj.get("payment_status") == "paid" and order.status != "fulfilled"):
+            if paid_event and order.status != "fulfilled":
                 order.intent = intent
+                consent = db.get(SupplyConsent, order.id)
                 risk = db.scalar(select(PaymentEvent.id).where(PaymentEvent.intent == intent,
                                  PaymentEvent.kind.like("charge.%")).limit(1))
                 ownership = owned(db, player_id)
-                if risk or any(tuple(item) in ownership for item in order.items):
+                if consent is None or risk or any(tuple(item) in ownership for item in order.items):
                     order.status = "review"
                 else:
                     for game, world in order.items:
@@ -482,9 +486,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                             db.execute(insert(Library).values(id=secrets.token_hex(24), player_id=player_id, game=game)
                                        .on_conflict_do_nothing(index_elements=["player_id", "game"]))
                     order.status = "fulfilled"
-                    consent = db.get(SupplyConsent, order.id)
-                    if consent:
-                        consent.confirmation = confirmation_text(order, consent)
+                    consent.confirmation = confirmation_text(order, consent)
         elif order.status in PENDING:
             if current.get("status") == "expired" and current.get("payment_status") == "unpaid":
                 order.status = "expired"
