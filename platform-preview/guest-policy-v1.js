@@ -1,6 +1,6 @@
 /* Approved guest disclosures and account transition. */
 window.MysticGuestPolicy = (() => {
-  const guestNotice = 'No account needed. Your progress and rewards are temporary. If you leave your guest session or create an account later, you’ll lose them and start again at level 1.';
+  const guestNotice = 'No account needed. Your progress and rewards are lost when you leave your guest session or create an account later. You’ll have to start afresh at level 1 each time you return to play as a guest.';
   const accountNotice = 'Save your progress, coins, crystals and collectibles. Continue on another device and keep your rewards if you upgrade.';
   const transitionNotice = 'Guest progress and rewards cannot be transferred to an account. A new account starts at level 1. If you already have an account, your saved account progress will be restored.';
   const endNotice = 'Ending this guest session clears its progress and rewards.';
