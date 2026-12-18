@@ -17,7 +17,7 @@
       <label>Sanctuary <select id="dev-world"></select></label>
       <label>Level <select id="dev-level"></select></label>
       <label>Mode or difficulty <select id="dev-mode"></select></label>
-      <label>Scenario <select id="dev-scenario"><option value="completion">First completion</option><option value="record">Beat a same-puzzle record</option></select></label>
+      <label>Scenario <select id="dev-scenario"><option value="completion">First completion / results screen</option><option value="record">Beat a same-puzzle record</option></select></label>
       <label class="dev-check"><input id="dev-funded" type="checkbox"> Add 205 test coins for peeks and crystal exchange</label>
       <button id="dev-play">Prepare and play</button>
     </form>
@@ -26,7 +26,7 @@
       <button type="button" id="dev-reset">Reset all test data</button>
     </div>
     <p id="dev-status" role="status"></p>
-    <p>Finish test round uses a solved fixture and runs the game's real completion logic. At level 100, test the free-cap and upgrade offer. Simulated upgrades apply only to test data. Checkout is unavailable.</p>
+    <p>To review the latest results screens, select First completion / results screen, choose Prepare and play, then tap Finish test round in the developer bar. Memory Garden shows the sanctuary for 2.5 seconds when Show sanctuary after each level is enabled; Mystic Treasures shows results without that extra delay. Finish test round uses a solved fixture and runs the game's real completion logic. At level 100, test the free-cap and upgrade offer. Simulated upgrades apply only to test data. Checkout is unavailable.</p>
   </main>
   <script src="free-tree-progression.js?v=journey-500"></script>
   <script src="launch-candidate/art-v1.js?v=mixed-surf-1"></script>
