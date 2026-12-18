@@ -1,0 +1,40 @@
+*{box-sizing:border-box}body{margin:0;background:#122d28;color:#fff4d8;font:16px/1.6 system-ui,sans-serif}a{color:inherit}header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #bcaa7838}header a{text-decoration:none}header small{color:#d8caa5;text-transform:uppercase;letter-spacing:.1em}main{max-width:980px;margin:auto;padding:20px 16px 40px}h1,h2,h3{font-family:Georgia,serif;color:#f5d28a;line-height:1.15}h1{font-size:clamp(34px,6vw,58px);margin:14px 0;text-shadow:0 2px 0 #805b32,0 4px 8px #081c17}h2{font-size:28px;margin:12px 0}h3{font-size:21px;margin:12px 0}p{margin:8px 0 16px}.welcome{text-align:center}.cover{width:min(100%,520px);aspect-ratio:1.75;position:relative;overflow:hidden;border:1px solid #bcaa78;border-radius:20px;margin:0 auto 20px;background:#345a4b}.memory img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:104%;height:100%;object-fit:cover;object-position:50% 36%}.treasures{background:url('assets/treasures-cover.webp') center top/auto 129% no-repeat}.promise{color:#81d4ff;font-size:21px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.offer,.instructions{padding:22px;border:1px solid #bcaa786e;border-radius:20px;background:#203f36}.offer{display:flex;flex-direction:column}.offer h2{text-align:center}.price{font:700 36px Georgia,serif;text-align:center;color:#fff4d8}.offer .sub{text-align:center;color:#e3ddca;font-size:14px}.button{display:block;text-align:center;font:700 16px system-ui;color:#213b31;text-decoration:none;padding:13px 15px;border-radius:100px;background:linear-gradient(180deg,#fff1bf,#f2d594 42%,#dcb067);border:1px solid #ffe6aa;box-shadow:inset 0 2px 2px #fff9dbb3,0 4px 0 #96703e,0 7px 12px #081d1a66;cursor:pointer;margin:8px 0 18px}.button:active{transform:translateY(3px)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #81d4ff;outline-offset:3px}ul{padding-left:22px}li{margin:7px 0}.offer ul{flex:1}details{border-top:1px solid #bcaa786e;padding:12px 0 0}summary{color:#81d4ff;font-weight:700;cursor:pointer;padding:8px 0}details p,details li{font-size:15px}.instructions{margin:22px 0}.notice{font-size:13px;color:#d9e3d6;text-align:center}footer{text-align:center;border-top:1px solid #bcaa7838;padding:22px;color:#d4dfd4}dialog{background:#203f36;color:#fff4d8;border:1px solid #d5bd85;border-radius:20px;padding:24px;width:min(90%,420px)}dialog::backdrop{background:#0009}@media(max-width:620px){.grid{grid-template-columns:1fr}.offer,.instructions{padding:18px}main{padding-top:16px}}
+/* Small animated accents on the gateway artwork, independent of the hero. */
+.cover-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* Separate narrow, inset water regions; all coordinates follow the approved 1.75 cover crop. */
+.cover-motion .water{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;pointer-events:none}
+.memory-motion .fall-upper{clip-path:polygon(94% 24%,97% 23%,97% 43%,96% 49%,93% 48%)}
+.memory-motion .fall-lower{clip-path:polygon(88% 55%,92% 54%,96% 54%,97% 56%,94% 59%,90% 60%,87% 59%)}
+.memory-motion .pool-right{clip-path:polygon(84% 64%,89% 62%,96% 63%,96% 68%,93% 70%,90% 69%,87% 72%,84% 71%)}
+.memory-motion .pool-front{clip-path:polygon(27% 94%,35% 93%,48% 93%,61% 93%,73% 92%,79% 91%,76% 95%,70% 96%,66% 98%,59% 100%,38% 100%,33% 98%)}
+.treasure-motion .fall-upper{clip-path:polygon(45% 1%,51% 1%,53% 4%,52% 12%,49% 13%,46% 9%)}
+.treasure-motion .fall-center{clip-path:polygon(49.6% 53%,50.6% 53%,50.6% 84%,51.6% 90%,49% 91%,48.6% 87%,49.6% 80%)}
+.treasure-motion .pool-front{clip-path:polygon(9% 93%,25% 94%,42% 93%,48% 94%,54% 93%,72% 94%,88% 93%,90% 96%,83% 98%,65% 98%,47% 98%,30% 97%,13% 97%)}
+.cover-motion .water::after{content:"";position:absolute;inset:-12%;background:repeating-linear-gradient(176deg,transparent 0 7px,#e6fbff9c 10px,#e6ffff22 13px,transparent 17px 26px);animation:gateway-water-flow 3.2s linear infinite;opacity:.72}
+.cover-motion .pool::after{background:repeating-linear-gradient(96deg,transparent 0 12px,#d9ffff88 15px,#e6ffff22 18px,transparent 22px 32px);animation:gateway-pool-flow 6.4s linear infinite;opacity:.58}
+/* Keep the water above the artwork; use translucent highlights without relying on Safari blend compositing. */
+.cover{isolation:isolate}
+.cover-motion{z-index:2}
+.cover-motion .water{mix-blend-mode:normal;z-index:1}
+.magic-dust{z-index:2}
+/* Garden pool: horizontal wave crests advance from the distant bank towards the viewer. */
+.memory-motion .pool-front::after{inset:-12% 0;background:repeating-linear-gradient(180deg,transparent 0 5px,#e6ffffa0 7px,#e6ffff28 9px,transparent 12px 16px);animation:memory-pool-depth 4.8s linear infinite;opacity:.65}
+@keyframes memory-pool-depth{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+/* Cave pool: shallow expanding arcs, centered at the waterfall's foot. */
+.treasure-motion .pool-front::after{inset:0;background:repeating-radial-gradient(ellipse at 50% 88%,transparent 0 8px,#c9fbffac 10px,#e6ffff40 12px,transparent 15px 20px);animation:treasure-pool-ripple 5.2s linear infinite;transform-origin:50% 88%}
+@keyframes treasure-pool-ripple{0%{transform:scale(.88,.9);opacity:.2}25%{opacity:.8}75%{opacity:.8}100%{transform:scale(1.25,1.35);opacity:.2}}
+@keyframes gateway-water-flow{from{transform:translateY(-13px)}to{transform:translateY(13px)}}
+@keyframes gateway-pool-flow{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.magic-dust{position:absolute;inset:0;pointer-events:none}
+.magic-dust span{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff8ce;box-shadow:0 0 3px 1px #ffdf9a,0 0 8px #f7dd8799;opacity:0;animation:gateway-dust var(--duration) linear infinite;animation-delay:var(--delay)}
+.magic-dust span.star{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);background:#fff5cb}
+@keyframes gateway-dust{0%{opacity:0;transform:translate(0,0) scale(.45)}22%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}42%{opacity:var(--alpha);transform:translate(calc(var(--dx) * .4),-4px) scale(.9)}72%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}100%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}}
+.cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) .water::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.cover-motion{display:none}}
+
+#free-play-choice {max-height:calc(100dvh - 2rem);overflow:auto;padding:16px}
+#free-play-choice h2 {margin:0 0 8px}
+#free-play-choice form {margin-top:5px}
+#free-play-choice .guest-options {display:grid;gap:9px}
+#free-play-choice .guest-options p {margin:5px 0;line-height:1.35}
+#free-play-choice .guest-options a {min-height:44px}
