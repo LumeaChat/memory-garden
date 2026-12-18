@@ -1104,7 +1104,6 @@ async function finishRound(resumed = false) {
     $('treasure-rewards-earned').hidden = false;
     $('next').textContent = launchState.next === null ? 'Return to map' : 'Next Level';
     refreshTools();
-    await MysticInterface.holdSanctuary(resumed);
     $('win').hidden = false;
     showVictoryNavigation('treasures', result, firstCompletion ? level : 0);
     if (!resumed) {
