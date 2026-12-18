@@ -1,9 +1,9 @@
-.welcome-gallery {width:min(100%,760px);margin:22px auto}
+.welcome-gallery {width:min(100%,900px);margin:22px auto}
 .welcome-gallery h2 {margin-bottom:10px}
 .gallery-track {
   position:relative;
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:12px;
 }
 .gallery-track:focus-visible {outline:3px solid #81d4ff;outline-offset:4px}
@@ -15,12 +15,11 @@
   overflow:hidden;
   background:#203f36;
 }
-.gallery-frame {aspect-ratio:2/3;overflow:hidden;background:#142b36}
+.gallery-frame {aspect-ratio:390/844;overflow:hidden;background:#142b36}
 .gallery-frame img {display:block;width:100%;height:auto}
 .gallery-frame > img {height:100%;object-fit:cover}
-.gallery-painting {position:relative;top:50%;transform:translateY(-50%);isolation:isolate}
 .gallery-track figcaption {padding:7px 10px;text-align:center;font-size:.92rem}
-@media (max-width:620px) {
+@media (max-width:760px) {
   .gallery-track {
     grid-template-columns:none;
     grid-auto-columns:min(78%,260px);

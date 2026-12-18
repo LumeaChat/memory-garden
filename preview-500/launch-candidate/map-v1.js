@@ -173,7 +173,9 @@ const covers = {
 };
 const art = MysticArt;
 const worldId = launch.world;
-const sanctuaries = launch.worlds.map(id => [art.sets[id].name,art.mapUrl(id,0)]);
+const sanctuaries = launch.worlds.map(id => [art.sets[id].name, id]);
+const sanctuaryThumbnail = (id, unlocked) =>
+  './assets/sanctuary-thumbs/' + id + '-' + (unlocked ? 'complete' : 'empty') + '.webp';
 const sceneAt = n => worldId === 'life' ? journeyScenes[n%10] : art.scene(worldId,n%10);
 const goToWorld = id => location.assign(launch.candidateUrl('index',{game,world:id}));
 const modeOptions = {
@@ -589,11 +591,11 @@ async function openSanctuaries() {
   selectScreen('garden');
   if (!state && !await loadGame(game)) return;
   const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
-  screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,src],i)=>{
+  screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,id],i)=>{
     const limit=state.limits[i];
     const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock · £1.99':cost?'Unlock · £0.99 or 10 crystals':'Unlock for free';
     return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
-      '<img loading="lazy" src="'+src+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
+      '<img loading="lazy" src="'+sanctuaryThumbnail(id, limit)+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
       '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
       (limit?'<small>'+(limit===100?'Free · ':'')+limit+' levels</small>':'')+
       '<button data-world="'+i+'" class="'+(limit?'previewbtn':'sanctuary-upgrade')+'" '+
@@ -657,9 +659,9 @@ async function gallery(selected = game, sanctuary = null) {
   const earned = state.collections[sanctuary] || [];
   const header = pageHeading('cards','Mystic Gallery') + gallerySelector();
   if (sanctuary === null) {
-    screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,src],i) =>
+    screen.innerHTML = header + '<div class="gallery-sanctuaries">' + sanctuaries.map(([name,id],i) =>
       '<button class="gallery-sanctuary" data-gallery-world="'+i+'"><div class="gallery-thumb'+(state.limits[i]?'':' locked')+
-      '"><img loading="lazy" alt="" src="'+src+'">'+(state.limits[i]?'':'<span class="sanctuary-lock" aria-label="Locked">🔒</span>')+
+      '"><img loading="lazy" alt="" src="'+sanctuaryThumbnail(id, state.limits[i])+'">'+(state.limits[i]?'':'<span class="sanctuary-lock" aria-label="Locked">🔒</span>')+
       '</div><strong>'+name+'</strong><small>'+state.collections[i].length+' / 6 cards</small><span class="gallery-crystals"><img src="./assets/reward-crystals/'+launch.worlds[i]+'.png" alt="Rare crystal">'+state.crystalCollections[i]+' collected</span></button>').join('')+'</div>';
     for (const button of screen.querySelectorAll('[data-gallery-world]')) button.onclick = () => gallery(game, Number(button.dataset.galleryWorld));
   } else {
