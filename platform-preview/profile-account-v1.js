@@ -82,7 +82,7 @@
 
   function render(identity) {
     $('identity').elements['display-name'].value = identity.displayName;
-    MysticProfile.picker(identity.avatarIds, identity.avatarId, $('avatar-grid'));
+    MysticAvatars.picker(identity.avatarIds, identity.avatarId, $('avatar-grid'));
     MysticProfile.showIdentity(identity.displayName, identity.avatarId);
     $('current-email').textContent = 'Signed in as ' + identity.email;
   }

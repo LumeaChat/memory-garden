@@ -19,7 +19,7 @@ def test_private_profile_settings_and_session_revocation(service):
         assert post(owner, "profile", display_name="Willow", avatar_id="avatar-12").status_code == 200
         assert second.get("/profile").json()["displayName"] == "Willow"
         assert second.get("/profile").json()["avatarId"] == "avatar-12"
-        assert len(second.get("/profile").json()["avatarIds"]) == 12
+        assert len(second.get("/profile").json()["avatarIds"]) == 16
         assert other.get("/profile").json()["displayName"] == ""
         assert other.get("/profile").json()["email"] == "other@example.com"
         assert post(owner, "profile/email", email="updated@example.com", current_password="wrong").status_code == 403
@@ -74,3 +74,26 @@ def test_account_deletion_keeps_only_restricted_purchase_record(commerce_service
             assert "Willow" not in repr(kept.record)
             assert len(list(db.scalars(select(Ticket)))) == 1
         assert post(owner, "register", email="deleting@example.com", password=PASSWORD).status_code == 202
+
+
+def test_registration_avatar_selection_skip_and_invalid_ids(service):
+    app, inbox, _, _ = service
+    with client(app) as chosen, client(app) as skipped, client(app) as anonymous:
+        assert anonymous.get("/profile").status_code == 401
+        selection = {"email": "avatar@example.com", "password": PASSWORD}
+        for invalid in ("avatar-00", "avatar-17", "https://example.com/avatar.jpg", 16):
+            assert post(chosen, "register", **selection, avatar_id=invalid).status_code == 422
+        assert not inbox
+        assert post(chosen, "register", **selection, avatar_id="avatar-16").status_code == 202
+        assert post(chosen, "register", **selection, avatar_id="avatar-15").status_code == 202
+        assert len(inbox) == 1
+        assert post(chosen, "verify", token=token(inbox[-1])).status_code == 200
+        assert post(chosen, "login", **selection).status_code == 200
+        assert chosen.get("/profile").json()["avatarId"] == "avatar-16"
+        assert post(chosen, "profile", display_name="", avatar_id="avatar-01").status_code == 200
+        assert chosen.get("/profile").json()["avatarId"] == "avatar-01"
+        skip = {"email": "skip-avatar@example.com", "password": PASSWORD}
+        assert post(skipped, "register", **skip, avatar_id=None).status_code == 202
+        assert post(skipped, "verify", token=token(inbox[-1])).status_code == 200
+        assert post(skipped, "login", **skip).status_code == 200
+        assert skipped.get("/profile").json()["avatarId"] is None

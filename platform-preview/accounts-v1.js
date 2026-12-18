@@ -59,7 +59,18 @@
     original.before(form);
     const emailLabel = document.querySelector('label[for=email]');
     const passLabel = document.querySelector('label[for=password]');
-    form.append(emailLabel, email, passLabel, password, $('terms-copy'), action);
+    const avatars = document.createElement('details');
+    avatars.className = 'registration-avatars';
+    const avatarSummary = document.createElement('summary');
+    avatarSummary.textContent = 'Choose an avatar (optional)';
+    const avatarFields = document.createElement('fieldset');
+    const avatarLegend = document.createElement('legend');
+    avatarLegend.textContent = 'Avatar';
+    const avatarGrid = document.createElement('div');
+    MysticAvatars.picker(legal.avatarIds, null, avatarGrid, 'Skip for now');
+    avatarFields.append(avatarLegend, avatarGrid);
+    avatars.append(avatarSummary, avatarFields);
+    form.append(emailLabel, email, passLabel, password, avatars, $('terms-copy'), action);
     original.remove();
     const termsCopy = $('terms-copy');
     const termsInput = document.createElement('input');
@@ -113,6 +124,8 @@
       $('intro').textContent = game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
       const registering = mode === 'register';
       termsCopy.hidden = !registering;
+      avatars.hidden = !registering;
+      avatarFields.disabled = !registering;
       termsInput.required = registering;
       termsInput.checked = false;
       action.disabled = registering && !legal.registration;
@@ -138,7 +151,8 @@
           return;
         }
         const result = mode === 'register' ? await api('register', {...fields, password: password.value,
-              terms_accepted: termsInput.checked, terms_version: legal.termsVersion})
+              terms_accepted: termsInput.checked, terms_version: legal.termsVersion,
+              avatar_id: new FormData(form).get('avatar') || null})
           : mode === 'resend' ? await api('resend-verification', fields)
           : mode === 'recover' ? await api('request-reset', fields)
           : await api('reset', {token: tokenMatch[2], password: password.value});

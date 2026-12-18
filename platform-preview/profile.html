@@ -6,20 +6,22 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Player profile · Mystic Games</title>
   <link rel="stylesheet" href="profile-v1.css">
-  <script defer src="profile-v1.js"></script>
-  <script defer src="profile-account-v1.js"></script>
+  <link rel="stylesheet" href="avatar-picker-v1.css">
+  <script defer src="avatar-picker-v1.js"></script>
+  <script defer src="profile-v1.js?v=avatars"></script>
+  <script defer src="profile-account-v1.js?v=avatars"></script>
 </head>
 <body>
 <header><strong>Mystic Games</strong><a href="my-games.html">My Games</a><a href="#" id="return-game" hidden>Return to game</a></header>
 <main>
-  <div class="hero"><span class="medallion" id="selected-medallion" aria-hidden="true">✧</span><div><h1 id="display-title">Player profile</h1><p class="note">One private profile for Memory Garden and Mystic Treasures.</p></div></div>
+  <div class="hero"><span id="selected-medallion" aria-hidden="true"><span class="avatar-portrait avatar-neutral">✧</span></span><div><h1 id="display-title">Player profile</h1><p class="note">One private profile for Memory Garden and Mystic Treasures.</p></div></div>
   <p id="page-status" role="status">Sign in to manage your profile. <a href="account.html#signin">Sign in</a></p>
   <div id="account-panels" hidden>
     <section class="card" aria-labelledby="identity-title">
       <h2 id="identity-title">Name and avatar</h2>
       <form id="identity" method="post">
         <label class="field">Display name (optional)<input name="display-name" maxlength="40" autocomplete="off"></label>
-        <fieldset><legend>Avatar</legend><p class="note">Twelve temporary avatar slots. Final artwork is pending.</p><div id="avatar-grid"></div></fieldset>
+        <fieldset><legend>Avatar</legend><div id="avatar-grid"></div></fieldset>
         <button type="submit">Save profile</button><p role="status"></p>
       </form>
     </section>

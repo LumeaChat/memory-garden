@@ -77,7 +77,7 @@ class PendingEmail(Base):
     email: Mapped[str] = mapped_column(String(320))
 
 
-AVATARS = tuple(f"avatar-{number:02d}" for number in range(1, 13))
+AVATARS = tuple(f"avatar-{number:02d}" for number in range(1, 17))
 
 
 class Library(Base):
@@ -127,6 +127,7 @@ class RateLimit(Base):
 
 
 class Credentials(BaseModel):
+    avatar_id: Literal[*AVATARS] | None = None
     terms_accepted: StrictBool
     terms_version: str = Field(max_length=48)
     email: EmailStr
@@ -339,7 +340,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
     @app.get("/health")
     def health():
         return {"status": "ok", "accounts": "staging", "registration": bool(legal_address),
-                "termsVersion": TERMS_VERSION}
+                "termsVersion": TERMS_VERSION, "avatarIds": AVATARS}
 
     @app.post("/register", status_code=202)
     def register(data: Credentials, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
@@ -357,6 +358,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         result = session.scalar(insert(Player).values(id=account.id, email=email, password=password)
                                 .on_conflict_do_nothing(index_elements=["email"]).returning(Player.id))
         if result:
+            if data.avatar_id is not None:
+                session.add(PlayerProfile(player_id=account.id, display_name="", avatar_id=data.avatar_id))
             session.add(TermsAcceptance(player_id=account.id, terms_version=TERMS_VERSION,
                                         privacy_version=PRIVACY_VERSION, accepted_at=now()))
             raw = issue(session, account, "verify", timedelta(hours=24))
