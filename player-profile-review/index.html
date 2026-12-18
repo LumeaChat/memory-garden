@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>Player profile design review · Mystic Games</title>
+  <link rel="stylesheet" href="profile-v1.css">
+  <script defer src="profile-v1.js"></script>
+  <script defer src="review-v1.js"></script>
+</head>
+<body>
+<header><strong>Mystic Games</strong><a href="#my-games">My Games</a><a href="#purchases">Purchases</a><a href="#settings">Account settings</a></header>
+<main>
+  <p class="note">Interactive design review · fictional account</p>
+  <div class="hero"><span class="medallion" id="selected-medallion" aria-hidden="true">03</span><div><h1 id="display-title">Willow</h1><p class="note">One private profile for Memory Garden and Mystic Treasures.</p></div></div>
+  <p id="signed-out" hidden role="status">The fictional account is signed out. <button type="button" class="secondary" id="restart">Restart review</button></p>
+  <div id="review-panels">
+    <section class="card" aria-labelledby="identity-title">
+      <h2 id="identity-title">Name and avatar</h2>
+      <form id="identity">
+        <label class="field">Sample display name (optional)<input name="display-name" maxlength="40" autocomplete="off" value="Willow"></label>
+        <fieldset><legend>Avatar</legend><p class="note">Twelve temporary avatar slots. Final artwork is pending.</p><div id="avatar-grid"></div></fieldset>
+        <button type="submit">Save sample profile</button><p id="profile-status" role="status"></p>
+      </form>
+    </section>
+    <section class="card" id="my-games">
+      <h2>My Games</h2>
+      <ul class="history"><li>Memory Garden · Full game</li><li>Mystic Treasures · Free edition</li></ul>
+    </section>
+    <section class="card" id="purchases">
+      <h2>Purchase history</h2>
+      <ul class="history"><li>Memory Garden upgrade · £1.99 · Fulfilled</li></ul>
+      <details>
+        <summary>View sample purchase confirmation</summary>
+        <p>Example order MG-042 · Memory Garden upgrade · £1.99</p>
+        <p>The fictional buyer requested immediate supply and acknowledged the loss of the change-of-mind cancellation right when supply began. Statutory remedies still apply.</p>
+      </details>
+    </section>
+    <section class="card" id="settings">
+      <h2>Account settings</h2>
+      <p>Signed in as willow@example.test</p>
+      <details><summary>Change email address</summary><p>In the game, you confirm your current password and verify the new email address. Your old address stays active until verification succeeds.</p><button type="button" class="secondary" data-sample="Verification requested in this example. No email was sent.">Try sample verification</button></details>
+      <details><summary>Change password</summary><p>In the game, you confirm your current password, choose a new one and sign in again on each device.</p><button type="button" class="secondary" data-sample="Password changed in this example. No credentials were collected.">Try sample password change</button></details>
+      <p class="actions"><button type="button" class="secondary" id="sample-sign-out">Try sign-out</button><span id="settings-status" role="status"></span></p>
+    </section>
+    <section class="card danger">
+      <h2>Delete account</h2>
+      <p>Deletion permanently removes your profile, saves, rewards and access to purchased content in both games. All devices are signed out. Limited purchase records may be kept to meet legal obligations.</p>
+      <details>
+        <summary>Review account deletion</summary>
+        <p><label><input id="confirm-delete" type="checkbox"> I understand that the sample account will be reset.</label></p>
+        <button type="button" id="sample-delete" disabled>Delete sample account</button>
+      </details>
+    </section>
+  </div>
+</main>
+</body>
+</html>
