@@ -813,9 +813,11 @@ document.querySelector('[data-action=profile]').onclick = () => {
     MysticGuestPolicy.profile(panel.querySelector('[data-guest-profile]'), game);
     return;
   }
-  showDialog('Profile', launch.cloud
-    ? 'Verified Tree of Life progress, unfinished rounds and rewards sync to your account. Each game has its own wallet.'
-    : 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
+  if (launch.cloud) {
+    location.assign('../platform-preview/profile.html?from=' + encodeURIComponent(game));
+    return;
+  }
+  showDialog('Profile', 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
 };
 document.querySelector('[data-action=settings]').onclick = () => {
   showDialog('Settings');

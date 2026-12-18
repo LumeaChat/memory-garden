@@ -2,7 +2,7 @@
 import os
 
 TERMS_VERSION = "2026-12-18-draft-1"
-PRIVACY_VERSION = "2026-12-18-draft-1"
+PRIVACY_VERSION = "2026-12-18-draft-2"
 SUPPLY_VERSION = "2026-12-18-1"
 SUPPLY_TEXT = "I expressly consent to Mystic Games supplying the digital content immediately, before the 14-day cancellation period ends."
 ACKNOWLEDGEMENT_TEXT = "I acknowledge that I lose my right to cancel for a change of mind once supply begins. My statutory rights for faulty, misdescribed or undelivered content still apply."

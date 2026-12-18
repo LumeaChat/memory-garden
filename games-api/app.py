@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import time
+import unicodedata
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from typing import Literal
@@ -20,7 +21,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine, String, DateTime, Integer, JSON, ForeignKey, UniqueConstraint, select, delete, event
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 
 from save_schema import MAX_SAVE_BYTES, Memory, SaveWrite
@@ -62,6 +63,22 @@ class Ticket(Base):
     player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), index=True)
     purpose: Mapped[str] = mapped_column(String(20))
     expires: Mapped[datetime] = mapped_column(DateTime)
+
+class PlayerProfile(Base):
+    __tablename__ = "mystic_player_profiles"
+    player_id: Mapped[str] = mapped_column(ForeignKey("mystic_players.id", ondelete="CASCADE"), primary_key=True)
+    display_name: Mapped[str] = mapped_column(String(40))
+    avatar_id: Mapped[str | None] = mapped_column(String(12))
+
+
+class PendingEmail(Base):
+    __tablename__ = "mystic_pending_emails"
+    token_hash: Mapped[str] = mapped_column(ForeignKey("mystic_tickets.token_hash", ondelete="CASCADE"), primary_key=True)
+    email: Mapped[str] = mapped_column(String(320))
+
+
+AVATARS = tuple(f"avatar-{number:02d}" for number in range(1, 13))
+
 
 class Library(Base):
     __tablename__ = "mystic_library"
@@ -132,6 +149,27 @@ class TokenOnly(BaseModel):
 class Reset(TokenOnly):
     password: str = Field(min_length=12, max_length=128)
 
+class ProfileEdit(BaseModel, extra="forbid"):
+    display_name: str = Field(max_length=40)
+    avatar_id: str | None = Field(max_length=12)
+
+
+class ConfirmPassword(BaseModel, extra="forbid"):
+    current_password: str = Field(min_length=1, max_length=128)
+
+
+class EmailChange(ConfirmPassword):
+    email: EmailStr
+
+
+class PasswordChange(ConfirmPassword):
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class AccountDeletion(ConfirmPassword):
+    confirm: StrictBool
+
+
 class AddGame(BaseModel):
     game: Literal["memory", "treasures"]
 
@@ -160,7 +198,7 @@ def cleanup(session, timestamp):
 def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None, legal_address=None):
     legal_address = business_address(legal_address)
     timing_clock = timing_clock or (lambda: time.time_ns() // 1_000_000)
-    from commerce import install, owned
+    from commerce import archive_closed_orders, install, owned
 
     parsed = urlsplit(origin)
     local_http = testing and parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
@@ -218,6 +256,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             rules = [("all", 60000), (peer, 12000), ("player|" + email, 2400)]
         elif action.startswith("save-") or action == "commerce-read":
             rules = [("all", 12000), (peer, 2400), ("player|" + email, 480)]
+        elif action == "profile-edit":
+            rules = [("all", 4800), (peer, 240), ("player|" + email, 60)]
         elif action.startswith("commerce-"):
             rules = [("all", 480), (peer, 90), ("player|" + email, 24)]
         elif email:
@@ -271,7 +311,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         return raw
 
     def mail(email, purpose, token, game=None, intent=None):
-        link = origin + "/platform-preview/account.html"
+        link = origin + ("/platform-preview/profile.html" if purpose == "email-change" else "/platform-preview/account.html")
         if game in GAMES:
             link += "?game=" + game
             if intent == "upgrade":
@@ -393,9 +433,107 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         begin_write(session)
         account = consume(session, data.token, "reset")
         account.password = password
-        session.execute(delete(Ticket).where(Ticket.player_id == account.id, Ticket.purpose.in_(["session", "reset"])))
+        session.execute(delete(Ticket).where(Ticket.player_id == account.id, Ticket.purpose.in_(["session", "reset", "email-change"])))
         session.commit()
         return {"message": "Password changed. Please sign in again."}
+
+    def profile_view(account, session):
+        profile = session.get(PlayerProfile, account.id)
+        return {"displayName": profile.display_name if profile else "",
+                "avatarId": profile.avatar_id if profile else None, "avatarIds": AVATARS,
+                "email": account.email}
+
+    def profile_writer(request, session, action, password=None):
+        account = session_ticket(request, session)
+        limit(request, action, account.id)
+        session.rollback()
+        begin_write(session)
+        account = session_ticket(request, session, lock=True)
+        if password is not None:
+            try:
+                valid = PH.verify(account.password, password)
+            except (VerificationError, InvalidHashError):
+                valid = False
+            if not valid:
+                raise HTTPException(403, "The current password was not accepted.")
+        return account
+
+    def revoke_account_links(session, account):
+        session.execute(delete(Ticket).where(Ticket.player_id == account.id))
+
+    def clear_session(response):
+        response.delete_cookie(cookie_name, path="/", secure=not local_http, httponly=True, samesite="lax")
+
+    @app.get("/profile")
+    def profile(request: Request, session: Session = Depends(db)):
+        return profile_view(session_ticket(request, session), session)
+
+    @app.post("/profile")
+    def update_profile(data: ProfileEdit, request: Request, session: Session = Depends(db)):
+        name = data.display_name.strip()
+        if (data.avatar_id is not None and data.avatar_id not in AVATARS) or any(
+                unicodedata.category(char).startswith("C") for char in name):
+            raise HTTPException(422, "Choose an available avatar and enter a plain display name.")
+        account = profile_writer(request, session, "profile-edit")
+        session.merge(PlayerProfile(player_id=account.id, display_name=name, avatar_id=data.avatar_id))
+        session.commit()
+        return profile_view(account, session)
+
+    @app.post("/profile/email", status_code=202)
+    def change_email(data: EmailChange, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
+        account = profile_writer(request, session, "mail-email-change", data.current_password)
+        email = str(data.email).casefold()
+        if email == account.email:
+            raise HTTPException(422, "Enter a different email address.")
+        if session.scalar(select(Player.id).where(Player.email == email)):
+            raise HTTPException(409, "That email address cannot be used.")
+        session.execute(delete(Ticket).where(Ticket.player_id == account.id, Ticket.purpose == "email-change"))
+        raw = issue(session, account, "email-change", timedelta(minutes=30))
+        session.flush()
+        session.add(PendingEmail(token_hash=digest(raw), email=email))
+        session.commit()
+        tasks.add_task(mail, email, "email-change", raw)
+        return {"message": "Check the new email for a verification link. Your current email stays active until verification."}
+
+    @app.post("/profile/email/verify")
+    def verify_email_change(data: TokenOnly, response: Response, request: Request, session: Session = Depends(db)):
+        limit(request, "verify-email-change")
+        begin_write(session)
+        pending = session.get(PendingEmail, digest(data.token))
+        if not pending:
+            raise HTTPException(400, INVALID_LINK)
+        email = pending.email
+        account = consume(session, data.token, "email-change")
+        account.email = email
+        account.verified_at = now()
+        try:
+            revoke_account_links(session, account)
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise HTTPException(409, "That email address cannot be used.") from None
+        clear_session(response)
+        return {"message": "Email changed. Sign in with your new email address."}
+
+    @app.post("/profile/password")
+    def change_password(data: PasswordChange, response: Response, request: Request, session: Session = Depends(db)):
+        account = profile_writer(request, session, "profile-password", data.current_password)
+        account.password = PH.hash(data.new_password)
+        revoke_account_links(session, account)
+        session.commit()
+        clear_session(response)
+        return {"message": "Password changed. Please sign in again."}
+
+    @app.post("/profile/delete")
+    def delete_account(data: AccountDeletion, response: Response, request: Request, session: Session = Depends(db)):
+        if not data.confirm:
+            raise HTTPException(422, "Confirm permanent account deletion.")
+        account = profile_writer(request, session, "profile-delete", data.current_password)
+        archive_closed_orders(session, account.id)
+        session.delete(account)
+        session.commit()
+        clear_session(response)
+        return {"message": "Account deleted.", "playerId": account.id}
 
     @app.get("/me")
     def me(account: Player = Depends(player)):

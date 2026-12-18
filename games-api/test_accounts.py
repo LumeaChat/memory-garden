@@ -228,4 +228,4 @@ def test_legal_migration_adds_tables_without_modifying_existing_accounts(service
         assert db.get(Player, player_id).password == "old-hash"
         assert db.scalars(select(TermsAcceptance)).all() == []
         assert db.scalars(select(SupplyConsent)).all() == []
-        assert db.scalars(select(versions.c.version).order_by(versions.c.version)).all() == list(range(1, 8))
+        assert db.scalars(select(versions.c.version).order_by(versions.c.version)).all() == list(range(1, 9))

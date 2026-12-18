@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import Field, StrictBool
-from sqlalchemy import ForeignKey, Integer, JSON, String, select
+from sqlalchemy import ForeignKey, Integer, JSON, String, delete, or_, select
 from sqlalchemy.orm import Mapped, mapped_column
 from starlette.concurrency import run_in_threadpool
 
@@ -56,6 +56,15 @@ class SupplyConsent(Base):
     accepted_at: Mapped[int] = mapped_column(Integer)
     confirmation: Mapped[str | None] = mapped_column(String)
     emailed_at: Mapped[int | None] = mapped_column(Integer)
+
+
+class RetainedPurchase(Base):
+    """Restricted financial record after an account is deleted."""
+    __tablename__ = "mystic_retained_purchases"
+    order_id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    checkout_id: Mapped[str | None] = mapped_column(String(255), unique=True)
+    payment_id: Mapped[str | None] = mapped_column(String(255), unique=True)
+    record: Mapped[dict] = mapped_column(JSON)
 
 
 class Ownership(Base):
@@ -171,6 +180,28 @@ def session_matches(order, checkout, *, lines):
             isinstance(product, dict) and product.get("metadata") == order.metadata_fields())
 
 
+def archive_closed_orders(db, player_id):
+    orders = list(db.scalars(select(Order).where(Order.player_id == player_id)))
+    if any(order.status in (*PENDING, "review") for order in orders):
+        raise HTTPException(409, f"Resolve any open or disputed checkout before deleting your account. Contact {SUPPORT} if you need help.")
+    for order in orders:
+        if order.status == "fulfilled":
+            consent = db.get(SupplyConsent, order.id)
+            db.add(RetainedPurchase(order_id=order.id, checkout_id=order.session_id, payment_id=order.intent,
+                                   record={"items": order.items, "amount": order.amount, "currency": "gbp",
+                                           "paymentReview": sorted(set(db.scalars(select(PaymentEvent.kind).where(
+                                               PaymentEvent.intent == order.intent, PaymentEvent.kind.like("charge.%")))))
+                                           if order.intent else [],
+                                           "confirmation": consent.confirmation if consent else None,
+                                           "consent": consent.terms if consent else None,
+                                           "acceptedAt": consent.accepted_at if consent else None}))
+        related = PaymentEvent.order_id == order.id
+        if order.intent:
+            related = or_(related, PaymentEvent.intent == order.intent)
+        db.execute(delete(PaymentEvent).where(related))
+    db.execute(delete(Ownership).where(Ownership.player_id == player_id))
+
+
 def confirmation_text(order, consent):
     def utc(timestamp):
         return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
@@ -243,10 +274,12 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         })
 
     @app.get("/commerce")
-    def history(request: Request, db=Depends(get_db)):
+    def history(request: Request, purchases_only: bool = False, db=Depends(get_db)):
         player_id = identity(request, db, "commerce-read")
-        orders = list(db.scalars(select(Order).where(Order.player_id == player_id)
-                                .order_by(Order.expires_at.desc(), Order.id).limit(30)))
+        query = select(Order).where(Order.player_id == player_id)
+        if purchases_only:
+            query = query.where(or_(Order.status == "fulfilled", Order.intent.is_not(None)))
+        orders = list(db.scalars(query.order_by(Order.expires_at.desc(), Order.id).limit(30)))
         risks = list(db.scalars(select(PaymentEvent).where(PaymentEvent.intent.in_(
             [order.intent for order in orders if order.intent]), PaymentEvent.kind.like("charge.%"))))
         confirmed = set(db.scalars(select(SupplyConsent.order_id).where(
@@ -386,6 +419,13 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             intent = obj.get("payment_intent")
             if not isinstance(intent, str) or not intent.startswith("pi_") or len(intent) > 255:
                 raise HTTPException(400, "Missing payment reference.")
+            db.rollback()
+            begin_write(db)
+            payer_id = db.scalar(select(Order.player_id).where(Order.intent == intent))
+            if payer_id:
+                db.scalar(select(Player.id).where(Player.id == payer_id).with_for_update())
+            if db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent)):
+                return {"received":True}
             db.execute(insert(PaymentEvent).values(id=event_id, kind=kind, intent=intent)
                        .on_conflict_do_nothing(index_elements=["id"]))
             db.commit()
@@ -397,6 +437,11 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         order_id = (obj.get("metadata") or {}).get("order")
         order = db.get(Order, order_id) if order_id else None
         if not order or not order.session_id:
+            retained = db.get(RetainedPurchase, order_id) if order_id else None
+            if retained and retained.checkout_id == session_id:
+                return {"received":True}
+            if not order and kind in ("checkout.session.expired", "checkout.session.async_payment_failed"):
+                return {"received":True}
             raise HTTPException(503, "The order cannot yet be reconciled.")
         if not session_matches(order, obj, lines=False):
             raise HTTPException(400, "The event does not match the stored order.")
@@ -406,6 +451,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         begin_write(db)
         db.scalar(select(Player).where(Player.id == player_id).with_for_update())
         order = db.get(Order, order_id)
+        if order is None:
+            return {"received":True}
         if not session_matches(order, current, lines=True):
             raise HTTPException(400, "Checkout items do not match the stored order.")
         intent = current.get("payment_intent")

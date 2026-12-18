@@ -24,7 +24,7 @@ PLAYWRIGHT = os.environ.get("MYSTIC_TEST_PLAYWRIGHT")
 pytestmark = pytest.mark.skipif(not PLAYWRIGHT, reason="Set MYSTIC_TEST_PLAYWRIGHT to run the browser flow")
 
 
-@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-guest.cjs", "browser-saves.cjs", "browser-commerce.cjs", "browser-timing.cjs"])
+@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-guest.cjs", "browser-saves.cjs", "browser-commerce.cjs", "browser-timing.cjs", "browser-profile.cjs"])
 def test_staging_flows(tmp_path, flow):
     inbox = []
     with socket.socket() as listener:

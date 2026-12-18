@@ -214,7 +214,11 @@
     signOut.type = 'button';
     signOut.className = 'button';
     signOut.textContent = 'Sign out';
-    accountLinks.replaceChildren(signOut);
+    const profile = document.createElement('a');
+    profile.href = 'profile.html';
+    profile.className = 'button';
+    profile.textContent = 'Player profile';
+    accountLinks.replaceChildren(profile, ' ', signOut);
     signOut.addEventListener('click', async () => {
       signOut.disabled = true;
       try {

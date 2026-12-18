@@ -6,14 +6,15 @@ from economy import CARD_ORDERS
 
 from sqlalchemy import Integer, Table, Column, MetaData, func, select
 
-from app import CloudSave, EconomyEvent, EconomySave, Library, Player, RateLimit, TermsAcceptance, Ticket, cleanup, make_engine, now
+from app import CloudSave, EconomyEvent, EconomySave, Library, PendingEmail, Player, PlayerProfile, RateLimit, TermsAcceptance, Ticket, cleanup, make_engine, now
 
-from commerce import SupplyConsent, TABLES as commerce_tables
+from commerce import RetainedPurchase, SupplyConsent, TABLES as commerce_tables
 
 versions = Table("mystic_schema_versions", MetaData(), Column("version", Integer, primary_key=True))
 migrations = ((Player.__table__, Ticket.__table__, Library.__table__), (RateLimit.__table__,), (CloudSave.__table__,),
               (EconomySave.__table__, EconomyEvent.__table__), commerce_tables, (),
-              (TermsAcceptance.__table__, SupplyConsent.__table__))
+              (TermsAcceptance.__table__, SupplyConsent.__table__),
+              (PlayerProfile.__table__, PendingEmail.__table__, RetainedPurchase.__table__))
 
 
 def upgrade(engine):
