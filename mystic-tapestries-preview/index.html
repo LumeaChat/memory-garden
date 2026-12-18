@@ -14,7 +14,7 @@
 .spool{display:block;width:40px;height:30px;margin-top:-3px}
 .queue-piece .spool{width:34px;height:25px;margin-top:-2px}
 .yarnflight{overflow:visible}
-</style><link rel="stylesheet" href="sewing-stations.css">
+</style><link rel="stylesheet" href="sewing-stations.css"><style>.queue-piece:not(:first-child):disabled{opacity:.72;filter:saturate(.48) brightness(.86)}</style>
 <main>
   <header class="game-head">
     <h1>Mystic Tapestries</h1>
@@ -193,7 +193,7 @@ function animateStitch(m, token, duration, paint, needle = false){
 }
 
 function pull(i, m, token){
-  return animateStitch(m, token, 329, (slot, layer, t) => {
+  return animateStitch(m, token, 292, (slot, layer, t) => {
     const pose = t < .18 ? 'approach' : t < .43 ? 'pinch' : 'pull';
     setPose(slot, pose);
     const grip = gripPoint(slot, pose);
@@ -218,7 +218,7 @@ function batch(c,a,n){let work=a.slice(),out=[];const neighbors=i=>{let x=i%24,y
 function startWeave(){resetWorkspaces();peekToken++;busy=false;won=false;active=[];target=pattern.join('').split('').map(c=>c==='0'?null:c);done=target.map(()=>false);queue=[[],[],[],[]];let plan=done.slice(),ordered=[];while(target.some((c,i)=>c&&!plan[i])){let c=Object.keys(colors).find(c=>batch(c,plan,5).length);if(!c){$('status').textContent='This pattern cannot be woven with the current rule.';return}let n=0,cap=18+ordered.length%13;while(n<cap){let b=batch(c,plan,cap-n);if(!b.length)break;b.forEach(i=>plan[i]=true);n+=b.length}ordered.push({c,n,cap:n,ice:0})}ordered.forEach((m,i)=>queue[i%4].push(m));$('picture').innerHTML=target.map((c,i)=>'<div class="tile '+(!c?'gone':'')+'">'+(c?'<span class="blankstitch">·</span>':'')+'</div>').join('');$('weinfo').hidden=false;$('status').textContent='Choose a hand. Weave from the centre outwards.';updateRemaining();render()}
 function updateRemaining(){$('remaining').textContent=target.filter((c,i)=>c&&!done[i]).length+' stitches needed'}
 function sewBatch(stitches, m, token){
-  return animateStitch(m, token, 448, (slot, layer, t) => {
+  return animateStitch(m, token, 398, (slot, layer, t) => {
     const path = layer.firstElementChild;
     const needle = layer.lastElementChild;
     const pose = t < .14 || t > .86 ? 'flick' : 'pinch';
