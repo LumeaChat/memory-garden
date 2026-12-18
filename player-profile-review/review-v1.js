@@ -5,9 +5,12 @@
   MysticProfile.showIdentity('Willow', 'avatar-03');
   $('registration-demo').addEventListener('submit', event => {
     event.preventDefault();
-    const avatar = new FormData(event.currentTarget).get('avatar') || null;
+    const fields = new FormData(event.currentTarget);
+    const avatar = fields.get('avatar') || null;
+    const name = fields.get('display-name').trim();
     MysticAvatars.picker(MysticAvatars.ids, avatar, $('avatar-grid'));
-    MysticProfile.showIdentity($('identity').elements['display-name'].value.trim(), avatar);
+    $('identity').elements['display-name'].value = name;
+    MysticProfile.showIdentity(name, avatar);
     $('registration-status').textContent = avatar
       ? 'Sample registration complete. Your choice is shown in the sample profile above.'
       : 'Sample registration complete with the neutral avatar. You can choose an avatar later.';

@@ -7,10 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <title>Player profile design review · Mystic Games</title>
   <link rel="stylesheet" href="profile-v1.css?v=avatars">
-  <link rel="stylesheet" href="avatar-picker-v1.css">
-  <script defer src="avatar-picker-v1.js"></script>
+  <link rel="stylesheet" href="avatar-picker-v1.css?v=captionless">
+  <script defer src="avatar-picker-v1.js?v=captionless"></script>
   <script defer src="profile-v1.js?v=avatars"></script>
-  <script defer src="review-v1.js?v=avatars"></script>
+  <script defer src="review-v1.js?v=display-name"></script>
 </head>
 <body>
 <header><strong>Mystic Games</strong><a href="#my-games">My Games</a><a href="#purchases">Purchases</a><a href="#settings">Account settings</a></header>
@@ -29,8 +29,9 @@
     </section>
     <section class="card" aria-labelledby="registration-title">
       <h2 id="registration-title">Try registration avatar selection</h2>
-      <p class="note">Choose an avatar for a fictional new account, or select Skip for now. You can change either choice later in the sample profile.</p>
+      <p class="note">Try an optional display name and avatar for a fictional new account. You can change both later in the sample profile.</p>
       <form id="registration-demo">
+        <label class="field">Sample display name (optional)<input name="display-name" maxlength="40" autocomplete="off"></label>
         <fieldset><legend>Avatar (optional)</legend><div id="registration-avatar-grid"></div></fieldset>
         <button type="submit">Continue sample registration</button><p id="registration-status" role="status"></p>
       </form>

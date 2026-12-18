@@ -40,7 +40,9 @@ window.MysticAvatars = (() => {
       input.checked = id === selected;
       const icon = portrait(id);
       icon.setAttribute('aria-hidden', 'true');
-      label.append(input, icon, names.get(id) || neutralLabel);
+      label.append(input, icon);
+      if (id) input.setAttribute('aria-label', names.get(id));
+      else label.append(neutralLabel);
       root.append(label);
     }
   }
