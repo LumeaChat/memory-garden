@@ -745,8 +745,8 @@ const query = new URLSearchParams(location.search);
 const selected = query.get('game');
 if (Object.hasOwn(launch.games, selected)) {
   const view = query.get('view');
-  if (['home','cards','shop','explore'].includes(view)) {
-    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'cards') gallery(selected); else if (view === 'explore') exploreGames(selected); else shop(); });
+  if (['home','garden','cards','shop','explore'].includes(view)) {
+    loadGame(selected).then(ok => { if (!ok) return; if (view === 'home') home(); else if (view === 'garden') openSanctuaries(); else if (view === 'cards') gallery(selected); else if (view === 'explore') exploreGames(selected); else shop(); });
   } else openGame(selected, Number(query.get('from')));
 }
 else {
