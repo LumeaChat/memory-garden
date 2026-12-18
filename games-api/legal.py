@@ -1,7 +1,7 @@
 """Versioned legal text shared by checkout, registration and receipts."""
 import os
 
-TERMS_VERSION = "2026-12-18-draft-1"
+TERMS_VERSION = "2026-12-18-draft-3"
 PRIVACY_VERSION = "2026-12-18-draft-2"
 SUPPLY_VERSION = "2026-12-18-1"
 SUPPLY_TEXT = "I expressly consent to Mystic Games supplying the digital content immediately, before the 14-day cancellation period ends."
@@ -12,7 +12,7 @@ ADDRESS_PLACEHOLDER = "[to be supplied privately before launch]"
 
 
 def business_address(value=None):
-    value = (os.environ.get("MYSTIC_BUSINESS_ADDRESS", "") if value is None else value).strip()
+    value = (os.environ.get("LUMEA_LUM_BUSINESS_ADDRESS", "") if value is None else value).strip()
     if not value or value == ADDRESS_PLACEHOLDER or len(value) > 1000:
         return None
     if not any(character.isalnum() for character in value):
