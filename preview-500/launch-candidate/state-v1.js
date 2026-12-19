@@ -4,7 +4,7 @@
     memory: {classic: 'Classic Pairs', memory: 'Memory Challenge', timed: 'Against the Clock'},
     treasures: {easy: 'Easy', medium: 'Medium', hard: 'Hard'}
   };
-  const names = {memory: 'Memory Gardens', treasures: 'Mystic Treasures'};
+  const names = {memory: 'Memory Garden', treasures: 'Mystic Treasures'};
   const worlds = ['life','moon','tropical','forest'];
   const args = new URLSearchParams(location.search);
   const world = args.get('world') ?? 'life';

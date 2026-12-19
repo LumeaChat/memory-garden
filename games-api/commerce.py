@@ -20,7 +20,7 @@ from stripe_checkout import EVENTS, checkout_url
 
 Game = Literal["memory", "treasures"]
 World = Literal["moon", "tropical", "forest"]
-GAMES = {"memory": "Memory Gardens", "treasures": "Mystic Treasures"}
+GAMES = {"memory": "Memory Garden", "treasures": "Mystic Treasures"}
 WORLDS = {"moon": "Moonlight", "tropical": "Tropical Paradise", "forest": "Enchanted Forest"}
 GAME_BUNDLES = {2: 299, 3: 499, 4: 599, 5: 799, 6: 899}
 WORLD_BUNDLES = {2: 149, 3: 199, 4: 249, 5: 299}
@@ -346,7 +346,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 order.status = "open"
         db.commit()
         url = result.get("url") if order.status == "open" and result.get("status") == "open" else None
-        return {"order":order_view(order), "url":url if checkout_url(url) else None}
+        return {"order":order_view(order), "url":url if checkout_url(url, result["id"]) else None}
 
     @app.post("/commerce/cancel")
     def cancel(request: Request, db=Depends(get_db)):

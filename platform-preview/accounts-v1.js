@@ -168,6 +168,7 @@
           : await api('reset', {token: tokenMatch[2], password: password.value});
         if (mode === 'reset') { changedSignIn(); display('signin'); }
         status(result.message);
+        if (mode === 'register') notice.scrollIntoView({block:'nearest'});
       } catch (error) {
         status(error.message);
       } finally {

@@ -45,3 +45,12 @@ window.MysticCheckoutConsent = (() => {
   }
   return confirmSupply;
 })();
+
+// Shared by My Games and the in-game shop. The server also binds the URL to the order's session.
+window.MysticCheckoutDestination = ({url, order}) => {
+  if (order.status !== 'open') return null;
+  if (typeof url !== 'string' || !/^https:\/\/checkout\.stripe\.com\/[cg]\/pay\/cs_test_[A-Za-z0-9]+(?:[?#][^\s\\]*)?$/.test(url)) {
+    throw Error('Your checkout is still open, but the Stripe link is unavailable. Choose Resume test checkout in My Games. If it still won’t open, contact support@lumealuminaries.com.');
+  }
+  return url;
+};

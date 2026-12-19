@@ -66,12 +66,13 @@ window.MysticInterface = (() => {
         MysticAudio.preserveAmbient(game);
         MysticLaunch.storage.setItem(soundKey(game), input.checked ? 'on' : 'off');
         onSound(game, input.checked);
-        MysticAudio.sync();
+        MysticAudio.masterChanged(game, 'gameplay', input.checked);
       };
     }
   }
   function roundSettings(game, getSound, setSound, beforeOpen) {
     applyMotion();
+    MysticAudio.bindQuickSound();
     const settings = document.getElementById('round-settings');
     document.getElementById('round-settings-button').onclick = async () => {
       if (beforeOpen && !await beforeOpen()) return;
@@ -112,12 +113,9 @@ window.MysticInterface = (() => {
     const consent = await MysticCheckoutConsent(state.checkoutTerms, '/platform-preview/terms.html');
     if (!consent) return;
     const result = await commerce('/checkout', {selection, consent});
-    if (result.url) {
-      const url = new URL(result.url);
-      if (url.origin !== 'https://checkout.stripe.com' || !url.pathname.startsWith('/c/pay/')) {
-        throw Error('Checkout could not be verified.');
-      }
-      location.assign(url.href);
+    const target = MysticCheckoutDestination(result);
+    if (target) {
+      location.assign(target);
       return;
     }
     location.assign('../platform-preview/my-games.html?checkout=returned');

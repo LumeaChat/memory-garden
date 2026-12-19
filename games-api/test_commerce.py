@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app import COOKIE, EconomySave, create_app, make_engine
 from commerce import GAME_BUNDLES, WORLD_BUNDLES
 from economy import blank
+from stripe_checkout import checkout_url
 from legal import SUPPLY_VERSION, TERMS_VERSION
 from test_accounts import ORIGIN, TEST_ADDRESS, client, post, verify_player
 
@@ -309,3 +310,39 @@ def test_paid_order_without_consent_requires_operator_review(commerce_service):
         assert not history["ownership"]
         assert buyer.get("/commerce/confirmation/" + order["id"]).status_code == 404
         assert [mail[1] for mail in inbox] == ["verify"]
+
+def test_hosted_checkout_destinations():
+    session = "cs_test_fixture"
+    for route in ("g", "c"):
+        url = f"https://checkout.stripe.com/{route}/pay/{session}#fixture"
+        assert checkout_url(url, session)
+        assert not checkout_url(url, "cs_test_other")
+    for value in (None, "", "http://checkout.stripe.com/g/pay/", "https://checkout.stripe.com.evil.test/g/pay/",
+                  "https://checkout.stripe.com@evil.test/g/pay/", "https://checkout.stripe.com/g/other/",
+                  "https://checkout.stripe.com/g/pay/../", "https://checkout.stripe.com:443/g/pay/"):
+        assert not checkout_url(value + session if value else value, session)
+
+
+def test_open_hosted_checkout_resumes_without_new_order(commerce_service, monkeypatch):
+    app, inbox, provider, _ = commerce_service
+    retrieve = provider.retrieve
+
+    def hosted(session_id):
+        result = retrieve(session_id)
+        result["url"] = result["url"].replace("/c/pay/", "/g/pay/") + "#fixture"
+        return result
+
+    monkeypatch.setattr(provider, "retrieve", hosted)
+    with client(app) as buyer:
+        verify_player(buyer, inbox, "hosted@example.com")
+        first = checkout(buyer, "memory").json()
+        assert first["order"]["status"] == "open"
+        assert first["url"] == "https://checkout.stripe.com/g/pay/cs_test_" + first["order"]["id"] + "#fixture"
+        selection = {"type":"games", "games":["memory"]}
+        resumed = post(buyer, "commerce/checkout", selection=selection, consent=None).json()
+        assert resumed == first
+        assert len(provider.sessions) == 1
+        assert not buyer.get("/commerce").json()["ownership"]
+        monkeypatch.setattr(provider, "retrieve", lambda sid: {**retrieve(sid), "url":None})
+        missing = post(buyer, "commerce/checkout", selection=selection, consent=None).json()
+        assert missing == {"order":first["order"], "url":None}

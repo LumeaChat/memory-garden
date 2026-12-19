@@ -3,7 +3,7 @@
   if (location.hostname === 'github.io' || location.hostname.endsWith('.github.io')) return;
   const root = document.querySelector('#staging-commerce');
   if (!root) return;
-  const games = {memory:'Memory Gardens',treasures:'Mystic Treasures'};
+  const games = {memory:'Memory Garden',treasures:'Mystic Treasures'};
   const worlds = {moon:'Moonlight',tropical:'Tropical Paradise',forest:'Enchanted Forest'};
   const params = new URLSearchParams(location.search);
   const initialGame = Object.hasOwn(games, params.get('game')) ? params.get('game') : '';
@@ -58,12 +58,17 @@
       return;
     }
     const {url, order} = await api('/checkout', {selection, consent});
-    if (url) {
-      const target = new URL(url);
-      if (target.origin === 'https://checkout.stripe.com' && target.pathname.startsWith('/c/pay/')) {
-        location.assign(target.href);
-        return;
-      }
+    let target;
+    try {
+      target = MysticCheckoutDestination({url, order});
+    } catch (error) {
+      status.textContent = error.message;
+      status.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if (target) {
+      location.assign(target);
+      return;
     }
     status.textContent = order.status === 'expired' ? 'Checkout expired. You can start again.' :
       'Payment confirmation is pending. Refresh purchase status after Checkout finishes.';

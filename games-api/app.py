@@ -375,7 +375,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         session.commit()
         if result:
             tasks.add_task(mail, email, "verify", raw, data.game, data.intent)
-        return GENERIC
+        return {"message": "Please check your email for a verification link. If you already have an account, you can sign in."}
 
     def request_link(data, request, tasks, session, purpose):
         email = str(data.email).casefold()
@@ -405,7 +405,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         account = consume(session, data.token, "verify")
         account.verified_at = account.verified_at or now()
         session.commit()
-        return {"message": "Email verified. You can sign in."}
+        return {"message": "Your email address has been verified. You can now sign in."}
 
     @app.post("/login")
     def login(data: Login, response: Response, request: Request, session: Session = Depends(db)):

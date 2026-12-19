@@ -49,8 +49,9 @@
   }
 
   function signedOut(message) {
-    $('account-panels').hidden = true;
+    if ($('account-panels')) $('account-panels').hidden = true;
     $('edit-identity').hidden = true;
+    $('sign-out').hidden = true;
     $('return-game').hidden = true;
     MysticProfile.showIdentity('', null);
     pageStatus.textContent = message;
@@ -94,6 +95,7 @@
   pageStatus.textContent = '';
   $('account-panels').hidden = false;
   $('edit-identity').hidden = false;
+  $('sign-out').hidden = false;
 
   async function loadPurchases() {
     const list = $('purchase-history');
@@ -171,6 +173,7 @@
       location.assign('account.html#signin');
     } catch (error) {
       $('sign-out-status').textContent = error.message;
+      $('sign-out-status').scrollIntoView({block:'nearest'});
       button.disabled = false;
     }
   });

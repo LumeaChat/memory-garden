@@ -54,6 +54,9 @@ def test_registration_resend_expiry_reuse_and_cookie(service):
         duplicate = post(browser, "register", email=email, password=PASSWORD)
         assert registered.status_code == duplicate.status_code == 202
         assert registered.json() == duplicate.json()
+        assert registered.json()["message"] == (
+            "Please check your email for a verification link. If you already have an account, you can sign in."
+        )
         assert len(inbox) == 1 and "/platform-preview/account.html?game=memory#verify=" in inbox[0][2]
         assert post(browser, "login", email=email, password=PASSWORD).json() == post(
             browser, "login", email="missing@example.com", password=PASSWORD).json()
@@ -63,7 +66,9 @@ def test_registration_resend_expiry_reuse_and_cookie(service):
         assert post(browser, "verify", token=old).status_code == 400
         assert post(browser, "resend-verification", email=email).status_code == 202
         fresh = token(inbox[-1])
-        assert post(browser, "verify", token=fresh).status_code == 200
+        verified = post(browser, "verify", token=fresh)
+        assert verified.status_code == 200
+        assert verified.json()["message"] == "Your email address has been verified. You can now sign in."
         assert post(browser, "verify", token=fresh).status_code == 400
         login = post(browser, "login", email=email, password=PASSWORD)
         assert login.status_code == 200

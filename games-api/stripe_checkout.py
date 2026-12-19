@@ -1,5 +1,5 @@
 """Isolated test-mode Stripe Checkout. No credentials are loaded implicitly."""
-from urllib.parse import urlsplit
+import re
 
 import stripe
 
@@ -10,9 +10,12 @@ EVENTS = {
 }
 
 
-def checkout_url(url):
-    parsed = urlsplit(url or "")
-    return parsed.scheme == "https" and parsed.netloc == "checkout.stripe.com" and parsed.path.startswith("/c/pay/")
+def checkout_url(url, session_id):
+    """Allow only the observed hosted Checkout routes for this exact sandbox session."""
+    if not isinstance(url, str):
+        return False
+    match = re.fullmatch(r"https://checkout\.stripe\.com/[cg]/pay/(cs_test_[a-zA-Z0-9]+)(?:[?#][^\s\\]*)?", url)
+    return bool(match and match[1] == session_id)
 
 
 class StripeCheckout:

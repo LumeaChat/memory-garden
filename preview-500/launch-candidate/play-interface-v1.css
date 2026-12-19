@@ -104,3 +104,10 @@ body.round-page:not(.victory-navigation) #game .cavern{
 #game>#playheader,#game>#playnav{max-width:440px;width:100%;margin-inline:auto}
 #game>#playheader{padding-inline:14px}
 #game>#playheader{padding-top:8px}
+
+/* A dedicated row keeps the controls clear of round messages and the navigation. */
+#quick-sound{display:flex;justify-content:center;gap:8px;padding:3px 0}
+#quick-sound[hidden],#quick-sound button[hidden],body:is(.complete,.victory-navigation,.sanctuary-reveal) #quick-sound{display:none!important}
+#quick-sound button{min-height:44px;padding:8px 12px;border:1px solid #d5bd85;border-radius:12px;background:#193b35e8;color:#fff4d6;font:600 13px system-ui;white-space:nowrap;cursor:pointer}
+#quick-sound button[aria-pressed=true]{background:#285449;border-color:#ffe2a2}
+#quick-sound button:focus-visible{outline:2px solid #fff;outline-offset:1px}
