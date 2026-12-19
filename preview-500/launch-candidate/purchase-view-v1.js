@@ -62,7 +62,7 @@ window.MysticPurchase = (() => {
       } else {
         tile.id = 'sanctuaries-' + game;
         available.push([game,games[game]]);
-        if (canBuy) actions.button('Test upgrade · £1.99', () => actions.checkout({type:'games',games:[game]}),tile);
+        if (canBuy) actions.button('Test upgrade · £2.99', () => actions.checkout({type:'games',games:[game]}),tile);
         else add(tile,'span','Free edition');
       }
     }

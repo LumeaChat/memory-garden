@@ -2,8 +2,8 @@
 const {games,worlds,thankYou,ownershipPanel,confirmChoice} = MysticPurchase;
 const main = document.querySelector('main');
 const orders = {
-  upgrade: {amount:199, items:[['memory','life']]},
-  both: {amount:299, items:[['memory','life'],['treasures','life']]},
+  upgrade: {amount:299, items:[['memory','life']]},
+  both: {amount:499, items:[['memory','life'],['treasures','life']]},
   extra: {amount:99, items:[['memory','tropical']]},
   bundle: {amount:149, items:[['treasures','tropical'],['treasures','forest']]}
 };
@@ -59,7 +59,7 @@ function render() {
     ownershipPanel(grid,state,sequence,{
       button, play:routes.play, buy:example, checkout:example,
       bundle(items,selection,parent) {
-        if (items.length === 2) button(selection([]).type === 'games' ? 'Both games · £2.99' :
+        if (items.length === 2) button(selection([]).type === 'games' ? 'Both games · £4.99' :
           'Both remaining sanctuaries · £1.49',example,parent);
       },
       async claim(game,world,crystals) {
