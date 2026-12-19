@@ -1,9 +1,9 @@
 """Versioned legal text shared by checkout, registration and receipts."""
 import os
 
-TERMS_VERSION = "2026-12-18-draft-3"
+TERMS_VERSION = "2026-12-19-draft-4"
 PRIVACY_VERSION = "2026-12-18-draft-2"
-LIVE_TERMS_VERSION = "2026-12-19-managed-1"
+LIVE_TERMS_VERSION = "2026-12-19-managed-2"
 LIVE_PRIVACY_VERSION = "2026-12-19-managed-1"
 SUPPLY_VERSION = "2026-12-18-1"
 SUPPLY_TEXT = "I expressly consent to Mystic Games supplying the digital content immediately, before the 14-day cancellation period ends."

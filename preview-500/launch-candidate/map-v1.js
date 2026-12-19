@@ -261,8 +261,8 @@ function buyGame(id) {
 function showUpgrade(gameId = game) {
   if (launch.guest) return MysticGuestPolicy.account(Object.hasOwn(launch.names, gameId) ? gameId : game, 'upgrade');
   const account = !!launch.cloud;
-  showDialog('Unlock the full game · £1.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
-    account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £1.99</button><p class="note">One-off ' + (document.body.dataset.releaseMode === 'production' ? 'payment' : 'test payment') + ' · No subscription</p>' :
+  showDialog('Unlock the full game · £2.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
+    account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £2.99</button><p class="note">One-off ' + (document.body.dataset.releaseMode === 'production' ? 'payment' : 'test payment') + ' · No subscription</p>' :
       '<p class="note">Payments are unavailable in this preview.</p>');
   if (account) panel.querySelector('#confirm-game-upgrade').onclick = event => {
     event.currentTarget.disabled = true;
@@ -593,7 +593,7 @@ async function openSanctuaries() {
   const cost = state.limits.slice(1).some(Boolean) ? 10 : 0;
   screen.innerHTML = pageHeading('garden','Sanctuaries') + sanctuaries.map(([name,id],i)=>{
     const limit=state.limits[i];
-    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock · £1.99':cost?'Unlock · £0.99 or 10 crystals':'Unlock for free';
+    const label=limit?'Play':state.limits[0]===100?'Upgrade to unlock · £2.99':cost?'Unlock · £0.99 or 10 crystals':'Unlock for free';
     return '<div class="rowitem sanctuary-row"><div class="sanctuary-thumb'+(limit?'':' locked')+'">'+
       '<img loading="lazy" src="'+sanctuaryThumbnail(id, limit)+'" alt="">'+(limit?'':'<span class="sanctuary-lock">🔒</span>')+
       '</div><div class="sanctuary-details"><h2>'+name+'</h2>'+
@@ -741,7 +741,7 @@ async function addShopExchange() {
 }
 function shop() {
   selectScreen('shop');
-  screen.innerHTML = pageHeading("shop","Mystic Shop") + "<p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"memory\" src=\""+ covers.memory +"\" alt=\"Memory Garden artwork\"><div class=\"shopdetails\"><h2>Memory Garden</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"treasures\" src=\""+ covers.treasures +"\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a31.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
+  screen.innerHTML = pageHeading("shop","Mystic Shop") + "<p class=\"shopintro\">Discover your next little world of wonder.</p><article class=\"bundle\"><div class=\"bundlehead\"><span class=\"bundleicon\">\u2727</span><div><h2>Mystic Bundles</h2><small>Save when you buy multiple games.</small></div></div><button class=\"buybtn\" data-action=\"bundle-select\" disabled>Choose your games</button></article><div class=\"shoplist\"><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"memory\" src=\""+ covers.memory +"\" alt=\"Memory Garden artwork\"><div class=\"shopdetails\"><h2>Memory Garden</h2><p>Find matching pairs and bring your sanctuary to life.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-memory\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-memory\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a32.99</button></div></div></article><article class=\"shopcard\"><img class=\"shopcover\" data-cover=\"treasures\" src=\""+ covers.treasures +"\" alt=\"Mystic Treasures artwork\"><div class=\"shopdetails\"><h2>Mystic Treasures</h2><p>Match magical treasures in threes and uncover hidden layers.</p><small>First 100 levels free</small><div class=\"shopactions\"><button data-action=\"shoppreview-treasures\" class=\"previewbtn\">Start Free Play</button><button data-action=\"shopbuy-treasures\" class=\"buybtn\" disabled>Unlock \u00b7 \u00a32.99</button></div></div></article></div><p class=\"shopfoot\">Purchases unavailable in this candidate \u00b7 One-off payment \u00b7 No subscription</p>";
   screen.insertAdjacentHTML('beforeend','<section class="bundle shop-exchange" id="shop-exchange-area"></section>');
   animateTreasureCover(screen.querySelector('.shopcard:has([data-action="shoppreview-treasures"]) img'));
   if (launch.cloud) {
@@ -786,7 +786,7 @@ async function exploreGames(current) {
     for (const id of available) {
       const card = document.createElement('article');
       card.className = 'shopcard';
-      card.innerHTML = '<img class="shopcover" data-cover="'+id+'" src="'+covers[id]+'" alt=""><div class="shopdetails"><h2>'+launch.names[id]+'</h2><p>'+(id==='memory'?'Find matching pairs and bring your sanctuary to life.':'Match magical treasures in threes and uncover hidden layers.')+'</p><small>First 100 levels free</small><div class="shopactions"><button type="button" class="previewbtn">Start Free Play</button><button type="button" class="buybtn">Upgrade · £1.99</button></div></div>';
+      card.innerHTML = '<img class="shopcover" data-cover="'+id+'" src="'+covers[id]+'" alt=""><div class="shopdetails"><h2>'+launch.names[id]+'</h2><p>'+(id==='memory'?'Find matching pairs and bring your sanctuary to life.':'Match magical treasures in threes and uncover hidden layers.')+'</p><small>First 100 levels free</small><div class="shopactions"><button type="button" class="previewbtn">Start Free Play</button><button type="button" class="buybtn">Upgrade · £2.99</button></div></div>';
       const buttons = card.querySelectorAll('button');
       buttons[0].onclick = () => {
         if (launch.cloud) location.assign('../platform-preview/account.html?game=' + id + '#register');

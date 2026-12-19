@@ -69,7 +69,7 @@ def test_account_deletion_keeps_only_restricted_purchase_record(commerce_service
             assert db.get(Order, order["id"]) is None
             assert db.get(SupplyConsent, order["id"]) is None
             kept = db.get(RetainedPurchase, order["id"])
-            assert kept.record["amount"] == 199
+            assert kept.record["amount"] == 299
             assert "deleting@example.com" not in repr(kept.record)
             assert "Willow" not in repr(kept.record)
             assert len(list(db.scalars(select(Ticket)))) == 1

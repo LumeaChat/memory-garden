@@ -7,7 +7,7 @@ const library = origin + '/platform-preview/my-games.html';
 const orderId = 'a'.repeat(48);
 const otherId = 'b'.repeat(48);
 const returned = library + '?checkout=returned#order=' + orderId;
-const order = {id:orderId,items:[['memory','life']],amount:199,status:'open',confirmation:false,reviewEvents:[]};
+const order = {id:orderId,items:[['memory','life']],amount:299,status:'open',confirmation:false,reviewEvents:[]};
 const previous = {...order,id:otherId,items:[['treasures','life']],status:'fulfilled',confirmation:true};
 const state = {checkout:true,claims:true,paidPlay:true,orders:[previous,order],pending:order,
   ownership:[{game:'treasures',world:'life',source:'checkout'}]};

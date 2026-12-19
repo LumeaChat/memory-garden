@@ -106,7 +106,7 @@
     });
     const buy = button('Select at least two', () => checkout(selection(picked())),fieldset);
     const picked = () => choices.filter(input => input.checked).map(input => input.value);
-    const price = length => list.length === 2 && selection([]).type === 'games' ? 299 : ({2:149,3:199})[length];
+    const price = length => list.length === 2 && selection([]).type === 'games' ? 499 : ({2:149,3:199})[length];
     function refresh() {
       buy.disabled = picked().length < 2;
       buy.textContent = buy.disabled ? 'Select at least two' : (state.production ? 'Bundle · ' : 'Test bundle · ') + money(price(picked().length));

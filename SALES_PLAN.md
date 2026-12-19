@@ -3,9 +3,9 @@ Agreed direction, 13–15 December 2026.
 
 ## Offer
 - Launch Memory Gardens and Mystic Treasures first. No ads or gambling.
-- First 100 levels of Tree of Life free per game; £1.99 one-off upgrade (or bundle purchase) is available immediately at any level and crystal balance. It unlocks Tree of Life levels 101–500 and an immediate complimentary choice of one additional sanctuary with all 500 levels available. No crystals are required or spent for this first additional sanctuary. Further sanctuaries may be unlocked with 10 earned crystals or an optional £0.99 payment each. Retain earned progress.
+- First 100 levels of Tree of Life free per game; £2.99 one-off upgrade (or bundle purchase) is available immediately at any level and crystal balance. It unlocks Tree of Life levels 101–500 and an immediate complimentary choice of one additional sanctuary with all 500 levels available. No crystals are required or spent for this first additional sanctuary. Further sanctuaries may be unlocked with 10 earned crystals or an optional £0.99 payment each. Retain earned progress.
 - Paid target: 500 levels per sanctuary; four sanctuaries at launch (Tree of Life, Enchanted Forest, Tropical Paradise, Moonlight Sanctuary), additional sanctuaries post-launch; unlimited replay.
-- Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £2.99, £4.99, £5.99, £7.99, £8.99.
+- Personalised bundles contain only games the player does not own. Prices for 2–6 games respectively: £4.99, £4.99, £5.99, £7.99, £8.99.
 - Surprise cards at levels 25, 75, 150, 250, 375 and 500; mark reward milestones on the map without revealing the collectible identity. Crystal rules agreed: one per 25 first-time level completions, one per qualifying personal record, one bonus at level 100, two bonus at sanctuary completion (500). First additional sanctuary is complimentary immediately upon paid upgrade, with no crystal requirement; retain all crystals. Subsequent sanctuary unlocks cost ten crystals each or £0.99. Cash-only sanctuary bundles for unowned sanctuaries: 2 for £1.49, 3 for £1.99, 4 for £2.49, 5 for £2.99; permanent access, separate from cross-game bundles. Players may choose their next sanctuary and revisit unlocked ones. All purchasers, including bundle purchasers, receive the same immediate first-unlock benefit per newly purchased game. Exact personal-record qualification and anti-farming rules remain implementation details. Mystic Coins are included at launch (supersedes the earlier deferral).
 
 ## Free play and temporary guest progress — approved 17 December 2026
@@ -38,7 +38,7 @@ Explicitly ending the guest session clears its state. Refresh and ordinary navig
 ## Value proposition
 Affordable, relaxing, ad-free entertainment. Try 100 levels free before buying.
 At an illustrative average of 90 seconds per completed level:
-- One launch game: 2,000 levels, estimated 50 hours across all four sanctuaries; £1.99 unlocks the first 1,000 levels across Tree of Life and the first additional sanctuary. Remaining sanctuaries can be earned or purchased.
+- One launch game: 2,000 levels, estimated 50 hours across all four sanctuaries; £2.99 unlocks the first 1,000 levels across Tree of Life and the first additional sanctuary. Remaining sanctuaries can be earned or purchased.
 - Two launch games: 4,000 levels, estimated 100 hours across all launch sanctuaries.
 - Future six-game bundle with ten sanctuaries per game: 30,000 levels, estimated 750 hours for £8.99 (about 1.2p/hour).
 - Excludes retries and replay; actual playtime varies by game, mode and player.

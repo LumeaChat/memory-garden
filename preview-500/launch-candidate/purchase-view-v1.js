@@ -69,7 +69,7 @@ window.MysticPurchase = (() => {
       link(tile,'Game details',actions.details(game));
       if (!owner(state,game,'life')) {
         available.push([game,name]);
-        if (canBuy) actions.button(state.production ? 'Upgrade · £1.99' : 'Test upgrade · £1.99', () => actions.checkout({type:'games',games:[game]}),tile);
+        if (canBuy) actions.button(state.production ? 'Upgrade · £2.99' : 'Test upgrade · £2.99', () => actions.checkout({type:'games',games:[game]}),tile);
       }
     }
     if (canBuy) actions.bundle(available, games => ({type:'games',games}),parent);

@@ -43,7 +43,7 @@ async function consent(page) {
     await page.goto(origin+'/');
     await page.getByRole('link',{name:'Play for free'}).first().tap();
     await page.waitForURL(/platform-preview\/memory\.html/);
-    await page.getByRole('button',{name:'Upgrade · £1.99',exact:true}).tap();
+    await page.getByRole('button',{name:'Upgrade · £2.99',exact:true}).tap();
     await page.getByRole('link',{name:'Continue to account'}).tap();
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
@@ -63,7 +63,7 @@ async function consent(page) {
     await page.locator('#password').fill(password);
     await page.getByRole('button',{name:'Sign in',exact:true}).tap();
     await page.waitForURL(/my-games\.html\?game=memory&intent=upgrade/);
-    await page.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).first().waitFor();
+    await page.getByRole('button',{name:'Test upgrade · £2.99',exact:true}).first().waitFor();
     const gameURL = (game,world) => origin + '/preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
     const garden = page => page.locator('#menunav [data-action="garden"]');
     const sanctuary = (page, name) => page.locator('.sanctuary-row').filter({hasText:name});
@@ -73,7 +73,7 @@ async function consent(page) {
     await page.goto(gameURL('memory','life'));
     await garden(page).tap();
     await sanctuary(page,'Moonlight').getByRole('heading').tap();
-    await page.getByRole('heading',{name:'Unlock the full game · £1.99',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Unlock the full game · £2.99',exact:true}).waitFor();
     await page.locator('#modal').getByRole('button',{name:'Close',exact:true}).tap();
     await page.goto(gameURL('memory','life') + '&view=explore');
     await page.locator('.shopcard').filter({hasText:'Mystic Treasures'}).waitFor();
@@ -92,12 +92,12 @@ async function consent(page) {
     }
     await page.getByText('Level complete. Congratulations!',{exact:true}).waitFor();
     await page.locator('#victory-purchase').getByRole('link',{name:'Explore our games'}).waitFor();
-    await page.locator('#victory-purchase').getByRole('button',{name:'Upgrade · £1.99',exact:true}).tap();
+    await page.locator('#victory-purchase').getByRole('button',{name:'Upgrade · £2.99',exact:true}).tap();
     await consent(page);
     await page.waitForURL(/checkout\.stripe\.com/);
     const checkout = page.url();
     await page.goto(platform + 'my-games.html?checkout=returned');
-    await page.getByText('Current checkout · £1.99 · open',{exact:true}).waitFor();
+    await page.getByText('Current checkout · £2.99 · open',{exact:true}).waitFor();
     assert.equal(await page.getByText('Upgrade owned.',{exact:false}).count(),0);
     await page.getByRole('button',{name:'Resume test checkout'}).tap();
     await page.waitForURL(checkout);
@@ -209,12 +209,12 @@ async function consent(page) {
     await restored.getByRole('link',{name:'Play for free'}).last().tap();
     await restored.waitForURL(/platform-preview\/treasures\.html/);
     step = 'open Treasures upgrade';
-    await restored.getByRole('button',{name:'Upgrade · £1.99',exact:true}).tap();
+    await restored.getByRole('button',{name:'Upgrade · £2.99',exact:true}).tap();
     step = 'return from welcome to My Games';
     await restored.getByRole('link',{name:'Continue to account'}).tap();
     await restored.waitForURL(/my-games\.html\?game=treasures&intent=upgrade/);
     step = 'start Treasures Checkout';
-    await restored.getByRole('button',{name:'Test upgrade · £1.99',exact:true}).tap();
+    await restored.getByRole('button',{name:'Test upgrade · £2.99',exact:true}).tap();
     await consent(restored);
     step = 'confirm Treasures Checkout';
     await restored.getByRole('button',{name:'Confirm fake test payment'}).tap();

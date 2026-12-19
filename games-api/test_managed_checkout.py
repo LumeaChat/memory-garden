@@ -21,8 +21,8 @@ def test_modes_and_inline_product():
         key = "rk_live_fixture" if live else "sk_test_fixture"
         provider = StripeCheckout(key, "whsec_fixture", live=live, managed=str(int(active)), approved_code=CODE)
         provider.client = Mock()
-        order = Order(id="fixture", player_id="player", amount=299, label="Mystic Games bundle",
-                      items=[["memory","life"],["treasures","life"]], catalogue=2 if active else 1,
+        order = Order(id="fixture", player_id="player", amount=499, label="Mystic Games bundle",
+                      items=[["memory","life"],["treasures","life"]], catalogue=4 if active else 3,
                       selection={"managed_tax_code": CODE} if active else {})
         provider.create(order, "https://example.test")
         args = provider.client.v1.checkout.sessions.create.call_args
@@ -31,7 +31,7 @@ def test_modes_and_inline_product():
         assert request["mode"] == "payment" and "automatic_tax" not in request
         line, = request["line_items"]
         price = line["price_data"]
-        assert line["quantity"] == 1 and price["unit_amount"] == 299 and price["currency"] == "gbp"
+        assert line["quantity"] == 1 and price["unit_amount"] == 499 and price["currency"] == "gbp"
         assert request["metadata"] == price["product_data"]["metadata"] == order.metadata_fields()
         if active:
             assert request["managed_payments"] == {"enabled":True} and "adaptive_pricing" not in request
@@ -115,7 +115,7 @@ def test_managed_evidence_and_shared_events(tmp_path, monkeypatch, country, curr
                 assert not session_matches(row, invalid_session, lines=True, live=True)
         provider.sessions[event["id"]] = current
         intent = dict(id=event["payment_intent"], livemode=False, currency="gbp", status="succeeded",
-                      amount=199, amount_received=199, metadata=event["metadata"],
+                      amount=299, amount_received=299, metadata=event["metadata"],
                       managed_payments={"enabled":True}, presentment_details=event["presentment_details"])
         provider.payment = lambda ref: deepcopy(intent)
         unrelated = dict(id="cs_test_unrelated", metadata={"application":"other"}, livemode=False)
@@ -138,7 +138,7 @@ def test_managed_evidence_and_shared_events(tmp_path, monkeypatch, country, curr
         assert signed_event(hook,event,signed=False).status_code == 400
         assert not player.get("/commerce").json()["ownership"]
         refund = dict(id="ch_test",livemode=False,payment_intent=intent["id"],currency="gbp",
-                      refunded=True,amount=199,amount_refunded=199,presentment_details=event["presentment_details"])
+                      refunded=True,amount=299,amount_refunded=299,presentment_details=event["presentment_details"])
         provider.sessions_for_payment = lambda ref: {"has_more":False,"data":[event]}
         assert signed_event(hook,refund,"charge.refunded","evt_early").status_code == 503
         provider.sessions_for_payment = lambda ref: {"has_more":False,"data":[]}
@@ -156,9 +156,9 @@ def test_managed_evidence_and_shared_events(tmp_path, monkeypatch, country, curr
         assert signed_event(hook,refund,"refund.created","evt_created").status_code == 200
         with Session(engine) as db:
             consent = db.get(SupplyConsent,order["id"])
-            assert display in consent.confirmation and "£1.99 GBP" in consent.confirmation
+            assert display in consent.confirmation and "£2.99 GBP" in consent.confirmation
             assert consent.terms["payment"] == {"currency":currency,"amount":amount,"taxGBPMinor":35}
-            assert db.get(RefundEvidence,"evt_refund").details["amount_refunded"] == 199
+            assert db.get(RefundEvidence,"evt_refund").details["amount_refunded"] == 299
             assert not db.get(RefundEvidence,"evt_other_charge")
             args = SimpleNamespace(order=order["id"], action="revoke", operator="fixture", case="fixture")
             for evidence in ("evt_wrong_fx","evt_dispute","evt_created"):

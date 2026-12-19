@@ -84,7 +84,7 @@ def test_purchase_fulfillment_idempotency_and_isolation(commerce_service):
         assert post(a,"commerce/checkout",selection={"type":"games","games":["memory"],"amount":1}).status_code == 422
         assert checkout(a,"memory","memory").status_code == 409
         order = checkout(a,"treasures","memory").json()["order"]
-        assert order["amount"] == GAME_BUNDLES[2] == 299
+        assert order["amount"] == GAME_BUNDLES[2] == 499
         assert checkout(a,"memory","treasures").json()["order"]["id"] == order["id"]
         assert checkout(a,"memory").status_code == 409
         assert a.get("/commerce?checkout=success").json()["ownership"] == []
@@ -134,7 +134,7 @@ def test_checkout_recovery_and_sanctuary_claims(commerce_service):
         verify_player(a,inbox,"owner@example.com")
         assert post(a,"commerce/claim",game="memory",world="moon",method="complimentary").status_code == 409
         order = checkout(a,"memory").json()["order"]
-        assert order["amount"] == 199
+        assert order["amount"] == 299
         assert post(a,"commerce/cancel").json()["status"] == "cancelled"
         second = checkout(a,"memory").json()["order"]
         session_id = "cs_test_" + second["id"]
@@ -241,11 +241,11 @@ def test_consent_snapshot_receipt_access_and_single_email(commerce_service):
         receipt = buyer.get(path)
         assert receipt.status_code == 200
         assert receipt.headers["content-disposition"].startswith("attachment;")
-        assert "£1.99" in receipt.text and SUPPLY_TEXT in receipt.text and ACKNOWLEDGEMENT_TEXT in receipt.text
+        assert "£2.99" in receipt.text and SUPPLY_TEXT in receipt.text and ACKNOWLEDGEMENT_TEXT in receipt.text
         assert TEST_ADDRESS in receipt.text and "support@lumealuminaries.com" in receipt.text
         assert receipt.text.startswith("Thank you for choosing Mystic Games!")
         assert receipt.text.index("Memory Garden upgrade") < receipt.text.index("Order and contract details")
-        assert receipt.text.index("£1.99") < receipt.text.index(TEST_ADDRESS)
+        assert receipt.text.index("£2.99") < receipt.text.index(TEST_ADDRESS)
         for field in (TEST_ADDRESS, "support@lumealuminaries.com", SUPPLY_TEXT, ACKNOWLEDGEMENT_TEXT,
                       TERMS_VERSION, SUPPLY_VERSION, order["id"], "Digital content supplied:", "Trader:"):
             assert receipt.text.count(field) == 1
@@ -354,3 +354,47 @@ def test_open_hosted_checkout_resumes_without_new_order(commerce_service, monkey
         monkeypatch.setattr(provider, "retrieve", lambda sid: {**retrieve(sid), "url":None})
         missing = post(buyer, "commerce/checkout", selection=selection, consent=None).json()
         assert missing == {"order":first["order"], "url":None}
+
+
+def test_launch_game_prices_and_preserved_tiers():
+    from commerce import Games, quote
+
+    single = [quote(Games(type="games", games=[game]), {})[1] for game in ("memory", "treasures")]
+    bundle = quote(Games(type="games", games=["memory", "treasures"]), {})[1]
+    assert single == [299, 299]
+    assert bundle == 499 < sum(single)
+    assert GAME_BUNDLES == {2:499, 3:499, 4:599, 5:799, 6:899}
+    assert WORLD_BUNDLES == {2:149, 3:199, 4:249, 5:299}
+
+
+@pytest.mark.parametrize("catalogue", [1, 2])
+@pytest.mark.parametrize("games,stored,current", [
+    (["memory"], 199, 299),
+    (["memory", "treasures"], 299, 499),
+])
+def test_pre_launch_orders_match_only_the_stored_price(catalogue, games, stored, current):
+    from commerce import Order, session_matches
+
+    managed = catalogue == 2
+    code = "txcd_10201000"
+    order = Order(id="a"*48, player_id="b"*48, items=[[game, "life"] for game in games],
+                  amount=stored, catalogue=catalogue, session_id="cs_test_" + "a"*48,
+                  selection={"managed_tax_code":code} if managed else {},
+                  label="Memory Garden upgrade" if len(games) == 1 else "Mystic Games bundle")
+    provider = FakeCheckout()
+    provider.create(order, ORIGIN)
+    paid = provider.pay({"id":order.id})
+    assert paid["metadata"]["catalogue"] == str(catalogue)
+    line = paid["line_items"]["data"][0]
+    if managed:
+        assert paid["metadata"]["platform"] == "mystic_games"
+        paid.update(managed_payments={"enabled":True}, automatic_tax={"enabled":True,"status":"complete"},
+                    total_details={"amount_discount":0, "amount_tax":0},
+                    customer_details={"address":{"country":"GB"}})
+        line.update(currency="gbp", amount_subtotal=stored, amount_discount=0, amount_tax=0)
+        line["price"].update(type="one_time", tax_behavior="inclusive")
+        line["price"]["product"].update(name=order.label, tax_code=code)
+    assert session_matches(order, paid, lines=True)
+    assert not session_matches(order, {**paid, "amount_total":current, "amount_subtotal":current}, lines=False)
+    line["price"]["unit_amount"] = current
+    assert not session_matches(order, paid, lines=True)

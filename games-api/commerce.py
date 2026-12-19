@@ -23,7 +23,12 @@ Game = Literal["memory", "treasures"]
 World = Literal["moon", "tropical", "forest"]
 GAMES = {"memory": "Memory Garden", "treasures": "Mystic Treasures"}
 WORLDS = {"moon": "Moonlight", "tropical": "Tropical Paradise", "forest": "Enchanted Forest"}
-GAME_BUNDLES = {2: 299, 3: 499, 4: 599, 5: 799, 6: 899}
+# Previous direct (1) and managed (2) orders retain their metadata and stored amounts.
+DIRECT_CATALOGUE = 3
+MANAGED_CATALOGUE = 4
+MANAGED_CATALOGUES = (2, MANAGED_CATALOGUE)
+GAME_UPGRADE = 299
+GAME_BUNDLES = {2: 499, 3: 499, 4: 599, 5: 799, 6: 899}
 WORLD_BUNDLES = {2: 149, 3: 199, 4: 249, 5: 299}
 PENDING = ("creating", "open", "processing")
 REVIEW_EVENTS = {kind for kind in EVENTS if kind.startswith(("charge.", "refund."))}
@@ -48,7 +53,7 @@ class Order(Base):
         items = json.dumps(self.items, separators=(",", ":"), sort_keys=True)
         return {"order": self.id, "player": self.player_id, "quote": hashlib.sha256(items.encode()).hexdigest(),
                 "catalogue": str(self.catalogue),
-                **({"platform": "mystic_games"} if self.catalogue == 2 else {})}
+                **({"platform": "mystic_games"} if self.catalogue in MANAGED_CATALOGUES else {})}
 
 
 class SupplyConsent(Base):
@@ -171,7 +176,7 @@ def owned(db, player_id, *, production=False):
 def quote(selection, ownership):
     if isinstance(selection, Games):
         items = sorted((game, "life") for game in selection.games)
-        amount = 199 if len(items) == 1 else GAME_BUNDLES[len(items)]
+        amount = GAME_UPGRADE if len(items) == 1 else GAME_BUNDLES[len(items)]
         label = GAMES[items[0][0]] + " upgrade" if len(items) == 1 else "Mystic Games bundle"
     else:
         game = selection.game
@@ -201,11 +206,11 @@ def session_matches(order, checkout, *, lines, live=False):
             checkout.get("currency") != "gbp" or checkout.get("amount_total") != order.amount or
             checkout.get("amount_subtotal") != order.amount or checkout.get("id") != order.session_id):
         return False
-    managed = order.catalogue == 2
+    managed = order.catalogue in MANAGED_CATALOGUES
     if managed:
         if not managed_session(order, checkout):
             return False
-    elif live or order.catalogue != 1 or (checkout.get("managed_payments") or {}).get("enabled"):
+    elif live or order.catalogue not in (1, DIRECT_CATALOGUE) or (checkout.get("managed_payments") or {}).get("enabled"):
         return False
     if not lines:
         return True
@@ -399,7 +404,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 raise HTTPException(409, "Checkout terms have changed. Reload and read the current terms.")
             items, amount, label = quote(payload.selection, owned(db, player_id))
             order = Order(id=secrets.token_hex(24), player_id=player_id, selection=selection,
-                          items=items, amount=amount, label=label, catalogue=2 if managed else 1, status="creating",
+                          items=items, amount=amount, label=label,
+                          catalogue=MANAGED_CATALOGUE if managed else DIRECT_CATALOGUE, status="creating",
                           expires_at=epoch()+45*60)
             db.add(order)
             db.flush()
@@ -536,7 +542,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             archived = db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent))
             if archived and not (live or managed):
                 return {"received":True}
-            if live or managed or db.scalar(select(Order.catalogue).where(Order.intent == intent)) == 2:
+            if live or managed or db.scalar(select(Order.catalogue).where(Order.intent == intent)) in MANAGED_CATALOGUES:
                 if not payer_id and not archived:
                     raise HTTPException(503, "The payment cannot yet be reconciled.")
                 financial = {key: obj[key] for key in ("amount", "amount_refunded", "currency", "refunded", "status", "presentment_details")
@@ -594,7 +600,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 (paid_event and (not intent or obj.get("payment_intent") != intent))):
             raise HTTPException(400, "Checkout payment reference does not match.")
         record = None
-        if paid_event and current.get("payment_status") == "paid" and order.catalogue == 2:
+        if paid_event and current.get("payment_status") == "paid" and order.catalogue in MANAGED_CATALOGUES:
             record = payment_record(order, obj, current, payment or {})
             if not record:
                 raise HTTPException(400, "Payment evidence does not match Checkout.")
