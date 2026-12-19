@@ -264,6 +264,7 @@ function showUpgrade(gameId = game) {
   showDialog('Unlock the full game · £2.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
     account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £2.99</button><p class="note">One-off ' + (document.body.dataset.releaseMode === 'production' ? 'payment' : 'test payment') + ' · No subscription</p>' :
       '<p class="note">Payments are unavailable in this preview.</p>');
+  MysticPurchase.upgradeMessage(panel.querySelector('h2'));
   if (account) panel.querySelector('#confirm-game-upgrade').onclick = event => {
     event.currentTarget.disabled = true;
     void buyGame(game);
@@ -765,6 +766,7 @@ function shop() {
     }
     screen.querySelector('.shopfoot').textContent = 'Upgrades require a confirmed account · One-off payment · No ads · No subscription';
   }
+  MysticPurchase.upgradeMessage(screen.querySelector('.shopfoot'));
   addShopExchange();
   for (const id of Object.keys(launch.names)) {
     screen.querySelector('[data-action="shoppreview-' + id + '"]').onclick = () => openGame(id);
@@ -787,6 +789,7 @@ async function exploreGames(current) {
       const card = document.createElement('article');
       card.className = 'shopcard';
       card.innerHTML = '<img class="shopcover" data-cover="'+id+'" src="'+covers[id]+'" alt=""><div class="shopdetails"><h2>'+launch.names[id]+'</h2><p>'+(id==='memory'?'Find matching pairs and bring your sanctuary to life.':'Match magical treasures in threes and uncover hidden layers.')+'</p><small>First 100 levels free</small><div class="shopactions"><button type="button" class="previewbtn">Start Free Play</button><button type="button" class="buybtn">Upgrade · £2.99</button></div></div>';
+      MysticPurchase.upgradeMessage(card.querySelector('.shopdetails'));
       const buttons = card.querySelectorAll('button');
       buttons[0].onclick = () => {
         if (launch.cloud) location.assign('../platform-preview/account.html?game=' + id + '#register');

@@ -57,6 +57,10 @@ window.MysticPurchase = (() => {
     return art;
   }
 
+  function upgradeMessage(parent) {
+    add(parent,'strong','NO ADS - NO SUBSCRIPTIONS','upgrade-message');
+  }
+
   function gameOverview(parent, details, offer) {
     const overview = add(parent,'div','','game-overview');
     for (const [game, name] of Object.entries(games)) {
@@ -66,6 +70,7 @@ window.MysticPurchase = (() => {
       add(tile,'h3',name);
       link(tile,'Game details',details(game));
       offer(tile,game,name);
+      if (tile.querySelector('button')) upgradeMessage(tile);
     }
   }
 
@@ -164,5 +169,5 @@ window.MysticPurchase = (() => {
     add(body,'a','Return to My Games','purchase-return').href = routes.library;
     return page;
   }
-  return {games, worlds, money, gameOverview, ownershipPanel, shopPanel, thankYou, confirmChoice};
+  return {games, worlds, money, upgradeMessage, gameOverview, ownershipPanel, shopPanel, thankYou, confirmChoice};
 })();

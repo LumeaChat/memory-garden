@@ -1,0 +1,11 @@
+strong.upgrade-message {
+  display: block;
+  margin: .35rem auto;
+  color: #ffe4a3;
+  font: 800 .95rem/1.3 system-ui, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+.game-overview .upgrade-message, .shopdetails .upgrade-message, .offer-footer .upgrade-message {
+  font-size: .82rem;
+}

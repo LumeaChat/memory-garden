@@ -33,6 +33,7 @@
     const bundle = document.createElement('p');
     bundle.style.textAlign = 'center';
     select(bundle,'both','Both games · ' + money(session.prices.both));
+    MysticPurchase.upgradeMessage(bundle);
     root.append(bundle);
     return;
   }
@@ -132,6 +133,7 @@
       return input;
     });
     const buy = button('Select at least two', () => checkout(selection(picked())),fieldset);
+    if (selection([]).type === 'games') MysticPurchase.upgradeMessage(fieldset);
     const picked = () => choices.filter(input => input.checked).map(input => input.value);
     const price = length => list.length === 2 && selection([]).type === 'games' ? 499 : ({2:149,3:199})[length];
     function refresh() {
@@ -217,6 +219,7 @@
       const review = element('section','');
       review.className = 'selected-offer';
       element('h3',selected.label,review);
+      MysticPurchase.upgradeMessage(review);
       if (selected.games.some(game => ownership(game,'life'))) {
         element('p','You already own part or all of this selection. Review your games below.',review);
       } else if (state.pending || !state.checkout) {
