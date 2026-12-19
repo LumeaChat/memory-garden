@@ -1,5 +1,5 @@
 /* Developer examples only. This static page has no account, checkout or storage adapter. */
-const {games,worlds,thankYou,sanctuaries,confirmChoice} = MysticPurchase;
+const {games,worlds,thankYou,ownershipPanel,confirmChoice} = MysticPurchase;
 const main = document.querySelector('main');
 const orders = {
   upgrade: {amount:199, items:[['memory','life']]},
@@ -38,7 +38,13 @@ function render() {
     return;
   }
   const game = view === 'choose-treasures' ? 'treasures' : 'memory';
-  title.textContent = games[game];
+  title.textContent = 'My Games';
+  const sequence = [game,...Object.keys(games).filter(id => id !== game)];
+  for (const id of sequence) {
+    if (view === 'upgrades' || (id !== game && view !== 'all')) continue;
+    state.ownership.push({game:id,world:'life'});
+    if (view === 'all') state.ownership.push({game:id,world:'moon',source:'complimentary'});
+  }
   if (view === 'owned') state.ownership.push({game,world:'moon',source:'complimentary'});
   function button(label, action, parent) {
     const node = document.createElement('button');
@@ -49,22 +55,24 @@ function render() {
   }
   function show() {
     grid.replaceChildren();
-    const available = sanctuaries(grid,state,game,{
-      button, play:routes.play, buy:() => { message.textContent = 'Example only. No checkout was started.'; },
+    const example = () => { message.textContent = 'Example only. No checkout was started.'; };
+    ownershipPanel(grid,state,sequence,{
+      button, play:routes.play, buy:example, checkout:example,
+      bundle(items,selection,parent) {
+        if (items.length === 2) button(selection([]).type === 'games' ? 'Both games · £2.99' :
+          'Both remaining sanctuaries · £1.49',example,parent);
+      },
       async claim(game,world,crystals) {
-        if (!await confirmChoice(world,crystals)) return;
+        if (!await confirmChoice(world,crystals,game)) return;
         state.ownership.push({game,world,source:crystals ? 'crystals' : 'complimentary'});
         message.textContent = worlds[world] + ' is ready to play in ' + games[game] + '.';
         show();
       }
     });
-    if (available.length === 2) {
-      const offer = document.createElement('p');
-      offer.textContent = 'Both remaining sanctuaries · £1.49';
-      grid.append(offer);
-    }
   }
   show();
 }
-addEventListener('hashchange',render);
+addEventListener('hashchange',() => {
+  if (!location.hash.startsWith('#sanctuaries-')) render();
+});
 render();

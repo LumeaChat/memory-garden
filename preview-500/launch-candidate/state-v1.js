@@ -244,7 +244,8 @@
   }
   function candidateUrl(file, values = {}) {
     return 'launch-candidate/' + file + '.html?' + new URLSearchParams({
-      v: 'compact-1', world, ...values, ...(dev ? {dev: '1'} : {})
+      v: 'compact-1', world, ...values,
+      ...(location.hostname.endsWith('.github.io') && new URLSearchParams(location.search).get('avatar-review') === '1' ? {'avatar-review':'1'} : {}), ...(dev ? {dev: '1'} : {})
     });
   }
   function roundUrl(game, level, mode, action, worldId = world) {

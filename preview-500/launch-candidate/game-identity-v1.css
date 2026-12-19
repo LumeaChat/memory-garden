@@ -3,7 +3,7 @@
 [data-game-theme="treasures"],.gamecard[data-game="treasures"],.shopcard:has([data-cover="treasures"]){--game-panel:#483c60;--game-deep:#29364d;--game-edge:#bd9bdd;--game-heading:#e2c8ff;--game-top:#f5e5ff;--game-mid:#c6a9ec;--game-bottom:#a78bcd;--game-ink:#32234b;--game-rim:#eedaff;--game-shadow:#745594;}
 .gamecard[data-game],.shopcard:has([data-cover]){background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge)}
 .gamecard[data-game] span,.shopcard:has([data-cover]) h2{color:var(--game-heading)}
-.shopcard:has([data-cover]) .previewbtn,body[data-game-theme] :is(#play-level,#resume-level,.mapplay,#open-tree,#magic-next,#celebrate button:not(.quiet),#win #next){background:linear-gradient(180deg,var(--game-top),var(--game-mid) 50%,var(--game-bottom));color:var(--game-ink);border-color:var(--game-rim);box-shadow:inset 0 2px 2px #fff9,0 3px 0 var(--game-shadow),0 5px 10px #081d1a55}
+.shopcard:has([data-cover]) :is(.previewbtn,.buybtn),body[data-game-theme] :is(#confirm-game-upgrade,#sanctuary-cash,#sanctuary-crystals,button[data-world]),body[data-game-theme] :is(#play-level,#resume-level,.mapplay,#open-tree,#magic-next,#celebrate button:not(.quiet),#win #next){background:linear-gradient(180deg,var(--game-top),var(--game-mid) 50%,var(--game-bottom));color:var(--game-ink);border-color:var(--game-rim);box-shadow:inset 0 2px 2px #fff9,0 3px 0 var(--game-shadow),0 5px 10px #081d1a55}
 body[data-game-theme]:not(.round-page)>main{background:linear-gradient(150deg,var(--game-panel),var(--game-deep))}
 body[data-game-theme] :is(.page-heading,.setupheading,.gallery-sanctuary strong){color:var(--game-heading)}
 body[data-game-theme] :is(.rowitem,.gallery-sanctuary,.setupoptions button,.worldselect select,.gallery-back,#modal,#round-settings,#round-pause,#buy-peek-dialog){background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge)}
@@ -15,3 +15,5 @@ body[data-game-theme] :is(#game,#game-main)>#playheader{background:var(--game-de
 body[data-game-theme] #playnav .nav:not([data-action=exit]):not([data-action=peek]),body[data-game-theme] .candidate-tools button{background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge);color:#fff4d8}
 body[data-game-theme] #playnav .peekgroup{background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge)}
 body[data-game-theme="treasures"] :is(.theme,.difficulty-label){background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge);color:#fff4d8}
+
+:is(#menuheader,#victory-header) button [data-action="profile"].has-player-avatar{padding:0;border-color:transparent;background:transparent;width:44px;height:44px;min-width:44px;display:grid;place-items:center}:is(#menuheader,#victory-header) button [data-action="profile"] .avatar-portrait{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}

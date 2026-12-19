@@ -10,6 +10,7 @@ window.showVictoryNavigation = function(game, state, from) {
   document.getElementById('victory-coins').textContent = state.wallet.coins;
   addVictoryPurchaseReminder(game, state);
   wrap.querySelector('[data-action=profile]').onclick = () => document.getElementById('victory-profile').showModal();
+  bindPlayerAvatar(wrap.querySelector('[data-action=profile]'),game);
   wrap.querySelector('[data-action=settings]').onclick = () => document.getElementById('round-settings-button').click();
   for (const button of wrap.querySelectorAll('#victory-nav button')) button.onclick = () => {
     const view = button.dataset.action;
@@ -40,7 +41,7 @@ async function addVictoryPurchaseReminder(game, state) {
     #victory-purchase .offer-links{display:grid;justify-items:center;gap:0;margin-top:auto;width:100%}
     #victory-purchase a,#victory-purchase button{box-sizing:border-box;font:600 13px/1.2 system-ui!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto!important;margin:0!important;padding:4px 6px!important;cursor:pointer;text-align:center;text-shadow:none!important}
     #victory-purchase a{color:#ffe2a2;text-decoration:underline}
-    #victory-purchase button{background:#e0c17f!important;color:#17372f!important;border:1px solid #f1d8a0!important;border-radius:10px;box-shadow:none!important}
+    #victory-purchase button{background:linear-gradient(var(--game-top),var(--game-mid),var(--game-bottom))!important;color:var(--game-ink)!important;border:1px solid var(--game-rim)!important;border-radius:10px;box-shadow:none!important}
     body.round-page.complete[data-game-theme="memory"] #world #celebrate #celebrate-next,body.round-page[data-game-theme="treasures"].victory-navigation #win #next{width:fit-content!important;max-width:100%;padding:10px 24px!important;align-self:center;display:block;margin-inline:auto}
     body.round-page.complete[data-game-theme="memory"] #world #celebrate #celebrate-view{display:block;width:fit-content!important;max-width:100%;margin:0 auto!important;padding:4px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#ffe2a2!important;text-decoration:underline;text-shadow:none;font-weight:600;min-height:44px}
     #victory-purchase a.offer-button{background:#e0c17f!important;color:#17372f!important;border:1px solid #f1d8a0!important;border-radius:10px;box-shadow:none!important;text-decoration:none}
