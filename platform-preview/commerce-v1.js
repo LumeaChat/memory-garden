@@ -3,7 +3,7 @@
   if (location.hostname === 'github.io' || location.hostname.endsWith('.github.io')) return;
   const root = document.querySelector('#staging-commerce');
   if (!root) return;
-  const {games,worlds,money,thankYou,sanctuaries,confirmChoice} = MysticPurchase;
+  const {games,worlds,money,thankYou,ownershipPanel,confirmChoice} = MysticPurchase;
   const routes = {
     library:'my-games.html',
     choose:game => 'my-games.html?game=' + game + '#sanctuaries-' + game,
@@ -88,9 +88,9 @@
       ? {type:'games', games:order.items.map(([game]) => game)}
       : {type:'sanctuaries', game:order.items[0][0], worlds:order.items.map(([,world]) => world)};
   }
-  function bundle(list, selection) {
+  function bundle(list, selection, parent) {
     if (list.length < 2) return;
-    const fieldset = element('fieldset','');
+    const fieldset = element('fieldset','',parent);
     element('legend','Choose a bundle',fieldset);
     const choices = list.map(([id,label]) => {
       const option = element('label','',fieldset);
@@ -111,7 +111,7 @@
     refresh();
   }
   async function claim(game,id,crystals) {
-    if (!await confirmChoice(id,crystals)) {
+    if (!await confirmChoice(id,crystals,game)) {
       status.textContent = '';
       return false;
     }
@@ -156,7 +156,7 @@
       if (!upgrade) continue;
       const game = card.dataset.game;
       if (!Object.hasOwn(games,game)) continue;
-      upgrade.href = '#staging-commerce';
+      upgrade.href = state.pending ? '#staging-commerce' : '#sanctuaries-' + game;
       const owned = ownership(game,'life');
       upgrade.textContent = owned ? 'View ownership' : 'Test upgrade';
       if (owned && state.paidPlay) card.querySelector('.status').textContent = 'Full game · 500 levels';
@@ -174,24 +174,11 @@
       });
       button('Refresh purchase status', async () => { status.textContent = 'Purchase status refreshed.'; });
     }
-    const available = [];
     const sequence = initialGame ? [initialGame,...Object.keys(games).filter(game => game !== initialGame)] : Object.keys(games);
-    for (const game of sequence) {
-      element('h3',games[game]).id = 'sanctuaries-' + game;
-      if (!ownership(game,'life')) {
-        available.push([game,games[game]]);
-        if (state.checkout && !state.pending) button('Test upgrade · £1.99', () => checkout({type:'games',games:[game]}));
-        continue;
-      }
-      element('p', state.paidPlay ? 'Upgrade owned · Tree of Life levels 1–500' :
-        'Upgrade owned. Paid levels are awaiting gameplay verification.');
-      const extras = sanctuaries(offers,state,game,{
-        button, claim, play:routes.play,
-        buy:(game,id) => checkout({type:'sanctuaries',game,worlds:[id]})
-      });
-      if (state.checkout && !state.pending) bundle(extras, worlds => ({type:'sanctuaries',game,worlds}));
-    }
-    if (state.checkout && !state.pending) bundle(available, games => ({type:'games',games}));
+    ownershipPanel(offers,state,sequence,{
+      button, claim, checkout, bundle, play:routes.play,
+      buy:(game,id) => checkout({type:'sanctuaries',game,worlds:[id]})
+    });
     if (state.orders.length) {
       const history = element('details','');
       element('summary','Purchase history',history);
@@ -219,7 +206,7 @@
   }
   addEventListener('staging-library-ready', render);
   render();
-  if (initialGame && location.hash === '#sanctuaries-' + initialGame) {
+  if (!state.pending && initialGame && location.hash === '#sanctuaries-' + initialGame) {
     document.getElementById('sanctuaries-' + initialGame).scrollIntoView();
   } else if (initialGame || params.has('checkout')) root.scrollIntoView();
 })();

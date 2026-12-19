@@ -14,7 +14,9 @@
   const game = new URLSearchParams(location.search).get('from');
   if (Object.hasOwn(names, game)) {
     const link = $('return-game');
-    link.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&view=home';
+    const world = new URLSearchParams(location.search).get('world');
+    link.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game +
+      (Object.hasOwn(worlds,world) ? '&world=' + world : '');
     const label = 'Return to ' + names[game];
     link.setAttribute('aria-label', label);
     link.title = label;

@@ -451,7 +451,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
 
     def profile_view(account, session):
         profile = session.get(PlayerProfile, account.id)
-        return {"displayName": profile.display_name if profile else "",
+        return {"playerId": account.id, "displayName": profile.display_name if profile else "",
                 "avatarId": profile.avatar_id if profile else None, "avatarIds": AVATARS,
                 "email": account.email}
 

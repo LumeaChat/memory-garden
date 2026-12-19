@@ -90,7 +90,8 @@ async function checkCircularAvatar(tile, radio) {
       await page.getByRole('heading',{name:'Willow',exact:true}).waitFor();
       assert.equal(await page.locator('#avatar-grid input:checked').inputValue(),'avatar-06');
       await page.getByRole('link',{name:/Return to/}).tap();
-      await page.waitForURL(new RegExp('game=' + game + '&view=home'));
+      await page.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get('game'),game);
     }
     await page.goto(origin + '/preview-500/launch-candidate/index.html?guest=1&game=memory');
     await page.getByRole('button',{name:'Play level 1',exact:true}).waitFor();

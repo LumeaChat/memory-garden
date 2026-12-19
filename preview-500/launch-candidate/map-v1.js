@@ -622,14 +622,14 @@ async function openSanctuaries() {
         } else showDialog('Unlock '+sanctuaries[i][0]+' · £0.99','Permanent access to all 500 levels in this sanctuary.','<p class="note">Payments are not enabled in this preview.</p>');
       };
       panel.querySelector('#sanctuary-crystals').onclick = async () => {
-        if (await MysticPurchase.confirmChoice(id,true)) {
+        if (await MysticPurchase.confirmChoice(id,true,game)) {
           dialog.close();
           await spend();
         }
       };
       return;
     }
-    if (!await MysticPurchase.confirmChoice(id,false)) return;
+    if (!await MysticPurchase.confirmChoice(id,false,game)) return;
     await spend();
     async function spend() {
     button.disabled=true;
@@ -812,14 +812,12 @@ navbar.querySelector('[data-action=home]').onclick = home;
 navbar.querySelector('[data-action=garden]').onclick = openSanctuaries;
 navbar.querySelector('[data-action=cards]').onclick = () => gallery();
 navbar.querySelector('[data-action=shop]').onclick = shop;
-document.querySelector('[data-action=profile]').onclick = () => {
+const playerButton = document.querySelector('#menuheader [data-action=profile]');
+if (launch.cloud) bindPlayerAvatar(playerButton);
+else playerButton.onclick = () => {
   if (launch.guest) {
     showDialog('Guest session', '', '<div data-guest-profile></div>');
     MysticGuestPolicy.profile(panel.querySelector('[data-guest-profile]'), game);
-    return;
-  }
-  if (launch.cloud) {
-    location.assign('../platform-preview/profile.html?from=' + encodeURIComponent(game));
     return;
   }
   showDialog('Profile', 'Progress and balances are saved on this browser. Profiles and account sync are unavailable in this candidate.');
