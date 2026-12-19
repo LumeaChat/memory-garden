@@ -24,21 +24,36 @@ def checkout_url(url, session_id, *, live=False):
     return bool(match and match[1] == session_id)
 
 
-# Candidate codes only. No classification is selected by default. A code must
-# be confirmed for every SKU, including add-ons, before a managed sandbox run.
-CANDIDATE_CODES = {"txcd_10201000", "txcd_10000000", "txcd_10103000"}
-TEST_COUNTRIES = {"GB", "NL"}
-# Hosted Checkout has no verified pre-charge billing-country allowlist.
-# Do not open live sales by configuration until that control exists.
-LIVE_COUNTRIES = frozenset()
+# Operator-selected classification for permanent game access and add-ons.
+GAME_TAX_CODE = "txcd_10201000"
+
+# Stripe charge units, not payout units. https://docs.stripe.com/currencies
+ZERO_DECIMAL = frozenset("bif clp djf gnf jpy kmf krw mga pyg rwf vnd vuv xaf xof xpf".split())
+SCALED_WHOLE = {"isk", "ugx"}
+THREE_DECIMAL = {"bhd", "iqd", "jod", "kwd", "lyd", "omr", "tnd"}
+
+
+def charged_total(payment):
+    """Format the verified payment without rounding or converting exchange rates."""
+    currency, amount = payment["currency"], payment["amount"]
+    if currency in SCALED_WHOLE:
+        amount, fraction = divmod(amount, 100)
+        if fraction:
+            raise ValueError("Invalid whole-unit charge.")
+        return f"{amount} {currency.upper()}"
+    if currency in ZERO_DECIMAL:
+        return f"{amount} {currency.upper()}"
+    digits = 3 if currency in THREE_DECIMAL else 2
+    whole, fraction = divmod(amount, 10 ** digits)
+    return f"{whole}.{fraction:0{digits}d} {currency.upper()}"
 
 
 class StripeCheckout:
     def __init__(self, key, webhook_secret, *, live=False, managed="0", approved_code=""):
         self.live = live
         self.managed = live or managed != "0"
-        self.tax_code = approved_code if managed == "1" and approved_code in CANDIDATE_CODES else None
-        self.checkout_enabled = not self.managed or bool(self.tax_code and (not live or LIVE_COUNTRIES))
+        self.tax_code = approved_code if managed == "1" and approved_code == GAME_TAX_CODE else None
+        self.checkout_enabled = not self.managed or self.tax_code is not None
         prefixes = ("rk_live_",) if live else ("rk_test_", "sk_test_")
         if not key.startswith(prefixes) or not webhook_secret.startswith("whsec_"):
             raise ValueError("A mode-specific Stripe key and webhook signing secret are required.")
@@ -103,8 +118,10 @@ def presentment(obj, base):
     if not isinstance(details, dict):
         return None
     amount, currency = details.get("presentment_amount"), details.get("presentment_currency")
-    # Only the two decimal currencies in the initial review scope.
-    if type(amount) is not int or not 0 < amount < 10**8 or currency not in ("gbp", "eur"):
+    # Stripe determines the available currencies. All three sources must agree.
+    if (type(amount) is not int or not 0 < amount < 10**8 or not isinstance(currency, str)
+            or not re.fullmatch("[a-z]{3}", currency) or currency in ("xxx", "xts")
+            or (currency in SCALED_WHOLE and amount % 100)):
         return None
     if currency == "gbp" and amount != base:
         return None
@@ -114,7 +131,7 @@ def presentment(obj, base):
 def managed_session(order, session, line=None):
     """Adaptive Pricing keeps integration amounts in GBP, including inclusive tax."""
     code = order.selection.get("managed_tax_code")
-    if code not in CANDIDATE_CODES or (session.get("managed_payments") or {}).get("enabled") is not True:
+    if code != GAME_TAX_CODE or (session.get("managed_payments") or {}).get("enabled") is not True:
         return False
     auto = session.get("automatic_tax") or {}
     totals = session.get("total_details") or {}
@@ -124,9 +141,11 @@ def managed_session(order, session, line=None):
             or not presentment(session, order.amount)):
         return False
     if session.get("payment_status") == "paid":
-        address = (session.get("customer_details") or {}).get("address") or {}
-        countries = LIVE_COUNTRIES if session["livemode"] else TEST_COUNTRIES
-        if auto.get("status") != "complete" or address.get("country") not in countries:
+        customer = session.get("customer_details")
+        address = customer.get("address") if isinstance(customer, dict) else None
+        country = address.get("country") if isinstance(address, dict) else None
+        if (auto.get("status") != "complete" or not isinstance(country, str)
+                or not re.fullmatch("[A-Z]{2}", country) or country == "ZZ"):
             return False
     if line is None:
         return True

@@ -16,7 +16,7 @@ from app import Base, EconomySave, Library, Player
 from legal import SUPPORT, TRADER, checkout_terms
 from save_schema import StrictModel
 from stripe import SignatureVerificationError
-from stripe_checkout import (EVENTS, checkout_url, games_reference, managed_session,
+from stripe_checkout import (EVENTS, charged_total, checkout_url, games_reference, managed_session,
                              payment_record, session_reference)
 
 Game = Literal["memory", "treasures"]
@@ -254,7 +254,7 @@ def confirmation_text(order, consent, *, live=False):
     total = [f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP"]
     if payment:
         total = [f"Game price: £{order.amount // 100}.{order.amount % 100:02d} GBP including applicable tax",
-                 f"Total paid: {payment['amount'] // 100}.{payment['amount'] % 100:02d} {payment['currency'].upper()}",
+                 f"Total paid: {charged_total(payment)}",
                  "Sold through Link. See your Link receipt for payment and tax details."]
     return "\n".join([
         "Thank you for choosing Mystic Games!",
