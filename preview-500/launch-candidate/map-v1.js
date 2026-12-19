@@ -582,10 +582,15 @@ async function openSanctuaries() {
     if (cost) {
       showDialog('Unlock '+sanctuaries[i][0], 'Choose how to unlock all 500 levels. You have '+state.crystals+' rare crystals.', '<button type="button" class="buybtn" id="sanctuary-cash">Unlock · £0.99</button><button type="button" class="previewbtn" id="sanctuary-crystals" '+(state.crystals<10?'disabled':'')+'>Unlock · 10 crystals</button><p class="note">One-off payment · No ads · No subscription</p>');
       panel.querySelector('#sanctuary-cash').onclick=()=>showDialog('Unlock '+sanctuaries[i][0]+' · £0.99','Permanent access to all 500 levels in this sanctuary.','<p class="note">Payments are not enabled in this preview.</p>');
-      panel.querySelector('#sanctuary-crystals').onclick=()=>{if(confirm('Unlock '+sanctuaries[i][0]+' for 10 crystals?')) {dialog.close();spend();}};
+      panel.querySelector('#sanctuary-crystals').onclick = async () => {
+        if (await MysticPurchase.confirmChoice(id,true)) {
+          dialog.close();
+          await spend();
+        }
+      };
       return;
     }
-    if (!confirm('Unlock '+sanctuaries[i][0]+' for free?')) return;
+    if (!await MysticPurchase.confirmChoice(id,false)) return;
     await spend();
     async function spend() {
     button.disabled=true;

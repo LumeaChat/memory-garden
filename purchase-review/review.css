@@ -1,0 +1,5 @@
+nav { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; max-width:860px; margin:14px auto 0; padding:0 12px }
+nav a { font:500 .9rem system-ui; padding:10px 12px; border:1px solid #f1d48870; border-radius:20px; color:#ffe2ab; text-decoration:none }
+nav [aria-current] { background:#f7d99b; color:#1e382e }
+header,footer { gap:16px; font-size:.9rem; text-align:center }
+main { padding-top:0 }
