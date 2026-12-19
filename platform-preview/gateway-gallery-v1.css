@@ -1,0 +1,22 @@
+/* Approved cover sources shared by the gateway, library and purchase views. */
+[data-gateway-art] {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.75;
+  overflow: hidden;
+  background-color: #263b42;
+  background-repeat: no-repeat;
+}
+[data-gateway-art="memory"] { background-image: url("https://gcdn.picsart.com/picsart-mcp/ccaa57d7-0a66-4fa1-a1fb-460c60e20e9f.png"); background-position: center 36%; background-size: cover; }
+[data-gateway-art="treasures"] { background-image: url("https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png"); background-position: center top; background-size: auto 129%; }
+[data-gateway-art="tapestries"] { background-image: url("gallery/mystic-tapestries-gateway.webp"); background-position: center; background-size: contain; }
+.gateway[data-game="tapestries"] { background: linear-gradient(150deg,#513b59,#342d46); border-color: #d6b978; }
+.gateway[data-game="tapestries"] h3 { color: #f3dcff; }
+.coming-soon { color: #f5d28a; font-weight: 650; margin-top: auto !important; }
+.games .grid, .library-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (min-width: 760px) {
+  .games .grid, .library-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 1140px) {
+  .games .grid, .library-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}

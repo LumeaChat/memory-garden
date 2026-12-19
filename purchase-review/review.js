@@ -1,5 +1,5 @@
 /* Developer examples only. This static page has no account, checkout or storage adapter. */
-const {games,worlds,thankYou,ownershipPanel,confirmChoice} = MysticPurchase;
+const {games,worlds,thankYou,ownershipPanel,shopPanel,confirmChoice} = MysticPurchase;
 const main = document.querySelector('main');
 const orders = {
   upgrade: {amount:199, items:[['memory','life']]},
@@ -37,13 +37,13 @@ function render() {
     message.textContent = examples[view];
     return;
   }
-  const game = view === 'choose-treasures' ? 'treasures' : 'memory';
-  title.textContent = 'My Games';
+  const game = ['choose-treasures','ownership-treasures'].includes(view) ? 'treasures' : 'memory';
+  title.textContent = view === 'upgrades' ? 'Shop' : 'Game details';
   const sequence = [game,...Object.keys(games).filter(id => id !== game)];
   for (const id of sequence) {
     if (view === 'upgrades' || (id !== game && view !== 'all')) continue;
     state.ownership.push({game:id,world:'life'});
-    if (view === 'all') state.ownership.push({game:id,world:'moon',source:'complimentary'});
+    if (view === 'all' || view.startsWith('ownership-')) state.ownership.push({game:id,world:'moon',source:'complimentary'});
   }
   if (view === 'owned') state.ownership.push({game,world:'moon',source:'complimentary'});
   function button(label, action, parent) {
@@ -56,7 +56,9 @@ function render() {
   function show() {
     grid.replaceChildren();
     const example = () => { message.textContent = 'Example only. No checkout was started.'; };
-    ownershipPanel(grid,state,sequence,{
+    const actions = {
+      details:game => '#ownership-' + game,
+      shop:() => '#upgrades',
       button, play:routes.play, buy:example, checkout:example,
       bundle(items,selection,parent) {
         if (items.length === 2) button(selection([]).type === 'games' ? 'Both games · £2.99' :
@@ -68,7 +70,9 @@ function render() {
         message.textContent = worlds[world] + ' is ready to play in ' + games[game] + '.';
         show();
       }
-    });
+    };
+    if (view === 'upgrades') shopPanel(grid,state,actions);
+    else ownershipPanel(grid,state,game,actions);
   }
   show();
 }
