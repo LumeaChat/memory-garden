@@ -133,6 +133,9 @@ def validated_display_name(value: str) -> str:
     return name
 
 
+AccountIntent = Literal["upgrade", "buy-memory", "buy-treasures", "buy-both"]
+
+
 class Credentials(BaseModel):
     display_name: str = Field(default="", max_length=40)
     avatar_id: Literal[*AVATARS] | None = None
@@ -140,7 +143,7 @@ class Credentials(BaseModel):
     terms_version: str = Field(max_length=48)
     email: EmailStr
     game: Literal["memory", "treasures"] | None = None
-    intent: Literal["upgrade"] | None = None
+    intent: AccountIntent | None = None
     password: str = Field(min_length=12, max_length=128)
 
 class Login(BaseModel):
@@ -150,7 +153,7 @@ class Login(BaseModel):
 class EmailOnly(BaseModel):
     email: EmailStr
     game: Literal["memory", "treasures"] | None = None
-    intent: Literal["upgrade"] | None = None
+    intent: AccountIntent | None = None
 
 class TokenOnly(BaseModel):
     token: str = Field(min_length=32, max_length=128)
@@ -213,7 +216,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
     terms_version = LIVE_TERMS_VERSION if production else TERMS_VERSION
     privacy_version = LIVE_PRIVACY_VERSION if production else PRIVACY_VERSION
     timing_clock = timing_clock or (lambda: time.time_ns() // 1_000_000)
-    from commerce import archive_closed_orders, install, owned
+    from commerce import GAME_BUNDLES, GAME_UPGRADE, archive_closed_orders, install, owned
 
     parsed = urlsplit(origin)
     local_http = testing and parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1", "::1")
@@ -327,7 +330,9 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
 
     def mail(email, purpose, token, game=None, intent=None):
         link = origin + ("/platform-preview/profile.html" if purpose == "email-change" else "/platform-preview/account.html")
-        if game in GAMES:
+        if intent in ("buy-memory", "buy-treasures", "buy-both"):
+            link += "?intent=" + intent
+        elif game in GAMES:
             link += "?game=" + game
             if intent == "upgrade":
                 link += "&intent=upgrade"
@@ -354,7 +359,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
     @app.get("/health")
     def health():
         return {"status": "ok", "accounts": "production" if production else "staging", "registration": bool(legal_address),
-                "termsVersion": terms_version, "avatarIds": AVATARS}
+                "termsVersion": terms_version, "avatarIds": AVATARS,
+                "shopPrices": {"single": GAME_UPGRADE, "both": GAME_BUNDLES[2]}}
 
     @app.post("/register", status_code=202)
     def register(data: Credentials, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):

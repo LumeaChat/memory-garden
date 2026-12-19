@@ -57,21 +57,27 @@ window.MysticPurchase = (() => {
     return art;
   }
 
-  function shopPanel(parent, state, actions, selectedGame) {
+  function gameOverview(parent, details, offer) {
     const overview = add(parent,'div','','game-overview');
-    const available = [];
-    const canBuy = state.checkout && !state.pending;
     for (const [game, name] of Object.entries(games)) {
       const tile = add(overview,'article');
       tile.dataset.gameTheme = game;
       gatewayArt(tile,game);
       add(tile,'h3',name);
-      link(tile,'Game details',actions.details(game));
+      link(tile,'Game details',details(game));
+      offer(tile,game,name);
+    }
+  }
+
+  function shopPanel(parent, state, actions, selectedGame) {
+    const available = [];
+    const canBuy = state.checkout && !state.pending;
+    gameOverview(parent,actions.details,(tile,game,name) => {
       if (!owner(state,game,'life')) {
         available.push([game,name]);
         if (canBuy) actions.button(state.production ? 'Upgrade · £2.99' : 'Test upgrade · £2.99', () => actions.checkout({type:'games',games:[game]}),tile);
       }
-    }
+    });
     if (canBuy) actions.bundle(available, games => ({type:'games',games}),parent);
     if (!canBuy) return;
     for (const game of selectedGame ? [selectedGame] : Object.keys(games)) {
@@ -158,5 +164,5 @@ window.MysticPurchase = (() => {
     add(body,'a','Return to My Games','purchase-return').href = routes.library;
     return page;
   }
-  return {games, worlds, money, ownershipPanel, shopPanel, thankYou, confirmChoice};
+  return {games, worlds, money, gameOverview, ownershipPanel, shopPanel, thankYou, confirmChoice};
 })();

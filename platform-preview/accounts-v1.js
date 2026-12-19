@@ -1,5 +1,5 @@
 /* Only an explicitly mounted same-origin staging API enables account forms. */
-(async () => {
+window.MysticAccountReady = (async () => {
   const account = document.querySelector('.account-wrap');
   const library = document.querySelector('.library-grid');
   if ((!account && !library) || location.hostname === 'github.io' ||
@@ -45,8 +45,17 @@
   document.querySelector('header small').textContent = legal.accounts === 'production' ? '' : 'Staging';
   const notice = document.querySelector('.demo');
   notice.setAttribute('role', 'status');
-  const intent = game && query.get('intent') === 'upgrade' ? 'upgrade' : '';
-  const queryString = game ? '?game=' + game + (intent ? '&intent=upgrade' : '') : '';
+  // A Shop selection is a return destination only. It never adds games to the library.
+  const purchase = query.getAll('intent').length === 1 && !query.has('game') &&
+    ['buy-memory','buy-treasures','buy-both'].includes(query.get('intent')) ? query.get('intent') : '';
+  const intent = purchase || (game && query.get('intent') === 'upgrade' ? 'upgrade' : '');
+  const offer = purchase && {
+    games: purchase === 'buy-both' ? known : [purchase.slice(4)],
+    label: ({'buy-memory':'Memory Garden', 'buy-treasures':'Mystic Treasures',
+      'buy-both':'Memory Garden and Mystic Treasures'})[purchase] + ' · £' +
+      ((purchase === 'buy-both' ? legal.shopPrices.both : legal.shopPrices.single) / 100).toFixed(2)
+  };
+  const queryString = purchase ? '?view=shop&intent=' + purchase : game ? '?game=' + game + (intent ? '&intent=upgrade' : '') : '';
   const destination = intent ? 'my-games.html' + queryString :
     game ? '../preview-500/launch-candidate/index.html?account=1&game=' + game : './#games';
   const selectGame = () => game ? api('library', {game}) : Promise.resolve();
@@ -135,7 +144,7 @@
       password.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
       $('heading').textContent = names[mode][0];
       action.textContent = names[mode][1];
-      $('intro').textContent = game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
+      $('intro').textContent = offer ? offer.label + '. Review your selection after sign-in.' : game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
       const registering = mode === 'register';
       termsCopy.hidden = !registering;
       avatars.hidden = displayName.hidden = displayNameLabel.hidden = !registering;
@@ -220,9 +229,16 @@
   library.hidden = true;
   const accountLinks = document.querySelector('.account-links');
   accountLinks.hidden = true;
-  notice.textContent = 'Loading your games…';
+  if (MysticNav.shop) {
+    document.title = 'Shop · Mystic Games';
+    document.querySelector('h1').textContent = 'Shop';
+    document.querySelector('.welcome p').hidden = true;
+  }
+  notice.textContent = MysticNav.shop ? 'Loading the shop…' : 'Loading your games…';
   try {
-    const [player, {games}] = await Promise.all([api('profile'), api('library')]);
+    const [player, {games}] = await Promise.all([
+      api('profile'), MysticNav.shop ? {games:[]} : api('library')
+    ]);
     MysticNav.identity(player);
     const owned = new Set(games.map(item => item.game));
     for (const card of library.querySelectorAll('.library-card')) {
@@ -250,13 +266,14 @@
     notice.textContent = 'Signed in as ' + player.email;
     library.hidden = MysticNav.shop || !owned.size;
     accountLinks.hidden = false;
-    if (MysticNav.shop) {
-      document.title = 'Shop · Mystic Games';
-      document.querySelector('h1').textContent = 'Shop';
-      document.querySelector('.welcome p').hidden = true;
-    }
     dispatchEvent(new Event('staging-library-ready'));
+    return {guest:false, offer};
   } catch (error) {
+    if (MysticNav.shop && error.status === 401) {
+      MysticNav.identity(null);
+      notice.hidden = true;
+      return {guest:true, prices:legal.shopPrices};
+    }
     if (error.status === 401) location.replace('account.html' + queryString + '#signin');
     else notice.textContent = error.message;
   }

@@ -13,6 +13,29 @@
   const initialGame = Object.hasOwn(games, params.get('game')) ? params.get('game') : '';
   const shop = MysticNav.shop;
   const detailGame = initialGame || Object.keys(games).find(game => location.hash === '#sanctuaries-' + game);
+  const session = shop ? await window.MysticAccountReady : null;
+  if (shop && !session) return;
+  if (session?.guest) {
+    // Public cards use only catalogue prices. Never fetch private commerce for a guest.
+    root.hidden = false;
+    root.replaceChildren();
+    element('p','Choose an upgrade. All prices are in GBP, including applicable VAT.',root);
+    function select(parent, id, label) {
+      const choice = document.createElement('button');
+      choice.className = 'button';
+      choice.type = 'button';
+      choice.textContent = label;
+      choice.onclick = () => location.assign('account.html?intent=buy-' + id + '#signin');
+      parent.append(choice);
+    }
+    MysticPurchase.gameOverview(root, game => game + '.html', (tile,game) =>
+      select(tile,game,'Upgrade · ' + money(session.prices.single)));
+    const bundle = document.createElement('p');
+    bundle.style.textAlign = 'center';
+    select(bundle,'both','Both games · ' + money(session.prices.both));
+    root.append(bundle);
+    return;
+  }
   const returned = params.getAll('checkout').length === 1 && params.get('checkout') === 'returned';
   const orderId = location.hash.match(/^#order=([a-f0-9]{48})$/)?.[1];
   let state, busy = false;
@@ -189,6 +212,20 @@
       shop:game => 'my-games.html?view=shop&game=' + game + '#staging-commerce',
       buy:(game,id) => checkout({type:'sanctuaries',game,worlds:[id]})
     };
+    if (session?.offer) {
+      const selected = session.offer;
+      const review = element('section','');
+      review.className = 'selected-offer';
+      element('h3',selected.label,review);
+      if (selected.games.some(game => ownership(game,'life'))) {
+        element('p','You already own part or all of this selection. Review your games below.',review);
+      } else if (state.pending || !state.checkout) {
+        element('p',state.pending ? 'Resolve your current checkout first.' : 'Checkout is currently unavailable.',review);
+      } else {
+        element('p','Including applicable VAT. Review the terms before continuing.',review);
+        button('Review purchase', () => checkout({type:'games',games:selected.games}),review);
+      }
+    }
     if (shop) shopPanel(offers,state,actions,detailGame);
     else if (detailGame) ownershipPanel(offers,state,detailGame,actions);
     if (state.orders.length) {
