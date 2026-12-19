@@ -75,7 +75,7 @@ function spoolCount(m, docked){
 function piece(m, docked = false){
   return '<span class="piece" aria-hidden="true"><span class="hand-art" style="--sleeve:' +
     sleeveRows[m.c] + '%"></span>' + spool(m,spoolCount(m,docked)) +
-    (docked ? '<span class="dock-capacity">' + m.cap + '</span>' : '') + '</span>';
+    (docked ? '<span class="dock-capacity">' + m.n + '</span>' : '') + '</span>';
 }
 
 function workSlot(m){
@@ -100,10 +100,11 @@ function render(){
       el.innerHTML = m ? piece(m,true) : '';
     } else if (m && el.count !== m.n){
       el.querySelector('.spool').outerHTML = spool(m,spoolCount(m,true));
+      el.querySelector('.dock-capacity').textContent = m.n;
     }
     el.count = m?.n;
     if (m) el.setAttribute('aria-label', names[m.c] + ' hand. ' + spoolCount(m,true) +
-      (mode === 'unravel' ? ' threads collected. ' : ' threads left. ') + 'Capacity ' + m.cap + '.');
+      (mode === 'unravel' ? ' threads collected. ' : ' threads left. ') + 'Remaining ' + m.n + ' of ' + m.cap + '.');
     else el.removeAttribute('aria-label');
   });
   renderQueue();
