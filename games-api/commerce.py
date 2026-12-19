@@ -1,4 +1,4 @@
-"""Permanent test-mode ownership and an immutable versioned checkout catalogue."""
+"""Permanent Games ownership and an immutable versioned checkout catalogue."""
 import hashlib
 import json
 import secrets
@@ -16,7 +16,8 @@ from app import Base, EconomySave, Library, Player
 from legal import SUPPORT, TRADER, checkout_terms
 from save_schema import StrictModel
 from stripe import SignatureVerificationError
-from stripe_checkout import EVENTS, checkout_url, session_reference
+from stripe_checkout import (EVENTS, checkout_url, games_reference, managed_session,
+                             payment_record, session_reference)
 
 Game = Literal["memory", "treasures"]
 World = Literal["moon", "tropical", "forest"]
@@ -25,6 +26,7 @@ WORLDS = {"moon": "Moonlight", "tropical": "Tropical Paradise", "forest": "Encha
 GAME_BUNDLES = {2: 299, 3: 499, 4: 599, 5: 799, 6: 899}
 WORLD_BUNDLES = {2: 149, 3: 199, 4: 249, 5: 299}
 PENDING = ("creating", "open", "processing")
+REVIEW_EVENTS = {kind for kind in EVENTS if kind.startswith(("charge.", "refund."))}
 PAY_EVENTS = ("checkout.session.completed", "checkout.session.async_payment_succeeded")
 
 
@@ -45,7 +47,8 @@ class Order(Base):
     def metadata_fields(self):
         items = json.dumps(self.items, separators=(",", ":"), sort_keys=True)
         return {"order": self.id, "player": self.player_id, "quote": hashlib.sha256(items.encode()).hexdigest(),
-                "catalogue": str(self.catalogue)}
+                "catalogue": str(self.catalogue),
+                **({"platform": "mystic_games"} if self.catalogue == 2 else {})}
 
 
 class SupplyConsent(Base):
@@ -198,6 +201,12 @@ def session_matches(order, checkout, *, lines, live=False):
             checkout.get("currency") != "gbp" or checkout.get("amount_total") != order.amount or
             checkout.get("amount_subtotal") != order.amount or checkout.get("id") != order.session_id):
         return False
+    managed = order.catalogue == 2
+    if managed:
+        if not managed_session(order, checkout):
+            return False
+    elif live or order.catalogue != 1 or (checkout.get("managed_payments") or {}).get("enabled"):
+        return False
     if not lines:
         return True
     listed = checkout.get("line_items") or {}
@@ -207,9 +216,10 @@ def session_matches(order, checkout, *, lines, live=False):
     line = items[0]
     price = line.get("price") or {}
     product = price.get("product") or {}
-    return (line.get("quantity") == 1 and line.get("amount_total") == order.amount and
+    return (type(line.get("quantity")) is int and line.get("quantity") == 1 and line.get("amount_total") == order.amount and
             price.get("currency") == "gbp" and price.get("unit_amount") == order.amount and
-            isinstance(product, dict) and product.get("metadata") == order.metadata_fields())
+            isinstance(product, dict) and product.get("metadata") == order.metadata_fields()
+            and (not managed or managed_session(order, checkout, line)))
 
 
 def archive_closed_orders(db, player_id, *, production=False):
@@ -222,7 +232,7 @@ def archive_closed_orders(db, player_id, *, production=False):
             db.add(RetainedPurchase(order_id=order.id, checkout_id=order.session_id, payment_id=order.intent,
                                    record={"items": order.items, "amount": order.amount, "currency": "gbp",
                                            "paymentReview": sorted(set(db.scalars(select(PaymentEvent.kind).where(
-                                               PaymentEvent.intent == order.intent, PaymentEvent.kind.like("charge.%")))))
+                                               PaymentEvent.intent == order.intent, PaymentEvent.kind.in_(REVIEW_EVENTS)))))
                                            if order.intent else [],
                                            "confirmation": consent.confirmation if consent else None,
                                            "consent": consent.terms if consent else None,
@@ -240,13 +250,19 @@ def confirmation_text(order, consent, *, live=False):
 
     items = [GAMES[game] + (" upgrade" if world == "life" else " · " + WORLDS[world])
              for game, world in order.items]
+    payment = consent.terms.get("payment")
+    total = [f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP"]
+    if payment:
+        total = [f"Game price: £{order.amount // 100}.{order.amount % 100:02d} GBP including applicable tax",
+                 f"Total paid: {payment['amount'] // 100}.{payment['amount'] % 100:02d} {payment['currency'].upper()}",
+                 "Sold through Link. See your Link receipt for payment and tax details."]
     return "\n".join([
         "Thank you for choosing Mystic Games!",
         "Your next adventure awaits.",
         "",
         "Your purchase",
         *("- " + item for item in items),
-        f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP",
+        *total,
         *([] if live else ["Staging test purchase. No real payment was taken."]),
         "",
         "We hope your adventures bring you many moments of joy, discovery and relaxation.",
@@ -256,7 +272,7 @@ def confirmation_text(order, consent, *, live=False):
         "--------------------------",
         f"Order: {order.id}",
         f"Digital content supplied: {utc(epoch())}",
-        f"Trader: {TRADER}",
+        ("Game provider: " if payment else "Trader: ") + TRADER,
         consent.address,
         f"For help, cancellation or statutory remedies: {SUPPORT}",
         "",
@@ -271,6 +287,9 @@ def confirmation_text(order, consent, *, live=False):
 def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit, insert, legal_address, send_mail):
     live = bool(getattr(provider, "live", False))
     terms = checkout_terms(live=live)
+    managed = bool(getattr(provider, "managed", False))
+    enabled = bool(provider and legal_address and getattr(provider, "checkout_enabled", not live)
+                   and (not live or managed))
 
     def call(method, *args):
         try:
@@ -341,12 +360,12 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             query = query.where(or_(Order.status == "fulfilled", Order.intent.is_not(None)))
         orders = list(db.scalars(query.order_by(Order.expires_at.desc(), Order.id).limit(30)))
         risks = list(db.scalars(select(PaymentEvent).where(PaymentEvent.intent.in_(
-            [order.intent for order in orders if order.intent]), PaymentEvent.kind.like("charge.%"))))
+            [order.intent for order in orders if order.intent]), PaymentEvent.kind.in_(REVIEW_EVENTS))))
         confirmed = set(db.scalars(select(SupplyConsent.order_id).where(
             SupplyConsent.order_id.in_([order.id for order in orders]), SupplyConsent.confirmation.is_not(None))))
         refunded = {order.id for order in orders if (decision := refund_decision(db, order.id)) and
                     decision.action == "revoke"} if live else set()
-        return {"checkout":provider is not None and bool(legal_address), "paidPlay":True,
+        return {"checkout":enabled, "paidPlay":True,
                 "checkoutTerms":terms, "production":live, "claims":provider is not None,
                 "ownership":[{"game":game, "world":world, "source":source}
                              for (game, world), source in sorted(owned(db, player_id, production=live).items())],
@@ -357,12 +376,14 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
     @app.post("/commerce/checkout")
     def checkout(payload: Checkout, request: Request, db=Depends(get_db)):
         player_id = identity(request, db, "commerce-checkout")
-        if provider is None or not legal_address:
-            raise HTTPException(503, "Checkout is unavailable while legal information or test payments are incomplete.")
+        if not enabled:
+            raise HTTPException(503, "Checkout is currently unavailable.")
         lock(request, db, player_id)
         selection = payload.selection.model_dump()
         key = "games" if isinstance(payload.selection, Games) else "worlds"
         selection[key].sort()
+        if managed:
+            selection["managed_tax_code"] = provider.tax_code
         order = pending(db, player_id)
         if order and order.status == "review":
             raise HTTPException(409, "The current order is under review.")
@@ -378,7 +399,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 raise HTTPException(409, "Checkout terms have changed. Reload and read the current terms.")
             items, amount, label = quote(payload.selection, owned(db, player_id))
             order = Order(id=secrets.token_hex(24), player_id=player_id, selection=selection,
-                          items=items, amount=amount, label=label, catalogue=1, status="creating",
+                          items=items, amount=amount, label=label, catalogue=2 if managed else 1, status="creating",
                           expires_at=epoch()+45*60)
             db.add(order)
             db.flush()
@@ -420,6 +441,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         order_id, session_id = order.id, order.session_id
         db.rollback()
         current = call("retrieve", session_id)
+        if not session_matches(order, current, lines=True, live=live):
+            raise HTTPException(503, "Checkout could not be verified.")
         if current.get("status") == "open" and current.get("payment_status") == "unpaid":
             call("expire", session_id)
             current = call("retrieve", session_id)
@@ -480,28 +503,49 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         obj = event.get("data", {}).get("object", {})
         if obj.get("livemode") is not live:
             raise HTTPException(400, "Invalid test object.")
-        if kind.startswith("charge."):
+        if kind in REVIEW_EVENTS:
             intent = obj.get("payment_intent")
             if not isinstance(intent, str) or not intent.startswith("pi_") or len(intent) > 255:
                 raise HTTPException(400, "Missing payment reference.")
+            # No unrelated charge evidence in the shared account. A managed
+            # payment can arrive before the first Checkout event binds its ID.
+            known = (db.scalar(select(Order.id).where(Order.intent == intent))
+                     or db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent))
+                     or db.scalar(select(PaymentEvent.id).where(PaymentEvent.intent == intent)))
+            if not known:
+                db.rollback()
+                sessions = call("sessions_for_payment", intent)
+                if (games_reference(obj) or sessions.get("has_more") is not False
+                        or not isinstance(sessions.get("data"), list)
+                        or any(games_reference(item) or item.get("payment_intent") != intent
+                               or item.get("livemode") is not live
+                               or db.scalar(select(Order.id).where(Order.session_id == item.get("id")))
+                               for item in sessions["data"])):
+                    raise HTTPException(503, "The payment cannot yet be reconciled.")
+                if not sessions["data"] and (live or managed):
+                    payment = call("payment", intent)
+                    if (payment.get("id") != intent or payment.get("livemode") is not live
+                            or games_reference(payment)):
+                        raise HTTPException(503, "The payment cannot yet be reconciled.")
+                return {"received":True}
             db.rollback()
             begin_write(db)
             payer_id = db.scalar(select(Order.player_id).where(Order.intent == intent))
             if payer_id:
                 db.scalar(select(Player.id).where(Player.id == payer_id).with_for_update())
             archived = db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent))
-            if live:
+            if archived and not (live or managed):
+                return {"received":True}
+            if live or managed or db.scalar(select(Order.catalogue).where(Order.intent == intent)) == 2:
                 if not payer_id and not archived:
                     raise HTTPException(503, "The payment cannot yet be reconciled.")
-                financial = {key: obj[key] for key in ("amount", "amount_refunded", "currency", "refunded", "status")
+                financial = {key: obj[key] for key in ("amount", "amount_refunded", "currency", "refunded", "status", "presentment_details")
                              if key in obj}
                 db.execute(insert(RefundEvidence).values(event_id=event_id, intent=intent, kind=kind,
                            observed_at=epoch(), details=financial).on_conflict_do_nothing(index_elements=["event_id"]))
                 if archived:
                     db.commit()
                     return {"received":True}
-            elif archived:
-                return {"received":True}
             db.execute(insert(PaymentEvent).values(id=event_id, kind=kind, intent=intent)
                        .on_conflict_do_nothing(index_elements=["id"]))
             db.commit()
@@ -510,13 +554,18 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         session_id = obj.get("id") or ""
         if not isinstance(session_id, str) or not session_reference(session_id, live=live):
             raise HTTPException(400, "Invalid checkout reference.")
-        order_id = (obj.get("metadata") or {}).get("order")
+        if (not games_reference(obj)
+                and not db.scalar(select(Order.id).where(Order.session_id == session_id))
+                and not db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.checkout_id == session_id))):
+            return {"received":True}
+        metadata = obj.get("metadata")
+        order_id = metadata.get("order") if isinstance(metadata, dict) else None
+        if not isinstance(order_id, str) or len(order_id) != 48:
+            raise HTTPException(503, "The order cannot yet be reconciled.")
         order = db.get(Order, order_id) if order_id else None
         if not order or not order.session_id:
             retained = db.get(RetainedPurchase, order_id) if order_id else None
             if retained and retained.checkout_id == session_id:
-                return {"received":True}
-            if not order and kind in ("checkout.session.expired", "checkout.session.async_payment_failed"):
                 return {"received":True}
             raise HTTPException(503, "The order cannot yet be reconciled.")
         if not session_matches(order, obj, lines=False, live=live):
@@ -524,6 +573,11 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         player_id = order.player_id
         db.rollback()
         current = call("retrieve", session_id)
+        payment = None
+        if (kind in PAY_EVENTS and obj.get("payment_status") == "paid"
+                and current.get("payment_status") == "paid" and current.get("payment_intent")
+                and (current.get("managed_payments") or {}).get("enabled")):
+            payment = call("payment", current["payment_intent"])
         begin_write(db)
         db.scalar(select(Player).where(Player.id == player_id).with_for_update())
         order = db.get(Order, order_id)
@@ -539,6 +593,11 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                                          not intent.startswith("pi_") or len(intent) > 255)) or
                 (paid_event and (not intent or obj.get("payment_intent") != intent))):
             raise HTTPException(400, "Checkout payment reference does not match.")
+        record = None
+        if paid_event and current.get("payment_status") == "paid" and order.catalogue == 2:
+            record = payment_record(order, obj, current, payment or {})
+            if not record:
+                raise HTTPException(400, "Payment evidence does not match Checkout.")
         saved = db.scalar(insert(PaymentEvent).values(id=event_id, kind=kind, order_id=order_id, intent=intent)
                           .on_conflict_do_nothing(index_elements=["id"]).returning(PaymentEvent.id))
         if not saved:
@@ -551,7 +610,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 order.intent = intent
                 consent = db.get(SupplyConsent, order.id)
                 risk = db.scalar(select(PaymentEvent.id).where(PaymentEvent.intent == intent,
-                                 PaymentEvent.kind.like("charge.%")).limit(1))
+                                 PaymentEvent.kind.in_(REVIEW_EVENTS)).limit(1))
                 ownership = owned(db, player_id)
                 if consent is None or risk or any(tuple(item) in ownership for item in order.items):
                     order.status = "review"
@@ -562,6 +621,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                             db.execute(insert(Library).values(id=secrets.token_hex(24), player_id=player_id, game=game)
                                        .on_conflict_do_nothing(index_elements=["player_id", "game"]))
                     order.status = "fulfilled"
+                    if record:
+                        consent.terms = {**consent.terms, "payment": record}
                     consent.confirmation = confirmation_text(order, consent, live=live)
         elif order.status in PENDING:
             if current.get("status") == "expired" and current.get("payment_status") == "unpaid":

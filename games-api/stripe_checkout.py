@@ -1,4 +1,4 @@
-"""Isolated test-mode Stripe Checkout. No credentials are loaded implicitly."""
+"""Games-only Stripe Checkout. No credentials are loaded implicitly."""
 import re
 
 import stripe
@@ -6,6 +6,7 @@ import stripe
 EVENTS = {
     "checkout.session.completed", "checkout.session.async_payment_succeeded",
     "checkout.session.async_payment_failed", "checkout.session.expired",
+    "refund.created", "refund.updated", "refund.failed", "charge.dispute.updated",
     "charge.refunded", "charge.dispute.created", "charge.dispute.closed",
 }
 
@@ -23,9 +24,21 @@ def checkout_url(url, session_id, *, live=False):
     return bool(match and match[1] == session_id)
 
 
+# Candidate codes only. No classification is selected by default. A code must
+# be confirmed for every SKU, including add-ons, before a managed sandbox run.
+CANDIDATE_CODES = {"txcd_10201000", "txcd_10000000", "txcd_10103000"}
+TEST_COUNTRIES = {"GB", "NL"}
+# Hosted Checkout has no verified pre-charge billing-country allowlist.
+# Do not open live sales by configuration until that control exists.
+LIVE_COUNTRIES = frozenset()
+
+
 class StripeCheckout:
-    def __init__(self, key, webhook_secret, *, live=False):
+    def __init__(self, key, webhook_secret, *, live=False, managed="0", approved_code=""):
         self.live = live
+        self.managed = live or managed != "0"
+        self.tax_code = approved_code if managed == "1" and approved_code in CANDIDATE_CODES else None
+        self.checkout_enabled = not self.managed or bool(self.tax_code and (not live or LIVE_COUNTRIES))
         prefixes = ("rk_live_",) if live else ("rk_test_", "sk_test_")
         if not key.startswith(prefixes) or not webhook_secret.startswith("whsec_"):
             raise ValueError("A mode-specific Stripe key and webhook signing secret are required.")
@@ -37,16 +50,33 @@ class StripeCheckout:
         return stripe.Webhook.construct_event(body, signature, self.webhook_secret).to_dict()
 
     def create(self, order, origin):
-        return self.client.v1.checkout.sessions.create({
+        if not self.checkout_enabled or self.tax_code != order.selection.get("managed_tax_code"):
+            raise ValueError("Games checkout configuration is not approved for this order.")
+        product = {"name": order.label, "metadata": order.metadata_fields()}
+        price = {"currency": "gbp", "unit_amount": order.amount, "product_data": product}
+        params = {
             "mode": "payment", "client_reference_id": order.id, "metadata": order.metadata_fields(),
             "expires_at": order.expires_at,
             "success_url": origin + "/platform-preview/my-games.html?checkout=returned#order=" + order.id,
             "cancel_url": origin + "/platform-preview/my-games.html?checkout=cancelled",
-            "adaptive_pricing": {"enabled": False},
             "integration_identifier": "mystic-checkout-kprzdfwm",
-            "line_items": [{"quantity": 1, "price_data": {"currency": "gbp", "unit_amount": order.amount,
-                "product_data": {"name": order.label, "metadata": order.metadata_fields()}}}],
-        }, options={"idempotency_key": "mystic:" + order.id}).to_dict()
+            "line_items": [{"quantity": 1, "price_data": price}],
+        }
+        if self.managed:
+            product["tax_code"] = self.tax_code
+            price["tax_behavior"] = "inclusive"
+            params["managed_payments"] = {"enabled": True}
+            params["payment_intent_data"] = {"metadata": order.metadata_fields()}
+        else:
+            params["adaptive_pricing"] = {"enabled": False}
+        return self.client.v1.checkout.sessions.create(
+            params, options={"idempotency_key": "mystic:" + order.id}).to_dict()
+
+    def sessions_for_payment(self, intent):
+        return self.client.v1.checkout.sessions.list({"payment_intent": intent, "limit": 2}).to_dict()
+
+    def payment(self, intent):
+        return self.client.v1.payment_intents.retrieve(intent).to_dict()
 
     def retrieve(self, session_id):
         return self.client.v1.checkout.sessions.retrieve(session_id, {
@@ -55,3 +85,69 @@ class StripeCheckout:
 
     def expire(self, session_id):
         self.client.v1.checkout.sessions.expire(session_id)
+
+
+def games_reference(obj):
+    """Recognise both legacy Games references and new namespaced metadata."""
+    meta = obj.get("metadata") or {}
+    return (not isinstance(meta, dict) or meta.get("platform") == "mystic_games"
+            or {"player", "catalogue", "quote"} <= meta.keys()
+            or any(re.fullmatch(r"[a-f0-9]{48}", str(value)) for value in
+                   (meta.get("order"), obj.get("client_reference_id"))))
+
+
+def presentment(obj, base):
+    details = obj.get("presentment_details")
+    if details is None:
+        return ("gbp", base)
+    if not isinstance(details, dict):
+        return None
+    amount, currency = details.get("presentment_amount"), details.get("presentment_currency")
+    # Only the two decimal currencies in the initial review scope.
+    if type(amount) is not int or not 0 < amount < 10**8 or currency not in ("gbp", "eur"):
+        return None
+    if currency == "gbp" and amount != base:
+        return None
+    return currency, amount
+
+
+def managed_session(order, session, line=None):
+    """Adaptive Pricing keeps integration amounts in GBP, including inclusive tax."""
+    code = order.selection.get("managed_tax_code")
+    if code not in CANDIDATE_CODES or (session.get("managed_payments") or {}).get("enabled") is not True:
+        return False
+    auto = session.get("automatic_tax") or {}
+    totals = session.get("total_details") or {}
+    tax = totals.get("amount_tax")
+    if (auto.get("enabled") is not True or type(tax) is not int or not 0 <= tax <= order.amount
+            or totals.get("amount_discount") != 0 or totals.get("amount_shipping") not in (0, None)
+            or not presentment(session, order.amount)):
+        return False
+    if session.get("payment_status") == "paid":
+        address = (session.get("customer_details") or {}).get("address") or {}
+        countries = LIVE_COUNTRIES if session["livemode"] else TEST_COUNTRIES
+        if auto.get("status") != "complete" or address.get("country") not in countries:
+            return False
+    if line is None:
+        return True
+    price = line["price"]
+    product = price["product"]
+    return (line.get("currency") == "gbp" and line.get("amount_subtotal") == order.amount
+            and line.get("amount_discount") == 0 and line.get("amount_tax") == tax
+            and price.get("tax_behavior") == "inclusive" and price.get("type") == "one_time"
+            and product.get("tax_code") == code and product.get("name") == order.label)
+
+
+def payment_record(order, event, current, payment):
+    """Never infer a conversion rate. Require agreement across signed and retrieved evidence."""
+    charged = presentment(current, order.amount)
+    if (not charged or payment.get("id") != current.get("payment_intent")
+            or payment.get("livemode") is not current["livemode"] or payment.get("status") != "succeeded"
+            or (payment.get("managed_payments") or {}).get("enabled") is not True
+            or payment.get("metadata") != order.metadata_fields() or payment.get("currency") != "gbp"
+            or payment.get("amount") != order.amount or payment.get("amount_received") != order.amount
+            or presentment(event, order.amount) != charged or presentment(payment, order.amount) != charged
+            or event["total_details"]["amount_tax"] != current["total_details"]["amount_tax"]
+            or event["customer_details"]["address"]["country"] != current["customer_details"]["address"]["country"]):
+        return None
+    return {"currency": charged[0], "amount": charged[1], "taxGBPMinor": current["total_details"]["amount_tax"]}

@@ -10,6 +10,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from app import Player, make_engine
+from stripe_checkout import presentment
 from commerce import (Order, PaymentEvent, RefundDecision, RefundEvidence, RetainedPurchase,
                       SupplyConsent, epoch, refund_decision)
 
@@ -39,6 +40,12 @@ def decide(db, args):
             return
         raise ValueError("A decision of this type already applies.")
     details = evidence.details
+    consent = db.get(SupplyConsent, args.order) if order else None
+    terms = (consent.terms if consent else {}) if order else (archived.record.get("consent") or {})
+    payment = terms.get("payment")
+    if payment and details.get("presentment_details") is not None:
+        if presentment(details, amount) != (payment["currency"], payment["amount"]):
+            raise ValueError("Refund presentment does not match the confirmed payment.")
     if not (evidence.kind == "charge.refunded" and details.get("refunded") is True
             and details.get("currency") == "gbp" and details.get("amount") == amount
             and details.get("amount_refunded") == amount):

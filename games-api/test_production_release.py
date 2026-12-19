@@ -54,7 +54,8 @@ def test_exact_checkout_mode_and_production_legal():
     terms = production_legal("terms.html", (root / "terms.html").read_text(), "")
     assert "We consider other refund requests individually" in terms
     assert "Staging draft" not in terms
+    assert "sold through Link" in terms and "merchant of record" in terms
     privacy = production_legal("privacy.html", (root / "privacy.html").read_text(), "Providers <approved>")
-    assert "preset avatar" in privacy
+    assert "preset avatar" in privacy and "Link provides" in privacy
     assert "&lt;approved&gt;" in privacy
     assert "approved staging recipients" not in privacy

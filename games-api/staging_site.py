@@ -112,12 +112,18 @@ def production_legal(document, html, providers):
     version = LIVE_TERMS_VERSION if document == "terms.html" else LIVE_PRIVACY_VERSION
     html = re.sub(r'<p class="promise">[^<]*</p>', f'<p class="promise">Version {version}</p>', html, count=1)
     if document == "terms.html":
+        html = html.replace("Payments are processed through Stripe.",
+                            "Games are sold through Link. Stripe is the merchant of record and handles payment, "
+                            "tax calculation and receipts. GBP prices include applicable tax. Checkout shows "
+                            "your final amount and currency before payment. For payment help or refunds, use "
+                            "Link support at https://support.link.com/topics/sold-through-link. "
+                            "Mystic Games provides game access and product support.")
         refund = (
             "Your statutory rights apply, including if digital content is faulty, misdescribed or not supplied. "
             "Consumers normally have 14 days to cancel an online purchase. "
             "Where the law allows, if you expressly ask us to supply digital content immediately and acknowledge "
             "the loss of your 14-day change-of-mind cancellation right, that right ends when supply begins. "
-            "We consider other refund requests individually. Email support@lumealuminaries.com. After a full refund "
+            "We consider other refund requests individually. Link may also issue refunds. For game support email support@lumealuminaries.com. After a full refund "
             "we remove paid access covered by the refunded purchase, including a complimentary sanctuary tied to "
             "a refunded upgrade. Your free gameplay, saved progress, earned rewards and independently obtained "
             "access are preserved. We provide a durable purchase confirmation. Where the required consent or "
@@ -126,6 +132,11 @@ def production_legal(document, html, providers):
         html = re.sub(r'(<h2>4\. Cancellation and refunds</h2>)<p>.*?</p>', lambda m:
                       m[1] + '<p>' + refund + '</p>', html, count=1, flags=re.S)
         return re.sub(r'<h2>Preview status</h2><p>.*?</p>', '', html, count=1, flags=re.S)
+    html = html.replace("Stripe collects payment details on its checkout page.",
+                        "We send Stripe the order and player references, product information and price. "
+                        "Stripe collects billing and payment details as merchant of record. Link provides "
+                        "receipts and transaction support. We record the payment amount, currency, tax "
+                        "and refund or dispute references for fulfilment and reconciliation.")
     profile = ("Account and game data are kept until you delete your account. We normally keep "
                "necessary purchase and accounting records for six years, subject to statutory requirements, and "
                "support correspondence for twelve months after the issue is resolved. Limited records may be "
