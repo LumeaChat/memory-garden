@@ -6,11 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mystic Games · Developer test</title>
   <link rel="stylesheet" href="launch-candidate/developer-v1.css?v=2">
+  <link rel="stylesheet" href="launch-candidate/game-identity-v1.css?v=header-fit-2">
 </head>
 <body class="developer-hub">
   <main>
     <h1>Developer test area</h1>
     <p>These scenarios use the current game boards, rewards, and saved-round flow with separate test data. Preparing a scenario replaces only the selected sanctuary’s test progress and rounds and resets the test game’s wallet.</p>
+    <details>
+      <summary>Profile portrait size</summary>
+      <p>Sample portrait for both games’ map and completion headers.</p>
+      <div id="menuheader">
+        <button type="button" aria-label="Sample profile portrait" data-action="profile" class="has-player-avatar">
+          <img class="avatar-portrait" src="../platform-preview/avatars/avatar-01.jpg" alt="" width="40" height="40">
+        </button>
+      </div>
+    </details>
     <form id="scenario">
       <label>Game <select id="dev-game"><option value="memory">Memory Garden</option><option value="treasures">Mystic Treasures</option></select></label>
     <details id="tree-preview">

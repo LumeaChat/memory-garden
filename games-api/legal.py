@@ -3,6 +3,8 @@ import os
 
 TERMS_VERSION = "2026-12-18-draft-3"
 PRIVACY_VERSION = "2026-12-18-draft-2"
+LIVE_TERMS_VERSION = "2026-12-19-production-1"
+LIVE_PRIVACY_VERSION = "2026-12-19-production-1"
 SUPPLY_VERSION = "2026-12-18-1"
 SUPPLY_TEXT = "I expressly consent to Mystic Games supplying the digital content immediately, before the 14-day cancellation period ends."
 ACKNOWLEDGEMENT_TEXT = "I acknowledge that I lose my right to cancel for a change of mind once supply begins. My statutory rights for faulty, misdescribed or undelivered content still apply."
@@ -20,6 +22,6 @@ def business_address(value=None):
     return value
 
 
-def checkout_terms():
-    return {"termsVersion": TERMS_VERSION, "version": SUPPLY_VERSION,
+def checkout_terms(*, live=False):
+    return {"termsVersion": LIVE_TERMS_VERSION if live else TERMS_VERSION, "version": SUPPLY_VERSION,
             "supplyText": SUPPLY_TEXT, "acknowledgementText": ACKNOWLEDGEMENT_TEXT}

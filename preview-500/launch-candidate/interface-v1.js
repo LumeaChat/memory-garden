@@ -113,7 +113,7 @@ window.MysticInterface = (() => {
     const consent = await MysticCheckoutConsent(state.checkoutTerms, '/platform-preview/terms.html');
     if (!consent) return;
     const result = await commerce('/checkout', {selection, consent});
-    const target = MysticCheckoutDestination(result);
+    const target = MysticCheckoutDestination({...result, production:state.production});
     if (target) {
       location.assign(target);
       return;

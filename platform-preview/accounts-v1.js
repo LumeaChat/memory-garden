@@ -34,13 +34,15 @@
   let legal;
   try {
     legal = await api('health');
-    if (legal.accounts !== 'staging') throw Error();
+    if (!['staging', 'production'].includes(legal.accounts)) throw Error();
   } catch {
-    if (library) library.hidden = false;
+    if (document.body.dataset.releaseMode === 'production') {
+      document.querySelector('.demo').textContent = 'Accounts are temporarily unavailable.';
+    } else if (library) library.hidden = false;
     return;
   }
 
-  document.querySelector('header small').textContent = 'Staging';
+  document.querySelector('header small').textContent = legal.accounts === 'production' ? '' : 'Staging';
   const notice = document.querySelector('.demo');
   notice.setAttribute('role', 'status');
   const intent = game && query.get('intent') === 'upgrade' ? 'upgrade' : '';
@@ -182,7 +184,7 @@
       display(tokenMatch?.[1] === 'reset' ? 'reset' :
         tokenMatch?.[1] === 'verify' ? 'signin' :
         ['signin', 'recover', 'resend'].includes(next) ? next : 'register');
-      status('Staging accounts');
+      status(legal.accounts === 'production' ? 'Mystic Games accounts' : 'Staging accounts');
       if (tokenMatch?.[1] !== 'verify') return;
       status('Verifying your email…');
       busy = action.disabled = true;

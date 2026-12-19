@@ -26,10 +26,15 @@ window.bindPlayerAvatar = (button) => {
       const {avatarId,playerId} = await response.json();
       if (ticket !== revision || document.hidden || !cloud.data || playerId !== cloud.playerId || !MysticAvatars.ids.includes(avatarId)) return;
       const image = MysticAvatars.portrait(avatarId, true);
+      // The general portrait is larger. Fix the header dimensions even while its stylesheet loads.
+      image.width = image.height = 40;
+      image.style.width = image.style.height = '40px';
+      image.style.objectFit = 'cover';
       const show = () => {
         if (ticket !== revision || document.hidden || !cloud.data || playerId !== cloud.playerId) return;
         neutral.style.display = 'none';
         button.classList.add('has-player-avatar');
+        button.querySelector('img')?.remove();
         button.append(image);
       };
       if (image.complete && image.naturalWidth) show();

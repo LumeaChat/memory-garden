@@ -26,7 +26,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker,
 
 from save_schema import MAX_SAVE_BYTES, Memory, SaveWrite
 import economy
-from legal import PRIVACY_VERSION, TERMS_VERSION, business_address
+from legal import LIVE_PRIVACY_VERSION, LIVE_TERMS_VERSION, PRIVACY_VERSION, TERMS_VERSION, business_address
 
 COOKIE = "__Host-mystic_session"
 PH = PasswordHasher(type=Type.ID)
@@ -204,8 +204,14 @@ def cleanup(session, timestamp):
     session.execute(delete(RateLimit).where(RateLimit.expires <= timestamp))
 
 
-def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None, legal_address=None):
+def create_app(database_url, origin, send_mail, *, testing=False, checkout_provider=None, verified_timing=False, timing_clock=None, legal_address=None, production=False):
     legal_address = business_address(legal_address)
+    if bool(getattr(checkout_provider, "live", False)) != production:
+        raise ValueError("Checkout mode must match the Games environment.")
+    if production and (testing or not legal_address):
+        raise ValueError("Production requires approved legal identity and a non-test site.")
+    terms_version = LIVE_TERMS_VERSION if production else TERMS_VERSION
+    privacy_version = LIVE_PRIVACY_VERSION if production else PRIVACY_VERSION
     timing_clock = timing_clock or (lambda: time.time_ns() // 1_000_000)
     from commerce import archive_closed_orders, install, owned
 
@@ -347,8 +353,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "accounts": "staging", "registration": bool(legal_address),
-                "termsVersion": TERMS_VERSION, "avatarIds": AVATARS}
+        return {"status": "ok", "accounts": "production" if production else "staging", "registration": bool(legal_address),
+                "termsVersion": terms_version, "avatarIds": AVATARS}
 
     @app.post("/register", status_code=202)
     def register(data: Credentials, request: Request, tasks: BackgroundTasks, session: Session = Depends(db)):
@@ -356,7 +362,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
             raise HTTPException(503, "Registration is unavailable while legal information is incomplete.")
         if data.terms_accepted is not True:
             raise HTTPException(422, "Accept the Terms & Conditions to register.")
-        if data.terms_version != TERMS_VERSION:
+        if data.terms_version != terms_version:
             raise HTTPException(409, "The terms have changed. Reload and read the current terms.")
         name = validated_display_name(data.display_name)
         email = str(data.email).casefold()
@@ -369,8 +375,8 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         if result:
             if name or data.avatar_id is not None:
                 session.add(PlayerProfile(player_id=account.id, display_name=name, avatar_id=data.avatar_id))
-            session.add(TermsAcceptance(player_id=account.id, terms_version=TERMS_VERSION,
-                                        privacy_version=PRIVACY_VERSION, accepted_at=now()))
+            session.add(TermsAcceptance(player_id=account.id, terms_version=terms_version,
+                                        privacy_version=privacy_version, accepted_at=now()))
             raw = issue(session, account, "verify", timedelta(hours=24))
         session.commit()
         if result:
@@ -540,7 +546,7 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         if not data.confirm:
             raise HTTPException(422, "Confirm permanent account deletion.")
         account = profile_writer(request, session, "profile-delete", data.current_password)
-        archive_closed_orders(session, account.id)
+        archive_closed_orders(session, account.id, production=production)
         session.delete(account)
         session.commit()
         clear_session(response)
@@ -631,10 +637,10 @@ def create_app(database_url, origin, send_mail, *, testing=False, checkout_provi
         return save_view(request, account, row)
 
     def world_limits(session, player_id, game):
-        ownership = owned(session, player_id)
+        ownership = owned(session, player_id, production=production)
         upgraded = (game, "life") in ownership
         return [500 if upgraded else 100] + [
-            500 if upgraded and (game, world) in ownership else 0 for world in economy.WORLDS[1:]
+            500 if (game, world) in ownership and (production or upgraded) else 0 for world in economy.WORLDS[1:]
         ]
 
     def world_cap(world, limits):

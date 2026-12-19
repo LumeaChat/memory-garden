@@ -74,7 +74,7 @@
     const {url, order} = await api('/checkout', {selection, consent});
     let target;
     try {
-      target = MysticCheckoutDestination({url, order});
+      target = MysticCheckoutDestination({url, order, production: state.production});
     } catch (error) {
       status.textContent = error.message;
       status.scrollIntoView({block:'nearest'});
@@ -109,7 +109,7 @@
     const price = length => list.length === 2 && selection([]).type === 'games' ? 299 : ({2:149,3:199})[length];
     function refresh() {
       buy.disabled = picked().length < 2;
-      buy.textContent = buy.disabled ? 'Select at least two' : 'Test bundle · ' + money(price(picked().length));
+      buy.textContent = buy.disabled ? 'Select at least two' : (state.production ? 'Bundle · ' : 'Test bundle · ') + money(price(picked().length));
     }
     fieldset.onchange = refresh;
     refresh();
@@ -169,10 +169,10 @@
       const order = state.pending;
       element('p','Current checkout · ' + money(order.amount) + ' · ' + order.status);
       if (state.checkout && (order.status === 'open' || order.status === 'creating')) {
-        button('Resume test checkout', () => checkout(selectionFor(order), true));
+        button(state.production ? 'Resume checkout' : 'Resume test checkout', () => checkout(selectionFor(order), true));
       }
       if (order.status === 'open') button('Cancel checkout', async () => {
-        if (!confirm('Cancel this test checkout?')) { status.textContent = ''; return false; }
+        if (!confirm(state.production ? 'Cancel this checkout?' : 'Cancel this test checkout?')) { status.textContent = ''; return false; }
         const result = await api('/cancel',{});
         status.textContent = result.status === 'cancelled' ? 'Checkout cancelled.' : 'Payment confirmation is pending.';
       });
@@ -195,6 +195,10 @@
         const line = element('li',descriptions.join(', ') + ' · ' + money(order.amount) + ' · ' + order.status +
           (order.reviewEvents.length ? ' · Payment review recorded' : ''),list);
         if (order.confirmation) {
+          if (state.production) button('Retry confirmation email', async () => {
+            const result = await api('/confirmation/' + encodeURIComponent(order.id) + '/retry', {});
+            status.textContent = result.message;
+          }, line);
           const receipt = element('a','Download purchase confirmation',line);
           receipt.href = '/games-api/commerce/confirmation/' + encodeURIComponent(order.id);
           line.insertBefore(document.createTextNode(' · '),receipt);

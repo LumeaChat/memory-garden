@@ -10,18 +10,25 @@ EVENTS = {
 }
 
 
-def checkout_url(url, session_id):
+def session_reference(session_id, *, live=False):
+    prefix = "cs_live_" if live else "cs_test_"
+    return isinstance(session_id, str) and re.fullmatch(prefix + r"[A-Za-z0-9]+", session_id) is not None
+
+
+def checkout_url(url, session_id, *, live=False):
     """Allow only the observed hosted Checkout routes for this exact sandbox session."""
-    if not isinstance(url, str):
+    if not isinstance(url, str) or not session_reference(session_id, live=live):
         return False
-    match = re.fullmatch(r"https://checkout\.stripe\.com/[cg]/pay/(cs_test_[a-zA-Z0-9]+)(?:[?#][^\s\\]*)?", url)
+    match = re.fullmatch(r"https://checkout\.stripe\.com/[cg]/pay/(cs_(?:test|live)_[a-zA-Z0-9]+)(?:[?#][^\s\\]*)?", url)
     return bool(match and match[1] == session_id)
 
 
 class StripeCheckout:
-    def __init__(self, key, webhook_secret):
-        if not key.startswith(("rk_test_", "sk_test_")) or not webhook_secret.startswith("whsec_"):
-            raise ValueError("An isolated Stripe test key and webhook signing secret are required.")
+    def __init__(self, key, webhook_secret, *, live=False):
+        self.live = live
+        prefixes = ("rk_live_",) if live else ("rk_test_", "sk_test_")
+        if not key.startswith(prefixes) or not webhook_secret.startswith("whsec_"):
+            raise ValueError("A mode-specific Stripe key and webhook signing secret are required.")
         self.client = stripe.StripeClient(key, max_network_retries=2,
                                           stripe_version="2026-11-18.endive")
         self.webhook_secret = webhook_secret

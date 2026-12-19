@@ -16,4 +16,4 @@ body[data-game-theme] #playnav .nav:not([data-action=exit]):not([data-action=pee
 body[data-game-theme] #playnav .peekgroup{background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge)}
 body[data-game-theme="treasures"] :is(.theme,.difficulty-label){background:linear-gradient(150deg,var(--game-panel),var(--game-deep));border-color:var(--game-edge);color:#fff4d8}
 
-:is(#menuheader,#victory-header) button [data-action="profile"].has-player-avatar{padding:0;border-color:transparent;background:transparent;width:44px;height:44px;min-width:44px;display:grid;place-items:center}:is(#menuheader,#victory-header) button [data-action="profile"] .avatar-portrait{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}
+:is(#menuheader,#victory-header) button[data-action="profile"].has-player-avatar{padding:0;border-color:transparent;background:transparent;width:44px;height:44px;min-width:44px;flex:0 0 44px;overflow:hidden;display:grid;place-items:center}:is(#menuheader,#victory-header) button[data-action="profile"] .avatar-portrait{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%}

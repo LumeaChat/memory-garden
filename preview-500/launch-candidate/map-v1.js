@@ -262,7 +262,7 @@ function showUpgrade(gameId = game) {
   if (launch.guest) return MysticGuestPolicy.account(Object.hasOwn(launch.names, gameId) ? gameId : game, 'upgrade');
   const account = !!launch.cloud;
   showDialog('Unlock the full game · £1.99','Continue Tree of Life through level 500 and choose one complimentary sanctuary. Keep your rewards and progress. Further sanctuaries cost £0.99 or 10 crystals each.',
-    account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £1.99</button><p class="note">One-off test payment · No subscription</p>' :
+    account ? '<button type="button" class="buybtn" id="confirm-game-upgrade">Upgrade · £1.99</button><p class="note">One-off ' + (document.body.dataset.releaseMode === 'production' ? 'payment' : 'test payment') + ' · No subscription</p>' :
       '<p class="note">Payments are unavailable in this preview.</p>');
   if (account) panel.querySelector('#confirm-game-upgrade').onclick = event => {
     event.currentTarget.disabled = true;
@@ -752,7 +752,7 @@ function shop() {
     for (const id of Object.keys(launch.names)) {
       const upgrade = screen.querySelector('[data-action="shopbuy-' + id + '"]');
       upgrade.disabled = false;
-      upgrade.textContent = 'View test upgrade';
+      upgrade.textContent = document.body.dataset.releaseMode === 'production' ? 'View upgrade' : 'View test upgrade';
       upgrade.onclick = () => showCommerce(id);
     }
     screen.querySelector('.shopfoot').textContent = 'Sandbox checkout · One-off payment · No subscription';

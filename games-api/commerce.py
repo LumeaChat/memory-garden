@@ -13,10 +13,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from starlette.concurrency import run_in_threadpool
 
 from app import Base, EconomySave, Library, Player
-from legal import SUPPORT, TERMS_VERSION, TRADER, checkout_terms
+from legal import SUPPORT, TRADER, checkout_terms
 from save_schema import StrictModel
 from stripe import SignatureVerificationError
-from stripe_checkout import EVENTS, checkout_url
+from stripe_checkout import EVENTS, checkout_url, session_reference
 
 Game = Literal["memory", "treasures"]
 World = Literal["moon", "tropical", "forest"]
@@ -92,6 +92,26 @@ class CrystalClaim(Base):
     cost: Mapped[int] = mapped_column(Integer)
 
 
+class RefundEvidence(Base):
+    __tablename__ = "mystic_refund_evidence"
+    event_id: Mapped[str] = mapped_column(String(255), primary_key=True)
+    intent: Mapped[str] = mapped_column(String(255), index=True)
+    kind: Mapped[str] = mapped_column(String(80))
+    observed_at: Mapped[int] = mapped_column(Integer)
+    details: Mapped[dict] = mapped_column(JSON)
+
+
+class RefundDecision(Base):
+    __tablename__ = "mystic_refund_decisions"
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(48), index=True)
+    evidence_id: Mapped[str] = mapped_column(String(255))
+    action: Mapped[str] = mapped_column(String(16))
+    operator: Mapped[str] = mapped_column(String(120))
+    case_ref: Mapped[str] = mapped_column(String(120))
+    recorded_at: Mapped[int] = mapped_column(Integer)
+
+
 TABLES = tuple(model.__table__ for model in (Order, Ownership, PaymentEvent, CrystalClaim))
 
 
@@ -128,9 +148,21 @@ def epoch():
     return int(datetime.now(timezone.utc).timestamp())
 
 
-def owned(db, player_id):
-    return {(row.game, row.world): row.source for row in
-            db.scalars(select(Ownership).where(Ownership.player_id == player_id))}
+def refund_decision(db, order_id):
+    return db.scalar(select(RefundDecision).where(RefundDecision.order_id == order_id)
+                     .order_by(RefundDecision.recorded_at.desc(), RefundDecision.id.desc()).limit(1))
+
+
+def owned(db, player_id, *, production=False):
+    rows = db.scalars(select(Ownership).where(Ownership.player_id == player_id)).all()
+    if not production:
+        return {(row.game, row.world): row.source for row in rows}
+    decisions = db.scalars(select(RefundDecision).join(Order, Order.id == RefundDecision.order_id)
+                           .where(Order.player_id == player_id)
+                           .order_by(RefundDecision.recorded_at, RefundDecision.id))
+    actions = {decision.order_id: decision.action for decision in decisions}
+    return {(row.game, row.world): row.source for row in rows if actions.get(row.order_id) != "revoke"}
+
 
 
 def quote(selection, ownership):
@@ -160,8 +192,8 @@ def order_view(order):
             "status":order.status, "expiresAt":order.expires_at}
 
 
-def session_matches(order, checkout, *, lines):
-    if (checkout.get("livemode") is not False or checkout.get("mode") != "payment" or
+def session_matches(order, checkout, *, lines, live=False):
+    if (checkout.get("livemode") is not live or checkout.get("mode") != "payment" or
             checkout.get("client_reference_id") != order.id or checkout.get("metadata") != order.metadata_fields() or
             checkout.get("currency") != "gbp" or checkout.get("amount_total") != order.amount or
             checkout.get("amount_subtotal") != order.amount or checkout.get("id") != order.session_id):
@@ -180,12 +212,12 @@ def session_matches(order, checkout, *, lines):
             isinstance(product, dict) and product.get("metadata") == order.metadata_fields())
 
 
-def archive_closed_orders(db, player_id):
+def archive_closed_orders(db, player_id, *, production=False):
     orders = list(db.scalars(select(Order).where(Order.player_id == player_id)))
     if any(order.status in (*PENDING, "review") for order in orders):
         raise HTTPException(409, f"Resolve any open or disputed checkout before deleting your account. Contact {SUPPORT} if you need help.")
     for order in orders:
-        if order.status == "fulfilled":
+        if order.status == "fulfilled" and (not production or order.intent or order.session_id):
             consent = db.get(SupplyConsent, order.id)
             db.add(RetainedPurchase(order_id=order.id, checkout_id=order.session_id, payment_id=order.intent,
                                    record={"items": order.items, "amount": order.amount, "currency": "gbp",
@@ -202,7 +234,7 @@ def archive_closed_orders(db, player_id):
     db.execute(delete(Ownership).where(Ownership.player_id == player_id))
 
 
-def confirmation_text(order, consent):
+def confirmation_text(order, consent, *, live=False):
     def utc(timestamp):
         return datetime.fromtimestamp(timestamp, timezone.utc).isoformat()
 
@@ -215,7 +247,7 @@ def confirmation_text(order, consent):
         "Your purchase",
         *("- " + item for item in items),
         f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP",
-        "Staging test purchase. No real payment was taken.",
+        *([] if live else ["Staging test purchase. No real payment was taken."]),
         "",
         "We hope your adventures bring you many moments of joy, discovery and relaxation.",
         "Enjoy your magical journey!",
@@ -237,6 +269,9 @@ def confirmation_text(order, consent):
 
 
 def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit, insert, legal_address, send_mail):
+    live = bool(getattr(provider, "live", False))
+    terms = checkout_terms(live=live)
+
     def call(method, *args):
         try:
             return getattr(provider, method)(*args)
@@ -261,7 +296,10 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         if not consent or not consent.confirmation or consent.emailed_at is not None:
             return
         order = db.get(Order, order_id)
-        email = db.get(Player, order.player_id).email
+        account = db.get(Player, order.player_id) if order else None
+        if account is None:
+            return
+        email = account.email
         try:
             sent = send_mail(email, "purchase", consent.confirmation)
         except Exception:
@@ -269,6 +307,17 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         if sent is not False:
             consent.emailed_at = epoch()
         db.commit()
+
+    @app.post("/commerce/confirmation/{order_id}/retry")
+    def retry_confirmation(order_id: str, request: Request, db=Depends(get_db)):
+        if not live:
+            raise HTTPException(404, "Confirmation not found.")
+        player_id = identity(request, db, "commerce-confirmation")
+        order = db.get(Order, order_id)
+        if not order or order.player_id != player_id or order.status != "fulfilled":
+            raise HTTPException(404, "Confirmation not found.")
+        email_confirmation(db, order_id)
+        return {"message": "Confirmation delivery processed."}
 
     @app.get("/commerce/confirmation/{order_id}")
     def confirmation(order_id: str, request: Request, db=Depends(get_db)):
@@ -286,6 +335,8 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
     def history(request: Request, purchases_only: bool = False, db=Depends(get_db)):
         player_id = identity(request, db, "commerce-read")
         query = select(Order).where(Order.player_id == player_id)
+        if live:
+            query = query.where(Order.amount > 0)
         if purchases_only:
             query = query.where(or_(Order.status == "fulfilled", Order.intent.is_not(None)))
         orders = list(db.scalars(query.order_by(Order.expires_at.desc(), Order.id).limit(30)))
@@ -293,12 +344,14 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             [order.intent for order in orders if order.intent]), PaymentEvent.kind.like("charge.%"))))
         confirmed = set(db.scalars(select(SupplyConsent.order_id).where(
             SupplyConsent.order_id.in_([order.id for order in orders]), SupplyConsent.confirmation.is_not(None))))
+        refunded = {order.id for order in orders if (decision := refund_decision(db, order.id)) and
+                    decision.action == "revoke"} if live else set()
         return {"checkout":provider is not None and bool(legal_address), "paidPlay":True,
-                "checkoutTerms":checkout_terms(), "claims":provider is not None,
+                "checkoutTerms":terms, "production":live, "claims":provider is not None,
                 "ownership":[{"game":game, "world":world, "source":source}
-                             for (game, world), source in sorted(owned(db, player_id).items())],
+                             for (game, world), source in sorted(owned(db, player_id, production=live).items())],
                 "pending":order_view(active) if (active := pending(db, player_id)) else None,
-                "orders":[{**order_view(order), "confirmation":order.id in confirmed, "reviewEvents": sorted({risk.kind for risk in risks if risk.intent == order.intent})}
+                "orders":[{**order_view(order), "status":"refunded" if order.id in refunded else order.status, "confirmation":order.id in confirmed, "reviewEvents": sorted({risk.kind for risk in risks if risk.intent == order.intent})}
                           for order in orders]}
 
     @app.post("/commerce/checkout")
@@ -318,11 +371,10 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         if order and not db.get(SupplyConsent, order.id):
             raise HTTPException(409, f"This older checkout has no consent record. Cancel it or contact {SUPPORT} before starting again.")
         if not order:
-            terms = checkout_terms()
             consent = payload.consent
             if consent is None or not (consent.immediate_supply and consent.acknowledge_loss):
                 raise HTTPException(422, "Confirm both digital supply choices before continuing.")
-            if consent.version != terms["version"] or consent.terms_version != TERMS_VERSION:
+            if consent.version != terms["version"] or consent.terms_version != terms["termsVersion"]:
                 raise HTTPException(409, "Checkout terms have changed. Reload and read the current terms.")
             items, amount, label = quote(payload.selection, owned(db, player_id))
             order = Order(id=secrets.token_hex(24), player_id=player_id, selection=selection,
@@ -337,14 +389,14 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             # Uncertain creation is kept locked for operator reconciliation.
             raise HTTPException(409, f"This checkout needs reconciliation. Contact {SUPPORT}.")
         result = call("retrieve", order.session_id) if order.session_id else call("create", order, origin)
-        if result.get("livemode") is not False or not (result.get("id") or "").startswith("cs_test_"):
+        if result.get("livemode") is not live or not session_reference(result.get("id"), live=live):
             raise HTTPException(503, "Checkout could not be verified.")
         lock(request, db, player_id)
         order = db.get(Order, order.id, populate_existing=True)
         if order.session_id and order.session_id != result["id"]:
             raise HTTPException(409, "Checkout needs reconciliation.")
         order.session_id = result["id"]
-        if not session_matches(order, result, lines=False):
+        if not session_matches(order, result, lines=False, live=live):
             raise HTTPException(503, "Checkout could not be verified.")
         if order.status in PENDING:
             if result.get("status") == "expired" and result.get("payment_status") == "unpaid":
@@ -355,12 +407,12 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 order.status = "open"
         db.commit()
         url = result.get("url") if order.status == "open" and result.get("status") == "open" else None
-        return {"order":order_view(order), "url":url if checkout_url(url, result["id"]) else None}
+        return {"order":order_view(order), "url":url if checkout_url(url, result["id"], live=live) else None}
 
     @app.post("/commerce/cancel")
     def cancel(request: Request, db=Depends(get_db)):
         if provider is None:
-            raise HTTPException(503, "Test checkout is unavailable.")
+            raise HTTPException(503, "Checkout is unavailable." if live else "Test checkout is unavailable.")
         player_id = identity(request, db, "commerce-checkout")
         order = pending(db, player_id)
         if not order or order.status == "review" or not order.session_id:
@@ -373,7 +425,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             current = call("retrieve", session_id)
         lock(request, db, player_id)
         order = db.get(Order, order_id)
-        if not session_matches(order, current, lines=False):
+        if not session_matches(order, current, lines=False, live=live):
             raise HTTPException(503, "Checkout could not be verified.")
         if order.status in PENDING and current.get("status") == "expired" and current.get("payment_status") == "unpaid":
             order.status = "cancelled"
@@ -383,11 +435,13 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
     @app.post("/commerce/claim")
     def claim(payload: Claim, request: Request, db=Depends(get_db)):
         if provider is None:
-            raise HTTPException(503, "Test checkout is unavailable.")
+            raise HTTPException(503, "Checkout is unavailable." if live else "Test checkout is unavailable.")
         player_id = identity(request, db, "commerce-claim")
         lock(request, db, player_id)
-        ownership = owned(db, player_id)
+        ownership = owned(db, player_id, production=live)
         game, world = payload.game, payload.world
+        if (game, world) not in ownership and db.get(Ownership, (player_id, game, world)):
+            raise HTTPException(409, f"Contact {SUPPORT} about this previous unlock.")
         if (game, world) in ownership:
             return {"source":ownership[(game, world)], "paidPlay":True}
         if (game, "life") not in ownership or pending(db, player_id):
@@ -405,14 +459,16 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             wallet.mutation = secrets.token_hex(18)
             wallet.request_hash = "ownership-claim"
             db.add(CrystalClaim(player_id=player_id, game=game, world=world, cost=cost))
-        db.add(Ownership(player_id=player_id, game=game, world=world, source=payload.method))
+        upgrade = db.get(Ownership, (player_id, game, "life"))
+        db.add(Ownership(player_id=player_id, game=game, world=world, source=payload.method,
+                         order_id=upgrade.order_id if live and not claimed else None))
         db.commit()
         return {"source":payload.method, "paidPlay":True}
 
     def handle_event(event, db):
         kind = event.get("type")
         event_id = event.get("id")
-        if event.get("livemode") is not False or not isinstance(event_id, str) or not event_id.startswith("evt_") or len(event_id) > 255:
+        if event.get("livemode") is not live or not isinstance(event_id, str) or not event_id.startswith("evt_") or len(event_id) > 255:
             raise HTTPException(400, "Invalid test event.")
         if kind not in EVENTS:
             return {"received":True}
@@ -422,7 +478,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                 email_confirmation(db, previous.order_id)
             return {"received":True}
         obj = event.get("data", {}).get("object", {})
-        if obj.get("livemode") is not False:
+        if obj.get("livemode") is not live:
             raise HTTPException(400, "Invalid test object.")
         if kind.startswith("charge."):
             intent = obj.get("payment_intent")
@@ -433,7 +489,18 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             payer_id = db.scalar(select(Order.player_id).where(Order.intent == intent))
             if payer_id:
                 db.scalar(select(Player.id).where(Player.id == payer_id).with_for_update())
-            if db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent)):
+            archived = db.scalar(select(RetainedPurchase.order_id).where(RetainedPurchase.payment_id == intent))
+            if live:
+                if not payer_id and not archived:
+                    raise HTTPException(503, "The payment cannot yet be reconciled.")
+                financial = {key: obj[key] for key in ("amount", "amount_refunded", "currency", "refunded", "status")
+                             if key in obj}
+                db.execute(insert(RefundEvidence).values(event_id=event_id, intent=intent, kind=kind,
+                           observed_at=epoch(), details=financial).on_conflict_do_nothing(index_elements=["event_id"]))
+                if archived:
+                    db.commit()
+                    return {"received":True}
+            elif archived:
                 return {"received":True}
             db.execute(insert(PaymentEvent).values(id=event_id, kind=kind, intent=intent)
                        .on_conflict_do_nothing(index_elements=["id"]))
@@ -441,7 +508,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             return {"received":True}
 
         session_id = obj.get("id") or ""
-        if not isinstance(session_id, str) or not session_id.startswith("cs_test_"):
+        if not isinstance(session_id, str) or not session_reference(session_id, live=live):
             raise HTTPException(400, "Invalid checkout reference.")
         order_id = (obj.get("metadata") or {}).get("order")
         order = db.get(Order, order_id) if order_id else None
@@ -452,7 +519,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
             if not order and kind in ("checkout.session.expired", "checkout.session.async_payment_failed"):
                 return {"received":True}
             raise HTTPException(503, "The order cannot yet be reconciled.")
-        if not session_matches(order, obj, lines=False):
+        if not session_matches(order, obj, lines=False, live=live):
             raise HTTPException(400, "The event does not match the stored order.")
         player_id = order.player_id
         db.rollback()
@@ -462,7 +529,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
         order = db.get(Order, order_id)
         if order is None:
             return {"received":True}
-        if not session_matches(order, current, lines=True):
+        if not session_matches(order, current, lines=True, live=live):
             raise HTTPException(400, "Checkout items do not match the stored order.")
         intent = current.get("payment_intent")
         paid_event = (kind in PAY_EVENTS and obj.get("status") == "complete" and
@@ -495,7 +562,7 @@ def install(app, *, provider, origin, get_db, session_ticket, begin_write, limit
                             db.execute(insert(Library).values(id=secrets.token_hex(24), player_id=player_id, game=game)
                                        .on_conflict_do_nothing(index_elements=["player_id", "game"]))
                     order.status = "fulfilled"
-                    consent.confirmation = confirmation_text(order, consent)
+                    consent.confirmation = confirmation_text(order, consent, live=live)
         elif order.status in PENDING:
             if current.get("status") == "expired" and current.get("payment_status") == "unpaid":
                 order.status = "expired"

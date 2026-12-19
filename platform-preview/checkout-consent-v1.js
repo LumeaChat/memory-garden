@@ -31,7 +31,7 @@ window.MysticCheckoutConsent = (() => {
       cancel.type = 'button';
       cancel.autofocus = true;
       cancel.onclick = () => dialog.close();
-      const proceed = element('button','Continue to test checkout',form);
+      const proceed = element('button',terms.version && terms.termsVersion.includes('production') ? 'Continue to checkout' : 'Continue to test checkout',form);
       proceed.type = 'submit';
       proceed.value = 'continue';
       dialog.addEventListener('close', () => {
@@ -47,10 +47,12 @@ window.MysticCheckoutConsent = (() => {
 })();
 
 // Shared by My Games and the in-game shop. The server also binds the URL to the order's session.
-window.MysticCheckoutDestination = ({url, order}) => {
+window.MysticCheckoutDestination = ({url, order, production = false}) => {
   if (order.status !== 'open') return null;
-  if (typeof url !== 'string' || !/^https:\/\/checkout\.stripe\.com\/[cg]\/pay\/cs_test_[A-Za-z0-9]+(?:[?#][^\s\\]*)?$/.test(url)) {
-    throw Error('Your checkout is still open, but the Stripe link is unavailable. Choose Resume test checkout in My Games. If it still won’t open, contact support@lumealuminaries.com.');
+  const hostSession = typeof url === 'string' &&
+    /^https:\/\/checkout\.stripe\.com\/[cg]\/pay\/cs_(test|live)_[A-Za-z0-9]+(?:[?#][^\s\\]*)?$/.exec(url);
+  if (!hostSession || hostSession[1] !== (production ? 'live' : 'test')) {
+    throw Error('Your checkout is still open, but the Stripe link is unavailable. Resume checkout in My Games or contact support@lumealuminaries.com.');
   }
   // Only this tab's latest validated checkout can display a purchase return.
   try { sessionStorage.setItem('mystic-checkout-order', order.id); } catch { /* History still works. */ }
