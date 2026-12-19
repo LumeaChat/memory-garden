@@ -3,7 +3,7 @@
   if (location.hostname === 'github.io' || location.hostname.endsWith('.github.io')) return;
   const root = document.querySelector('#staging-commerce');
   if (!root) return;
-  const {games,worlds,money,thankYou,ownershipPanel,confirmChoice} = MysticPurchase;
+  const {games,worlds,money,thankYou,ownershipPanel,shopPanel,confirmChoice} = MysticPurchase;
   const routes = {
     library:'my-games.html',
     choose:game => 'my-games.html?game=' + game + '#sanctuaries-' + game,
@@ -11,6 +11,8 @@
   };
   const params = new URLSearchParams(location.search);
   const initialGame = Object.hasOwn(games, params.get('game')) ? params.get('game') : '';
+  const shop = params.get('view') === 'shop' || params.get('intent') === 'upgrade';
+  const detailGame = initialGame || Object.keys(games).find(game => location.hash === '#sanctuaries-' + game);
   const returned = params.getAll('checkout').length === 1 && params.get('checkout') === 'returned';
   const orderId = location.hash.match(/^#order=([a-f0-9]{48})$/)?.[1];
   let state, busy = false;
@@ -26,6 +28,8 @@
     if (!state.checkout && !state.ownership.length) return;
   } catch { return; }
   root.hidden = false;
+  document.querySelector('#library-shop').hidden = false;
+  document.querySelector('#commerce-heading').textContent = shop ? 'Shop' : detailGame ? 'Game details' : 'Purchase history';
   const status = document.createElement('p');
   status.setAttribute('role','status');
   const offers = document.createElement('div');
@@ -156,9 +160,9 @@
       if (!upgrade) continue;
       const game = card.dataset.game;
       if (!Object.hasOwn(games,game)) continue;
-      upgrade.href = state.pending ? '#staging-commerce' : '#sanctuaries-' + game;
+      upgrade.href = 'my-games.html?game=' + game + '#sanctuaries-' + game;
       const owned = ownership(game,'life');
-      upgrade.textContent = owned ? 'View ownership' : 'Test upgrade';
+      upgrade.textContent = owned ? 'View ownership' : 'Game details';
       if (owned && state.paidPlay) card.querySelector('.status').textContent = 'Full game · 500 levels';
     }
     if (state.pending) {
@@ -174,11 +178,14 @@
       });
       button('Refresh purchase status', async () => { status.textContent = 'Purchase status refreshed.'; });
     }
-    const sequence = initialGame ? [initialGame,...Object.keys(games).filter(game => game !== initialGame)] : Object.keys(games);
-    ownershipPanel(offers,state,sequence,{
+    const actions = {
       button, claim, checkout, bundle, play:routes.play,
+      details:routes.choose,
+      shop:game => 'my-games.html?view=shop&game=' + game + '#staging-commerce',
       buy:(game,id) => checkout({type:'sanctuaries',game,worlds:[id]})
-    });
+    };
+    if (shop) shopPanel(offers,state,actions,detailGame);
+    else if (detailGame) ownershipPanel(offers,state,detailGame,actions);
     if (state.orders.length) {
       const history = element('details','');
       element('summary','Purchase history',history);
@@ -195,6 +202,9 @@
       }
     }
     purchaseReturn();
+    if (detailGame && !returned && !shop && location.hash === '#sanctuaries-' + detailGame) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
   }
   if (params.get('checkout') === 'cancelled') status.textContent = 'You left Checkout. Resume or cancel the pending order below.';
   if (returned) {

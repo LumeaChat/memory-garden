@@ -219,22 +219,13 @@
   try {
     const [{email}, {games}] = await Promise.all([api('me'), api('library')]);
     const owned = new Set(games.map(item => item.game));
-    library.querySelectorAll('.library-card').forEach((card, index) => {
-      const id = known[index], registered = owned.has(id);
-      card.dataset.game = id;
-      const button = card.querySelector('.button');
-      card.querySelector('.status').textContent = registered ? 'Free edition' : 'Discover another adventure';
-      button.textContent = registered ? 'Play' : 'Find out more';
-      button.href = registered ? '../preview-500/launch-candidate/index.html?account=1&game=' + id : id + '.html';
-      card.querySelector('.secondary')?.remove();
-      if (registered) {
-        const upgrade = document.createElement('a');
-        upgrade.className = 'secondary';
-        upgrade.href = id + '.html';
-        upgrade.textContent = 'Explore upgrade';
-        card.append(upgrade);
-      }
-    });
+    for (const card of library.querySelectorAll('.library-card')) {
+      const id = card.dataset.game;
+      card.hidden = !owned.has(id);
+      card.querySelector('.status').textContent = 'Free edition';
+      card.querySelector('.button').href = '../preview-500/launch-candidate/index.html?account=1&game=' + id;
+    }
+    document.querySelector('#library-empty').hidden = owned.size > 0;
     const signOut = document.createElement('button');
     signOut.type = 'button';
     signOut.className = 'button';

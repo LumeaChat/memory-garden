@@ -30,6 +30,7 @@ window.MysticPurchase = (() => {
     dialog.dataset.gameTheme = game;
     dialog.setAttribute('aria-labelledby','choice-heading');
     dialog.setAttribute('aria-describedby','choice-detail');
+    gatewayArt(dialog,game);
     picture(dialog,world);
     add(dialog,'h2',label).id = 'choice-heading';
     add(dialog,'p',crystals ? 'Use 10 crystals to unlock all 500 levels?' :
@@ -49,34 +50,54 @@ window.MysticPurchase = (() => {
     });
   }
 
-  function ownershipPanel(parent, state, sequence, actions) {
+  function gatewayArt(parent, game) {
+    const art = add(parent,'div','','purchase-gateway');
+    art.dataset.gatewayArt = game;
+    art.setAttribute('aria-hidden','true');
+    return art;
+  }
+
+  function shopPanel(parent, state, actions, selectedGame) {
     const overview = add(parent,'div','','game-overview');
     const available = [];
     const canBuy = state.checkout && !state.pending;
-    for (const game of sequence) {
-      const tile = add(overview,'div');
+    for (const [game, name] of Object.entries(games)) {
+      const tile = add(overview,'article');
       tile.dataset.gameTheme = game;
-      add(tile,'strong',games[game]);
-      if (owner(state,game,'life')) {
-        link(tile,'View ownership','#sanctuaries-' + game,'View ownership for ' + games[game]);
-      } else {
-        tile.id = 'sanctuaries-' + game;
-        available.push([game,games[game]]);
+      gatewayArt(tile,game);
+      add(tile,'h3',name);
+      link(tile,'Game details',actions.details(game));
+      if (!owner(state,game,'life')) {
+        available.push([game,name]);
         if (canBuy) actions.button('Test upgrade · £1.99', () => actions.checkout({type:'games',games:[game]}),tile);
-        else add(tile,'span','Free edition');
       }
     }
     if (canBuy) actions.bundle(available, games => ({type:'games',games}),parent);
-    for (const game of sequence) {
-      if (!owner(state,game,'life')) continue;
-      const section = add(parent,'section');
-      section.dataset.gameTheme = game;
-      add(section,'h3',games[game]).id = 'sanctuaries-' + game;
+    if (!canBuy) return;
+    for (const game of selectedGame ? [selectedGame] : Object.keys(games)) {
+      if (!chosen(state,game)) continue;
+      const extras = Object.entries(worlds).filter(([id]) => !owner(state,game,id));
+      if (extras.length < 2) continue;
+      add(parent,'h3',games[game] + ' sanctuary bundles');
+      actions.bundle(extras, worlds => ({type:'sanctuaries',game,worlds}),parent);
+    }
+  }
+
+  function ownershipPanel(parent, state, game, actions) {
+    const section = add(parent,'section');
+    section.dataset.gameTheme = game;
+    section.id = 'sanctuaries-' + game;
+    gatewayArt(section,game);
+    add(section,'h3',games[game]);
+    if (owner(state,game,'life')) {
       add(section,'p',state.paidPlay ? 'Upgrade owned · Tree of Life levels 1–500' :
         'Upgrade owned. Paid levels are awaiting gameplay verification.');
-      const extras = sanctuaries(section,state,game,actions);
-      if (canBuy) actions.bundle(extras, worlds => ({type:'sanctuaries',game,worlds}),section);
+      sanctuaries(section,state,game,actions);
+    } else {
+      add(section,'p','Free edition');
+      link(section,'Explore ' + games[game],game + '.html');
     }
+    link(section,'Visit Shop',actions.shop(game));
   }
 
   function sanctuaries(parent, state, game, actions) {
@@ -110,20 +131,20 @@ window.MysticPurchase = (() => {
     }
     group(owned,'Your sanctuaries','owned');
     group(remaining,selected ? 'More sanctuaries' : 'Choose your free sanctuary',selected ? 'locked' : 'free');
-    return selected ? remaining : [];
   }
 
   function thankYou(parent, state, order, routes) {
     const page = add(parent,'section','', 'purchase-thanks');
     const hero = add(page,'div','', 'purchase-hero');
-    picture(hero,order.items[0][1]);
+    gatewayArt(hero,order.items[0][0]);
     add(hero,'h1','Thank you for choosing Mystic Games! Your next adventure awaits.');
     const body = add(page,'div','', 'purchase-summary');
     add(body,'p','Purchase confirmed · ' + money(order.amount),'purchase-total');
     for (const [game,id] of order.items) {
       const row = add(body,'article','', 'purchase-item');
       row.dataset.gameTheme = game;
-      picture(row,id);
+      if (id !== 'life') picture(row,id);
+      else if (game !== order.items[0][0]) gatewayArt(row,game);
       const item = add(row,'div');
       const upgrade = id === 'life';
       const due = upgrade && !chosen(state,game);
@@ -137,5 +158,5 @@ window.MysticPurchase = (() => {
     add(body,'a','Return to My Games','purchase-return').href = routes.library;
     return page;
   }
-  return {games, worlds, money, ownershipPanel, thankYou, confirmChoice};
+  return {games, worlds, money, ownershipPanel, shopPanel, thankYou, confirmChoice};
 })();
