@@ -66,12 +66,13 @@ window.MysticInterface = (() => {
         MysticAudio.preserveAmbient(game);
         MysticLaunch.storage.setItem(soundKey(game), input.checked ? 'on' : 'off');
         onSound(game, input.checked);
-        MysticAudio.sync();
+        MysticAudio.masterChanged(game, 'gameplay', input.checked);
       };
     }
   }
   function roundSettings(game, getSound, setSound) {
     applyMotion();
+    MysticAudio.bindQuickSound();
     const settings = document.getElementById('round-settings');
     document.getElementById('round-settings-button').onclick = () => {
       bindSettings(settings.querySelector('[data-settings-panel]'), [game], getSound, (_, enabled) => setSound(enabled));

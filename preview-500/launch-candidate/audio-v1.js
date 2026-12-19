@@ -13,10 +13,13 @@ window.MysticAudio = (() => {
     MysticLaunch.storage.getItem(gameplayKey(game))) !== 'off';
   const gameplay = game => MysticLaunch.storage.getItem(gameplayKey(game)) !== 'off';
   let game, track, context, bed, effects, interval, nextTone, nextWater, lastRoot;
-  let fxUntil = 0, armed = false, inactive = false, restoring = false, quickMuted = {ambient:false, gameplay:false};
+  let fxUntil = 0, armed = false, inactive = false, restoring = false;
   const notify = () => document.dispatchEvent(new Event('mystic-audio-state'));
   const allowed = kind => !!game && (kind === 'ambient' ? ambient(game) : gameplay(game));
-  const enabled = kind => allowed(kind) && !quickMuted[kind];
+  const quickKey = (id,kind) => 'mystic-quick-sound:' + id + ':' + kind;
+  const preference = kind => MysticLaunch.storage.getItem(quickKey(game,kind));
+  const enabled = kind => allowed(kind) && preference(kind) !== 'off';
+  const selected = kind => enabled(kind) && (armed || preference(kind) === 'on');
   const playing = kind => !!(armed && context?.state === 'running' && !inactive && !document.hidden && enabled(kind));
 
   function bus(gain) {
@@ -240,15 +243,46 @@ window.MysticAudio = (() => {
   addEventListener('pageshow',() => { inactive = false; foreground(); });
   addEventListener('storage',sync);
 
-  return {select, effect, ambient, gameplay, playing, toggleQuick(kind,event) {
-    if (!['ambient','gameplay'].includes(kind) || !allowed(kind)) return false;
-    if (playing(kind)) quickMuted[kind] = true;
-    else { quickMuted[kind] = false; wake(event, true); }
+  function bindQuickSound() {
+    const group = document.getElementById('quick-sound');
+    const buttons = group.querySelectorAll('[data-quick-sound]');
+    function render() {
+      group.hidden = !game || ![...buttons].some(button => allowed(button.dataset.quickSound));
+      if (!game) return;
+      for (const button of buttons) {
+        const kind = button.dataset.quickSound;
+        const on = selected(kind);
+        button.hidden = !allowed(kind);
+        button.setAttribute('aria-pressed', String(on));
+        button.textContent = (kind === 'ambient' ? 'Background' : 'Effects') + (on ? ' on' : ' off');
+      }
+    }
+    for (const button of buttons) {
+      button.onclick = event => {
+        const kind = button.dataset.quickSound;
+        if (!allowed(kind)) return;
+        const other = kind === 'ambient' ? 'gameplay' : 'ambient';
+        // Unlocking the shared AudioContext must not start the untouched channel.
+        if (!armed && preference(other) === null) {
+          MysticLaunch.storage.setItem(quickKey(game,other), 'off');
+        }
+        const on = !selected(kind);
+        MysticLaunch.storage.setItem(quickKey(game,kind), on ? 'on' : 'off');
+        if (on) wake(event, true);
+        sync();
+      };
+    }
+    document.addEventListener('mystic-audio-state',render);
+    addEventListener('pageshow',render);
+    render();
+  }
+
+  return {select, effect, ambient, gameplay, playing, bindQuickSound, masterChanged(id, kind, on) {
+    if (on) MysticLaunch.storage.setItem(quickKey(id,kind), 'on');
     sync();
-    return true;
   }, setAmbient(game,enabled) {
     MysticLaunch.storage.setItem(ambientKey(game),enabled?'on':'off');
-    sync();
+    this.masterChanged(game, 'ambient', enabled);
   }, preserveAmbient(game) {
     if (MysticLaunch.storage.getItem(ambientKey(game)) === null) {
       MysticLaunch.storage.setItem(ambientKey(game),ambient(game)?'on':'off');
