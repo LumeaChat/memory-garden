@@ -33,7 +33,7 @@ class StripeCheckout:
         return self.client.v1.checkout.sessions.create({
             "mode": "payment", "client_reference_id": order.id, "metadata": order.metadata_fields(),
             "expires_at": order.expires_at,
-            "success_url": origin + "/platform-preview/my-games.html?checkout=returned",
+            "success_url": origin + "/platform-preview/my-games.html?checkout=returned#order=" + order.id,
             "cancel_url": origin + "/platform-preview/my-games.html?checkout=cancelled",
             "adaptive_pricing": {"enabled": False},
             "integration_identifier": "mystic-checkout-kprzdfwm",

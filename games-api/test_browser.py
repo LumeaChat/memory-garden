@@ -52,7 +52,7 @@ def test_staging_flows(tmp_path, flow):
                 with TestClient(site, base_url=origin) as webhook:
                     response = signed_event(webhook, checkout, event_id="evt_" + session_id, prefix="/games-api")
                 assert response.status_code == 200
-                return RedirectResponse("/platform-preview/my-games.html?checkout=returned", status_code=303)
+                return RedirectResponse("/platform-preview/my-games.html?checkout=returned#order=" + checkout["client_reference_id"], status_code=303)
 
             @site.post("/fixture-progress/{player}/{game}/{world}")
             def seed_progress(player: str, game: str, world: str, crystals: int | None = None):

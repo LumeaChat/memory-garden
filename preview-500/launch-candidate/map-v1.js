@@ -621,10 +621,15 @@ async function openSanctuaries() {
           void checkoutSelection({type:'sanctuaries', game, worlds:[id]});
         } else showDialog('Unlock '+sanctuaries[i][0]+' · £0.99','Permanent access to all 500 levels in this sanctuary.','<p class="note">Payments are not enabled in this preview.</p>');
       };
-      panel.querySelector('#sanctuary-crystals').onclick=()=>{if(confirm('Unlock '+sanctuaries[i][0]+' for 10 crystals?')) {dialog.close();spend();}};
+      panel.querySelector('#sanctuary-crystals').onclick = async () => {
+        if (await MysticPurchase.confirmChoice(id,true)) {
+          dialog.close();
+          await spend();
+        }
+      };
       return;
     }
-    if (!confirm('Unlock '+sanctuaries[i][0]+' for free?')) return;
+    if (!await MysticPurchase.confirmChoice(id,false)) return;
     await spend();
     async function spend() {
     button.disabled=true;

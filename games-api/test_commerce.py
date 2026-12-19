@@ -243,7 +243,15 @@ def test_consent_snapshot_receipt_access_and_single_email(commerce_service):
         assert receipt.headers["content-disposition"].startswith("attachment;")
         assert "£1.99" in receipt.text and SUPPLY_TEXT in receipt.text and ACKNOWLEDGEMENT_TEXT in receipt.text
         assert TEST_ADDRESS in receipt.text and "support@lumealuminaries.com" in receipt.text
+        assert receipt.text.startswith("Thank you for choosing Mystic Games!")
+        assert receipt.text.index("Memory Garden upgrade") < receipt.text.index("Order and contract details")
+        assert receipt.text.index("£1.99") < receipt.text.index(TEST_ADDRESS)
+        for field in (TEST_ADDRESS, "support@lumealuminaries.com", SUPPLY_TEXT, ACKNOWLEDGEMENT_TEXT,
+                      TERMS_VERSION, SUPPLY_VERSION, order["id"], "Digital content supplied:", "Trader:"):
+            assert receipt.text.count(field) == 1
+        assert buyer.get(path).text == receipt.text
         assert other.get(path).status_code == 404
+        assert other.get("/commerce").json()["orders"] == []
         assert buyer.get("/commerce").json()["orders"][0]["confirmation"] is True
         assert [mail[2] for mail in inbox if mail[1] == "purchase"] == [receipt.text]
         with Session(engine) as db:

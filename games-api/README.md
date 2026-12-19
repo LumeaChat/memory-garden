@@ -106,3 +106,11 @@ Pause, opening settings, and Save & exit wait for the server to confirm the paus
 Approval is needed for these differences from the existing local pause model: a server-confirmed pause is required, losing the connection may let the timer expire, and closing settings leaves the timer paused until the player explicitly resumes. Keep standard staging disabled until that behavior is approved. Verify it on hosted HTTPS and PostgreSQL before inviting users. The protocol verifies legal moves within the server window. Browser puzzles remain open to automation.
 
 The [shared Render deployment plan](RENDER_PLAN.md) documents the proposed host routing, database isolation checks, operator access, and rollout gates.
+
+### Purchase confirmation prelaunch checklist
+
+- Independently verify the actual live Stripe account, business identity, verification status and correct business website. Confirm the support contact is support@lumealuminaries.com.
+- Confirm automatic successful-payment receipts are off in the live account. The sandbox setting is already off and does not verify the live setting.
+- Keep refund notifications on unless an equivalent Mystic Games notification is separately approved.
+- Obtain separate approval for restricted live credentials and a live signed webhook. The staging integration remains test-only.
+- Verify durable confirmation delivery and retrieval, including purchased items, amount, order, supply time, trader and private address, support, terms versions and the accepted consent snapshot. Verify that retries do not duplicate delivery and history keeps the original text.

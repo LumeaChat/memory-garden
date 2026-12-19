@@ -104,12 +104,13 @@ async function consent(page) {
     step = 'signed confirmation and complimentary sanctuary';
     await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
     await page.waitForURL(/my-games\.html\?checkout=returned/);
+    await page.getByRole('link',{name:'Choose your free sanctuary'}).tap();
     await page.getByText('Upgrade owned · Tree of Life levels 1–500',{exact:true}).waitFor();
     await page.getByText('Full game · 500 levels',{exact:true}).waitFor();
     await page.goto(gameURL('memory','life'));
     await page.getByRole('button',{name:'Choose your free sanctuary'}).tap();
-    page.once('dialog', dialog => dialog.accept());
     await sanctuary(page,'Moonlight').getByRole('heading').tap();
+    await page.getByRole('button',{name:'Choose for free',exact:true}).tap();
     await page.waitForURL(/world=moon/);
     await page.getByRole('button',{name:'Play level 1',exact:true}).waitFor();
     assert.equal((await get(context,'memory','life')).ledger.crystals,0);
@@ -128,8 +129,8 @@ async function consent(page) {
     await page.goto(gameURL('memory','life'));
     await garden(page).tap();
     await sanctuary(page,'Enchanted Forest').getByRole('heading').tap();
-    page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button',{name:'Unlock · 10 crystals',exact:true}).tap();
+    await page.getByRole('button',{name:'Use 10 crystals',exact:true}).tap();
     await page.waitForURL(/world=forest/);
     assert.deepEqual((await get(context,'memory','life')).limits,[500,500,500,500]);
     assert.equal((await get(context,'memory','life')).ledger.crystals,0);

@@ -3,12 +3,17 @@
   if (location.hostname === 'github.io' || location.hostname.endsWith('.github.io')) return;
   const root = document.querySelector('#staging-commerce');
   if (!root) return;
-  const games = {memory:'Memory Garden',treasures:'Mystic Treasures'};
-  const worlds = {moon:'Moonlight',tropical:'Tropical Paradise',forest:'Enchanted Forest'};
+  const {games,worlds,money,thankYou,sanctuaries,confirmChoice} = MysticPurchase;
+  const routes = {
+    library:'my-games.html',
+    choose:game => 'my-games.html?game=' + game + '#sanctuaries-' + game,
+    play:(game,id) => '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + id
+  };
   const params = new URLSearchParams(location.search);
   const initialGame = Object.hasOwn(games, params.get('game')) ? params.get('game') : '';
+  const returned = params.getAll('checkout').length === 1 && params.get('checkout') === 'returned';
+  const orderId = location.hash.match(/^#order=([a-f0-9]{48})$/)?.[1];
   let state, busy = false;
-  const money = pence => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(pence/100);
   async function api(path, body) {
     const response = await fetch('/games-api/commerce' + path, {cache:'no-store', credentials:'same-origin', redirect:'error',
       ...(body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})});
@@ -38,15 +43,20 @@
     node.className = 'button';
     node.onclick = async () => {
       if (busy) return;
-      busy = node.disabled = true;
+      busy = true;
+      node.setAttribute('aria-disabled','true');
       status.textContent = 'Checking your account…';
       try {
-        await action();
+        if (await action() === false) return;
         state = await api('');
         render();
       } catch (error) {
         status.textContent = error.message;
-      } finally { busy = node.disabled = false; }
+        status.scrollIntoView({block:'nearest'});
+      } finally {
+        busy = false;
+        node.removeAttribute('aria-disabled');
+      }
     };
     return node;
   }
@@ -100,6 +110,45 @@
     fieldset.onchange = refresh;
     refresh();
   }
+  async function claim(game,id,crystals) {
+    if (!await confirmChoice(id,crystals)) {
+      status.textContent = '';
+      return false;
+    }
+    await api('/claim',{game,world:id,method:crystals ? 'crystals' : 'complimentary'});
+    status.textContent = worlds[id] + ' is ready to play in ' + games[game] + '.';
+  }
+  function purchaseReturn() {
+    if (!returned) return;
+    let expected;
+    try { expected = sessionStorage.getItem('mystic-checkout-order'); } catch { /* No verified return. */ }
+    const order = orderId && orderId === expected && state.orders.find(row => row.id === orderId);
+    if (!order) {
+      status.textContent = 'Check your purchase history for the latest status.';
+      return;
+    }
+    if (order.status === 'fulfilled' && order.confirmation && !order.reviewEvents.length &&
+        order.items.length && order.items.every(([game,id]) => ownership(game,id)?.source === 'checkout')) {
+      const main = root.closest('main');
+      if (main.classList.contains('show-purchase')) return;
+      const page = thankYou(main,state,order,routes);
+      main.classList.add('show-purchase');
+      document.title = 'Thank you · Mystic Games';
+      page.tabIndex = -1;
+      page.focus({preventScroll:true});
+      window.scrollTo(0,0);
+      return;
+    }
+    const messages = {
+      cancelled:'Checkout was cancelled.',
+      expired:'Checkout expired. You can start again.',
+      failed:'Payment was unsuccessful.',
+      open:'Checkout is still open. Refresh purchase status after payment.',
+      processing:'We’re waiting for payment confirmation. Refresh purchase status shortly.',
+      creating:'Checkout is being prepared.'
+    };
+    status.textContent = messages[order.status] || 'This purchase needs review. Contact support@lumealuminaries.com.';
+  }
   function render() {
     offers.replaceChildren();
     for (const card of document.querySelectorAll('.library-card')) {
@@ -119,7 +168,7 @@
         button('Resume test checkout', () => checkout(selectionFor(order), true));
       }
       if (order.status === 'open') button('Cancel checkout', async () => {
-        if (!confirm('Cancel this test checkout?')) return;
+        if (!confirm('Cancel this test checkout?')) { status.textContent = ''; return false; }
         const result = await api('/cancel',{});
         status.textContent = result.status === 'cancelled' ? 'Checkout cancelled.' : 'Payment confirmation is pending.';
       });
@@ -128,7 +177,7 @@
     const available = [];
     const sequence = initialGame ? [initialGame,...Object.keys(games).filter(game => game !== initialGame)] : Object.keys(games);
     for (const game of sequence) {
-      element('h3',games[game]);
+      element('h3',games[game]).id = 'sanctuaries-' + game;
       if (!ownership(game,'life')) {
         available.push([game,games[game]]);
         if (state.checkout && !state.pending) button('Test upgrade · £1.99', () => checkout({type:'games',games:[game]}));
@@ -136,26 +185,11 @@
       }
       element('p', state.paidPlay ? 'Upgrade owned · Tree of Life levels 1–500' :
         'Upgrade owned. Paid levels are awaiting gameplay verification.');
-      const unowned = Object.entries(worlds).filter(([world]) => !ownership(game,world));
-      const complimentary = Object.keys(worlds).some(world => ownership(game,world)?.source === 'complimentary');
-      for (const [world,label] of Object.entries(worlds)) {
-        const owner = ownership(game,world);
-        const line = element('p',label);
-        if (owner && state.paidPlay) {
-          const play = element('a',' · Play',line);
-          play.setAttribute('aria-label','Play ' + label + ' in ' + games[game]);
-          play.href = '../preview-500/launch-candidate/index.html?account=1&game=' + game + '&world=' + world;
-        } else if (owner) line.append(' · Owned. Gameplay awaiting verification.');
-        if (owner || !state.claims || state.pending) continue;
-        const method = complimentary ? 'crystals' : 'complimentary';
-        button(complimentary ? 'Unlock · 10 crystals' : 'Choose for free', async () => {
-          if (!confirm('Unlock ' + label + (complimentary ? ' for 10 crystals?' : ' for free?'))) return;
-          await api('/claim',{game,world,method});
-          status.textContent = label + ' ownership confirmed.';
-        });
-        if (complimentary && state.checkout) button('Test purchase · £0.99', () => checkout({type:'sanctuaries',game,worlds:[world]}));
-      }
-      if (complimentary && state.checkout && !state.pending) bundle(unowned, worlds => ({type:'sanctuaries',game,worlds}));
+      const extras = sanctuaries(offers,state,game,{
+        button, claim, play:routes.play,
+        buy:(game,id) => checkout({type:'sanctuaries',game,worlds:[id]})
+      });
+      if (state.checkout && !state.pending) bundle(extras, worlds => ({type:'sanctuaries',game,worlds}));
     }
     if (state.checkout && !state.pending) bundle(available, games => ({type:'games',games}));
     if (state.orders.length) {
@@ -173,10 +207,19 @@
         }
       }
     }
+    purchaseReturn();
   }
-  if (params.get('checkout') === 'returned') status.textContent = 'Checkout returned. Ownership appears after payment is verified.';
   if (params.get('checkout') === 'cancelled') status.textContent = 'You left Checkout. Resume or cancel the pending order below.';
+  if (returned) {
+    // Revalidate the authenticated order instead of restoring a cached thank-you page.
+    addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+    addEventListener('storage', event => {
+      if (event.key === 'mystic-staging-sign-in-change') location.replace(routes.library);
+    });
+  }
   addEventListener('staging-library-ready', render);
   render();
-  if (initialGame || params.has('checkout')) root.scrollIntoView();
+  if (initialGame && location.hash === '#sanctuaries-' + initialGame) {
+    document.getElementById('sanctuaries-' + initialGame).scrollIntoView();
+  } else if (initialGame || params.has('checkout')) root.scrollIntoView();
 })();

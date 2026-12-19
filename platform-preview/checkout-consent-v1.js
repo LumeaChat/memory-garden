@@ -52,5 +52,7 @@ window.MysticCheckoutDestination = ({url, order}) => {
   if (typeof url !== 'string' || !/^https:\/\/checkout\.stripe\.com\/[cg]\/pay\/cs_test_[A-Za-z0-9]+(?:[?#][^\s\\]*)?$/.test(url)) {
     throw Error('Your checkout is still open, but the Stripe link is unavailable. Choose Resume test checkout in My Games. If it still won’t open, contact support@lumealuminaries.com.');
   }
+  // Only this tab's latest validated checkout can display a purchase return.
+  try { sessionStorage.setItem('mystic-checkout-order', order.id); } catch { /* History still works. */ }
   return url;
 };

@@ -1,0 +1,48 @@
+#staging-commerce { padding:clamp(12px,3vw,26px); background:linear-gradient(145deg,#193c35,#142e2c); }
+#staging-commerce h3 { font:normal clamp(1.45rem,4vw,1.9rem) Georgia,serif; color:#f5d28a; margin:1.6rem 0 .3rem; padding-top:1.1rem; border-top:1px solid #dcb06755; scroll-margin-top:1rem }
+#staging-commerce h4 { margin:1rem 0 .55rem; font-size:1rem; color:#f5deb1 }
+#staging-commerce fieldset { border:1px solid #e1bc7166; border-radius:14px; padding:12px; margin:18px 0; min-width:0 }
+#staging-commerce fieldset label { display:inline-flex; gap:5px; align-items:center; min-height:44px; margin-right:12px }
+#staging-commerce fieldset .button { margin-bottom:6px; max-width:100% }
+#staging-commerce summary { margin-top:1.4rem; cursor:pointer }
+.sanctuary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:14px }
+.sanctuary-card { display:flex; flex-direction:column; border-radius:17px; overflow:hidden; background:#0f2726; border:1px solid #ecc77b59 }
+.sanctuary-picture { position:relative }
+.sanctuary-picture img,.sanctuary-confirm img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block }
+.purchase-lock { position:absolute; top:9px; right:9px; background:#0c1e1eda; padding:5px 9px; border-radius:50%; border:1px solid #ffe6aa77 }
+.sanctuary-info { flex:1; padding:12px; display:flex; flex-direction:column; gap:12px; justify-content:space-between }
+.sanctuary-info h5 { margin:0; text-align:center; font:normal 1.22rem Georgia,serif; color:#ffe4a8 }
+.sanctuary-actions,.sanctuary-confirm form { display:flex; gap:8px; align-items:center; justify-content:center }
+.sanctuary-actions .button,.purchase-item .button,.sanctuary-confirm button { margin:0 0 4px; padding:10px 12px; min-height:44px; font-size:.91rem; line-height:1.25; cursor:pointer }
+.sanctuary-actions .button { flex:1 }
+.sanctuary-grid.locked .button:first-child,.sanctuary-confirm button:first-child { color:#fff1cf; background:#285049; border:1px solid #a2c6af; box-shadow:none; border-radius:30px }
+.sanctuary-grid.owned .sanctuary-card:first-child { border-color:#efcf89; background:#21453c }
+.sanctuary-grid.owned .sanctuary-card:only-child { flex-direction:row; align-items:center }
+.sanctuary-grid.owned .sanctuary-card:only-child .sanctuary-picture { width:52% }
+dialog.sanctuary-confirm { padding:20px; box-sizing:border-box; width:min(92vw,390px); color:#fff4db; text-align:center; background:#143831; border:1px solid #ecc979; border-radius:20px; font:1rem/1.5 system-ui,sans-serif }
+.sanctuary-confirm::backdrop { background:#041512cc }
+.sanctuary-confirm img { border-radius:12px }
+.sanctuary-confirm h2 { color:#f6d395; margin:16px 0 8px; font:normal 1.65rem Georgia,serif }
+.sanctuary-confirm button.button { background:linear-gradient(#fff0ba,#dfb36c); border:1px solid #ffe6aa; border-radius:30px; color:#213b31; font-weight:700 }
+.sanctuary-confirm button:focus-visible,.sanctuary-card :focus-visible,.purchase-thanks :focus-visible { outline:3px solid white; outline-offset:3px }
+main.show-purchase > :not(.purchase-thanks) { display:none!important }
+.purchase-thanks { overflow:hidden; max-width:740px; margin:1rem auto; border-radius:24px; background:radial-gradient(ellipse at top,#2b5246,#112b28); border:1px solid #d8b57699; text-align:center; box-shadow:0 16px 48px #071c1a66 }
+.purchase-hero { position:relative; isolation:isolate; padding:clamp(56px,12vw,116px) 6% 30px }
+.purchase-hero img,.purchase-hero::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
+.purchase-hero::before { content:''; z-index:-1; background:linear-gradient(#08192020,#071c1bc9 55%,#14332f) }
+.purchase-hero h1 { font:normal clamp(1.75rem,5vw,2.65rem)/1.16 Georgia,serif; color:#ffe3a3; text-wrap:balance; margin:0; text-shadow:0 2px 6px #031918 }
+.purchase-summary { padding:0 clamp(14px,4vw,34px) 30px }
+.purchase-total { margin:0 0 16px; color:#f2d89e; letter-spacing:.03em }
+.purchase-item { display:flex; align-items:center; gap:12px; border-block-start:1px solid #d3b77155; text-align:left; padding:16px 0 }
+.purchase-item div { flex:1 }
+.purchase-item img { width:86px; aspect-ratio:1.35; object-fit:cover; border-radius:12px }
+.purchase-item h2 { margin:0; font-size:1.23rem; color:#f9dd9d }
+.purchase-item p { margin:4px 0 0; font-size:.94rem }
+.purchase-wish { max-width:48ch; text-wrap:balance; margin:1rem auto; color:#f8eed5 }
+.purchase-return { color:#f7d793; text-underline-offset:4px }
+@media(max-width:600px){
+  .purchase-item { flex-wrap:wrap }
+  .purchase-item .button { width:100% }
+  .sanctuary-grid.owned .sanctuary-card:only-child { flex-direction:column; align-items:stretch }
+  .sanctuary-grid.owned .sanctuary-card:only-child .sanctuary-picture { width:100% }
+}

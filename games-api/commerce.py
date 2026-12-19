@@ -209,21 +209,30 @@ def confirmation_text(order, consent):
     items = [GAMES[game] + (" upgrade" if world == "life" else " · " + WORLDS[world])
              for game, world in order.items]
     return "\n".join([
-        "Mystic Games purchase confirmation",
+        "Thank you for choosing Mystic Games!",
+        "Your next adventure awaits.",
+        "",
+        "Your purchase",
+        *("- " + item for item in items),
+        f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP",
         "Staging test purchase. No real payment was taken.",
+        "",
+        "We hope your adventures bring you many moments of joy, discovery and relaxation.",
+        "Enjoy your magical journey!",
+        "",
+        "Order and contract details",
+        "--------------------------",
         f"Order: {order.id}",
+        f"Digital content supplied: {utc(epoch())}",
         f"Trader: {TRADER}",
         consent.address,
-        f"Support: {SUPPORT}",
-        f"Digital content supplied: {utc(epoch())}",
-        *items,
-        f"Total paid: £{order.amount // 100}.{order.amount % 100:02d} GBP",
+        f"For help, cancellation or statutory remedies: {SUPPORT}",
+        "",
         f"Terms version: {consent.terms['termsVersion']}",
         f"Checkout consent version: {consent.terms['version']}",
         f"You confirmed both of the following at {utc(consent.accepted_at)}:",
         consent.terms["supplyText"],
         consent.terms["acknowledgementText"],
-        "For help, cancellation or statutory remedies, contact Mystic Games support.",
     ]) + "\n"
 
 
