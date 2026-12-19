@@ -24,14 +24,14 @@ PLAYWRIGHT = os.environ.get("MYSTIC_TEST_PLAYWRIGHT")
 pytestmark = pytest.mark.skipif(not PLAYWRIGHT, reason="Set MYSTIC_TEST_PLAYWRIGHT to run the browser flow")
 
 
-@pytest.mark.parametrize("flow", ["browser-flow.cjs", "browser-guest.cjs", "browser-saves.cjs", "browser-commerce.cjs", "browser-timing.cjs", "browser-profile.cjs"])
+@pytest.mark.parametrize("flow", ["browser-navigation.cjs", "browser-flow.cjs", "browser-guest.cjs", "browser-saves.cjs", "browser-commerce.cjs", "browser-timing.cjs", "browser-profile.cjs"])
 def test_staging_flows(tmp_path, flow):
     inbox = []
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
         origin = f"http://127.0.0.1:{port}"
-        provider = FakeCheckout() if flow in ("browser-commerce.cjs", "browser-guest.cjs") else None
+        provider = FakeCheckout() if flow in ("browser-commerce.cjs", "browser-guest.cjs", "browser-navigation.cjs") else None
         clock = Clock() if flow == "browser-timing.cjs" else None
         database_url = "sqlite:///" + str(tmp_path / "browser.db")
         site = create_site(database_url, origin,

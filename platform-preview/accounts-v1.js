@@ -6,7 +6,7 @@
       location.hostname.endsWith('.github.io')) return;
 
   const changedSignIn = () => {
-    localStorage.setItem('mystic-staging-sign-in-change', crypto.randomUUID());
+    try { localStorage.setItem('mystic-staging-sign-in-change', crypto.randomUUID()); } catch {}
   };
   const known = ['memory', 'treasures'];
   const query = new URLSearchParams(location.search);
@@ -47,7 +47,8 @@
   notice.setAttribute('role', 'status');
   const intent = game && query.get('intent') === 'upgrade' ? 'upgrade' : '';
   const queryString = game ? '?game=' + game + (intent ? '&intent=upgrade' : '') : '';
-  const myGames = 'my-games.html' + (intent ? queryString : '');
+  const destination = intent ? 'my-games.html' + queryString :
+    game ? '../preview-500/launch-candidate/index.html?account=1&game=' + game : './#games';
   const selectGame = () => game ? api('library', {game}) : Promise.resolve();
 
   if (account) {
@@ -109,7 +110,9 @@
     links.className = 'account-links';
     links.innerHTML = '<a href="#recover">Forgot password?</a> · <a href="#resend">Resend verification</a>';
     form.after(links);
-    document.querySelector('.notice').textContent = 'Use a disposable test account. Verified game progress syncs to your account.';
+    document.querySelector('.notice').textContent = legal.accounts === 'production'
+      ? 'Verify your email to save your progress across devices.'
+      : 'Use a disposable test account. Verified game progress syncs to your account.';
     const toggle = $('toggle');
     const names = {
       register: ['Create your account', 'Create account'],
@@ -159,7 +162,7 @@
           await api('login', {email: email.value, password: password.value});
           changedSignIn();
           await selectGame();
-          location.assign(myGames);
+          location.replace(destination);
           return;
         }
         const result = mode === 'register' ? await api('register', {...fields, password: password.value,
@@ -202,11 +205,11 @@
       void openMode();
     });
     await openMode();
-    if (game && !tokenMatch) {
+    if (!tokenMatch && ['signin','register'].includes(mode)) {
       try {
-        await api('me');
+        MysticNav.identity(await api('profile'));
         await selectGame();
-        location.assign(myGames);
+        location.replace(destination);
       } catch (error) {
         if (error.status !== 401) status(error.message);
       }
@@ -219,7 +222,8 @@
   accountLinks.hidden = true;
   notice.textContent = 'Loading your games…';
   try {
-    const [{email}, {games}] = await Promise.all([api('me'), api('library')]);
+    const [player, {games}] = await Promise.all([api('profile'), api('library')]);
+    MysticNav.identity(player);
     const owned = new Set(games.map(item => item.game));
     for (const card of library.querySelectorAll('.library-card')) {
       const id = card.dataset.game;
@@ -227,16 +231,11 @@
       card.querySelector('.status').textContent = 'Free edition';
       card.querySelector('.button').href = '../preview-500/launch-candidate/index.html?account=1&game=' + id;
     }
-    document.querySelector('#library-empty').hidden = owned.size > 0;
+    document.querySelector('#library-empty').hidden = owned.size > 0 || MysticNav.shop || query.has('checkout');
     const signOut = document.createElement('button');
     signOut.type = 'button';
-    signOut.className = 'button';
     signOut.textContent = 'Sign out';
-    const profile = document.createElement('a');
-    profile.href = 'profile.html';
-    profile.className = 'button';
-    profile.textContent = 'Player profile';
-    accountLinks.replaceChildren(profile, ' ', signOut);
+    accountLinks.replaceChildren(signOut);
     signOut.addEventListener('click', async () => {
       signOut.disabled = true;
       try {
@@ -248,8 +247,14 @@
         signOut.disabled = false;
       }
     });
-    notice.textContent = 'Signed in as ' + email;
-    library.hidden = accountLinks.hidden = false;
+    notice.textContent = 'Signed in as ' + player.email;
+    library.hidden = MysticNav.shop || !owned.size;
+    accountLinks.hidden = false;
+    if (MysticNav.shop) {
+      document.title = 'Shop · Mystic Games';
+      document.querySelector('h1').textContent = 'Shop';
+      document.querySelector('.welcome p').hidden = true;
+    }
     dispatchEvent(new Event('staging-library-ready'));
   } catch (error) {
     if (error.status === 401) location.replace('account.html' + queryString + '#signin');

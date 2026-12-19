@@ -30,7 +30,7 @@ const password = 'a disposable test password';
     await page.locator('#password').fill(password);
     await page.getByRole('checkbox', {name:'I accept the Terms & Conditions'}).check();
     await page.getByRole('button', { name: 'Create account' }).tap();
-    await text('If eligible, check your email.');
+    await text('Please check your email for a verification link. If you already have an account, you can sign in.');
 
     const receive = async () => {
       for (let attempt = 0; attempt < 20; attempt++) {
@@ -41,24 +41,12 @@ const password = 'a disposable test password';
       throw Error('The local fixture did not receive mail.');
     };
     await page.goto(await receive());
-    await text('Email verified. You can sign in.');
+    await text('Your email address has been verified. You can now sign in.');
     assert(!page.url().includes('#verify='));
     await page.locator('#email').fill(email);
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Sign in' }).tap();
-    await page.waitForURL(/my-games\.html/);
-    await text('Signed in as ' + email);
-    assert.equal(await page.getByRole('link', { name: 'Play', exact: true }).count(), 1);
-    assert.equal(await page.getByRole('link', { name: 'Find out more', exact: true }).count(), 1);
-    assert.match(await page.getByRole('link', { name: 'Play', exact: true }).getAttribute('href'), /game=memory$/);
-    const geometry = await page.locator('.library-card').evaluateAll(cards => cards.map(card => {
-      const box = card.getBoundingClientRect();
-      return { x: box.x, right: box.right, y: box.y };
-    }));
-    assert(geometry[0].right <= geometry[1].x && geometry[0].y === geometry[1].y && geometry[1].right <= 390);
-    if (process.env.MYSTIC_TEST_SCREENSHOT) await page.screenshot({path: process.env.MYSTIC_TEST_SCREENSHOT});
-    await page.getByRole('link', {name:'Play',exact:true}).tap();
-    await page.waitForURL(/launch-candidate\/index\.html.*account=1/);
+    await page.waitForURL(/launch-candidate\/index\.html.*account=1&game=memory/);
     await page.getByRole('button',{name:'Play level 1',exact:true}).tap();
     await page.locator('[data-map-option="memory"]').tap();
     await page.locator('#play-level').tap();
@@ -68,6 +56,11 @@ const password = 'a disposable test password';
     await page.locator('#board .tile').first().waitFor();
     assert.equal(await page.evaluate(() => preview),false);
     await page.goto(platform+'my-games.html');
+    await text('Signed in as ' + email);
+    const play = page.getByRole('link', {name:'Play',exact:true});
+    assert.equal(await play.count(),1);
+    assert.match(await play.getAttribute('href'), /game=memory$/);
+    if (process.env.MYSTIC_TEST_SCREENSHOT) await page.screenshot({path: process.env.MYSTIC_TEST_SCREENSHOT});
     await page.getByRole('button', { name: 'Sign out' }).tap();
     await page.waitForURL(/account\.html#signin/);
 

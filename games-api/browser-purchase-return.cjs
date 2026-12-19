@@ -32,7 +32,7 @@ const claims = [];
         return route.fulfill({json:{source:data.method}});
       }
       assert.equal(route.request().method(),'GET');
-      const responses = {health:{accounts:'staging'},me:{email:'fiction@example.test'},
+      const responses = {health:{accounts:'staging'},profile:{email:'fiction@example.test'},
         library:{games:[{game:'memory'},{game:'treasures'}]},commerce:state};
       return route.fulfill({json:responses[p.slice('/games-api/'.length)]});
     });
@@ -97,16 +97,17 @@ const claims = [];
     assert.equal(claims.length,0);
     await choice.click();
     await dialog.getByRole('button',{name:'Choose for free'}).click();
-    await page.locator('.sanctuary-grid.owned').waitFor();
+    await page.getByRole('link',{name:'Play Moonlight in Memory Garden'}).waitFor();
     assert.deepEqual(claims,[{game:'memory',world:'moon',method:'complimentary'}]);
     assert.match(await page.getByRole('link',{name:'Play Moonlight in Memory Garden'}).getAttribute('href'),/account=1&game=memory&world=moon/);
-    assert.equal(await page.locator('.sanctuary-grid.free button').count(),3);
+    assert.equal(await page.locator('.sanctuary-grid.free button').count(),0);
     assert.equal(await page.locator('.purchase-lock').count(),2);
     assert.equal(await page.locator('.locked button').count(),4);
     for (const image of await page.locator('.sanctuary-card img').all()) {
       assert.match(await image.getAttribute('src'),/-(empty)\.webp$/);
       await image.evaluate(img=>img.decode());
     }
+    await page.getByRole('link',{name:'Visit Shop'}).click();
     await page.locator('#staging-commerce fieldset input').first().check();
     await page.locator('#staging-commerce fieldset input').last().check();
     await page.getByRole('button',{name:'Test bundle · £1.49'}).waitFor();

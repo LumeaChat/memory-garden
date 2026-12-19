@@ -11,7 +11,7 @@
   };
   const params = new URLSearchParams(location.search);
   const initialGame = Object.hasOwn(games, params.get('game')) ? params.get('game') : '';
-  const shop = params.get('view') === 'shop' || params.get('intent') === 'upgrade';
+  const shop = MysticNav.shop;
   const detailGame = initialGame || Object.keys(games).find(game => location.hash === '#sanctuaries-' + game);
   const returned = params.getAll('checkout').length === 1 && params.get('checkout') === 'returned';
   const orderId = location.hash.match(/^#order=([a-f0-9]{48})$/)?.[1];
@@ -25,10 +25,14 @@
   }
   try {
     state = await api('');
-    if (!state.checkout && !state.ownership.length) return;
-  } catch { return; }
-  root.hidden = false;
-  document.querySelector('#library-shop').hidden = false;
+  } catch {
+    if (shop) {
+      root.hidden = false;
+      root.textContent = 'The shop is temporarily unavailable.';
+    }
+    return;
+  }
+  document.querySelector('#commerce-heading').hidden = shop;
   document.querySelector('#commerce-heading').textContent = shop ? 'Shop' : detailGame ? 'Game details' : 'Purchase history';
   const status = document.createElement('p');
   status.setAttribute('role','status');
@@ -154,6 +158,7 @@
     status.textContent = messages[order.status] || 'This purchase needs review. Contact support@lumealuminaries.com.';
   }
   function render() {
+    root.hidden = !shop && !detailGame && !state.pending && !state.orders.length && !params.has('checkout') && !status.textContent;
     offers.replaceChildren();
     for (const card of document.querySelectorAll('.library-card')) {
       const upgrade = card.querySelector('.secondary');

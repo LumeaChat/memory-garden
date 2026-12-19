@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const pageStatus = $('page-status');
   const signIn = () => {
+    if (window.MysticNav) return MysticNav.identity(null);
     const link = document.createElement('a');
     link.href = 'account.html#signin';
     link.textContent = 'Sign in';
@@ -88,6 +89,7 @@
   }
 
   function render(identity) {
+    window.MysticNav?.identity(identity);
     $('identity').elements['display-name'].value = identity.displayName;
     MysticAvatars.picker(identity.avatarIds, identity.avatarId, $('avatar-grid'));
     MysticProfile.showIdentity(identity.displayName, identity.avatarId);
