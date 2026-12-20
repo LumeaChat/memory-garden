@@ -39,7 +39,7 @@
     <div class="queue" id="queue"></div>
   </div>
   <small class="hint" id="hint" hidden></small>
-</main><dialog id="setup" class="setup-panel"><h2>Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch, touching an existing stitch side or corner. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog><script>
+</main><dialog id="setup" class="setup-panel"><h2>Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Use two touching sides when possible. At a narrow frontier, one touching side or corner is enough. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog><script>
 const colors = ['#5db287','#096f90','#089b78','#044776','#a8e3e2','#1eb5ac'];
 const names = ['Sage','Ocean blue','Emerald','Deep blue','Icy mint','Turquoise'];
 const levels = [{name:'Feather', rows:[
@@ -121,8 +121,65 @@ function adjacent(i, diagonals){
   }
   return neighbors;
 }
-function eligibility(state,stitching){
-  return i=>!state[i]&&(i===seed||around[i].some(j=>state[j]));
+const cardinal = design.map((_,i)=>adjacent(i,false));
+const boundary = design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
+const positions = pigment.flat();
+function subsets(board,inFlight,value){
+  const variants=[board];
+  for(const index of inFlight){
+    for(const state of variants.slice()){
+      const projected=state.slice();
+      projected[index]=value;
+      variants.push(projected);
+    }
+  }
+  return variants;
+}
+function canPull(board,index){
+  if(cardinal[index].filter(i=>board[i]!==null).length>2) return false;
+  const neighbors=around[index].filter(i=>board[i]!==null);
+  if(neighbors.length<2) return true;
+  const reachable=new Set([neighbors[0]]), walk=[neighbors[0]];
+  for(const i of walk){
+    for(const j of around[i]){
+      if(j===index||board[j]===null||reachable.has(j)) continue;
+      reachable.add(j);
+      walk.push(j);
+    }
+    if(neighbors.every(j=>reachable.has(j))) return true;
+  }
+  return false;
+}
+function keepsTargetsOpen(board,index){
+  const seen=new Uint8Array(design.length), walk=[];
+  function visit(i){
+    if(i===index||board[i]||seen[i]) return;
+    seen[i]=1;
+    walk.push(i);
+  }
+  boundary.forEach(visit);
+  for(const i of walk) cardinal[i].forEach(visit);
+  // A sealed region is allowed only if its remaining cells are intentional blanks.
+  return positions.every(i=>i===index||board[i]||seen[i]);
+}
+function stitchFrontier(board){
+  if(!board[seed]) return new Set([seed]);
+  const frontier=positions.filter(i=>!board[i]&&around[i].some(j=>board[j]));
+  const strict=frontier.filter(i=>cardinal[i].filter(j=>board[j]).length>=2&&keepsTargetsOpen(board,i));
+  // Start or pass a bottleneck only when no colour has a pocket-safe two-side move.
+  return new Set(strict.length?strict:frontier.filter(i=>keepsTargetsOpen(board,i)));
+}
+function scheduleStitch(board,hands,pending){
+  const inflight=[...pending], assignments=[];
+  for(const hand of hands){
+    if(hand.working) continue;
+    const frontiers=subsets(board,inflight,true).map(stitchFrontier);
+    const i=pigment[hand.c].find(index=>!inflight.includes(index)&&frontiers.every(frontier=>frontier.has(index)));
+    if(i===undefined) continue;
+    inflight.push(i);
+    assignments.push([hand,i]);
+  }
+  return assignments;
 }
 function snapshotCircuit(board){
   const targets=new Set();
@@ -140,13 +197,15 @@ function snapshotCircuit(board){
   for(let y=height-1;y>=0;y--) first(y*columns,1,columns);
   return {targets, taken:0};
 }
-function scheduleCircuit(board,circuit,hands,inFlight){
+function scheduleCircuit(board,circuit,hands,pending){
+  const inFlight=[...pending];
   function reserve(){
     const assignments=[];
     for(const i of circuit.targets){
       const hand=hands.find(candidate=>candidate.c===board[i]&&!candidate.working&&
         !assignments.some(([scheduled])=>scheduled===candidate));
-      if(!hand) continue;
+      if(!hand||!subsets(board,inFlight,null).every(state=>canPull(state,i))) continue;
+      inFlight.push(i);
       circuit.targets.delete(i);
       circuit.taken++;
       assignments.push([hand,i]);
@@ -154,7 +213,7 @@ function scheduleCircuit(board,circuit,hands,inFlight){
     return assignments;
   }
   let assignments=reserve();
-  if(!assignments.length&&!inFlight&&circuit.taken&&hands.length){
+  if(!assignments.length&&!inFlight.length&&circuit.taken&&hands.length){
     circuit=snapshotCircuit(board);
     assignments=reserve();
   }
@@ -163,52 +222,64 @@ function scheduleCircuit(board,circuit,hands,inFlight){
 function cloneCircuit(circuit){
   return {targets:new Set(circuit.targets),taken:circuit.taken};
 }
-function unravelPlan(){
-  let board=design.slice(), circuit=snapshotCircuit(board), left=459;
+function stitchPlan(){
+  const board=design.map(()=>false), plan=[], hands=[];
+  let left=459;
+  while(left){
+    const assignments=scheduleStitch(board,hands,[]);
+    if(assignments.length){
+      for(const [hand,index] of assignments){
+        board[index]=true;
+        hand.cap++;
+        hand.n++;
+        left--;
+        if(hand.cap===21) hands.splice(hands.indexOf(hand),1);
+      }
+      continue;
+    }
+    const frontier=stitchFrontier(board);
+    const counts=pigment.map(group=>group.filter(i=>frontier.has(i)).length);
+    const colour=counts.indexOf(Math.max(...counts));
+    if(!counts[colour]) throw Error('Stitch plan stalled with '+left+' stitches left.');
+    if(hands.length===4){
+      // Finish the hand that already has the most stitches assigned.
+      const fullest=hands.reduce((a,b)=>a.cap>b.cap?a:b);
+      hands.splice(hands.indexOf(fullest),1);
+    }
+    const hand={c:String(colour),n:0,cap:0,ice:0};
+    hands.push(hand);
+    plan.push(hand);
+  }
+  return plan;
+}
+function makePlan(stitching){
+  if(stitching) return stitchPlan();
+  let board=design.slice();
+  let circuit=snapshotCircuit(design), left=459;
   const plan=[];
   while(left){
-    let best;
+    const choices=[];
     for(const c of Object.keys(colors)){
       const sample=board.slice();
       let pass=cloneCircuit(circuit), n=0;
-      while(n<24){
-        const result=scheduleCircuit(sample,pass,[{c}],0);
+      while(n<23){
+        const result=scheduleCircuit(sample,pass,[{c}],[]);
         pass=result.circuit;
-        if(!result.assignments.length) break;
-        sample[result.assignments[0][1]]=null;
+        const picks=result.assignments;
+        if(!picks.length) break;
+        sample[picks[0][1]]=null;
         n++;
       }
-      if(n&&(!best||n>best.n)) best={sample,pass,c,n};
+      if(n) choices.push({sample,pass,c,n});
     }
-    if(!best) throw Error('Feather circuit plan stalled.');
+    choices.sort((a,b)=>b.n-a.n);
+    const best=choices.find(option=>option.c!==plan.at(-1)?.c)||choices[0];
+    if(!best) throw Error((stitching?'Stitch':'Unravel')+' plan stalled with '+left+' stitches left.');
     const {c,n}=best;
     plan.push({c,n,cap:n,ice:0});
     board=best.sample;
     circuit=best.pass;
     left-=n;
-  }
-  return padPlan(plan);
-}
-function makePlan(stitching){
-  if(!stitching) return unravelPlan();
-  const state=design.map(()=>false);
-  const plan=[];
-  let left=459;
-  while(left){
-    let legal=eligibility(state,stitching);
-    const counts=pigment.map(group=>group.filter(legal).length);
-    const colour=counts.indexOf(Math.max(...counts));
-    if(!counts[colour]) throw Error('Feather plan stalled.');
-    let n=0;
-    while(n<24){
-      const index=pigment[colour].find(legal);
-      if(index===undefined) break;
-      state[index]=stitching?true:null;
-      n++;
-      left--;
-      legal=eligibility(state,stitching);
-    }
-    plan.push({c:String(colour),n,cap:n,ice:0});
   }
   return padPlan(plan);
 }
@@ -344,8 +415,7 @@ function render(){
 }
 
 function readyToStitch(c){
-  const legal=eligibility(done,true);
-  return pigment[c].some(i=>!reserved.has(i)&&legal(i));
+  return scheduleStitch(done,[{c}],reserved).length>0;
 }
 function renderQueue(){
   const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
@@ -466,14 +536,9 @@ function pump(){
   const stitching=mode==='weave';
   const token=epoch;
   if(stitching){
-    const legal=eligibility(done,true);
-    for(const hand of active){
-      if(hand.working) continue;
-      const i=pigment[hand.c].find(index=>!reserved.has(index)&&legal(index));
-      if(i!==undefined) beginStitch(hand,i,token,true);
-    }
+    for(const [hand,i] of scheduleStitch(done,active,reserved)) beginStitch(hand,i,token,true);
   } else {
-    const result=scheduleCircuit(cells,unravelCircuit,active,reserved.size);
+    const result=scheduleCircuit(cells,unravelCircuit,active,reserved);
     unravelCircuit=result.circuit;
     for(const [hand,i] of result.assignments) beginStitch(hand,i,token,false);
   }
