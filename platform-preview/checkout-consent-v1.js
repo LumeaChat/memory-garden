@@ -31,7 +31,7 @@ window.MysticCheckoutConsent = (() => {
       cancel.type = 'button';
       cancel.autofocus = true;
       cancel.onclick = () => dialog.close();
-      const proceed = element('button',terms.version && terms.termsVersion.includes('production') ? 'Continue to checkout' : 'Continue to test checkout',form);
+      const proceed = element('button',document.body.dataset.releaseMode === 'production' ? 'Continue to checkout' : 'Continue to test checkout',form);
       proceed.type = 'submit';
       proceed.value = 'continue';
       dialog.addEventListener('close', () => {
