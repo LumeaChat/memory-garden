@@ -14,7 +14,7 @@
 .spool{display:block;width:40px;height:30px;margin-top:-3px}
 .queue-piece .spool{width:34px;height:25px;margin-top:-2px}
 .yarnflight{overflow:visible}
-</style><link rel="stylesheet" href="sewing-stations.css"><style>.game-head{position:relative}.how-link{font-size:11px;padding:0;border:0;background:none;text-decoration:underline;position:absolute;right:0;top:4px}.game-head h1{padding-right:65px;padding-left:0}.status:empty{display:none;min-height:0}.hint[hidden]{display:none!important}#howDialog{max-width:min(90vw,360px);border:1px solid #b9aa96;border-radius:14px;background:#fffaf2;color:#403b35;padding:18px;text-align:left}#howDialog::backdrop{background:#0008}</style><style>.queue-piece:not(:first-child):disabled{opacity:.72;filter:saturate(.48) brightness(.86)}</style>
+</style><link rel="stylesheet" href="sewing-stations.css"><style>.game-head{position:relative}.how-link{font-size:11px;padding:0;border:0;background:none;text-decoration:underline;position:absolute;right:0;top:4px}.game-head h1{padding-right:65px;padding-left:0}.status:empty{display:none;min-height:0}.hint[hidden]{display:none!important}#howDialog{max-width:min(90vw,360px);border:1px solid #b9aa96;border-radius:14px;background:#fffaf2;color:#403b35;padding:18px;text-align:left}#howDialog::backdrop{background:#0008}</style><style>.queue-piece:not(:first-child):disabled{opacity:.72;filter:saturate(.48) brightness(.86)}</style><style>.crate{aspect-ratio:auto!important;padding:5px 9px;background:linear-gradient(90deg,#78502e,#c39560 12%,#a87542 88%,#78502e);border:2px solid #79502c;border-radius:10px;box-shadow:inset 0 0 0 2px #e5bc7b}.basket-trim{display:none}#queue{position:static;gap:4px}.lane{grid-template:repeat(3,minmax(0,1fr))/minmax(0,1fr);gap:2px;background:repeating-linear-gradient(to bottom,#4e2d20 0%,#4e2d20 30%,#cda46b 32%,#8c5a30 33.33%);padding:0 2px}.queue-piece:first-child,.queue-piece:not(:first-child){grid-area:auto;width:100%;height:clamp(29px,5.8dvh,46px);transform:none;max-width:none;background:none}.queue-piece .spool,.queue-piece:first-child .spool,.queue-piece:not(:first-child) .spool{position:static;width:100%;height:100%;margin:0}.queue-piece:not(:first-child):disabled{opacity:.55;filter:saturate(.65)}.queue-piece.weave-guide{outline:2px solid #ffe3a0}.spool-flight{position:fixed;z-index:30;pointer-events:none;margin:0!important}</style>
 <main>
   <header class="game-head">
     <h1>Mystic Tapestries</h1><button id="howTo" type="button" class="how-link">How to play</button>
@@ -34,7 +34,7 @@
     <div id="weinfo" hidden><span id="remaining"></span><span id="peekSeparator"> · </span><button id="peek" type="button">Quick Peek</button></div>
     <div class="status" id="status" role="status"></div>
   </div>
-  <div class="crate" aria-label="Sewing basket with four queues">
+  <div class="crate" aria-label="Spool rack with four columns">
     <div class="basket-trim" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="queue" id="queue"></div>
   </div>
@@ -45,7 +45,7 @@
     <div class="progress"><i id="bar"></i></div>
     <button id="weave" type="button">Weave with 1 thread</button>
   </div>
-</main><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a front hand to pull matching threads with at least two exposed sides. Fill its spool to free the dock.</p><p><b>Weave:</b> Select a front hand to stitch matching colours from the centre outwards. Use Quick Peek to see the design.</p><p>Four docks are available. Waiting hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog><script>
+</main><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool to pull matching threads with at least two exposed sides. Fill its spool to free the dock.</p><p><b>Weave:</b> Select a top-row spool to stitch matching colours from the centre outwards. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog><script>
 const colors={C:'#f4d889',P:'#ef368e',G:'#ff9d16',B:'#009fdf',V:'#7639bd'};const names={C:'Cream',P:'Pink',G:'Gold',B:'Blue',V:'Purple'};const pattern=["000000000000000000000000","00000000CCCCCCCC00000000","000000CCCCCCCCCCCC000000","00000CVVCCCCCCCCVVC00000","0000VPPPPVCCCCVPPPPV0000","000VPPPPPPVVVVPPPPPPV000","00VPPPPPPPPVVPPPPPPPPV00","00VPPGGGGPPVVPPGGGGPPV00","0CPPPGGGGPPVVPPGGGGPPPC0","0CPPPGGGGPPVVPPGGGGPPPC0","0CVPPGGGGPPVVPPGGGGPPVC0","0CVPPPPPPPPVVPPPPPPPPVC0","0CCVBBBBBBVVVVBBBBBBVCC0","0CCCVBBBBBBVVBBBBBBVCCC0","0CCCVBBGGBBVVBBGGBBVCCC0","0CCCVBGGGGBVVBGGGGBVCCC0","00CCVBGGGGBVVBGGGGBVCC00","00CCVBBGGBBVVBBGGBBVCC00","000CCVBBBBVVVVBBBBVCC000","0000CCVBBVCCCCVBBVCC0000","00000CCCCCCCCCCCCCC00000","000000CCCCCCCCCCCC000000","00000000CCCCCCCC00000000","000000000000000000000000"];let cells,queue,active,busy=false,won=false,gold=0,woven=0,epoch=0;try{gold=+localStorage.mtGold||0;woven=+localStorage.mtWoven||0}catch{}const $=id=>document.getElementById(id);$('howTo').onclick=()=>$('howDialog').showModal();function save(){try{localStorage.mtGold=gold;localStorage.mtWoven=woven}catch{}}function reward(){ $('gold').textContent=gold;$('bar').style.width=Math.min(100,woven*25)+'%';$('rewardText').textContent=woven>=4?'Special tapestry revealed!':woven+' woven · goal 4';$('weave').disabled=!gold||woven>=4;$('butterfly').hidden=woven<4}$('weave').onclick=()=>{if(gold&&woven<4){gold--;woven++;save();reward()}};function exposed(i,a){return a[i]&&[i%24?i-1:-1,i%24<23?i+1:-1,i-24,i+24].filter(j=>j<0||j>=a.length||!a[j]).length>=2}const ringOrder=Array.from({length:24*24},(_,i)=>i).sort((a,b)=>{const polar=i=>{let x=(i%24-11.5)/12,y=(Math.floor(i/24)-11.5)/12;return [Math.hypot(x,y),(Math.atan2(x,-y)+Math.PI*2)%(Math.PI*2)]};let A=polar(a),B=polar(b);return Math.floor(B[0]*24)-Math.floor(A[0]*24)||A[1]-B[1]});function nextThread(c,a){return ringOrder.find(i=>a[i]===c&&exposed(i,a))??-1}function stitch(c,i){return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><path d="M3 3L21 21 M21 3L3 21" stroke="'+colors[c]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M20 3L3 20" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>'}function start(){if(mode==="weave"){startWeave();return} $("weinfo").hidden=false;$("peek").hidden=true;$("peekSeparator").hidden=true;resetWorkspaces();busy=false;won=false;active=[];cells=pattern.flatMap(s=>s.padEnd(24,'0').slice(0,24).split('').map(c=>c==='0'?null:c));const plan=cells.slice();queue=[[],[],[],[]];const ordered=[];let turn=0;while(plan.some(Boolean)){const available=Object.keys(colors).map(c=>({c,n:plan.filter((v,i)=>v===c&&exposed(i,plan)).length})).sort((a,b)=>b.n-a.n);const c=available[0].c;if(!available[0].n)throw Error('Unsolvable tapestry');let n=0;const cap=18+turn%13;while(n<cap){const j=nextThread(c,plan);if(j<0)break;plan[j]=null;n++}ordered.push({c,n,cap:n,ice:0});turn++}const seeded=new Set();ordered.forEach((m,i)=>{const preferred={C:0,P:1,G:2,B:3,V:1}[m.c];let lane=preferred;if(seeded.size===4)lane=i%4;else if(!seeded.has(preferred))seeded.add(preferred);queue[lane].push(m)});
 $('picture').innerHTML=cells.map((c,i)=>'<div class="tile '+(!c?'gone':'')+'">'+(c?stitch(c,i):'')+'</div>').join('');$('status').textContent='';updateRemaining();render();reward()}
 function limit(){return 4}
@@ -64,7 +64,7 @@ function resetWorkspaces(){
   epoch++;
   $('slots').getAnimations({subtree:true}).forEach(animation => animation.cancel());
   $('slots').replaceChildren();
-  document.querySelectorAll('.yarnflight').forEach(flight => flight.remove());
+  document.querySelectorAll('.yarnflight,.spool-flight').forEach(flight => flight.remove());
 }
 
 function spoolCount(m, docked){
@@ -111,35 +111,45 @@ function render(){
 }
 
 function renderQueue(){
-  const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,2).map((m,i) =>
+  const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
     (mode === 'weave' && i === 0 && !won && active.length < limit() && batch(m.c,done,m.n).length ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() ? 'disabled' : '') +
-    ' aria-label="' + names[m.c] + ' hand, capacity ' + m.cap + '" data-i="' + k + '">' +
-    piece(m) + (m.ice ? ' ❄ ' + m.ice : '') + '</button>').join('') + '</div>').join('');
+    ' aria-label="' + names[m.c] + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
+    spool(m,m.cap) + (m.ice ? ' ❄ ' + m.ice : '') + '</button>').join('') + '</div>').join('');
   if ($('queue').dataset.markup === markup) return;
   $('queue').dataset.markup = markup;
   $('queue').innerHTML = markup;
   $('hint').textContent = mode === 'weave'
-    ? 'Golden outlines show hands ready to weave. Choose any front hand.'
-    : 'Choose the front hand in any queue.';
+    ? 'Golden outlines show spools ready to weave. Choose any top-row spool.'
+    : 'Choose the top-row spool in any queue.';
   document.querySelectorAll('[data-i]').forEach(button => button.onclick = () => choose(+button.dataset.i));
 }
 
 function placeHand(lane){
-  const source = $('queue').children[lane]?.querySelector('.hand-art')?.getBoundingClientRect();
+  const laneEl = $('queue').children[lane];
+  const oldSpools = Array.from(laneEl.querySelectorAll('.spool'));
+  const oldRects = oldSpools.map(el=>el.getBoundingClientRect());
+  const source = oldRects[0];
+  const clone = oldSpools[0]?.cloneNode(true);
   const hand = queue[lane].shift();
   hand.slot = Array.from({length:limit()}, (_, i) => i).find(i => !active.some(m => m.slot === i));
   active.push(hand);
   render();
-  if (!source || motionPreference.matches) return;
-  const art = workSlot(hand).querySelector('.hand-art');
-  const end = art.getBoundingClientRect();
-  const flight = art.animate([
-    {transform:'translate(' + (source.left-end.left) + 'px,' + (source.top-end.top) + 'px) scale(' + (source.width/end.width) + ')'},
-    {transform:'none'}
-  ], {duration:230,easing:'ease-out'});
-  hand.arrival = flight.finished.catch(() => {});
+  if (!source || !clone || motionPreference.matches) return;
+  const dock = workSlot(hand);
+  const end = dock.querySelector('.spool').getBoundingClientRect();
+  clone.classList.add('spool-flight');
+  Object.assign(clone.style,{left:source.left+'px',top:source.top+'px',width:source.width+'px',height:source.height+'px'});
+  document.body.append(clone);
+  const flight = clone.animate([{transform:'none'},{transform:'translate('+(end.left-source.left)+'px,'+(end.top-source.top)+'px) scale('+(end.width/source.width)+')',opacity:0}],{duration:230,easing:'ease-out'});
+  hand.arrival = flight.finished.catch(()=>{}).finally(()=>clone.remove());
+  Array.from($('queue').children[lane].querySelectorAll('.spool')).forEach((el,i)=>{
+    const from=oldRects[i+1];
+    const to=el.getBoundingClientRect();
+    if(from)el.animate([{transform:'translateY('+(from.top-to.top)+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+    else el.animate([{opacity:0},{opacity:1}],{duration:180});
+  });
 }
 
 function flightLayer(color, needle = false){
