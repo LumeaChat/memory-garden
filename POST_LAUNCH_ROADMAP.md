@@ -60,3 +60,10 @@ Supersedes earlier concept-only restrictions for Tapestries. Memory Gardens and 
 - Post-launch phase 2: frozen spools, Mystic Ribbons (colour and number remain visible), colour-changing spools, mystery spools, linked and twin-colour mechanics.
 - Post-launch phase 3: Magical Thaw, Mystic Reach, extra working dock, other selected boosters, combined Weave and Unravel mode, additional levels and reward tapestries. Booster costs and detailed rules remain undecided.
 - First development priority: replace waiting hands with the approved spool rack while preserving upper hands and central hoop. No new obstacle or booster mechanics required for launch.
+
+## Additional future game concepts — 20 December 2026
+
+- **Tidy Room (working title):** find and collect requested objects in cluttered illustrated rooms, restoring order; inspired by MiMi's supplied reference.
+- **Goods Puzzle (working title):** rearrange objects across cupboard shelves to match three identical items and clear shelves; inspired by MiMi's supplied reference.
+
+Names and detailed mechanics to be confirmed. Concept only, no implementation authorised; preserve Tapestries launch scope.
