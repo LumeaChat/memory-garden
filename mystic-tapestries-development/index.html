@@ -18,7 +18,19 @@
 <style>
 .game-head h1{font-size:clamp(16px,5vw,22px)}
 .board-stage .embroidery-hoop{aspect-ratio:1;display:grid;place-items:center}
-.board-stage #picture {width:var(--chart-width); margin:0; aspect-ratio:var(--columns)/var(--rows);grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));}
+.board-stage #picture {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(var(--chart-x),var(--chart-y));
+  /* Keep the complete grid proportional to the circle inside the wooden rim. */
+  width:calc((100% - 24px) * var(--chart-scale));
+  max-width:none;
+  margin:0;
+  aspect-ratio:var(--columns)/var(--rows);
+  grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+}
 #picture .blankstitch{display:block;width:60%;height:60%;border-radius:50%;background:#a59987;color:transparent;font-size:0}
 #picture .feather-seed{background:#ffdf80;width:100%;height:100%}
 </style><main>
@@ -593,13 +605,31 @@ function completeLevel(){
   const message=level.id==='feather'?'Hard feather complete.':level.id===campaign.length?'Introductory levels complete.':'Level complete.';
   $('status').textContent=message+(firstClear?' +1 Golden Thread.':' Already rewarded.');
 }
+function fitArtwork(){
+  // Base the layout on the immutable design so the hoop never shifts mid-round.
+  const occupied=positions.map(i=>[i%columns,Math.floor(i/columns)]);
+  const x=occupied.map(([col])=>col);
+  const y=occupied.map(([,row])=>row);
+  const centerX=(Math.min(...x)+Math.max(...x)+1)/2;
+  const centerY=(Math.min(...y)+Math.max(...y)+1)/2;
+  // The round SVG stroke extends half a viewBox unit past a cell. Allow a full unit.
+  const strokeBleed=1/24;
+  const radius=Math.max(...occupied.map(([col,row])=>Math.hypot(
+    Math.abs(col+.5-centerX)+.5+strokeBleed,
+    Math.abs(row+.5-centerY)+.5+strokeBleed
+  )));
+  const style=$('picture').style;
+  style.setProperty('--columns',columns);
+  style.setProperty('--rows',height);
+  style.setProperty('--chart-x',(-100*centerX/columns)+'%');
+  style.setProperty('--chart-y',(-100*centerY/height)+'%');
+  style.setProperty('--chart-scale',.85*columns/(2*radius));
+}
 function startLevel(){
   loadDesign(level);
   $('levelNumber').textContent=level.id==='feather'?'Hard Test':'Level '+level.id;
   $('picture').setAttribute('aria-label',level.name+' tapestry');
-  $('picture').style.setProperty('--columns',columns);
-  $('picture').style.setProperty('--rows',height);
-  $('picture').style.setProperty('--chart-width',Math.min(96,87*columns/height)+'%');
+  fitArtwork();
   $('nextLevel').hidden=true;
   start();
 }
