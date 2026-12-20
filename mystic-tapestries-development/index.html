@@ -1,0 +1,933 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><base href="../mystic-tapestries-preview/"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mystic Tapestries · Development</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4ede2;color:#403b35;font:16px system-ui}main{max-width:480px;margin:auto;padding:16px;text-align:center}h1{font: bold 29px Georgia;margin:8px}small{color:#73695e}button,select{font:inherit;border:1px solid #b9aa96;border-radius:12px;padding:10px;background:#fffaf2;color:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:default}#picture{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;background:#ded1bb;border:8px solid #a88b65;border-radius:10px;padding:8px;max-width:340px;margin:12px auto;aspect-ratio:1.15}.tile{border-radius:3px;transition:opacity .25s,transform .25s;background-image:repeating-linear-gradient(45deg,#ffffff33 0 1px,transparent 1px 4px);box-shadow:inset 0 -2px #0002}.gone{opacity:0;transform:scale(.3)}.slots,.queue{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}.crate{background:#a98a64;border:5px solid #876746;border-radius:12px;padding:10px;color:white;margin-top:8px}.crate button{color:#403b35}.status{min-height:44px;margin:10px 0}.reward{background:#fffaf2;border-radius:12px;padding:12px;margin-top:14px}.progress{height:12px;background:#e5d9c6;border-radius:8px;overflow:hidden}.progress i{display:block;height:100%;background:#c59b3e;transition:width .3s} .spin{animation:pulse .35s infinite alternate}@keyframes pulse{to{transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}#queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.lane{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;background:#ffffff18;border-radius:8px;padding:4px 0}.mystery{height:55px;width:90%;display:grid;place-items:center;background:#634d39;border-radius:9px;color:#fff;font-size:24px}.tile{border-radius:48%;background-image:repeating-linear-gradient(115deg,#0003 0 1px,#fff5 2px 3px,transparent 4px 6px);box-shadow:inset 2px 2px 3px #fff5,inset -2px -3px 3px #0005;transform:rotate(-18deg)}#picture{gap:0; background:repeating-linear-gradient(0deg,#d9c9ae 0 2px,#e6d9c2 2px 4px)}.gone{opacity:0;transform:scale(.1)}.yarnflight{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}#picture{background:#bca58b;border:0;border-radius:4px;padding:0;gap:0;box-shadow:none;aspect-ratio:1.2}.tile{background:none!important;box-shadow:none;border-radius:0;transform:none;transition:none;overflow:visible}.tile svg{display:block;width:100%;height:100%;overflow:visible}.tile.gone{visibility:hidden;transform:none}.tile svg path{stroke-linecap:round;stroke-linejoin:round}#picture{grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(24,minmax(0,1fr));background:transparent;aspect-ratio:31/25;max-width:380px}.tile{min-width:0;min-height:0}.tile svg{overflow:visible}#picture{filter:drop-shadow(3px 7px 5px #47314838)}.embroidery-hoop{position:relative;width:100%;max-width:380px;margin:28px auto 16px;padding:12px;box-sizing:border-box;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px #78502e,inset 0 0 0 5px #e6bd83,inset 0 0 0 8px #b77c43,inset 0 0 0 10px #f1d09a,0 5px 8px #51351d33}.embroidery-hoop:before{content:"";position:absolute;top:-15px;left:calc(50% - 13px);width:26px;height:20px;border-radius:4px;background:linear-gradient(90deg,#95652e,#e9c27c 45%,#ad7838);box-shadow:0 2px 3px #0003}.embroidery-hoop:after{content:"";position:absolute;top:-10px;left:calc(50% - 20px);width:40px;height:6px;border-radius:3px;background:linear-gradient(#f9e1a3,#a67b36);box-shadow:0 1px 2px #0005}#picture{margin:0 auto;width:100%;filter:none;aspect-ratio:31/25}.tile svg{overflow:visible}.embroidery-hoop{max-width:245px}#picture{aspect-ratio:1;max-width:none}.hoop-stand{position:relative;width:min(100%,285px);margin:28px auto 12px;padding-bottom:58px;isolation:isolate}.hoop-stand .embroidery-hoop{margin:0 auto;z-index:2;box-shadow:inset 0 0 0 1px #80502b,inset 0 0 0 3px #d5a16b,inset 0 0 0 6px #a76d3b,inset 0 0 0 8px #f0c99a,inset 0 0 0 10px #bc8653,0 3px 4px #57331944}.wood-post,.wood-base,.wood-clamp{position:absolute;background:repeating-linear-gradient(88deg,#70401918 0px,#70401918 1px,transparent 2px,transparent 5px),linear-gradient(90deg,#956034,#e8bd87 24%,#f1cea0 44%,#bd8551 75%,#85512c);border:1px solid #986539;box-shadow:inset 0 2px 3px #fff5,2px 3px 5px #52341d33}.wood-post{width:24px;height:76px;bottom:13px;left:calc(50% - 12px);border-radius:8px;z-index:0}.wood-base{width:66%;height:22px;bottom:0;left:17%;border-radius:50% / 35%;z-index:1;background:repeating-linear-gradient(2deg,#70401918 0px,#70401918 1px,transparent 2px,transparent 5px),linear-gradient(#f2cfa0,#c18a54 65%,#956034)}.wood-clamp{width:36px;height:16px;bottom:49px;left:calc(50% - 18px);border-radius:5px;z-index:3}.wood-clamp:after{content:"";position:absolute;right:-8px;top:3px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d6a5,#a56c38);border:1px solid #976033}.blankstitch{display:block;color:#b6a48b;font-size:10px;line-height:1;text-align:center}.needle{position:absolute;font-size:25px;z-index:5;pointer-events:none}.tile{position:relative}#weinfo{margin:8px 0}
+.workbench{margin:12px auto 0;max-width:380px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}
+.slot{position:relative;display:grid;place-items:center;min-height:77px;border:1px dashed #b6a48b;border-radius:12px}
+.slot:empty::after{content:"＋";color:#806d55}
+.piece{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;isolation:isolate}
+.slot .piece{max-width:114px;padding:2px 3px 0}
+.queue-piece{display:flex;align-items:center;justify-content:center;width:100%;max-width:86px;padding:3px 1px;min-height:56px}
+.queue-piece:disabled{opacity:.57}
+.queue-piece.frozen{background:#d6f1ff;border-color:#76b9dc}
+.queue-piece.weave-guide{outline:2px solid #d5a83f;outline-offset:1px;background:#fff3ce}
+.hand-art{display:block;width:100%;aspect-ratio:440/242;flex:none;background-image:url(hand-poses.webp);background-repeat:no-repeat;background-size:500% 300%;background-position:var(--pose,0%) 50%;pointer-events:none}
+.spool{display:block;width:40px;height:30px;margin-top:-3px}
+.queue-piece .spool{width:34px;height:25px;margin-top:-2px}
+.yarnflight{overflow:visible}
+</style><link rel="stylesheet" href="sewing-stations.css?v=cupboard-ornaments-1"><style>.game-head{position:relative}.how-link{font-size:11px;padding:0;border:0;background:none;text-decoration:underline;position:absolute;right:0;top:4px}.game-head h1{padding-right:65px;padding-left:0}.status:empty{display:none;min-height:0}.hint[hidden]{display:none!important}#howDialog{max-width:min(90vw,360px);border:1px solid #b9aa96;border-radius:14px;background:#fffaf2;color:#403b35;padding:18px;text-align:left}#howDialog::backdrop{background:#0008}</style><style>.queue-piece:not(:first-child):disabled{opacity:.72;filter:saturate(.48) brightness(.86)}</style><style>.crate{aspect-ratio:auto!important;padding:5px 9px;background:linear-gradient(90deg,#78502e,#c39560 12%,#a87542 88%,#78502e);border:2px solid #79502c;border-radius:10px;box-shadow:inset 0 0 0 2px #e5bc7b}.basket-trim{display:none}#queue{position:static;gap:4px}.lane{grid-template:repeat(3,minmax(0,1fr))/minmax(0,1fr);gap:2px;background:repeating-linear-gradient(to bottom,#4e2d20 0%,#4e2d20 30%,#cda46b 32%,#8c5a30 33.33%);padding:0 2px}.queue-piece:first-child,.queue-piece:not(:first-child){grid-area:auto;width:100%;height:clamp(29px,5.8dvh,46px);transform:none;max-width:none;background:none}.queue-piece .spool,.queue-piece:first-child .spool,.queue-piece:not(:first-child) .spool{position:static;width:100%;height:100%;margin:0}.queue-piece:not(:first-child):disabled{opacity:.55;filter:saturate(.65)}.queue-piece.weave-guide{outline:2px solid #ffe3a0}.spool-flight{position:fixed;z-index:30;pointer-events:none;margin:0!important}</style><style>main[data-fabric="light"] .board-stage .embroidery-hoop{background-color:#eee0c4;background-image:repeating-linear-gradient(0deg,#9e805b12 0px,#9e805b12 1px,transparent 1px,transparent 3px),repeating-linear-gradient(90deg,#fff8e855 0px,#fff8e855 1px,transparent 1px,transparent 3px)}#fabricToggle{font-size:12px;padding:3px 6px;white-space:nowrap}main[data-fabric="dark"] .blankstitch{color:#b6a48b}</style><style>.game-head h1{padding:0;color:#48245e;text-shadow:0 1px 3px #fff3d4}.currency-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:linear-gradient(110deg,#49225e,#254c68);border:1px solid #e8c17a;border-radius:13px;padding:4px 7px;color:#fff;text-shadow:none}.currency{display:flex;align-items:center;gap:4px;font-weight:800;font-size:17px}.currency svg{width:28px;height:28px}.bar-button{background:#713c88;color:#ffe4a0;border:1px solid #e8c17a;border-radius:50%;width:34px;height:34px;padding:0;font-size:22px;display:grid;place-items:center}.level-line{font-weight:800;color:#48245e;font-size:13px;margin:3px 0}.board-stage{position:relative}#fabricToggle{position:absolute;right:2px;bottom:4px;z-index:5;width:34px;height:34px;border-radius:50%;background:linear-gradient(90deg,#eee0c4 50%,#303034 50%);border:2px solid #c99a51;font-size:0}.setup-panel{width:min(92vw,360px);border:2px solid #d6ad66;border-radius:20px;background:#fff5e3;color:#48245e;padding:20px;text-align:center}.setup-panel::backdrop{background:#21152dcc}.mode-card{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:16px;text-align:left;color:white;border:1px solid #eac67b;background:linear-gradient(120deg,#763a91,#a84f80)}.mode-card:nth-of-type(2){background:linear-gradient(120deg,#146c72,#3476a0)}.mode-card svg{width:48px;height:48px;flex:none}.mode-card small{display:block;color:#fff5e6;margin-top:4px}.settings-actions{display:grid;gap:9px}.settings-actions button{background:#65377d;color:#fff5e3}.reward{display:none}main{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}</style><style>.level-line{display:table;margin:3px auto 0;padding:3px 12px;border-radius:10px;background:#48245e;color:#fff4d8;text-shadow:none}#weinfo{display:flex;align-items:center;justify-content:center;gap:4px}#weinfo[hidden]{display:none}#remaining{display:inline-block;background:#48245e;color:#fff4d8;border-radius:9px;padding:4px 10px;font-weight:700;text-shadow:none}#peekSeparator{display:none}</style><style>.game-head{z-index:6}.side-controls{position:absolute;right:0;top:100%;display:grid;gap:5px;padding-top:5px}.side-controls button{width:34px;height:34px;border-radius:50%;border:2px solid #c99a51;padding:0;background:#48245e;color:#fff4d8;font-size:20px}#fabricToggle{position:static;font-size:0}main[data-hand="left"] .side-controls{right:auto;left:0}</style><style>.side-controls{top:auto;bottom:0;padding:0;right:2px}.side-controls button{font-size:20px}main[data-hand="left"] .side-controls{left:2px;right:auto}#fabricToggle{position:absolute;top:8px;bottom:auto;right:2px;left:auto;z-index:5}main[data-hand="left"] #fabricToggle{left:2px;right:auto}</style><style>.game-head{padding-bottom:8px}.side-controls{bottom:0;right:8px}.side-controls button{width:42px;height:42px;display:grid;place-items:center}main[data-hand="left"] .side-controls{left:8px;right:auto}#fabricToggle{top:50%;right: max(2px, calc((100% - 285px)/2 - 36px));transform:translateY(-50%);width:44px;height:44px;box-shadow:0 2px 6px #0005}main[data-hand="left"] #fabricToggle{left:max(2px, calc((100% - 285px)/2 - 36px));right:auto}</style><style>.side-controls{bottom:-17px}</style>
+<style>
+.game-head h1{font-size:clamp(16px,5vw,22px)}
+.board-stage .embroidery-hoop{aspect-ratio:1;display:grid;place-items:center}
+.board-stage #picture {width:var(--chart-width); margin:0; aspect-ratio:var(--columns)/var(--rows);grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));}
+#picture .blankstitch{display:block;width:60%;height:60%;border-radius:50%;background:#a59987;color:transparent;font-size:0}
+#picture .feather-seed{background:#ffdf80;width:100%;height:100%}
+</style><main>
+  <header class="game-head"><h1>Mystic Tapestries</h1><div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" aria-label="Rare Spools"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#a78cf4"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span>0</span></span><span class="currency" aria-label="Golden Threads"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#dca329"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span id="gold">0</span></span><button class="bar-button" id="settings" aria-label="Settings">⚙</button></div><div class="level-line"><span id="levelNumber">Level 1</span> · <span id="modeLabel">Unravel</span></div><div class="side-controls"><button id="exit" type="button" aria-label="Save and exit"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button></div></header>
+  <div class="workbench" aria-label="Four working docks and one locked dock"><div class="slots" id="slots"></div></div>
+  <div class="board-stage"><button id="fabricToggle" type="button" aria-label="Switch to light embroidery fabric"></button><div class="hoop-stand">
+    <div class="wood-post" aria-hidden="true"></div><div class="wood-base" aria-hidden="true"></div>
+    <div class="embroidery-hoop"><div id="picture" aria-label="Woven butterfly"></div></div>
+    <div class="wood-clamp" aria-hidden="true"></div>
+  </div></div>
+  <div class="instructions">
+    <div id="weinfo" hidden><span id="remaining"></span><span id="peekSeparator"> · </span><button id="peek" type="button">Quick Peek</button></div>
+    <div class="status" id="status" role="status"></div>
+    <button id="nextLevel" type="button" hidden>Next Level</button>
+  </div>
+  <div class="crate" aria-label="Spool rack with four columns">
+    <div class="basket-trim" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div class="queue" id="queue"></div>
+  </div>
+  <small class="hint" id="hint" hidden></small>
+</main><dialog id="setup" class="setup-panel"><h2>Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Use two touching sides when possible. At a narrow frontier, one touching side or corner is enough. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="levelSelect" class="setup-panel"><h2>Choose a level</h2><p>Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
+<dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
+<script>
+const catalog = [
+  {
+    "id": 1,
+    "name": "Heart",
+    "difficulty": "Introductory",
+    "rows": [
+      "..001..100..",
+      ".0221001110.",
+      "022111111130",
+      "021111111330",
+      "011111113330",
+      ".0111113330.",
+      "..01113330..",
+      "...011330...",
+      "....0330....",
+      ".....00....."
+    ],
+    "colors": [
+      "#a8234f",
+      "#ef368e",
+      "#ffadc4",
+      "#7639bd"
+    ],
+    "names": [
+      "Crimson",
+      "Pink",
+      "Pale pink",
+      "Purple"
+    ],
+    "sleeves": [
+      100,
+      25,
+      25,
+      100
+    ],
+    "seed": [
+      5,
+      4
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Daisy",
+    "difficulty": "Introductory",
+    "rows": [
+      "......00......",
+      ".....0011.....",
+      "..00.0011.00..",
+      ".0011.01.1100.",
+      "..0011221100..",
+      ".....2332.....",
+      "00111233211100",
+      "11111222211111",
+      "...00100100...",
+      "..0001001000..",
+      ".001..01..100.",
+      "..1..4441..1..",
+      "......44......",
+      "......45......"
+    ],
+    "colors": [
+      "#fff5ed",
+      "#f4d889",
+      "#ff9d16",
+      "#ef368e",
+      "#288557",
+      "#a9d854"
+    ],
+    "names": [
+      "Ivory",
+      "Cream",
+      "Gold",
+      "Pink",
+      "Leaf green",
+      "Lime"
+    ],
+    "sleeves": [
+      0,
+      0,
+      50,
+      25,
+      75,
+      50
+    ],
+    "seed": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Leaf",
+    "difficulty": "Introductory",
+    "rows": [
+      ".............0",
+      "..........0010",
+      "........011100",
+      "......01121000",
+      "....0112211030",
+      "...01120110300",
+      "..01120100330.",
+      ".01120110330..",
+      "011201103300..",
+      "01201103300...",
+      "0201103300....",
+      "20100300......",
+      "200000........",
+      "00............"
+    ],
+    "colors": [
+      "#288557",
+      "#a9d854",
+      "#ff9d16",
+      "#174c49"
+    ],
+    "names": [
+      "Leaf green",
+      "Lime",
+      "Gold",
+      "Deep teal"
+    ],
+    "sleeves": [
+      75,
+      50,
+      50,
+      75
+    ],
+    "seed": [
+      6,
+      6
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Crescent Moon",
+    "difficulty": "Introductory",
+    "rows": [
+      ".....001112......",
+      "...001122221.....",
+      "..001122220......",
+      ".001122210.......",
+      ".01122130........",
+      "00112131.........",
+      "01122131.........",
+      "01122130.........",
+      "011221300........",
+      "0011221300.......",
+      ".0112211300......",
+      ".00112211300.....",
+      "..001122113000...",
+      "...001122111300..",
+      "....001122111100.",
+      ".....0001111000..",
+      ".......000000....",
+      "................."
+    ],
+    "colors": [
+      "#ff9d16",
+      "#f4d889",
+      "#fff5ed",
+      "#7639bd"
+    ],
+    "names": [
+      "Gold",
+      "Cream",
+      "Ivory",
+      "Purple"
+    ],
+    "sleeves": [
+      50,
+      0,
+      0,
+      100
+    ],
+    "seed": [
+      8,
+      8
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Butterfly",
+    "difficulty": "Introductory",
+    "rows": [
+      "........................",
+      "........00000000........",
+      "......000000000000......",
+      ".....01100000000110.....",
+      "....1222210000122221....",
+      "...122222211112222221...",
+      "..12222222211222222221..",
+      "..12233332211223333221..",
+      ".0222333322112233332220.",
+      ".0222333322112233332220.",
+      ".0122333322112233332210.",
+      ".0122222222112222222210.",
+      ".0014444441111444444100.",
+      ".0001444444114444441000.",
+      ".0001443344114433441000.",
+      ".0001433334114333341000.",
+      "..00143333411433334100..",
+      "..00144334411443344100..",
+      "...001444411114444100...",
+      "....0014410000144100....",
+      ".....00000000000000.....",
+      "......000000000000......",
+      "........00000000........",
+      "........................"
+    ],
+    "colors": [
+      "#f4d889",
+      "#7639bd",
+      "#ef368e",
+      "#ff9d16",
+      "#009fdf"
+    ],
+    "names": [
+      "Cream",
+      "Purple",
+      "Pink",
+      "Gold",
+      "Blue"
+    ],
+    "sleeves": [
+      0,
+      100,
+      25,
+      50,
+      75
+    ],
+    "seed": [
+      11,
+      11
+    ]
+  },
+  {
+    "id": "feather",
+    "name": "Feather",
+    "difficulty": "Hard",
+    "rows": [
+      ".........0......",
+      "........040.....",
+      ".......0040.....",
+      "......000400....",
+      ".....0000400....",
+      ".....00004000...",
+      "...0000004000...",
+      "...00000040000..",
+      "..5000000400054.",
+      "..5500000400055.",
+      ".455000040000250",
+      ".555200040002252",
+      ".555220040022552",
+      "2555222040222552",
+      "4255522242225522",
+      "2205552242255222",
+      "222555524555222.",
+      ".220555545522220",
+      ".221055545220222",
+      "2221100422202222",
+      "2222110400002220",
+      ".222211400022211",
+      "1222222400222231",
+      "112222242222231.",
+      "111222242222311.",
+      ".1133224221331..",
+      ".111331421331...",
+      "..111334331140..",
+      "..1111141111133.",
+      ".11111141111333.",
+      ".3151114113333..",
+      "..311111433333..",
+      "...3333343333...",
+      "....43334333....",
+      "....331343335...",
+      ".....433433333..",
+      "..311333430...3.",
+      "...3...34333....",
+      "........43......",
+      "........3.......",
+      "........3.......",
+      ".........3......",
+      ".........3......",
+      ".........3......",
+      ".........3......",
+      "..........0.....",
+      "..........3.....",
+      "..........3....."
+    ],
+    "colors": [
+      "#5db287",
+      "#096f90",
+      "#089b78",
+      "#044776",
+      "#a8e3e2",
+      "#1eb5ac"
+    ],
+    "names": [
+      "Sage",
+      "Ocean blue",
+      "Emerald",
+      "Deep blue",
+      "Icy mint",
+      "Turquoise"
+    ],
+    "sleeves": [
+      25,
+      75,
+      75,
+      75,
+      0,
+      75
+    ],
+    "seed": [
+      7,
+      24
+    ]
+  }
+];
+const release = {levelsPerMode:500, freePerMode:10, difficultyMix:{moderate:70,hard:20,superHard:10},maxConsecutiveSuperHard:1};
+const campaign = catalog.filter(entry=>Number.isInteger(entry.id)&&entry.id<=release.levelsPerMode).sort((a,b)=>a.id-b.id);
+const stitchDuration = 100;
+let cells, queue, active, won=false, epoch=0;
+let level=campaign[0];
+let progress={unravel:0,weave:0}, featherCleared={unravel:false,weave:false};
+const progressKey='mtDevelopmentProgress1';
+function readProgress(){
+  try {
+    const saved=JSON.parse(localStorage.getItem(progressKey)||'{}');
+    for(const mode of Object.keys(progress)){
+      if(Number.isInteger(saved[mode])) progress[mode]=Math.max(progress[mode],Math.min(campaign.length,saved[mode]));
+      if(saved.feather?.[mode]===true) featherCleared[mode]=true;
+    }
+  } catch {}
+}
+readProgress();
+let colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows;
+function loadDesign(entry){
+  ({colors,names,sleeves:sleeveRows}=entry);
+  columns=entry.rows[0].length;
+  height=entry.rows.length;
+  seed=entry.seed[1]*columns+entry.seed[0];
+  design=entry.rows.join('').split('').map(color=>color==='.'?null:color);
+  around=design.map((_,i)=>adjacent(i,true));
+  cardinal=design.map((_,i)=>adjacent(i,false));
+  boundary=design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
+  pigment=colors.map((_,c)=>design.flatMap((v,i)=>v===String(c)?[i]:[]));
+  positions=pigment.flat();
+  stitchCount=positions.length;
+}
+function adjacent(i, diagonals){
+  const x=i%columns, y=Math.floor(i/columns), neighbors=[];
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+    if((!dx&&!dy)||(!diagonals&&dx&&dy)) continue;
+    if(x+dx>=0 && x+dx<columns && y+dy>=0 && y+dy<height) neighbors.push(i+dy*columns+dx);
+  }
+  return neighbors;
+}
+function subsets(board,inFlight,value){
+  const variants=[board];
+  for(const index of inFlight){
+    for(const state of variants.slice()){
+      const projected=state.slice();
+      projected[index]=value;
+      variants.push(projected);
+    }
+  }
+  return variants;
+}
+function canPull(board,index){
+  if(cardinal[index].filter(i=>board[i]!==null).length>2) return false;
+  const neighbors=around[index].filter(i=>board[i]!==null);
+  if(neighbors.length<2) return true;
+  const reachable=new Set([neighbors[0]]), walk=[neighbors[0]];
+  for(const i of walk){
+    for(const j of around[i]){
+      if(j===index||board[j]===null||reachable.has(j)) continue;
+      reachable.add(j);
+      walk.push(j);
+    }
+    if(neighbors.every(j=>reachable.has(j))) return true;
+  }
+  return false;
+}
+function keepsTargetsOpen(board,index){
+  const seen=new Uint8Array(design.length), walk=[];
+  function visit(i){
+    if(i===index||board[i]||seen[i]) return;
+    seen[i]=1;
+    walk.push(i);
+  }
+  boundary.forEach(visit);
+  for(const i of walk) cardinal[i].forEach(visit);
+  // A sealed region is allowed only if its remaining cells are intentional blanks.
+  return positions.every(i=>i===index||board[i]||seen[i]);
+}
+function stitchFrontier(board){
+  if(!board[seed]) return new Set([seed]);
+  const frontier=positions.filter(i=>!board[i]&&around[i].some(j=>board[j]));
+  const strict=frontier.filter(i=>cardinal[i].filter(j=>board[j]).length>=2&&keepsTargetsOpen(board,i));
+  // Start or pass a bottleneck only when no colour has a pocket-safe two-side move.
+  return new Set(strict.length?strict:frontier.filter(i=>keepsTargetsOpen(board,i)));
+}
+function scheduleStitch(board,hands,pending){
+  const inflight=[...pending], assignments=[];
+  for(const hand of hands){
+    if(hand.working) continue;
+    const frontiers=subsets(board,inflight,true).map(stitchFrontier);
+    const i=pigment[hand.c].find(index=>!inflight.includes(index)&&frontiers.every(frontier=>frontier.has(index)));
+    if(i===undefined) continue;
+    inflight.push(i);
+    assignments.push([hand,i]);
+  }
+  return assignments;
+}
+function snapshotCircuit(board){
+  const targets=new Set();
+  function first(start, step, count){
+    for(let i=0;i<count;i++){
+      const index=start+i*step;
+      if(board[index]===null) continue;
+      targets.add(index);
+      break;
+    }
+  }
+  for(let x=0;x<columns;x++) first(x,columns,height); // top, left to right
+  for(let y=0;y<height;y++) first(y*columns+columns-1,-1,columns);
+  for(let x=columns-1;x>=0;x--) first((height-1)*columns+x,-columns,height);
+  for(let y=height-1;y>=0;y--) first(y*columns,1,columns);
+  return {targets, taken:0};
+}
+function scheduleCircuit(board,circuit,hands,pending){
+  const inFlight=[...pending];
+  function reserve(){
+    const assignments=[];
+    for(const i of circuit.targets){
+      const hand=hands.find(candidate=>candidate.c===board[i]&&!candidate.working&&
+        !assignments.some(([scheduled])=>scheduled===candidate));
+      if(!hand||!subsets(board,inFlight,null).every(state=>canPull(state,i))) continue;
+      inFlight.push(i);
+      circuit.targets.delete(i);
+      circuit.taken++;
+      assignments.push([hand,i]);
+    }
+    return assignments;
+  }
+  let assignments=reserve();
+  if(!assignments.length&&!inFlight.length&&circuit.taken&&hands.length){
+    circuit=snapshotCircuit(board);
+    assignments=reserve();
+  }
+  return {circuit,assignments};
+}
+function makePlan(stitching){
+  // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
+  // naturally finish some spools early, even with the higher 35-stitch limit.
+  const capacities=level.id==='feather'
+    ? (stitching?[35]:[33,28,21,13,6,18])
+    : stitchCount>=300?[25,32,14,16,21]:[10,18,8,24,13,20];
+  const board=stitching?design.map(()=>false):design.slice();
+  let circuit=snapshotCircuit(design), left=stitchCount;
+  const plan=[], hands=[];
+  while(left){
+    let assignments;
+    if(stitching) assignments=scheduleStitch(board,hands,[]);
+    else {
+      const result=scheduleCircuit(board,circuit,hands,[]);
+      circuit=result.circuit;
+      assignments=result.assignments;
+    }
+    if(assignments.length){
+      for(const [hand,index] of assignments){
+        board[index]=stitching?true:null;
+        hand.cap++;
+        hand.n++;
+        left--;
+        if(hand.cap===capacities[plan.indexOf(hand)%capacities.length]) hands.splice(hands.indexOf(hand),1);
+      }
+      continue;
+    }
+    let frontier=stitching?stitchFrontier(board):
+      new Set([...circuit.targets].filter(i=>canPull(board,i)));
+    if(!stitching&&!frontier.size&&circuit.taken){
+      frontier=new Set([...snapshotCircuit(board).targets].filter(i=>canPull(board,i)));
+    }
+    const counts=pigment.map(group=>group.filter(i=>frontier.has(i)).length);
+    const colour=counts.indexOf(Math.max(...counts));
+    if(!counts[colour]) throw Error('Feather plan stalled with '+left+' stitches left.');
+    if(hands.length===4){
+      // Finalize a stalled spool at the stitches it has already worked, freeing
+      // its dock for a colour that can move the simulation forward.
+      const released=stitching?hands[0]:hands.reduce((a,b)=>a.cap>b.cap?a:b);
+      hands.splice(hands.indexOf(released),1);
+    }
+    const hand={c:String(colour),n:0,cap:0,ice:0};
+    hands.push(hand);
+    plan.push(hand);
+  }
+  return plan;
+}
+const reserved=new Set();
+let unravelCircuit;
+let remaining=0;
+function start(){
+  resetWorkspaces();
+  reserved.clear();
+  peekToken++;
+  won=false;
+  active=[];
+  cells=design.slice();
+  unravelCircuit=snapshotCircuit(cells);
+  target=design;
+  done=design.map(()=>false);
+  queue=[[],[],[],[]];
+  const stitching=mode==='weave';
+  distributeSpools(makePlan(stitching));
+  remaining=stitchCount;
+  $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
+    (c===null?'':stitching?blank(i):stitch(c,i))+'</div>').join('');
+  $('weinfo').hidden=false;
+  $('peek').hidden=!stitching;
+  $('peekSeparator').hidden=!stitching;
+  $('status').textContent='';
+  updateRemaining();
+  render();
+  reward();
+}
+function blank(i){
+  return '<span class="blankstitch'+(i===seed?' feather-seed':'')+'">·</span>';
+}
+const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtHand==='left')hand='left'}catch{}document.querySelector('main').dataset.hand=hand;$('handedness').value=hand;$('handedness').onchange=()=>{hand=$('handedness').value;document.querySelector('main').dataset.hand=hand;try{localStorage.mtHand=hand}catch{}};let fabric='dark';try{if(localStorage.mtFabric==='light')fabric='light'}catch{}function applyFabric(){document.querySelector('main').dataset.fabric=fabric;$('fabricToggle').textContent='Fabric: '+(fabric==='dark'?'Dark':'Light');$('fabricToggle').setAttribute('aria-label','Switch to '+(fabric==='dark'?'light':'dark')+' embroidery fabric')}applyFabric();$('fabricToggle').onclick=()=>{fabric=fabric==='dark'?'light':'dark';applyFabric();try{localStorage.mtFabric=fabric}catch{}};$('howTo').onclick=()=>{$('settingsDialog').close();$('howDialog').showModal()};$('settings').onclick=()=>$('settingsDialog').showModal();$('profile').onclick=()=>$('profileDialog').showModal();$('changeMode').onclick=()=>{$('settingsDialog').close();$('setup').showModal()};$('exit').onclick=()=>{$('resume').hidden=false;$('setup').showModal()};$('resume').onclick=()=>$('setup').close();function reward(){
+  $('gold').textContent=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave);
+}
+function available(entry){
+  return entry.id==='feather'||entry.id<=progress[mode]+1;
+}
+function completeLevel(){
+  won=true;
+  readProgress();
+  const firstClear=level.id==='feather'?!featherCleared[mode]:level.id===progress[mode]+1;
+  if(firstClear){
+    if(level.id==='feather') featherCleared[mode]=true;
+    else progress[mode]=level.id;
+    try { localStorage.setItem(progressKey,JSON.stringify({...progress,feather:featherCleared})); } catch {}
+  }
+  reward();
+  $('nextLevel').hidden=level.id==='feather'||level.id>=campaign.length;
+  const message=level.id==='feather'?'Hard feather complete.':level.id===campaign.length?'Introductory levels complete.':'Level complete.';
+  $('status').textContent=message+(firstClear?' +1 Golden Thread.':' Already rewarded.');
+}
+function startLevel(){
+  loadDesign(level);
+  $('levelNumber').textContent=level.id==='feather'?'Hard Test':'Level '+level.id;
+  $('picture').setAttribute('aria-label',level.name+' tapestry');
+  $('picture').style.setProperty('--columns',columns);
+  $('picture').style.setProperty('--rows',height);
+  $('picture').style.setProperty('--chart-width',Math.min(96,87*columns/height)+'%');
+  $('nextLevel').hidden=true;
+  start();
+}
+$('nextLevel').onclick=()=>{
+  if(won&&typeof level.id==='number') selectLevel(campaign[level.id]);
+};
+function selectLevel(entry){
+  readProgress();
+  if(!entry||!available(entry)) return;
+  if(['Hard','Super Hard'].includes(entry.difficulty)){
+    $('difficultyTitle').textContent=entry.difficulty+' · '+entry.name;
+    $('confirmDifficulty').onclick=()=>{
+      $('difficultyNotice').close();
+      launchLevel(entry);
+    };
+    $('difficultyNotice').showModal();
+  } else launchLevel(entry);
+}
+function launchLevel(entry){
+  level=entry;
+  $('levelSelect').close();
+  startLevel();
+}
+function showLevels(){
+  readProgress();
+  const container=$('levelChoices');
+  container.replaceChildren();
+  for(const entry of catalog){
+    const button=document.createElement('button');
+    button.type='button';
+    const completed=entry.id==='feather'?featherCleared[mode]:entry.id<=progress[mode];
+    button.disabled=!available(entry);
+    button.dataset.access=entry.id==='feather'?'test':entry.id<=release.freePerMode?'free':'planned';
+    button.textContent=(entry.id==='feather'?'Hard test': 'Level '+entry.id)+' · '+entry.name+
+      (completed?' · Replay':button.disabled?' · Locked':'');
+    button.onclick=()=>selectLevel(entry);
+    container.append(button);
+  }
+  $('levelSelect').showModal();
+}
+function stitch(c,i){return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><path d="M3 3L21 21 M21 3L3 21" stroke="'+colors[c]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M20 3L3 20" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>'}
+function limit(){return 4}
+function distributeSpools(ordered){
+  // The planned sequence can be played from the fronts of the four lanes in order.
+  ordered.forEach((spool,index) => queue[index%queue.length].push(spool));
+}
+
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+
+const poses = {
+  reach: {column:0, grip:[.94,.55]},
+  approach: {column:1, grip:[.77,.57]},
+  pinch: {column:2, grip:[.77,.47]},
+  pull: {column:3, grip:[.72,.50]},
+  flick: {column:4, grip:[.70,.55]}
+};
+
+function resetWorkspaces(){
+  epoch++;
+  $('slots').getAnimations({subtree:true}).forEach(animation => animation.cancel());
+  $('slots').replaceChildren();
+  document.querySelectorAll('.yarnflight,.spool-flight').forEach(flight => flight.remove());
+}
+
+function spoolCount(m, docked){
+  if (!docked) return m.cap;
+  return mode === 'unravel' ? m.cap-m.n : m.n;
+}
+
+function piece(m, docked = false){
+  return '<span class="piece" aria-hidden="true"><span class="hand-art" style="--sleeve:' +
+    sleeveRows[m.c] + '%"></span>' + spool(m,spoolCount(m,docked)) +
+    (docked ? '<span class="dock-capacity">' + m.n + '</span>' : '') + '</span>';
+}
+
+function workSlot(m){
+  return $('slots').children[m.slot];
+}
+
+function setPose(slot, pose){
+  const hand = slot.querySelector('.hand-art');
+  if (hand) hand.style.setProperty('--pose', poses[pose].column * 25 + '%');
+}
+
+function render(){
+  const slots = $('slots');
+  if (slots.children.length !== limit()+1){
+    slots.innerHTML = Array.from({length:limit()}, () => '<div class="slot" role="group"></div>').join('') +
+      '<div class="slot slot-locked" role="img" aria-label="Fifth dock locked"></div>';
+  }
+  Array.from(slots.children).slice(0,limit()).forEach((el, i) => {
+    const m = active.find(hand => hand.slot === i);
+    if (el.hand !== m){
+      el.hand = m;
+      el.innerHTML = m ? piece(m,true) : '';
+    } else if (m && el.count !== m.n){
+      el.querySelector('.spool').outerHTML = spool(m,spoolCount(m,true));
+      el.querySelector('.dock-capacity').textContent = m.n;
+    }
+    el.count = m?.n;
+    if (m) el.setAttribute('aria-label', names[m.c] + ' hand. ' + spoolCount(m,true) +
+      (mode === 'unravel' ? ' threads collected. ' : ' threads left. ') + 'Remaining ' + m.n + ' of ' + m.cap + '.');
+    else el.removeAttribute('aria-label');
+  });
+  renderQueue();
+}
+
+function readyToStitch(c){
+  return scheduleStitch(done,[{c}],reserved).length>0;
+}
+function renderQueue(){
+  const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
+    '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
+    (mode === 'weave' && i === 0 && !won && active.length < limit() && readyToStitch(m.c) ? ' weave-guide' : '') +
+    '" ' + (won || i > 0 || m.ice || active.length >= limit() ? 'disabled' : '') +
+    ' aria-label="' + names[m.c] + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
+    spool(m,m.cap) + (m.ice ? ' ❄ ' + m.ice : '') + '</button>').join('') + '</div>').join('');
+  if ($('queue').dataset.markup === markup) return;
+  $('queue').dataset.markup = markup;
+  $('queue').innerHTML = markup;
+  $('hint').textContent = mode === 'weave'
+    ? 'Golden outlines show spools ready to stitch. Choose any top-row spool.'
+    : 'Choose the top-row spool in any queue.';
+  document.querySelectorAll('[data-i]').forEach(button => button.onclick = () => choose(+button.dataset.i));
+}
+
+function placeHand(lane){
+  const laneEl = $('queue').children[lane];
+  const oldSpools = Array.from(laneEl.querySelectorAll('.spool'));
+  const oldRects = oldSpools.map(el=>el.getBoundingClientRect());
+  const source = oldRects[0];
+  const clone = oldSpools[0]?.cloneNode(true);
+  const hand = queue[lane].shift();
+  hand.slot = Array.from({length:limit()}, (_, i) => i).find(i => !active.some(m => m.slot === i));
+  active.push(hand);
+  render();
+  if (!source || !clone || motionPreference.matches) return;
+  const dock = workSlot(hand);
+  const end = dock.querySelector('.spool').getBoundingClientRect();
+  clone.classList.add('spool-flight');
+  Object.assign(clone.style,{left:source.left+'px',top:source.top+'px',width:source.width+'px',height:source.height+'px'});
+  document.body.append(clone);
+  const flight = clone.animate([{transform:'none'},{transform:'translate('+(end.left-source.left)+'px,'+(end.top-source.top)+'px) scale('+(end.width/source.width)+')',opacity:0}],{duration:230,easing:'ease-out'});
+  hand.arrival = flight.finished.catch(()=>{}).finally(()=>clone.remove());
+  Array.from($('queue').children[lane].querySelectorAll('.spool')).forEach((el,i)=>{
+    const from=oldRects[i+1];
+    const to=el.getBoundingClientRect();
+    if(from)el.animate([{transform:'translateY('+(from.top-to.top)+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+    else el.animate([{opacity:0},{opacity:1}],{duration:180});
+  });
+}
+
+function flightLayer(color, needle = false){
+  const layer = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  layer.setAttribute('class','yarnflight');
+  layer.setAttribute('aria-hidden','true');
+  layer.innerHTML = '<path fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>' +
+    (needle ? '<g><path d="M-1 -3 Q-4 -1 -2 5 L0 31 L2 5 Q4 -1 1 -3Z" fill="#b9c3cf" stroke="#687684" stroke-width=".7"/><path d="M0 5V24" stroke="white" stroke-width="1"/><ellipse cy="1" rx="1" ry="2.4" fill="#46525e"/></g>' : '');
+  document.body.append(layer);
+  return layer;
+}
+
+function gripPoint(slot, pose){
+  const art = slot.querySelector('.hand-art').getBoundingClientRect();
+  const [x,y] = poses[pose].grip;
+  return {x:art.left + art.width*x, y:art.top + art.height*y};
+}
+
+function stitchPoint(i){
+  const tile = $('picture').children[i].getBoundingClientRect();
+  return {x:tile.left + tile.width/2, y:tile.top + tile.height/2};
+}
+
+function animateStitch(m, token, duration, paint, needle = false){
+  if (motionPreference.matches || token !== epoch) return;
+  const slot = workSlot(m);
+  const layer = flightLayer(colors[m.c], needle);
+  slot.classList.add('working');
+  const start = performance.now();
+  return new Promise(resolve => {
+    function frame(now){
+      if (token !== epoch || motionPreference.matches || !slot.isConnected){
+        layer.remove();
+        slot.classList.remove('working');
+        if (token === epoch && slot.isConnected) setPose(slot,'reach');
+        resolve();
+        return;
+      }
+      const progress = Math.min(1, Math.max(0, (now-start)/duration));
+      if (progress === 1){
+        layer.remove();
+        slot.classList.remove('working');
+        setPose(slot,'reach');
+        resolve();
+        return;
+      }
+      paint(slot, layer, progress);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+function pull(i, m, token){
+  return animateStitch(m, token, stitchDuration, (slot, layer, t) => {
+    const pose = t < .18 ? 'approach' : t < .43 ? 'pinch' : 'pull';
+    setPose(slot, pose);
+    const grip = gripPoint(slot, pose);
+    const tile = stitchPoint(i);
+    const pullProgress = Math.max(0, (t-.34)/.66);
+    const x = tile.x + (grip.x-tile.x)*pullProgress;
+    const y = tile.y + (grip.y-tile.y)*pullProgress;
+    const slack = 14*Math.sin(Math.PI*t);
+    layer.firstElementChild.setAttribute('d', 'M '+grip.x+' '+grip.y+' Q '+((grip.x+x)/2+slack)+' '+((grip.y+y)/2)+' '+x+' '+y);
+    const stitch = $('picture').children[i].querySelector('svg');
+    stitch.style.transform = 'scaleX(' + Math.max(.05, 1-pullProgress) + ')';
+  });
+}
+
+function choose(lane){
+  if(won || active.length>=limit() || !queue[lane]?.[0]) return;
+  placeHand(lane);
+  pump();
+}
+function pump(){
+  if(won) return;
+  const stitching=mode==='weave';
+  const token=epoch;
+  if(stitching){
+    for(const [hand,i] of scheduleStitch(done,active,reserved)) beginStitch(hand,i,token,true);
+  } else {
+    const result=scheduleCircuit(cells,unravelCircuit,active,reserved);
+    unravelCircuit=result.circuit;
+    for(const [hand,i] of result.assignments) beginStitch(hand,i,token,false);
+  }
+  if(reserved.size && $('status').textContent.startsWith('No working hand')) $('status').textContent='';
+  if(!reserved.size && remaining && (active.length===limit() || !queue.some(lane=>lane.length))){
+    $('status').textContent='No working hand can continue. Restart to try another order.';
+  }
+}
+function beginStitch(hand,i,token,stitching){
+  reserved.add(i);
+  hand.working=true;
+  void consume(hand,i,token,stitching);
+}
+async function consume(hand,i,token,stitching){
+  await hand.arrival;
+  if(token!==epoch) return;
+  if(stitching) await sewBatch([i],hand,token);
+  else await pull(i,hand,token);
+  if(token!==epoch) return;
+  reserved.delete(i);
+  hand.working=false;
+  if(stitching){
+    done[i]=true;
+    $('picture').children[i].innerHTML=stitch(target[i],i);
+  } else {
+    cells[i]=null;
+    $('picture').children[i].classList.add('gone');
+  }
+  hand.n--;
+  if(!hand.n) active.splice(active.indexOf(hand),1);
+  remaining--;
+  updateRemaining();
+  if(!remaining) completeLevel();
+  render();
+  pump();
+}
+
+let mode='unravel',target=[],done=[],peekToken=0;
+function spool(m,count){return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="#a77a48" stroke-width="8" stroke-linecap="round"/><text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
+function updateRemaining(){
+  $('remaining').textContent=remaining+(mode==='unravel'?' stitches remaining':' stitches needed');
+}
+function sewBatch(stitches, m, token){
+  return animateStitch(m, token, stitchDuration, (slot, layer, t) => {
+    const path = layer.firstElementChild;
+    const needle = layer.lastElementChild;
+    const pose = t < .14 || t > .86 ? 'flick' : 'pinch';
+    setPose(slot, pose);
+    const grip = gripPoint(slot, pose);
+    const first = stitchPoint(stitches[0]);
+    const last = stitchPoint(stitches[stitches.length-1]);
+    let x,y;
+    if (t < .18 || t > .82){
+      const p = t < .18 ? t/.18 : (1-t)/.18;
+      const end = t < .18 ? first : last;
+      x = grip.x + (end.x-grip.x)*p;
+      y = grip.y + (end.y-grip.y)*p;
+    } else {
+      const cursor = (t-.18)/.64*(stitches.length-1);
+      const index = Math.floor(cursor);
+      const firstStitch = stitchPoint(stitches[index]);
+      const nextStitch = stitchPoint(stitches[Math.min(index+1,stitches.length-1)]);
+      const f = cursor-index;
+      x = firstStitch.x + (nextStitch.x-firstStitch.x)*f;
+      y = firstStitch.y + (nextStitch.y-firstStitch.y)*f - 4*Math.sin(Math.PI*f);
+    }
+    const angle = -25;
+    const rad = angle*Math.PI/180;
+    const eyeX = x + 24*Math.sin(rad);
+    const eyeY = y - 24*Math.cos(rad);
+    needle.setAttribute('transform','translate('+eyeX+' '+eyeY+') rotate('+angle+') scale(.77)');
+    path.setAttribute('d','M '+grip.x+' '+grip.y+' Q '+((grip.x+eyeX)/2+14)+' '+((grip.y+eyeY)/2)+' '+eyeX+' '+eyeY);
+  }, true);
+}
+
+$('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i)});setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
+function setMode(next){
+  resetWorkspaces();
+  reserved.clear();
+  active=[];
+  mode=next;
+  $('resume').hidden=true;
+  $('modeLabel').textContent=next==='weave'?'Stitch':'Unravel';
+  $('setup').close();
+  showLevels();
+}
+$('unmode').onclick=()=>setMode('unravel');
+$('wemode').onclick=()=>setMode('weave');
+$('reset').onclick=()=>{$('settingsDialog').close();startLevel()};
+$('chooseLevels').onclick=()=>{
+  $('settingsDialog').close();
+  showLevels();
+};
+$('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
+$('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
+startLevel();
+$('setup').showModal();
+$('setup').addEventListener('cancel',e=>e.preventDefault());
+</script></html>
