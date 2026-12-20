@@ -219,76 +219,45 @@ function scheduleCircuit(board,circuit,hands,pending){
   }
   return {circuit,assignments};
 }
-function cloneCircuit(circuit){
-  return {targets:new Set(circuit.targets),taken:circuit.taken};
-}
-function stitchPlan(){
-  const board=design.map(()=>false), plan=[], hands=[];
-  let left=459;
+function makePlan(stitching){
+  // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
+  // naturally finish some spools early, even with the higher 35-stitch limit.
+  const capacities=stitching?[35]:[33,28,21,13,6,18];
+  const board=stitching?design.map(()=>false):design.slice();
+  let circuit=snapshotCircuit(design), left=459;
+  const plan=[], hands=[];
   while(left){
-    const assignments=scheduleStitch(board,hands,[]);
+    let assignments;
+    if(stitching) assignments=scheduleStitch(board,hands,[]);
+    else {
+      const result=scheduleCircuit(board,circuit,hands,[]);
+      circuit=result.circuit;
+      assignments=result.assignments;
+    }
     if(assignments.length){
       for(const [hand,index] of assignments){
-        board[index]=true;
+        board[index]=stitching?true:null;
         hand.cap++;
         hand.n++;
         left--;
-        if(hand.cap===21) hands.splice(hands.indexOf(hand),1);
+        if(hand.cap===capacities[plan.indexOf(hand)%capacities.length]) hands.splice(hands.indexOf(hand),1);
       }
       continue;
     }
-    const frontier=stitchFrontier(board);
+    const frontier=stitching?stitchFrontier(board):
+      new Set([...circuit.targets].filter(i=>canPull(board,i)));
     const counts=pigment.map(group=>group.filter(i=>frontier.has(i)).length);
     const colour=counts.indexOf(Math.max(...counts));
-    if(!counts[colour]) throw Error('Stitch plan stalled with '+left+' stitches left.');
+    if(!counts[colour]) throw Error('Feather plan stalled with '+left+' stitches left.');
     if(hands.length===4){
-      // Finish the hand that already has the most stitches assigned.
-      const fullest=hands.reduce((a,b)=>a.cap>b.cap?a:b);
-      hands.splice(hands.indexOf(fullest),1);
+      // Finalize a stalled spool at the stitches it has already worked, freeing
+      // its dock for a colour that can move the simulation forward.
+      const released=stitching?hands[0]:hands.reduce((a,b)=>a.cap>b.cap?a:b);
+      hands.splice(hands.indexOf(released),1);
     }
     const hand={c:String(colour),n:0,cap:0,ice:0};
     hands.push(hand);
     plan.push(hand);
-  }
-  return plan;
-}
-function makePlan(stitching){
-  if(stitching) return stitchPlan();
-  let board=design.slice();
-  let circuit=snapshotCircuit(design), left=459;
-  const plan=[];
-  while(left){
-    const choices=[];
-    for(const c of Object.keys(colors)){
-      const sample=board.slice();
-      let pass=cloneCircuit(circuit), n=0;
-      while(n<23){
-        const result=scheduleCircuit(sample,pass,[{c}],[]);
-        pass=result.circuit;
-        const picks=result.assignments;
-        if(!picks.length) break;
-        sample[picks[0][1]]=null;
-        n++;
-      }
-      if(n) choices.push({sample,pass,c,n});
-    }
-    choices.sort((a,b)=>b.n-a.n);
-    const best=choices.find(option=>option.c!==plan.at(-1)?.c)||choices[0];
-    if(!best) throw Error((stitching?'Stitch':'Unravel')+' plan stalled with '+left+' stitches left.');
-    const {c,n}=best;
-    plan.push({c,n,cap:n,ice:0});
-    board=best.sample;
-    circuit=best.pass;
-    left-=n;
-  }
-  return padPlan(plan);
-}
-function padPlan(plan){
-  // Split existing same-colour runs to reach the original spool count.
-  while(plan.length<33){
-    const longest=plan.reduce((best,spool,i)=>spool.n>plan[best].n?i:best,0);
-    const {c,n}=plan[longest], first=Math.ceil(n/2), rest=n-first;
-    plan.splice(longest,1,{c,n:first,cap:first,ice:0},{c,n:rest,cap:rest,ice:0});
   }
   return plan;
 }
