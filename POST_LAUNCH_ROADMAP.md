@@ -48,3 +48,15 @@ Earn coins or spools through completing levels and redeem them for an extra mach
 - Level 11 onward: optional hint button.
 - Hard levels: no automatic hints; Super Hard: more intricate patterns and challenging queues.
 - Current prototype implements level 1 only. Weave adjacency: two same-colour or one different-colour completed neighbours, diagonals included, with central seed exception.
+
+## Mystic Tapestries — approved launch scope, 20 December 2026
+
+Supersedes earlier concept-only restrictions for Tapestries. Memory Gardens and Mystic Treasures are live; preserve their production functionality.
+
+- Launch: Unravel and Weave, 100 levels per mode (10 free each), 50 original designs with palette and intricacy variations, five illustrated sewing rooms, numbered spool level maps connected by golden thread.
+- Four columns of three waiting spools, top row selectable; four working hand docks; pulling, stitching and magical twinkle animations. Progressive difficulty through stitch density, colour complexity and spool arrangements. Retain approved progressive weave assistance.
+- Golden Threads and special reward tapestries; accounts, saved progress, sounds and settings; £1.99 one-off upgrade, no ads or subscriptions.
+- Release gate: enjoyable, clear, mobile-friendly, reliably solvable gameplay.
+- Post-launch phase 2: frozen spools, Mystic Ribbons (colour and number remain visible), colour-changing spools, mystery spools, linked and twin-colour mechanics.
+- Post-launch phase 3: Magical Thaw, Mystic Reach, extra working dock, other selected boosters, combined Weave and Unravel mode, additional levels and reward tapestries. Booster costs and detailed rules remain undecided.
+- First development priority: replace waiting hands with the approved spool rack while preserving upper hands and central hoop. No new obstacle or booster mechanics required for launch.
