@@ -54,7 +54,7 @@ Earn coins or spools through completing levels and redeem them for an extra mach
 Supersedes earlier concept-only restrictions for Tapestries. Memory Gardens and Mystic Treasures are live; preserve their production functionality.
 
 - Launch: Unravel and Weave, 100 levels per mode (10 free each), 50 original designs with palette and intricacy variations, five illustrated sewing rooms, numbered spool level maps connected by golden thread.
-- Four columns of three waiting spools, top row selectable; four working hand docks; pulling, stitching and magical twinkle animations. Progressive difficulty through stitch density, colour complexity and spool arrangements. Retain approved progressive weave assistance.
+- Four columns of three waiting spools, top row selectable; four working hand docks; pulling, stitching and magical twinkle animations. Progressive difficulty through stitch density, colour complexity and spool arrangements. Retain approved progressive weave assistance. Hidden upcoming spools (concealed colours and numbers at harder levels) are a launch requirement, distinct from post-launch magical mystery spools.
 - Golden Threads and special reward tapestries; accounts, saved progress, sounds and settings; £1.99 one-off upgrade, no ads or subscriptions.
 - Release gate: enjoyable, clear, mobile-friendly, reliably solvable gameplay.
 - Post-launch phase 2: frozen spools, Mystic Ribbons (colour and number remain visible), colour-changing spools, mystery spools, linked and twin-colour mechanics.
