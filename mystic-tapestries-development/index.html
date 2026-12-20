@@ -51,8 +51,8 @@
     <div class="queue" id="queue"></div>
   </div>
   <small class="hint" id="hint" hidden></small>
-</main><dialog id="setup" class="setup-panel"><h2>Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Use two touching sides when possible. At a narrow frontier, one touching side or corner is enough. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
-<dialog id="levelSelect" class="setup-panel"><h2>Choose a level</h2><p>Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
+</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Use two touching sides when possible. At a narrow frontier, one touching side or corner is enough. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 <script>
 const catalog = [
@@ -99,49 +99,55 @@ const catalog = [
     "id": 2,
     "name": "Daisy",
     "difficulty": "Introductory",
+    "directional": true,
     "rows": [
-      "......00......",
-      ".....0011.....",
-      "..00.0011.00..",
-      ".0011.01.1100.",
-      "..0011221100..",
-      ".....2332.....",
-      "00111233211100",
-      "11111222211111",
-      "...00100100...",
-      "..0001001000..",
-      ".001..01..100.",
-      "..1..4441..1..",
-      "......44......",
-      "......45......"
+      ".. .. .. .. .. .. 0/ 0X 0\\ .. .. .. .. .. ..",
+      ".. .. .. .. .. .. 0X 0X 0X .. .. .. .. .. ..",
+      ".. .. 0/ 0X 3\\ 0/ 0X 0X 0X 3\\ 0/ 0X 0\\ .. ..",
+      ".. .. 0X 0X 0X 3X 0X 0X 0X 0X 0X 0X 0X .. ..",
+      ".. .. 0\\ 0X 0X 0X 3X 0X 0X 0X 0X 0X 3/ .. ..",
+      ".. .. 3/ 0X 0X 0X 2X 2X 2X 0X 0X 3X 3\\ .. ..",
+      "0/ 0X 0X 0X 0X 2X 2X 2X 2X 2X 0X 0X 0X 0X 0\\",
+      "0X 0X 0X 0X 0X 2X 2X 2X 2X 5X 0X 0X 0X 0X 0X",
+      "0\\ 0X 0X 0X 3X 2X 2X 2X 5X 5X 0X 0X 0X 0X 0/",
+      ".. .. 0\\ 3X 0X 0X 2X 5X 5X 0X 0X 0X 3/ .. ..",
+      ".. .. 3/ 0X 0X 0X 0X 0X 3X 0X 0X 0X 0\\ .. ..",
+      ".. .. 0X 0X 0X 0X 0X 0X 0X 3X 0X 0X 0X .. ..",
+      ".. .. 0\\ 0X 0/ 0\\ 0X 0X 0X 0/ 3\\ 0X 0/ .. ..",
+      ".. .. .. .. 1X 1X 0X 0X 0X .. .. .. .. .. ..",
+      ".. .. .. 1X 1X 4X 0\\ 0X 0/ 1X 1X .. .. .. ..",
+      ".. .. 1X 1X 4X 1X .. 1X 1X 1X 4X 1X .. .. ..",
+      ".. 1X 1X 4X 1X .. .. 1X .. 4X 1X 1X 4X .. ..",
+      ".. .. .. .. .. .. .. 1X .. .. 1X 4X 1X 1X ..",
+      ".. .. .. .. .. .. .. 1X .. .. .. .. .. .. .."
     ],
     "colors": [
-      "#fff5ed",
-      "#f4d889",
-      "#ff9d16",
-      "#ef368e",
-      "#288557",
-      "#a9d854"
+      "#fff4e8",
+      "#33854b",
+      "#ffd34b",
+      "#b8a0df",
+      "#9acb48",
+      "#e99020"
     ],
     "names": [
       "Ivory",
-      "Cream",
-      "Gold",
-      "Pink",
       "Leaf green",
-      "Lime"
+      "Yellow",
+      "Lavender",
+      "Lime",
+      "Amber"
     ],
     "sleeves": [
       0,
-      0,
-      50,
-      25,
       75,
+      50,
+      100,
+      50,
       50
     ],
     "seed": [
-      6,
-      6
+      7,
+      9
     ]
   },
   {
@@ -381,6 +387,7 @@ let cells, queue, active, won=false, epoch=0;
 let level=campaign[0];
 let progress={unravel:0,weave:0}, featherCleared={unravel:false,weave:false};
 const progressKey='mtDevelopmentProgress1';
+const developerTest=new URLSearchParams(location.search).get('dev')==='1';
 function readProgress(){
   try {
     const saved=JSON.parse(localStorage.getItem(progressKey)||'{}');
@@ -391,13 +398,16 @@ function readProgress(){
   } catch {}
 }
 readProgress();
-let colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows;
+let shapes,colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows;
 function loadDesign(entry){
   ({colors,names,sleeves:sleeveRows}=entry);
-  columns=entry.rows[0].length;
-  height=entry.rows.length;
+  const rows=entry.rows.map(row=>entry.directional?row.split(' '):[...row]);
+  columns=rows[0].length;
+  height=rows.length;
   seed=entry.seed[1]*columns+entry.seed[0];
-  design=entry.rows.join('').split('').map(color=>color==='.'?null:color);
+  const tokens=rows.flat();
+  design=tokens.map(token=>token[0]==='.'?null:token[0]);
+  shapes=tokens.map(token=>token[1]||'X');
   around=design.map((_,i)=>adjacent(i,true));
   cardinal=design.map((_,i)=>adjacent(i,false));
   boundary=design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
@@ -589,10 +599,14 @@ const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtH
   $('gold').textContent=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave);
 }
 function available(entry){
-  return entry.id==='feather'||entry.id<=progress[mode]+1;
+  return developerTest||entry.id==='feather'||entry.id<=progress[mode]+1;
 }
 function completeLevel(){
   won=true;
+  if(developerTest){
+    $('status').textContent='Test complete.';
+    return;
+  }
   readProgress();
   const firstClear=level.id==='feather'?!featherCleared[mode]:level.id===progress[mode]+1;
   if(firstClear){
@@ -634,7 +648,7 @@ function startLevel(){
   start();
 }
 $('nextLevel').onclick=()=>{
-  if(won&&typeof level.id==='number') selectLevel(campaign[level.id]);
+  if(!developerTest&&won&&typeof level.id==='number') selectLevel(campaign[level.id]);
 };
 function selectLevel(entry){
   readProgress();
@@ -664,13 +678,20 @@ function showLevels(){
     button.disabled=!available(entry);
     button.dataset.access=entry.id==='feather'?'test':entry.id<=release.freePerMode?'free':'planned';
     button.textContent=(entry.id==='feather'?'Hard test': 'Level '+entry.id)+' · '+entry.name+
-      (completed?' · Replay':button.disabled?' · Locked':'');
+      (developerTest?'':completed?' · Replay':button.disabled?' · Locked':'');
     button.onclick=()=>selectLevel(entry);
     container.append(button);
   }
   $('levelSelect').showModal();
 }
-function stitch(c,i){return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><path d="M3 3L21 21 M21 3L3 21" stroke="'+colors[c]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M20 3L3 20" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>'}
+function stitch(color,index){
+  const shape=shapes[index];
+  const diagonals=shape==='/'?'M21 3L3 21':shape==='\\'?'M3 3L21 21':'M3 3L21 21 M21 3L3 21';
+  const highlight=shape==='\\'?'M4 3L21 20':'M20 3L3 20';
+  return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><path d="'+diagonals+
+    '" stroke="'+colors[color]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
+    '" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
+}
 function limit(){return 4}
 function distributeSpools(ordered){
   // The planned sequence can be played from the fronts of the four lanes in order.
@@ -957,6 +978,11 @@ $('chooseLevels').onclick=()=>{
 };
 $('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
 $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
+if(developerTest){
+  $('setupTitle').textContent='Developer test area';
+  $('levelSelectTitle').textContent='Choose a tapestry to test';
+  $('levelSelectHelp').textContent='All six designs are available. Tests do not update campaign progress or award Golden Threads.';
+}
 startLevel();
 $('setup').showModal();
 $('setup').addEventListener('cancel',e=>e.preventDefault());
