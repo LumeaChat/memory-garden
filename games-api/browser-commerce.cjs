@@ -122,7 +122,7 @@ async function consent(page) {
     await page.getByRole('button',{name:'Unlock · £0.99',exact:true}).tap();
     await consent(page);
     await page.getByRole('button',{name:'Confirm fake test payment'}).tap();
-    await page.getByRole('link',{name:'Play Tropical Paradise in Memory Garden',exact:true}).waitFor();
+    await page.getByRole('link',{name:'Play Tropical Paradise in Memory Gardens',exact:true}).waitFor();
     const {player} = await get(context,'memory','life');
     const funded = await context.request.post(origin + '/fixture-progress/' + player + '/memory/life?crystals=10');
     assert.equal(funded.status(),200);
@@ -151,7 +151,7 @@ async function consent(page) {
     assert.equal((await post(fresh,'login',{email,password})).status(),200);
     const restored = await fresh.newPage();
     await restored.goto(platform + 'my-games.html');
-    await restored.getByRole('link',{name:'Play Moonlight in Memory Garden',exact:true}).waitFor({timeout:7500});
+    await restored.getByRole('link',{name:'Play Moonlight in Memory Gardens',exact:true}).waitFor({timeout:7500});
     step = 'owned sanctuary opens from the game map';
     await restored.getByRole('link',{name:'Play',exact:true}).tap();
     await restored.getByRole('button',{name:'Play level 2',exact:true}).waitFor({timeout:7500});

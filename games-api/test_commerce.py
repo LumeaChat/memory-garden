@@ -244,7 +244,7 @@ def test_consent_snapshot_receipt_access_and_single_email(commerce_service):
         assert "£2.99" in receipt.text and SUPPLY_TEXT in receipt.text and ACKNOWLEDGEMENT_TEXT in receipt.text
         assert TEST_ADDRESS in receipt.text and "support@lumealuminaries.com" in receipt.text
         assert receipt.text.startswith("Thank you for choosing Mystic Games!")
-        assert receipt.text.index("Memory Garden upgrade") < receipt.text.index("Order and contract details")
+        assert receipt.text.index("Memory Gardens upgrade") < receipt.text.index("Order and contract details")
         assert receipt.text.index("£2.99") < receipt.text.index(TEST_ADDRESS)
         for field in (TEST_ADDRESS, "support@lumealuminaries.com", SUPPLY_TEXT, ACKNOWLEDGEMENT_TEXT,
                       TERMS_VERSION, SUPPLY_VERSION, order["id"], "Digital content supplied:", "Trader:"):
@@ -380,7 +380,7 @@ def test_pre_launch_orders_match_only_the_stored_price(catalogue, games, stored,
     order = Order(id="a"*48, player_id="b"*48, items=[[game, "life"] for game in games],
                   amount=stored, catalogue=catalogue, session_id="cs_test_" + "a"*48,
                   selection={"managed_tax_code":code} if managed else {},
-                  label="Memory Garden upgrade" if len(games) == 1 else "Mystic Games bundle")
+                  label="Memory Gardens upgrade" if len(games) == 1 else "Mystic Games bundle")
     provider = FakeCheckout()
     provider.create(order, ORIGIN)
     paid = provider.pay({"id":order.id})

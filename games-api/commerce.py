@@ -21,7 +21,7 @@ from stripe_checkout import (EVENTS, charged_total, checkout_url, games_referenc
 
 Game = Literal["memory", "treasures"]
 World = Literal["moon", "tropical", "forest"]
-GAMES = {"memory": "Memory Garden", "treasures": "Mystic Treasures"}
+GAMES = {"memory": "Memory Gardens", "treasures": "Mystic Treasures"}
 WORLDS = {"moon": "Moonlight", "tropical": "Tropical Paradise", "forest": "Enchanted Forest"}
 # Previous direct (1) and managed (2) orders retain their metadata and stored amounts.
 DIRECT_CATALOGUE = 3

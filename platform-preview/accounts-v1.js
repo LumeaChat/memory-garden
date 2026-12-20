@@ -51,8 +51,8 @@ window.MysticAccountReady = (async () => {
   const intent = purchase || (game && query.get('intent') === 'upgrade' ? 'upgrade' : '');
   const offer = purchase && {
     games: purchase === 'buy-both' ? known : [purchase.slice(4)],
-    label: ({'buy-memory':'Memory Garden', 'buy-treasures':'Mystic Treasures',
-      'buy-both':'Memory Garden and Mystic Treasures'})[purchase] + ' · £' +
+    label: ({'buy-memory':'Memory Gardens', 'buy-treasures':'Mystic Treasures',
+      'buy-both':'Memory Gardens and Mystic Treasures'})[purchase] + ' · £' +
       ((purchase === 'buy-both' ? legal.shopPrices.both : legal.shopPrices.single) / 100).toFixed(2)
   };
   const queryString = purchase ? '?view=shop&intent=' + purchase : game ? '?game=' + game + (intent ? '&intent=upgrade' : '') : '';
@@ -144,7 +144,7 @@ window.MysticAccountReady = (async () => {
       password.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
       $('heading').textContent = names[mode][0];
       action.textContent = names[mode][1];
-      $('intro').textContent = offer ? offer.label + '. Review your selection after sign-in.' : game ? 'Continue with ' + (game === 'memory' ? 'Memory Garden.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
+      $('intro').textContent = offer ? offer.label + '. Review your selection after sign-in.' : game ? 'Continue with ' + (game === 'memory' ? 'Memory Gardens.' : 'Mystic Treasures.') : 'Access your Mystic Games library.';
       const registering = mode === 'register';
       termsCopy.hidden = !registering;
       avatars.hidden = displayName.hidden = displayNameLabel.hidden = !registering;

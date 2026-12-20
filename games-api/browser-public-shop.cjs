@@ -35,8 +35,8 @@ const platform = origin + '/platform-preview/';
       await page.fill('#email',email);
       await page.fill('#password','disposable shop password');
     };
-    for (const [offer,label] of [['both','Memory Garden and Mystic Treasures · £4.99'],
-                                 ['memory','Memory Garden · £2.99'],['treasures','Mystic Treasures · £2.99']]) {
+    for (const [offer,label] of [['both','Memory Gardens and Mystic Treasures · £4.99'],
+                                 ['memory','Memory Gardens · £2.99'],['treasures','Mystic Treasures · £2.99']]) {
       await page.goto(platform);
       await page.locator('.platform-nav').getByText('Shop',{exact:true}).tap();
       await page.locator('.game-overview, #email').first().waitFor();

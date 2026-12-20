@@ -1,7 +1,7 @@
 /* Presentation only. All claims, checkout and navigation are supplied by the caller. */
 window.MysticPurchase = (() => {
   const assets = new URL('../assets/sanctuary-thumbs/', document.currentScript.src);
-  const games = {memory:'Memory Garden', treasures:'Mystic Treasures'};
+  const games = {memory:'Memory Gardens', treasures:'Mystic Treasures'};
   const worlds = {moon:'Moonlight', tropical:'Tropical Paradise', forest:'Enchanted Forest'};
   const money = pence => new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(pence / 100);
   const owner = (state, game, world) => state.ownership.find(x => x.game === game && x.world === world);

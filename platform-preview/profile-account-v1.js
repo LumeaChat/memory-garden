@@ -10,7 +10,7 @@
     link.textContent = 'Sign in';
     pageStatus.append(' ', link);
   };
-  const names = {memory:'Memory Garden', treasures:'Mystic Treasures'};
+  const names = {memory:'Memory Gardens', treasures:'Mystic Treasures'};
   const worlds = {moon:'Moonlight', tropical:'Tropical Paradise', forest:'Enchanted Forest'};
   const game = new URLSearchParams(location.search).get('from');
   if (Object.hasOwn(names, game)) {
