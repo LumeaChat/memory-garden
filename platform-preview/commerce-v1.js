@@ -133,7 +133,10 @@
       return input;
     });
     const buy = button('Select at least two', () => checkout(selection(picked())),fieldset);
-    if (selection([]).type === 'games') MysticPurchase.upgradeMessage(fieldset);
+    if (selection([]).type === 'games') {
+      MysticPurchase.upgradeMessage(fieldset);
+      fieldset.lastElementChild.style.marginTop = '1rem';
+    }
     const picked = () => choices.filter(input => input.checked).map(input => input.value);
     const price = length => list.length === 2 && selection([]).type === 'games' ? 499 : ({2:149,3:199})[length];
     function refresh() {
