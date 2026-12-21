@@ -157,10 +157,25 @@ body:has(dialog[open]) .stitch-effect{display:none}
   touch-action:manipulation;
 }
 .library-spool:disabled { opacity:1; color:#f0d7e8; cursor:default }
+.library-spool::before {
+ content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+ clip-path:polygon(5% 10%,18% 5%,82% 5%,95% 10%,99% 18%,98% 26%,88% 32%,88% 75%,98% 82%,99% 91%,88% 97%,12% 97%,1% 91%,2% 82%,12% 75%,12% 32%,2% 26%,1% 18%);
+}
+.library-spool[data-state="locked"]::before {
+ -webkit-backdrop-filter:grayscale(1) brightness(.76);
+ backdrop-filter:grayscale(1) brightness(.76);
+}
+.library-spool[data-state="available"]::before {
+ -webkit-backdrop-filter:hue-rotate(155deg) saturate(1.25) brightness(1.12);
+ backdrop-filter:hue-rotate(155deg) saturate(1.25) brightness(1.12);
+}
+.library-spool .library-number,.library-spool .library-mark { position:relative; z-index:1 }
+.library-spool[data-state="locked"] .library-mark { filter:grayscale(1) }
+
 .library-spool:disabled .library-number { background:#170b2a88 }
 .library-number { min-width:1.28em; padding:.08em .12em; border-radius:.35em; text-align:center }
 .library-spool[data-state="available"] .library-number {
-  background:#34114b;
+  background:#124b49;
   outline:2px solid #ffdc7f;
   box-shadow:0 0 8px #f7a640;
 }
