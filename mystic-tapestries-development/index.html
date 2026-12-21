@@ -20,10 +20,10 @@
 .game-head h1::after{left:auto;right:0}
 .board-stage .hoop-stand{width:min(97cqw,calc(92cqh - 12px))}
 .side-controls,#fabricToggle{
-  position:absolute;bottom:2px;left:0;right:auto;z-index:5;
+  position:absolute;bottom:2px;right:0;left:auto;z-index:5;
 }
-#fabricToggle,main[data-hand="left"] .side-controls{right:0;left:auto}
-main[data-hand="left"] #fabricToggle{left:0;right:auto}
+.side-controls{bottom:54px}
+main[data-hand="left"] .side-controls,main[data-hand="left"] #fabricToggle{left:0;right:auto}
 #exit,#fabricToggle{
   display:grid;place-items:center;width:44px;height:44px;padding:0;
   border-radius:50%;border:2px solid #c99a51;box-shadow:0 2px 6px #0005;
@@ -130,12 +130,11 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <stop stop-color="#291050" stop-opacity=".48"/><stop offset=".3" stop-color="white" stop-opacity=".34"/><stop offset=".65" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#271035" stop-opacity=".4"/>
   </linearGradient>
   <linearGradient id="thread-gloss">
-    <stop stop-color="#331426" stop-opacity=".25"/><stop offset=".26" stop-color="#fff6d9" stop-opacity=".29"/>
-    <stop offset=".46" stop-color="#fff" stop-opacity=".03"/><stop offset=".8" stop-color="#fff" stop-opacity=".12"/>
-    <stop offset="1" stop-color="#230b28" stop-opacity=".28"/>
+    <stop stop-color="#fff" stop-opacity="0"/><stop offset=".26" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset=".55" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
   </linearGradient>
   <pattern id="windings" width="40" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
-    <path d="M0 1H40" stroke="white" stroke-opacity=".16"/><path d="M0 3H40" stroke="#1c0922" stroke-opacity=".14"/>
+    <path d="M0 1H40" stroke="white" stroke-opacity=".045"/>
   </pattern>
   <linearGradient id="glacier" x2="25%" y2="100%">
     <stop stop-color="white"/><stop offset=".33" stop-color="#cbf6ff"/><stop offset=".6" stop-color="#55b5eb"/><stop offset="1" stop-color="white"/>
