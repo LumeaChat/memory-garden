@@ -165,17 +165,17 @@ function awaken(entry,source,preview=false){
       <path fill="#fffde1" d="M18 54Q7 48 19 32Q31 51 18 54Z"/>
     </svg>`;
     layer.append(light);
-    light.style.transformOrigin='50% 95%';
+    // Preserve the CSS positioning transform; animate light intensity only.
     light.style.overflow='visible';
     const halo=document.createElement('span');
     Object.assign(halo.style,{position:'absolute',left:'50%',top:'45%',width:'420%',height:'290%',transform:'translate(-50%,-50%)',background:'radial-gradient(ellipse,rgba(255,249,195,.88) 0%,rgba(255,199,62,.48) 22%,rgba(255,158,24,.19) 48%,transparent 72%)',pointerEvents:'none',mixBlendMode:'screen'});
     light.prepend(halo);
     const flameSvg=light.querySelector('svg');
     flameSvg.style.position='relative';
-    play(light,[{opacity:0,transform:'scale(.06)'},{opacity:.65,transform:'scale(.22)',offset:.18},{opacity:1,transform:'scale(.65)',offset:.43},{opacity:1,transform:'scale(1)',offset:.64},{opacity:1,transform:'scale(1.05)',offset:.69},{opacity:0,transform:'scale(.25)',offset:.84},{opacity:0}],duration);
+    play(light,[{opacity:0},{opacity:.18,offset:.18},{opacity:.55,offset:.43},{opacity:1,offset:.64},{opacity:1,offset:.69},{opacity:0,offset:.84},{opacity:0}],duration);
     play(halo,[{opacity:0},{opacity:.35,offset:.25},{opacity:1,offset:.65},{opacity:.85,offset:.74},{opacity:0}],duration);
     play(flameSvg,[0,1,-1,2,-2,0].map(d=>({
-      transform:`rotate(${d*4}deg) scale(${1+d*.07},${1-d*.09})`,
+      
       filter:`brightness(${1+d*.09}) drop-shadow(0 0 8px #ffdf73) drop-shadow(0 0 16px #ff9e22)`})),520,{iterations:8,easing:'ease-in-out'});
   }
   function finish(){
