@@ -183,6 +183,21 @@ body:has(dialog[open]) .stitch-effect{display:none}
 .library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
 </style>
 <link rel="stylesheet" href="../mystic-tapestries-development/corridor.css">
+<!-- Isolate purple fabric by its blue excess over green, retaining gold and parchment. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="emerald" color-interpolation-filters="sRGB">
+    <feColorMatrix values="0 0 0 0 0
+                           0 0 0 0 0
+                           0 0 0 0 0
+                           0 -7 7 0 0" result="fabric"/>
+    <feColorMatrix in="SourceGraphic" values="0 1 0 0 0
+                                             1 0 0 0 .11
+                                             0 0 1 0 .04
+                                             0 0 0 1 0"/>
+    <feComposite in2="fabric" operator="in"/>
+    <feComposite in2="SourceGraphic" operator="over"/>
+  </filter>
+</svg>
 <dialog id="corridor" aria-labelledby="hallTitle">
   <nav>
     <button id="hallBack">Modes</button>
@@ -1988,6 +2003,11 @@ function showCorridor(index){
     door.style.setProperty('--portraitX',i%2?'74.6%':'37.8%');
     door.style.setProperty('--portraitY',i<2?'55%':'10.9%');
     door.disabled=!roomAccessible(room);
+    if(!door.disabled && rooms[latest]===room && progress[mode]<room.last){
+      door.setAttribute('aria-current','step');
+      // Resolve against this document because the shared artwork uses a different base.
+      door.style.setProperty('--fabric-filter','url("'+location.href.split('#')[0]+'#emerald")');
+    }
     const range='Levels '+room.first+'–'+room.last;
     door.setAttribute('aria-label',room.name+', '+range+(door.disabled?', locked':''));
     for(const [key,value] of Object.entries({name:room.name,range,lock:door.disabled?'🔒':''})){
@@ -2476,6 +2496,21 @@ if(developerTest){
   $('setupTitle').textContent='Developer test area';
   $('levelSelectTitle').textContent='Choose a tapestry to test';
   $('levelSelectHelp').textContent='All designs are available. Tests do not update campaign progress or award Golden Threads.';
+} else {
+  const entrance=$('setup');
+  entrance.className='entrance';
+  entrance.setAttribute('aria-label','Mystic Tapestries · Choose a mode');
+  $('setupTitle').hidden=true;
+  const artwork=document.createElement('img');
+  artwork.src='../mystic-tapestries-development/entrance.jpg';
+  artwork.alt='';
+  entrance.prepend(artwork);
+  for(const [id,label] of [['unmode','Unravel — Undo a tapestry'],['wemode','Stitch — Design a tapestry']]){
+    const target=$(id);
+    target.className='entrance-door';
+    target.setAttribute('aria-label',label);
+    target.replaceChildren();
+  }
 }
 startLevel();
 $('setup').showModal();
