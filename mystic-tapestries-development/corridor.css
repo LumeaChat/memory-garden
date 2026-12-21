@@ -30,9 +30,9 @@
   #corridor {width:min(100vw,calc((100dvh - 52px)*1169/1280))}
   .hall .door {left:var(--portraitX);top:var(--portraitY);width:21%;height:25%;font-size:3cqw}
   .door .name {top:23%;padding-inline:6%;box-sizing:border-box}
-  .door .range {top:85%;font-size:.8em}
+  .door .range {top:87%;font-size:.8em}
   .door .lock {top:60%;font-size:1.18em}
 }
-.library-spool canvas {position:relative;width:68%;height:45%;object-fit:contain;filter:drop-shadow(0 1px 1px #250423)}
+.library-spool canvas {position:relative;top:7%;width:68%;height:39%;object-fit:contain;filter:drop-shadow(0 1px 1px #250423)}
 .library-spool:enabled .library-number {font-size:.76em}
 .library-spool:enabled .library-mark {position:absolute;right:0;top:0}
