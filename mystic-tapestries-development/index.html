@@ -86,9 +86,9 @@ body:has(dialog[open]) .stitch-effect{display:none}
 #picture .tile > svg:first-child > path:nth-child(2) {stroke-opacity:.34}
 #queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=ribbon11">
-<script src="../mystic-tapestries-development/awaken.js?v=ribbon11"></script>
-<script src="../mystic-tapestries-development/release.js?v=ribbon11"></script>
+<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=plans12">
+<script src="../mystic-tapestries-development/awaken.js?v=plans12"></script>
+<script src="../mystic-tapestries-development/release.js?v=plans12"></script>
 <button id="skipMagic" hidden>Skip animation</button>
 <dialog id="magicPreview" aria-labelledby="previewName">
   <h2 id="previewName"></h2>
@@ -122,7 +122,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <h2 id="specialTitle"></h2><p id="specialHelp"></p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<script src="../mystic-tapestries-development/specials.js?v=ribbon11"></script>
+<script src="../mystic-tapestries-development/specials.js?v=plans12"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -222,7 +222,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 .library-mark { min-height:1em; color:#ffdc81; font:700 .5em/1 system-ui }
 .library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css?v=ribbon11">
+<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css?v=plans12">
 <!-- Isolate purple fabric by its blue excess over green, retaining gold and parchment. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="emerald" color-interpolation-filters="sRGB">
@@ -264,7 +264,8 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div id="libraryLevels" role="group" aria-label="Library levels"></div>
   </div>
 </dialog>
-<script src="../mystic-tapestries-development/campaign.js?v=ribbon11"></script>
+<script src="../mystic-tapestries-development/spool-plans.js?v=plans12"></script>
+<script src="../mystic-tapestries-development/campaign.js?v=plans12"></script>
 <script>
 const catalog = [
   {
@@ -1856,7 +1857,7 @@ function scheduleUnravel(board,hands,pending){
   return assignments;
 }
 
-function heartExperiment(){return developerTest && !level.source;}
+function heartExperiment(){return developerTest && !level.source && !campaignPlan(level.id,mode==='weave');}
 function heartPlan(stitching){
  const capacities=[10,18,8,24,13,20];
  const groups=pigment.map((group,c)=>{
@@ -1873,7 +1874,8 @@ function heartPlan(stitching){
  while(groups.some(g=>g.length))for(const c of order)if(groups[c].length)plan.push(groups[c].shift());
  return plan;
 }
-function makePlan(stitching,opening=null,used=0){
+function makePlan(stitching,opening=null){
+  if(opening) return planFrontiers(stitching,opening);
  if(heartExperiment())return heartPlan(stitching);
   // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
   // naturally finish some spools early, even with the higher 35-stitch limit.
@@ -1881,8 +1883,8 @@ function makePlan(stitching,opening=null,used=0){
     ? (stitching?[24,15,12,25,11]:[33,28,21,13,6,18])
     : stitching&&Number.isInteger(level.id)&&level.id<5?[8,12,8,11,9,13]
     : stitchCount>=300?[25,32,14,16,21]:[10,18,8,24,13,20];
-  const board=opening??(stitching?design.map(()=>false):design.slice());
-  let left=stitchCount-used;
+  const board=stitching?design.map(()=>false):design.slice();
+  let left=stitchCount;
   const plan=[], hands=[];
   while(left){
     const assignments=stitching?scheduleStitch(board,hands,[]):scheduleUnravel(board,hands,[]);
@@ -1908,9 +1910,9 @@ function makePlan(stitching,opening=null,used=0){
     const counts=pigment.map(group=>group.filter(i=>frontier.has(i)).length);
     const colour=counts.indexOf(Math.max(...counts));
     if(!counts[colour]) throw Error('Spool plan stalled with '+left+' stitches left.');
-    // Unravel and Rainbow continuations use one spool at a time. Players may run
+    // Unravel uses one spool at a time. Players may run
     // multiple spools concurrently, but the queue has a reliable base order.
-    if(opening || !stitching || hands.length===4) hands.shift();
+    if(!stitching || hands.length===4) hands.shift();
     const hand={c:String(colour),n:0,cap:0,ice:0};
     hands.push(hand);
     plan.push(hand);
@@ -1931,7 +1933,7 @@ function start(){
   queue=[[],[],[],[]];
   const stitching=mode==='weave';
   // Precomputed queues use the same planners as the runtime.
-  const verified=heartExperiment()?null:level.spoolPlans?.[Number(stitching)];
+  const verified=heartExperiment()?null:campaignPlan(level.id,stitching)??level.spoolPlans?.[Number(stitching)];
   const plan=verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching);
   distributeSpools(specialPlan(plan,stitching));
   remaining=stitchCount;

@@ -23,7 +23,7 @@ function rainbowPlan(stitching,random=Math.random){
     picks.push(index);
     board[index]=stitching?true:null;
   }
-  const rest=makePlan(stitching,board,picks.length);
+  const rest=makePlan(stitching,board);
   return [{kind:'Rainbow',picks,c:design[picks[0]],n:3,cap:3},...rest];
 }
 
