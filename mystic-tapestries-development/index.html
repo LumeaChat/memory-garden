@@ -84,8 +84,9 @@ body:has(dialog[open]) .stitch-effect{display:none}
 <style>
 #queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css">
-<script src="../mystic-tapestries-development/awaken.js?v=magic7"></script>
+<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=release8">
+<script src="../mystic-tapestries-development/awaken.js?v=release8"></script>
+<script src="../mystic-tapestries-development/release.js?v=release8"></script>
 <button id="skipMagic" hidden>Skip animation</button>
 <dialog id="magicPreview" aria-labelledby="previewName">
   <h2 id="previewName"></h2>
@@ -111,7 +112,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <h2 id="specialTitle"></h2><p id="specialHelp"></p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<script src="../mystic-tapestries-development/specials.js?v=magic7"></script>
+<script src="../mystic-tapestries-development/specials.js?v=release8"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -253,7 +254,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div id="libraryLevels" role="group" aria-label="Library levels"></div>
   </div>
 </dialog>
-<script src="../mystic-tapestries-development/campaign.js?v=magic7"></script>
+<script src="../mystic-tapestries-development/campaign.js?v=release8"></script>
 <script>
 const catalog = [
   {
@@ -2172,10 +2173,13 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  if(mode==='weave') for(const [id,name] of awakenings){
+  for(const [id,name] of awakenings){
     const preview=document.createElement('button');
     preview.textContent='Animate · '+id+' · '+name;
-    preview.onclick=()=>previewAwakening(campaign[id-1]);
+    preview.onclick=()=>{
+      const show=mode==='weave'?previewAwakening:previewRelease;
+      show(campaign[id-1]);
+    };
     container.append(preview);
   }
   for(const [id,kind] of Object.entries(specialLevels)){
@@ -2554,7 +2558,11 @@ async function consume(hand,i,token,stitching){
   if(!hand.n) active.splice(active.indexOf(hand),1);
   remaining--;
   updateRemaining();
-  if(!remaining){completeLevel();celebrate();}
+  if(!remaining){
+    completeLevel();
+    if(stitching) celebrate();
+    else releaseMagic(level);
+  }
   render();
   pump();
 }
@@ -2633,7 +2641,7 @@ $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes
 if(developerTest){
   $('setupTitle').textContent='Developer test area';
   $('levelSelectTitle').textContent='Choose a tapestry to test';
-  $('levelSelectHelp').textContent='Choose Stitch for animation previews. Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
+  $('levelSelectHelp').textContent='Preview the selected mode’s animations. Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
 }
 {
   const entrance=$('setup');
