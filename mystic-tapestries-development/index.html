@@ -2135,7 +2135,7 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  for(const room of rooms.slice(1,4)){
+  for(const room of rooms.slice(0,4)){
     const inspect=document.createElement('button');
     inspect.textContent='Preview · '+room.name+' · '+room.first+'–'+room.last;
     inspect.onclick=()=>{$('levelSelect').close();room.open(room)};
