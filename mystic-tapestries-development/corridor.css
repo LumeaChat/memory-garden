@@ -67,6 +67,6 @@
 }
 .door[aria-current]:nth-child(-n+2)::before {bottom:-1%}
 @media (orientation:portrait) {
-  .door[aria-current]::before {inset:-23% -2% 2%}
+  .door[aria-current]::before {inset:-19% -2% 2%}
   .door[aria-current]:nth-child(-n+2)::before {bottom:-18%}
 }
