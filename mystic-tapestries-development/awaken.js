@@ -53,17 +53,18 @@ function magicDust(id,layer,host,duration){
     const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
     ctx.clearRect(0,0,innerWidth,innerHeight);
     // Time-based emission keeps the density consistent across refresh rates.
-    const interval=flight?4:7;
+    const interval=flight?4:id===1?2.8:3;
     while(last<t && last<duration-430){
       const angle=Math.random()*Math.PI*2;
       const radius=.32+.19*Math.random();
       const side=Math.random()<.5?-1:1;
-      const x=flight?side*(.06+.33*Math.random()):Math.cos(angle)*radius;
+      const x=flight?side*(.06+.33*Math.random()):id===17?(Math.random()-.5)*.12:Math.cos(angle)*radius;
       const y=flight ? .06+.26*Math.random():Math.sin(angle)*radius;
-      const star=Math.random()<.21;
+      const star=Math.random()<(id===1?.43:id===17?.32:.21);
+      const flame=id===17?layer.querySelector('.lantern-light svg')?.getBoundingClientRect():null;
       particles.push({born:last,life:480+Math.random()*580,
-        x:cx+rect.width*x,y:cy+rect.height*y,
-        dx:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-65:y*48-15,
+        x:flame?flame.left+flame.width*(.5+(Math.random()-.5)*.7):cx+rect.width*x,y:flame?flame.top+flame.height*(.08+Math.random()*.24):cy+rect.height*y,
+        dx:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-45-Math.random()*75:y*48-15,
         size:star?3+Math.random()*5:.65+Math.random()*1.55,star,
         color:palette[Math.floor(Math.random()*palette.length)]});
       last+=interval;
@@ -123,7 +124,7 @@ function awaken(entry,source,preview=false){
     play(layer,[{transform:'scale(1)'},{transform:'scale(1.13)',offset:.23},
       {transform:'scale(.98)',offset:.44},{transform:'scale(1)',offset:.60},{transform:'scale(1)'}],
       1050,{iterations:2,easing:'ease-in-out'});
-    for(let i=0;i<24;i++){
+    for(let i=0;i<48;i++){
       const star=document.createElement('span');
       star.className='thread-star';
       star.textContent='✦';
@@ -133,7 +134,7 @@ function awaken(entry,source,preview=false){
       layer.append(star);
       play(star,[{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.32,transform:'scale(1)'},
         {opacity:0,transform:`translate(${22*Math.cos(angle)}px,-26px) rotate(85deg) scale(.25)`}],
-        780,{delay:180+i%12*42+Math.floor(i/12)*1050});
+        780,{delay:100+i%24*23+Math.floor(i/24)*1050});
     }
   } else if(entry.id===5){
     for(const side of [-1,1]){
