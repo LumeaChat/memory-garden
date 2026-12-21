@@ -8,6 +8,8 @@
 .thread-star {position:absolute;color:#fff4af;font-size:clamp(16px,5vw,25px);text-shadow:0 0 4px #ffae00,0 0 10px #f78211}
 .lantern-light {position:absolute;left:23%;top:30%;width:58%;height:54%;background:radial-gradient(ellipse,#fff9bd 0%,#ffb50abc 24%,#ff760052 44%,transparent 70%)}
 .lantern-light svg {position:absolute;left:39%;bottom:39%;width:22%;overflow:visible;transform-origin:50% 95%}
+#skipMagic,#magicPreview button {appearance:none;background:#421942;color:#ffefb0;border:1px solid #f6bf55;border-radius:24px;padding:8px 14px;cursor:pointer}
+#skipMagic {position:fixed;bottom:6%;right:5%;z-index:10002}
 #skipMagic[hidden],#skipPreview[hidden] {display:none}
 @media (max-width:360px) {
   #magicPreview button {font-size:13px;padding:8px}
