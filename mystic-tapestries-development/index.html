@@ -20,21 +20,28 @@
 /* Only the hoop and its fabric rotate. The stand and controls are siblings. */
 .board-stage .embroidery-hoop{aspect-ratio:1;display:grid;place-items:center;pointer-events:none}
 #picture .tile{position:relative}
+#picture .tile:has(> .stitch-effect){z-index:3}
+#picture .tile.gone:has(> .stitch-effect){opacity:1;visibility:visible}
+#picture .tile.gone:has(> .stitch-effect)>:not(.stitch-effect){visibility:hidden}
 .stitch-effect{
-  position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;visibility:visible;
-  width:5px;height:5px;color:#c5f6ff;
-  background:currentColor;box-shadow:0 0 4px currentColor;
-  clip-path:polygon(50% 0,88% 26%,100% 64%,50% 100%,0 64%,12% 26%);
-  animation:stitch-glint 200ms ease-out both;
+  position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;visibility:visible;
+  width:18px;height:18px;color:#c5f6ff;
+  filter:drop-shadow(0 0 3px #72dfff) drop-shadow(0 0 2px white);
+  animation:stitch-glint 480ms ease-out both;
 }
-.stitch-effect--gold{
-  color:#ffd47a;width:6px;height:6px;animation-duration:240ms;
-  clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%);
-}
+.stitch-effect--gold{color:#ffd05c;filter:drop-shadow(0 0 3px #ffae32) drop-shadow(0 0 2px white);animation-duration:520ms}
+.stitch-effect svg{width:100%;height:100%;overflow:visible}
+.stitch-effect .spark-ray{transform-box:fill-box;transform-origin:center;animation:spark-scatter 480ms ease-out both}
+.stitch-effect--gold .spark-ray{animation-duration:520ms}
 @keyframes stitch-glint{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
-  30%{opacity:.9;transform:translate(-50%,-50%) scale(1.2)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(.75)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  48%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}
+}
+@keyframes spark-scatter{
+  0%{transform:translate(0,0) scale(.5)}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.7)}
 }
 body:has(dialog[open]) .stitch-effect{display:none}
 @media(prefers-reduced-motion:reduce){.stitch-effect{display:none}}
@@ -1050,11 +1057,14 @@ function stitchEffect(i,gold){
   const effect=document.createElement('span');
   effect.className='stitch-effect'+(gold?' stitch-effect--gold':'');
   effect.setAttribute('aria-hidden','true');
+  const star='M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z';
+  const diamond='M0 -3 L2 0 L0 3 L-2 0Z';
+  effect.innerHTML='<svg viewBox="-9 -9 18 18"><path fill="white" stroke="currentColor" stroke-width=".6" d="'+star+'"/>'+[[-5,-5],[6,-4],[5,6],[-6,5]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><path class="spark-ray" style="--dx:'+x+'px;--dy:'+y+'px" fill="currentColor" d="'+(gold?star:diamond)+'"/></g>').join('')+'</svg>';
   $('picture').children[i].append(effect);
-  effect.addEventListener('animationend',()=>effect.remove(),{once:true});
+  effect.addEventListener('animationend',e=>{if(e.target===effect)effect.remove()});
   // Also clean up when a modal or a motion setting cancels the animation.
   effect.addEventListener('animationcancel',()=>effect.remove(),{once:true});
-  setTimeout(()=>effect.remove(),280);
+  setTimeout(()=>effect.remove(),600);
 }
 
 
