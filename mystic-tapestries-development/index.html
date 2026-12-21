@@ -1685,7 +1685,7 @@ function heartSchedule(board,hands,pending,stitching){
  if(!layer)return [];
  const inflight=[...pending], assignments=[], exposure=stitching?null:exteriorExposure(board);
  for(const hand of hands){
-  if(hand.working|| (hand.stage!==undefined&&hand.stage!==heartStage(board,stitching)))continue;
+  if(hand.working)continue;
   const variants=subsets(board,inflight,stitching?true:null), fronts=stitching?variants.map(stitchFrontier):null;
   const index=layer.find(i=>design[i]===hand.c&&!inflight.includes(i)&&(stitching?fronts.every(f=>f.has(i)):variants.every(b=>canPull(b,i,exposure))));
   if(index!==undefined){inflight.push(index);assignments.push([hand,index]);}
@@ -1693,11 +1693,21 @@ function heartSchedule(board,hands,pending,stitching){
  return assignments;
 }
 function heartPlan(stitching){
- const layers=stitching?heartLayers.slice().reverse():heartLayers;
- return layers.flatMap((layer,stage)=>pigment.map((_,c)=>{
-  const cap=layer.filter(i=>design[i]===String(c)).length;
-  return {c:String(c),n:cap,cap,ice:0,stage};
- }).filter(h=>h.cap));
+ const board=stitching?design.map(()=>false):design.slice(), plan=[];
+ let left=stitchCount;
+ const capacities=[10,18,8,24,13,20];
+ while(left){
+  const layer=(stitching?heartLayers.slice().reverse():heartLayers).find(g=>g.some(i=>stitching?!board[i]:board[i]!==null));
+  const choice=layer.find(i=>heartSchedule(board,[{c:design[i]}],[],stitching).length);
+  if(choice===undefined)throw Error('Heart plan stalled '+left);
+  const hand={c:design[choice],n:0,cap:0,ice:0};
+  while(hand.cap<capacities[plan.length%capacities.length]){
+   const next=heartSchedule(board,[hand],[],stitching)[0];if(!next)break;
+   board[next[1]]=stitching?true:null;hand.cap++;hand.n++;left--;
+  }
+  plan.push(hand);
+ }
+ return plan;
 }
 function heartStage(board,stitching){
  return (stitching?heartLayers.slice().reverse():heartLayers).findIndex(g=>g.some(i=>stitching?!board[i]:board[i]!==null));
@@ -1878,10 +1888,7 @@ function stitch(color,index){
 function limit(){return 4}
 function distributeSpools(ordered){
   // The planned sequence can be played from the fronts of the four lanes in order.
-  if(heartExperiment()){
-    const stages=[...new Set(ordered.map(h=>h.stage))];
-    for(const stage of stages)ordered.filter(h=>h.stage===stage).forEach((h,i)=>queue[i%queue.length].push(h));
-  }else ordered.forEach((spool,index) => queue[index%queue.length].push(spool));
+  ordered.forEach((spool,index) => queue[index%queue.length].push(spool));
 }
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2017,10 +2024,7 @@ function lastDockGuard(){
   return !heartExperiment()&&mode==='weave'&&Number.isInteger(level.id)&&level.id<=5&&active.length===limit()-1;
 }
 function safeLastSpool(spool){
-  if(heartExperiment()){
-    const stitching=mode==='weave', board=stitching?done:cells;
-    return spool.stage===heartStage(board,stitching);
-  }
+  if(heartExperiment())return true;
   if(!lastDockGuard()) return true;
   if(reserved.size||active.some(hand=>hand.working)) return false;
   const board=done.slice(), hands=[...active,spool].map(hand=>({c:hand.c,n:hand.n}));
@@ -2056,7 +2060,7 @@ function renderQueue(){
   $('queue').innerHTML = markup;
   $('hint').textContent = mode === 'weave'
     ? 'Golden outlines show spools ready to stitch. Choose any top-row spool.'
-    : heartExperiment()?'Choose an available spool for the current layer.':'Choose the top-row spool in any queue.';
+    : 'Choose the top-row spool in any queue.';
   document.querySelectorAll('[data-i]').forEach(button => button.onclick = () => choose(+button.dataset.i));
 }
 
