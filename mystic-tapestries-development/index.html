@@ -1663,7 +1663,7 @@ function scheduleUnravel(board,hands,pending){
   return assignments;
 }
 
-function heartExperiment(){return developerTest&&level.id===1;}
+function heartExperiment(){return developerTest;}
 function heartPlan(stitching){
  const capacities=[10,18,8,24,13,20];
  const groups=pigment.map((group,c)=>{
@@ -1673,7 +1673,8 @@ function heartPlan(stitching){
   return spools;
  });
  const board=stitching?design.map(()=>false):design.slice();
- const front=stitching?stitchFrontier(board):new Set(positions.filter(i=>exteriorExposure(board)[i]));
+ const exposure=stitching?null:exteriorExposure(board);
+ const front=stitching?stitchFrontier(board):new Set(positions.filter(i=>exposure[i]));
  const order=groups.map((_,c)=>c).sort((a,b)=>pigment[b].filter(i=>front.has(i)).length-pigment[a].filter(i=>front.has(i)).length);
  const plan=[];
  while(groups.some(g=>g.length))for(const c of order)if(groups[c].length)plan.push(groups[c].shift());
