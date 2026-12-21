@@ -82,11 +82,13 @@ body:has(dialog[open]) .stitch-effect{display:none}
 </main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Each hand prefers two touching sides and can also stitch with one touching side or corner. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <style>
+#queue .queue-piece:not([data-special]):not(:first-child):disabled {opacity:.76;filter:saturate(.95)}
+#picture .tile > svg:first-child > path:nth-child(2) {stroke-opacity:.34}
 #queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=release8">
-<script src="../mystic-tapestries-development/awaken.js?v=release8"></script>
-<script src="../mystic-tapestries-development/release.js?v=release8"></script>
+<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=silk9">
+<script src="../mystic-tapestries-development/awaken.js?v=silk9"></script>
+<script src="../mystic-tapestries-development/release.js?v=silk9"></script>
 <button id="skipMagic" hidden>Skip animation</button>
 <dialog id="magicPreview" aria-labelledby="previewName">
   <h2 id="previewName"></h2>
@@ -104,6 +106,14 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <linearGradient id="silk">
     <stop stop-color="#291050" stop-opacity=".48"/><stop offset=".3" stop-color="white" stop-opacity=".34"/><stop offset=".65" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#271035" stop-opacity=".4"/>
   </linearGradient>
+  <linearGradient id="thread-gloss">
+    <stop stop-color="#331426" stop-opacity=".25"/><stop offset=".26" stop-color="#fff6d9" stop-opacity=".29"/>
+    <stop offset=".46" stop-color="#fff" stop-opacity=".03"/><stop offset=".8" stop-color="#fff" stop-opacity=".12"/>
+    <stop offset="1" stop-color="#230b28" stop-opacity=".28"/>
+  </linearGradient>
+  <pattern id="windings" width="40" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-5)">
+    <path d="M0 1H40" stroke="white" stroke-opacity=".16"/><path d="M0 3H40" stroke="#1c0922" stroke-opacity=".14"/>
+  </pattern>
   <linearGradient id="glacier" x2="25%" y2="100%">
     <stop stop-color="white"/><stop offset=".33" stop-color="#cbf6ff"/><stop offset=".6" stop-color="#55b5eb"/><stop offset="1" stop-color="white"/>
   </linearGradient>
@@ -112,7 +122,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <h2 id="specialTitle"></h2><p id="specialHelp"></p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<script src="../mystic-tapestries-development/specials.js?v=release8"></script>
+<script src="../mystic-tapestries-development/specials.js?v=silk9"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -212,7 +222,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 .library-mark { min-height:1em; color:#ffdc81; font:700 .5em/1 system-ui }
 .library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css">
+<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css?v=silk9">
 <!-- Isolate purple fabric by its blue excess over green, retaining gold and parchment. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="emerald" color-interpolation-filters="sRGB">
@@ -254,7 +264,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div id="libraryLevels" role="group" aria-label="Library levels"></div>
   </div>
 </dialog>
-<script src="../mystic-tapestries-development/campaign.js?v=release8"></script>
+<script src="../mystic-tapestries-development/campaign.js?v=silk9"></script>
 <script>
 const catalog = [
   {
@@ -1698,7 +1708,16 @@ function readProgress(){
 readProgress();
 let shapes,colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows,originalDepth;
 function designRows(entry){return entry.rows.map(row=>entry.directional?row.split(' '):[...row])}
+// Keep the source palette intact for previews, miniatures and celebrations.
+let silkColors;
+function silkTone(hex){
+  const channels=hex.slice(1).match(/../g).map(pair=>parseInt(pair,16));
+  const peak=Math.max(...channels);
+  const lift=peak*(255-peak)/255*.31;
+  return 'rgb('+channels.map(c=>Math.round(c+lift*(c/Math.max(peak,1))**1.5)).join(',')+')';
+}
 function loadDesign(entry){
+  silkColors=entry.colors.map(silkTone);
   ({colors,names,sleeves:sleeveRows}=entry);
   const rows=designRows(entry);
   columns=rows[0].length;
@@ -1917,7 +1936,7 @@ function start(){
   distributeSpools(specialPlan(plan,stitching));
   remaining=stitchCount;
   $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
-    (c===null?'':stitching?blank(i):stitch(c,i))+'</div>').join('');
+    (c===null?'':stitching?blank(i):stitch(c,i,shapes[i],silkColors))+'</div>').join('');
   $('weinfo').hidden=false;
   $('peek').hidden=!stitching;
   $('peekSeparator').hidden=!stitching;
@@ -2548,7 +2567,7 @@ async function consume(hand,i,token,stitching){
   hand.working=false;
   if(stitching){
     done[i]=true;
-    $('picture').children[i].innerHTML=stitch(target[i],i);
+    $('picture').children[i].innerHTML=stitch(target[i],i,shapes[i],silkColors);
   } else {
     cells[i]=null;
     $('picture').children[i].classList.add('gone');
@@ -2573,7 +2592,18 @@ function spool(m,count){
   if(m.ice || enchantedLock(m)){
     return '<svg class="spool" aria-hidden="true" viewBox="0 0 76 58">'+spoolDecoration(m)+'</svg>';
   }
-  return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="'+(m.picks?'#fabe35':'#a77a48')+'" stroke-width="8" stroke-linecap="round"/>'+spoolDecoration(m)+'<text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
+  const height=36*count/m.cap;
+  const thread=fill=>`<rect x="18" y="${48-height}" width="40" height="${height}" rx="5" fill="${fill}"/>`;
+  const layers=m.picks?thread(colors[m.c]):
+    thread(silkColors[m.c])+thread(paint('windings'))+thread(paint('thread-gloss'));
+  return `<svg class="spool" viewBox="0 0 76 58">
+    <rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/>
+    ${layers}
+    <path d="M12 8H64 M12 51H64" stroke="${m.picks?'#fabe35':'#a77a48'}" stroke-width="8" stroke-linecap="round"/>
+    ${spoolDecoration(m)}
+    <text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">${count}</text>
+  </svg>`;
+}
 function updateRemaining(){
   $('remaining').textContent=remaining+(mode==='unravel'?' stitches remaining':' stitches needed');
 }
@@ -2611,7 +2641,7 @@ function sewBatch(stitches, m, token){
   }, true);
 }
 
-$('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i)});setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
+$('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i,shapes[i],silkColors)});setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
 function setMode(next){
   resetWorkspaces();
   reserved.clear();
