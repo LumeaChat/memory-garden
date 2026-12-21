@@ -84,11 +84,17 @@ body:has(dialog[open]) .stitch-effect{display:none}
 <style>
 #queue .queue-piece:not([data-special]):not(:first-child):disabled {opacity:.76;filter:saturate(.95)}
 #picture .tile > svg:first-child > path:nth-child(2) {stroke-opacity:.34}
+/* Preserve the original hand baseline and grip coordinates above the shelf. */
+#slots .piece {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16px}
+#slots .piece .spool {
+  position:relative;align-self:start;justify-self:center;
+  width:98%;height:auto;max-width:none;margin:-2px 0 0;
+}
 #queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=plans12">
-<script src="../mystic-tapestries-development/awaken.js?v=plans12"></script>
-<script src="../mystic-tapestries-development/release.js?v=plans12"></script>
+<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=dock13">
+<script src="../mystic-tapestries-development/awaken.js?v=dock13"></script>
+<script src="../mystic-tapestries-development/release.js?v=dock13"></script>
 <button id="skipMagic" hidden>Skip animation</button>
 <dialog id="magicPreview" aria-labelledby="previewName">
   <h2 id="previewName"></h2>
@@ -122,7 +128,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <h2 id="specialTitle"></h2><p id="specialHelp"></p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<script src="../mystic-tapestries-development/specials.js?v=plans12"></script>
+<script src="../mystic-tapestries-development/specials.js?v=dock13"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -222,7 +228,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 .library-mark { min-height:1em; color:#ffdc81; font:700 .5em/1 system-ui }
 .library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
 </style>
-<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css?v=plans12">
+<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css?v=dock13">
 <!-- Isolate purple fabric by its blue excess over green, retaining gold and parchment. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="emerald" color-interpolation-filters="sRGB">
@@ -264,8 +270,8 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div id="libraryLevels" role="group" aria-label="Library levels"></div>
   </div>
 </dialog>
-<script src="../mystic-tapestries-development/spool-plans.js?v=plans12"></script>
-<script src="../mystic-tapestries-development/campaign.js?v=plans12"></script>
+<script src="../mystic-tapestries-development/spool-plans.js?v=dock13"></script>
+<script src="../mystic-tapestries-development/campaign.js?v=dock13"></script>
 <script>
 const catalog = [
   {
@@ -2325,15 +2331,33 @@ function resetWorkspaces(){
   document.querySelectorAll('.yarnflight,.spool-flight,.release-seal').forEach(flight => flight.remove());
 }
 
-function spoolCount(m, docked){
-  if (!docked) return m.cap;
-  return mode === 'unravel' ? m.cap-m.n : m.n;
+function dockProgress(hand){
+  return mode==='unravel' ? hand.cap-hand.n : hand.n;
 }
 
-function piece(m, docked = false){
+function dockSpool(hand){
+  const count=dockProgress(hand);
+  const height=22*count/hand.cap;
+  const thread=hand.picks?paint('spectrum'):silkColors[hand.c];
+  // The tinted core and coloured rim remain visible at zero. Only the
+  // wound thread layer changes height, including for the Rainbow hand.
+  return `<svg class="spool" viewBox="0 0 64 32" aria-hidden="true">
+    <rect x="4" y="4" width="56" height="24" rx="4" fill="#231522" stroke="#ffe0a2"/>
+    <rect x="5" y="5" width="54" height="22" rx="3" fill="${thread}" fill-opacity=".36" stroke="${thread}" stroke-width="2.5"/>
+    <rect class="wound" x="5" y="${27-height}" width="54" height="${height}" rx="2" fill="${thread}"/>
+    <rect x="5" y="${27-height}" width="54" height="${height}" rx="2" fill="${paint('windings')}"/>
+    <rect x="5" y="5" width="54" height="22" rx="3" fill="${paint('thread-gloss')}"/>
+    <path d="M4 3H60 M4 29H60" stroke="#673817" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M4 3H60 M4 29H60" stroke="${paint('metal')}" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="32" y="21.4" text-anchor="middle" font-family="system-ui,sans-serif"
+      font-size="15" font-weight="800" fill="white" stroke="#211222" stroke-width="3"
+      stroke-linejoin="round" paint-order="stroke">${count}/${hand.cap}</text>
+  </svg>`;
+}
+
+function piece(m){
   return '<span class="piece" aria-hidden="true"><span class="hand-art" style="--sleeve:' +
-    sleeveRows[m.c] + '%"></span>' + spool(m,spoolCount(m,docked)) +
-    (docked ? '<span class="dock-capacity">' + m.n + '</span>' : '') + '</span>';
+    sleeveRows[m.c] + '%"></span>' + dockSpool(m) + '</span>';
 }
 
 function workSlot(m){
@@ -2355,14 +2379,13 @@ function render(){
     const m = active.find(hand => hand.slot === i);
     if (el.hand !== m){
       el.hand = m;
-      el.innerHTML = m ? piece(m,true) : '';
+      el.innerHTML = m ? piece(m) : '';
     } else if (m && el.count !== m.n){
-      el.querySelector('.spool').outerHTML = spool(m,spoolCount(m,true));
-      el.querySelector('.dock-capacity').textContent = m.n;
+      el.querySelector('.spool').outerHTML = dockSpool(m);
     }
     el.count = m?.n;
-    if (m) el.setAttribute('aria-label', spoolLabel(m) + ' hand. ' + spoolCount(m,true) +
-      (mode === 'unravel' ? ' threads collected. ' : ' threads left. ') + 'Remaining ' + m.n + ' of ' + m.cap + '.');
+    if (m) el.setAttribute('aria-label',spoolLabel(m)+' hand. '+dockProgress(m)+' of '+m.cap+
+      (mode==='unravel'?' threads collected.':' threads remaining.'));
     else el.removeAttribute('aria-label');
   });
   renderQueue();
