@@ -84,6 +84,29 @@ body:has(dialog[open]) .stitch-effect{display:none}
 <style>
 #queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
 </style>
+<link rel="stylesheet" href="../mystic-tapestries-development/awaken.css">
+<script src="../mystic-tapestries-development/awaken.js"></script>
+<button id="skipMagic" hidden>Skip animation</button>
+<dialog id="magicPreview" aria-labelledby="previewName">
+  <h2 id="previewName"></h2>
+  <div id="previewStage"></div>
+  <button id="skipPreview" hidden>Skip animation</button>
+  <button id="closePreview">Back to tests</button>
+</dialog>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <linearGradient id="spectrum" x2="20%" y2="100%">
+    <stop stop-color="#ff1451"/><stop offset=".18" stop-color="#ff7300"/><stop offset=".34" stop-color="#ffe827"/><stop offset=".49" stop-color="#21e46c"/><stop offset=".62" stop-color="#03e6ff"/><stop offset=".76" stop-color="#2055ff"/><stop offset=".89" stop-color="#9114f6"/><stop offset="1" stop-color="#ff33c8"/>
+  </linearGradient>
+  <linearGradient id="metal">
+    <stop stop-color="#924509"/><stop offset=".13" stop-color="#ffca37"/><stop offset=".25" stop-color="#ffffce"/><stop offset=".4" stop-color="#eaa72e"/><stop offset=".56" stop-color="#a75206"/><stop offset=".72" stop-color="#ffdc50"/><stop offset=".81" stop-color="#ffffdc"/><stop offset="1" stop-color="#ae5e08"/>
+  </linearGradient>
+  <linearGradient id="silk">
+    <stop stop-color="#291050" stop-opacity=".48"/><stop offset=".3" stop-color="white" stop-opacity=".34"/><stop offset=".65" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#271035" stop-opacity=".4"/>
+  </linearGradient>
+  <linearGradient id="glacier" x2="25%" y2="100%">
+    <stop stop-color="white"/><stop offset=".33" stop-color="#cbf6ff"/><stop offset=".6" stop-color="#55b5eb"/><stop offset="1" stop-color="white"/>
+  </linearGradient>
+</defs></svg>
 <dialog id="specialNotice" class="setup-panel" aria-labelledby="specialTitle">
   <h2 id="specialTitle"></h2><p id="specialHelp"></p>
   <form method="dialog"><button>Got it</button></form>
@@ -1905,7 +1928,7 @@ function start(){
 function blank(i){
   return '<span class="blankstitch'+(i===seed?' feather-seed':'')+'">·</span>';
 }
-const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtHand==='left')hand='left'}catch{}document.querySelector('main').dataset.hand=hand;$('handedness').value=hand;$('handedness').onchange=()=>{hand=$('handedness').value;document.querySelector('main').dataset.hand=hand;try{localStorage.mtHand=hand}catch{}};let fabric='dark';try{if(localStorage.mtFabric==='light')fabric='light'}catch{}function applyFabric(){document.querySelector('main').dataset.fabric=fabric;$('fabricToggle').textContent='Fabric: '+(fabric==='dark'?'Dark':'Light');$('fabricToggle').setAttribute('aria-label','Switch to '+(fabric==='dark'?'light':'dark')+' embroidery fabric')}applyFabric();$('fabricToggle').onclick=()=>{fabric=fabric==='dark'?'light':'dark';applyFabric();try{localStorage.mtFabric=fabric}catch{}};$('howTo').onclick=()=>{$('settingsDialog').close();$('howDialog').showModal()};$('settings').onclick=()=>$('settingsDialog').showModal();$('profile').onclick=()=>$('profileDialog').showModal();$('changeMode').onclick=()=>{$('settingsDialog').close();$('setup').showModal()};$('exit').onclick=()=>{if(developerTest){showLevels();return;}const room=rooms.find(item=>typeof level.id==='number'&&level.id>=item.first&&level.id<=item.last&&item.open);if(room){corridorIndex=Math.floor(rooms.indexOf(room)/4);room.open(room);}else showCorridor();};$('resume').onclick=()=>$('setup').close();function reward(){
+const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtHand==='left')hand='left'}catch{}document.querySelector('main').dataset.hand=hand;$('handedness').value=hand;$('handedness').onchange=()=>{hand=$('handedness').value;document.querySelector('main').dataset.hand=hand;try{localStorage.mtHand=hand}catch{}};let fabric='dark';try{if(localStorage.mtFabric==='light')fabric='light'}catch{}function applyFabric(){document.querySelector('main').dataset.fabric=fabric;$('fabricToggle').textContent='Fabric: '+(fabric==='dark'?'Dark':'Light');$('fabricToggle').setAttribute('aria-label','Switch to '+(fabric==='dark'?'light':'dark')+' embroidery fabric')}applyFabric();$('fabricToggle').onclick=()=>{fabric=fabric==='dark'?'light':'dark';applyFabric();try{localStorage.mtFabric=fabric}catch{}};$('howTo').onclick=()=>{$('settingsDialog').close();$('howDialog').showModal()};$('settings').onclick=()=>$('settingsDialog').showModal();$('profile').onclick=()=>$('profileDialog').showModal();$('changeMode').onclick=()=>{$('settingsDialog').close();$('setup').showModal()};$('exit').onclick=()=>{stopAwakening();if(developerTest){showLevels();return;}const room=rooms.find(item=>typeof level.id==='number'&&level.id>=item.first&&level.id<=item.last&&item.open);if(room){corridorIndex=Math.floor(rooms.indexOf(room)/4);room.open(room);}else showCorridor();};$('resume').onclick=()=>$('setup').close();function reward(){
   $('gold').textContent=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave);
 }
 function available(entry){
@@ -1958,6 +1981,7 @@ function startLevel(){
   start();
 }
 $('nextLevel').onclick=()=>{
+  stopAwakening();
   if(!developerTest&&won&&typeof level.id==='number') selectLevel(campaign[level.id]);
 };
 function selectLevel(entry){
@@ -2148,6 +2172,12 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
+  if(mode==='weave') for(const [id,name] of awakenings){
+    const preview=document.createElement('button');
+    preview.textContent='Animate · '+id+' · '+name;
+    preview.onclick=()=>previewAwakening(campaign[id-1]);
+    container.append(preview);
+  }
   for(const [id,kind] of Object.entries(specialLevels)){
     const test=document.createElement('button');
     test.textContent='Level '+id+' · '+kind+' spool';
@@ -2173,12 +2203,11 @@ function showLevels(){
   }
   $('levelSelect').showModal();
 }
-function stitch(color,index){
-  const shape=shapes[index];
+function stitch(color,index,shape=shapes[index],palette=colors){
   const diagonals=shape==='/'?'M21 3L3 21':shape==='\\'?'M3 3L21 21':'M3 3L21 21 M21 3L3 21';
   const highlight=shape==='\\'?'M4 3L21 20':'M20 3L3 20';
   return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><path d="'+diagonals+
-    '" stroke="'+colors[color]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
+    '" stroke="'+palette[color]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
     '" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
 }
 function limit(){return 4}
@@ -2263,11 +2292,12 @@ const poses = {
 };
 
 function resetWorkspaces(){
+  stopAwakening();
   epoch++;
   resetHoop();
   $('slots').getAnimations({subtree:true}).forEach(animation => animation.cancel());
   $('slots').replaceChildren();
-  document.querySelectorAll('.yarnflight,.spool-flight').forEach(flight => flight.remove());
+  document.querySelectorAll('.yarnflight,.spool-flight,.release-seal').forEach(flight => flight.remove());
 }
 
 function spoolCount(m, docked){
@@ -2342,6 +2372,7 @@ function renderQueue(){
     (enchantedLock(m)?' enchanted':'') +
     (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
+    (m.kind?' data-special="'+m.kind+'"':'') +
     ' aria-label="' + spoolLabel(m) + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
     spool(m,m.cap) + '</button>').join('') + '</div>').join('');
   if(guarded&&!won){
@@ -2354,7 +2385,13 @@ function renderQueue(){
   }
   if ($('queue').dataset.markup === markup) return;
   $('queue').dataset.markup = markup;
+  const previous=$('queue').querySelector('[data-special] .seal');
+  const kind=previous?.closest('button').dataset.special;
   $('queue').innerHTML = markup;
+  if(previous){
+    const current=$('queue').querySelector('[data-special="'+kind+'"] .spool');
+    if(current&&!current.querySelector('.seal')) releaseSeal(previous,current);
+  }
   $('hint').textContent = mode === 'weave'
     ? 'Golden outlines show spools ready to stitch. Choose any top-row spool.'
     : 'Choose the top-row spool in any queue.';
@@ -2517,7 +2554,7 @@ async function consume(hand,i,token,stitching){
   if(!hand.n) active.splice(active.indexOf(hand),1);
   remaining--;
   updateRemaining();
-  if(!remaining) completeLevel();
+  if(!remaining){completeLevel();celebrate();}
   render();
   pump();
 }
@@ -2575,7 +2612,12 @@ function setMode(next){
 $('unmode').onclick=()=>setMode('unravel');
 $('wemode').onclick=()=>setMode('weave');
 $('reset').onclick=()=>{$('settingsDialog').close();startLevel()};
+$('closePreview').onclick=()=>{$('magicPreview').close()};
+$('magicPreview').onclose=()=>stopAwakening();
+motionPreference.addEventListener('change',()=>stopAwakening());
+window.addEventListener('resize',()=>stopAwakening());
 $('chooseLevels').onclick=()=>{
+  stopAwakening();
   $('settingsDialog').close();
   showLevels();
 };
@@ -2586,7 +2628,7 @@ $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes
 if(developerTest){
   $('setupTitle').textContent='Developer test area';
   $('levelSelectTitle').textContent='Choose a tapestry to test';
-  $('levelSelectHelp').textContent='Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
+  $('levelSelectHelp').textContent='Choose Stitch for animation previews. Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
 }
 {
   const entrance=$('setup');
