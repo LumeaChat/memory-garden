@@ -79,7 +79,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div class="queue" id="queue"></div>
   </div>
   <small class="hint" id="hint" hidden></small>
-</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Use two touching sides when possible. At a narrow frontier, one touching side or corner is enough. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
+</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Each hand prefers two touching sides and can also stitch with one touching side or corner. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 <script>
@@ -768,17 +768,16 @@ function keepsTargetsOpen(board,index){
 }
 function stitchFrontier(board){
   if(!board[seed]) return new Set([seed]);
-  const frontier=positions.filter(i=>!board[i]&&around[i].some(j=>board[j]));
-  const strict=frontier.filter(i=>cardinal[i].filter(j=>board[j]).length>=2&&keepsTargetsOpen(board,i));
-  // Start or pass a bottleneck only when no colour has a pocket-safe two-side move.
-  return new Set(strict.length?strict:frontier.filter(i=>keepsTargetsOpen(board,i)));
+  return new Set(positions.filter(i=>!board[i]&&around[i].some(j=>board[j])&&keepsTargetsOpen(board,i)));
 }
 function scheduleStitch(board,hands,pending){
   const inflight=[...pending], assignments=[];
   for(const hand of hands){
     if(hand.working) continue;
     const frontiers=subsets(board,inflight,true).map(stitchFrontier);
-    const i=pigment[hand.c].find(index=>!inflight.includes(index)&&frontiers.every(frontier=>frontier.has(index)));
+    const eligible=index=>!inflight.includes(index)&&frontiers.every(frontier=>frontier.has(index));
+    const i=pigment[hand.c].find(index=>eligible(index)&&cardinal[index].filter(j=>board[j]).length>=2)
+      ?? pigment[hand.c].find(eligible);
     if(i===undefined) continue;
     inflight.push(i);
     assignments.push([hand,i]);
@@ -827,7 +826,8 @@ function makePlan(stitching){
   // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
   // naturally finish some spools early, even with the higher 35-stitch limit.
   const capacities=level.id==='feather'
-    ? (stitching?[35]:[33,28,21,13,6,18])
+    ? (stitching?[24,15,12,25,11]:[33,28,21,13,6,18])
+    : stitching&&Number.isInteger(level.id)&&level.id<5?[8,12,8,11,9,13]
     : stitchCount>=300?[25,32,14,16,21]:[10,18,8,24,13,20];
   const board=stitching?design.map(()=>false):design.slice();
   let circuit=snapshotCircuit(design), left=stitchCount;
@@ -1132,13 +1132,40 @@ function render(){
 function readyToStitch(c){
   return scheduleStitch(done,[{c}],reserved).length>0;
 }
+function lastDockGuard(){
+  return mode==='weave'&&Number.isInteger(level.id)&&level.id<=5&&active.length===limit()-1;
+}
+function safeLastSpool(spool){
+  if(!lastDockGuard()) return true;
+  if(reserved.size||active.some(hand=>hand.working)) return false;
+  const board=done.slice(), hands=[...active,spool].map(hand=>({c:hand.c,n:hand.n}));
+  // Predict only whether this choice frees a dock, without changing actual spools.
+  for(;;){
+    const moves=scheduleStitch(board,hands,[]);
+    if(!moves.length) return false;
+    for(const [hand,index] of moves){
+      board[index]=true;
+      if(--hand.n===0) return true;
+    }
+  }
+}
 function renderQueue(){
+  const guarded=lastDockGuard();
+  const safe=queue.map(lane=>lane[0]&&safeLastSpool(lane[0]));
   const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
-    (mode === 'weave' && i === 0 && !won && active.length < limit() && readyToStitch(m.c) ? ' weave-guide' : '') +
-    '" ' + (won || i > 0 || m.ice || active.length >= limit() ? 'disabled' : '') +
+    (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
+    '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
     ' aria-label="' + names[m.c] + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
     spool(m,m.cap) + (m.ice ? ' ❄ ' + m.ice : '') + '</button>').join('') + '</div>').join('');
+  if(guarded&&!won){
+    const status=reserved.size||active.some(hand=>hand.working)
+      ? 'Let the working hands settle before filling the last dock.'
+      : safe.some(Boolean)?'Choose an outlined spool that can free a dock.':'No front spool can free a dock. Restart to try another order.';
+    $('status').textContent=status;
+  } else if(/^(Let the working|Choose an outlined|No front spool)/.test($('status').textContent)){
+    $('status').textContent='';
+  }
   if ($('queue').dataset.markup === markup) return;
   $('queue').dataset.markup = markup;
   $('queue').innerHTML = markup;
@@ -1248,7 +1275,7 @@ function pull(i, m, token){
 }
 
 function choose(lane){
-  if(won || active.length>=limit() || !queue[lane]?.[0]) return;
+  if(won || active.length>=limit() || !queue[lane]?.[0] || !safeLastSpool(queue[lane][0])) return;
   placeHand(lane);
   pump();
 }
@@ -1258,6 +1285,7 @@ function pump(){
   const token=epoch;
   if(stitching){
     for(const [hand,i] of scheduleStitch(done,active,reserved)) beginStitch(hand,i,token,true);
+    if(lastDockGuard()) renderQueue();
   } else {
     const result=scheduleCircuit(cells,unravelCircuit,active,reserved);
     unravelCircuit=result.circuit;
