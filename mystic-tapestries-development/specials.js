@@ -128,20 +128,24 @@ function releaseSeal(seal,spool){
     overlay.animate([{opacity:1},{opacity:1}],{duration:760}).finished.then(()=>overlay.remove(),()=>overlay.remove());
     return;
   }
-  if(!thaw){
-    // Peel the lower and upper turns from opposite edges before the tail lifts.
-    seal.animate([
-      {clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'},
-      {clipPath:'polygon(0 0,100% 0,100% 28%,0 68%)',offset:.48},
-      {clipPath:'polygon(0 0,100% 0,100% 0,0 0)'}
-    ],{duration:560,easing:'ease-in',fill:'forwards'});
+  // Unwind a continuous golden ribbon, then let its loose tail float away.
+  overlay.style.overflow='visible';
+  const ns='http://www.w3.org/2000/svg';
+  const tail=document.createElementNS(ns,'g');
+  const curve='M 38 43 C 68 45 80 20 57 17 S 5 31 16 6 S 72 -13 91 -29';
+  for(const [stroke,width] of [[paint('metal'),9],['#fff2b0',1.5]]){
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d',curve);
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke',stroke);
+    p.setAttribute('stroke-width',width);
+    p.setAttribute('stroke-linecap','round');
+    tail.append(p);
+    overlay.append(tail);
+    const length=p.getTotalLength();
+    p.style.strokeDasharray=String(length);
+    p.animate([{strokeDashoffset:length},{strokeDashoffset:0,offset:.55},{strokeDashoffset:0}],{duration:1100,fill:'forwards',easing:'ease-in-out'});
   }
-  const frames=thaw?[
-    {opacity:1},{filter:'brightness(1.6)',offset:.28},
-    {transform:'translateY(12px) scaleY(.55)',opacity:0}
-  ]:[
-    {transform:'rotate(0)',opacity:1},{transform:'rotate(-28deg) scale(1.14)',offset:.36},
-    {transform:'translate(70%,-34%) rotate(-132deg) scale(.3,1.3)',opacity:0}
-  ];
-  overlay.animate(frames,{duration:560,easing:'ease-out'}).finished.then(()=>overlay.remove(),()=>overlay.remove());
+  seal.animate([{opacity:1,clipPath:'inset(0 0 0 0)'},{opacity:1,clipPath:'inset(0 0 75% 0)',offset:.52},{opacity:0,clipPath:'inset(0 0 100% 0)',offset:.68},{opacity:0}],{duration:1100,fill:'forwards'});
+  tail.animate([{opacity:1,transform:'translate(0,0)'},{opacity:1,transform:'translate(0,0)',offset:.55},{opacity:0,transform:'translate(25px,-30px) rotate(12deg)'}],{duration:1100,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>overlay.remove(),()=>overlay.remove());
 }
