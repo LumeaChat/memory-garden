@@ -1798,7 +1798,7 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  for(const entry of developerTest?catalog:[...campaign,catalog.find(item=>item.id==='feather')]){
+  for(const entry of developerTest?catalog.filter(item=>item.id!=='nature-20'):[...campaign,catalog.find(item=>item.id==='feather')]){
     const button=document.createElement('button');
     button.type='button';
     const completed=entry.id==='feather'?featherCleared[mode]:entry.id<=progress[mode];
