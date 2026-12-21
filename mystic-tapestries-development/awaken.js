@@ -63,9 +63,11 @@ function magicDust(id,layer,host,duration){
       const star=Math.random()<(id===1?.43:id===17?.32:.21);
       const flame=id===17?layer.querySelector('.lantern-light svg')?.getBoundingClientRect():null;
       const burst=id===17&&last>2700;
+      const around=id===17&&Math.random()<.40;
+      const ringX=Math.cos(angle)*radius,ringY=Math.sin(angle)*radius;
       particles.push({born:last,life:480+Math.random()*580,
-        x:flame?flame.left+flame.width*(.5+(Math.random()-.5)*.7):cx+rect.width*x,y:flame?flame.top+flame.height*(.08+Math.random()*.24):cy+rect.height*y,
-        dx:burst?(Math.random()-.5)*150:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-45-Math.random()*75:y*48-15,
+        x:around?cx+rect.width*ringX:flame?flame.left+flame.width*(.5+(Math.random()-.5)*.7):cx+rect.width*x,y:around?cy+rect.height*ringY:flame?flame.top+flame.height*(.08+Math.random()*.24):cy+rect.height*y,
+        dx:around?ringX*65:burst?(Math.random()-.5)*150:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-45-Math.random()*75:y*48-15,
         size:star?3+Math.random()*5:.65+Math.random()*1.55,star,
         color:palette[Math.floor(Math.random()*palette.length)]});
       last+=interval;
