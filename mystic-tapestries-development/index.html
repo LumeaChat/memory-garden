@@ -145,8 +145,8 @@ body:has(dialog[open]) .stitch-effect{display:none}
   align-items:center;
   justify-content:center;
   gap:.08em;
-  width:12.3%;
-  height:15.8%;
+  width:var(--spool-width);
+  height:var(--spool-height);
   padding:0;
   border:0;
   border-radius:24%;
@@ -157,17 +157,15 @@ body:has(dialog[open]) .stitch-effect{display:none}
   touch-action:manipulation;
 }
 .library-spool:disabled { opacity:1; color:#f0d7e8; cursor:default }
-.library-spool::before {
- content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+.library-spool .spool-region {
+ width:100%; height:100%; position:absolute; inset:0; pointer-events:none; z-index:0;
  clip-path:polygon(5% 10%,18% 5%,82% 5%,95% 10%,99% 18%,98% 26%,88% 32%,88% 75%,98% 82%,99% 91%,88% 97%,12% 97%,1% 91%,2% 82%,12% 75%,12% 32%,2% 26%,1% 18%);
 }
-.library-spool[data-state="locked"]::before {
- -webkit-backdrop-filter:grayscale(1) brightness(.76);
- backdrop-filter:grayscale(1) brightness(.76);
+.library-spool[data-state="locked"] .spool-region {
+ filter:grayscale(1) brightness(.76);
 }
-.library-spool[data-state="available"]::before {
- -webkit-backdrop-filter:hue-rotate(155deg) saturate(1.25) brightness(1.12);
- backdrop-filter:hue-rotate(155deg) saturate(1.25) brightness(1.12);
+.library-spool[data-state="available"] .spool-region {
+ filter:hue-rotate(155deg) saturate(1.25) brightness(1.12);
 }
 .library-spool .library-number,.library-spool .library-mark { position:relative; z-index:1 }
 .library-spool[data-state="locked"] .library-mark { filter:grayscale(1) }
@@ -2054,7 +2052,25 @@ function miniature(entry){
   }));
   return canvas;
 }
-function showLibrary(room){
+// Copy only the pixels covered by each spool. Safari can paint a black
+// backdrop when a dialog and its filtered descendants first appear together.
+function spoolRegion(art,x,y,width,height){
+  const region=document.createElement('canvas');
+  region.className='spool-region';
+  region.setAttribute('aria-hidden','true');
+  const w=art.naturalWidth*width/100, h=art.naturalHeight*height/100;
+  region.width=Math.round(w);
+  region.height=Math.round(h);
+  region.getContext('2d').drawImage(art,art.naturalWidth*x/100-w/2,
+    art.naturalHeight*y/100-h/2,w,h,0,0,region.width,region.height);
+  return region;
+}
+let roomRequest=0;
+async function showLibrary(room){
+  const request=++roomRequest;
+  const dialog=$('libraryRoom');
+  const levels=$('libraryLevels');
+  levels.replaceChildren();
   readProgress();
   $('libraryMode').textContent=mode==='weave'?'Stitch':'Unravel';
   const portrait=room.positions!==libraryPositions;
@@ -2063,11 +2079,25 @@ function showLibrary(room){
   const art=$('roomArt');
   art.width=room.width;
   art.height=room.height;
-  art.src='../mystic-tapestries-development/'+room.art;
+  art.style.visibility='hidden';
+  const src='../mystic-tapestries-development/'+room.art;
+  if(art.getAttribute('src')!==src) art.src=src;
   $('libraryTitle').textContent=portrait?room.name:'The '+room.name;
   $('libraryLevels').setAttribute('aria-label',room.name+' levels');
   $('libraryBack').setAttribute('aria-label',developerTest?'Back to developer selector':'Back to corridor');
-  $('libraryLevels').replaceChildren(...room.positions.map(([x,y],index)=>{
+  const width=portrait?16.5:12.3, height=portrait?15.6:15.8;
+  levels.style.setProperty('--spool-width',width+'%');
+  levels.style.setProperty('--spool-height',height+'%');
+  dialog.showModal();
+  try {
+    await art.decode();
+  } catch {
+    if(request===roomRequest && dialog.open) $('libraryMode').textContent='Artwork unavailable. Go back and try again.';
+    return;
+  }
+  if(request!==roomRequest || !dialog.open) return;
+  art.style.visibility='visible';
+  levels.replaceChildren(...room.positions.map(([x,y],index)=>{
     // The library uses percentages. Portrait coordinates refer to the cropped pixels.
     if(portrait){x=x*100/room.width; y=y*100/room.height;}
     const number=room.first+index;
@@ -2081,6 +2111,7 @@ function showLibrary(room){
     button.style.setProperty('--x',x+'%');
     button.style.setProperty('--y',y+'%');
     button.dataset.state=state;
+    if(!completed) button.append(spoolRegion(art,x,y,width,height));
     const milestone=(index+1)%5===0;
     if(milestone) button.dataset.milestone='true';
     button.disabled=!canPlay;
@@ -2098,7 +2129,6 @@ function showLibrary(room){
     if(canPlay) button.onclick=()=>selectLevel(entry);
     return button;
   }));
-  $('libraryRoom').showModal();
 }
 function showLevels(){
   if(!developerTest){showCorridor();return;}
