@@ -182,10 +182,26 @@ body:has(dialog[open]) .stitch-effect{display:none}
 .library-mark { min-height:1em; color:#ffdc81; font:700 .5em/1 system-ui }
 .library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
 </style>
+<link rel="stylesheet" href="../mystic-tapestries-development/corridor.css">
+<dialog id="corridor" aria-labelledby="hallTitle">
+  <nav>
+    <button id="hallBack">Modes</button>
+    <button id="prevHall" aria-label="Previous corridor">◀</button>
+    <strong id="hallTitle"></strong>
+    <button id="nextHall" aria-label="Next corridor">▶</button>
+  </nav>
+  <div class="hall">
+    <picture>
+      <source media="(orientation:portrait)" srcset="../mystic-tapestries-development/corridor-tall.jpg">
+      <img src="../mystic-tapestries-development/corridor-wide.jpg" alt="">
+    </picture>
+    <div id="doors"></div>
+  </div>
+</dialog>
 <dialog id="libraryRoom" aria-labelledby="libraryTitle">
   <div class="library-scene">
     <img src="../mystic-tapestries-development/enchanted-library.jpg" width="1169" height="1280" alt="">
-    <button id="libraryBack" class="library-back" type="button" aria-label="Back to modes">←</button>
+    <button id="libraryBack" class="library-back" type="button" aria-label="Back to corridor">←</button>
     <div class="library-heading">
       <h2 id="libraryTitle">The Enchanted Library</h2>
       <p id="libraryMode"></p>
@@ -1635,9 +1651,10 @@ function readProgress(){
 }
 readProgress();
 let shapes,colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows,originalDepth;
+function designRows(entry){return entry.rows.map(row=>entry.directional?row.split(' '):[...row])}
 function loadDesign(entry){
   ({colors,names,sleeves:sleeveRows}=entry);
-  const rows=entry.rows.map(row=>entry.directional?row.split(' '):[...row]);
+  const rows=designRows(entry);
   columns=rows[0].length;
   height=rows.length;
   seed=entry.seed[1]*columns+entry.seed[0];
@@ -1869,7 +1886,7 @@ const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtH
   $('gold').textContent=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave);
 }
 function available(entry){
-  return developerTest||entry.id==='feather'||(Number.isInteger(entry.id)&&entry.id<=progress[mode]+1);
+  return developerTest||entry.id==='feather'||(Number.isInteger(entry.id)&&entry.id<=progress[mode]+1&&roomAccessible(rooms[Math.floor((entry.id-1)/10)]));
 }
 function completeLevel(){
   won=true;
@@ -1885,7 +1902,7 @@ function completeLevel(){
     try { localStorage.setItem(progressKey,JSON.stringify({...progress,feather:featherCleared})); } catch {}
   }
   reward();
-  $('nextLevel').hidden=level.id==='feather'||level.id>=campaign.length;
+  $('nextLevel').hidden=level.id==='feather'||!campaign[level.id]||!available(campaign[level.id]);
   const message=level.id==='feather'?'Hard feather complete.':level.id===campaign.length?'Introductory levels complete.':'Level complete.';
   $('status').textContent=message+(firstClear?' +1 Golden Thread.':' Already rewarded.');
 }
@@ -1942,11 +1959,77 @@ const libraryPositions=[
   [21.9,37.4],[36.7,37.4],[51.2,37.4],[65.7,37.4],[80.0,37.4],
   [21.6,56.6],[36.6,56.6],[51.1,56.6],[66.1,56.6],[80.7,56.6]
 ];
-function showLibrary(){
+const roomDetails = [
+  {name:'Enchanted Library', open:showLibrary}
+];
+const rooms=Array.from({length:Math.ceil(release.levelsPerMode/10)},(_,i)=>({
+  name:'Room '+(i+1), first:i*10+1, last:Math.min(i*10+10,release.levelsPerMode),
+  ...roomDetails[i]
+}));
+const corridorCount=Math.ceil(rooms.length/4);
+let corridorIndex=0;
+function roomAccessible(room){
+  return Boolean(room?.open && room.first<=progress[mode]+1 &&
+    campaign.some(entry=>entry.id===room.first));
+}
+function showCorridor(index){
+  readProgress();
+  const latest=rooms.findLastIndex(roomAccessible);
+  corridorIndex=index??Math.max(0,Math.floor(latest/4));
+  $('hallTitle').textContent=(mode==='weave'?'Stitch':'Unravel')+' · Corridor '+(corridorIndex+1)+' / '+corridorCount;
+  $('prevHall').disabled=corridorIndex===0;
+  $('nextHall').disabled=corridorIndex===corridorCount-1;
+  const doors=rooms.slice(corridorIndex*4,corridorIndex*4+4).map((room,i)=>{
+    const door=document.createElement('button');
+    door.className='door';
+    // Ground floor first. Coordinates follow each original plaque layout.
+    door.style.setProperty('--left',i%2?'72.6%':'40.1%');
+    door.style.setProperty('--top',i<2?'54.5%':'11.1%');
+    door.style.setProperty('--portraitX',i%2?'74.6%':'37.8%');
+    door.style.setProperty('--portraitY',i<2?'55%':'10.9%');
+    door.disabled=!roomAccessible(room);
+    const range='Levels '+room.first+'–'+room.last;
+    door.setAttribute('aria-label',room.name+', '+range+(door.disabled?', locked':''));
+    for(const [key,value] of Object.entries({name:room.name,range,lock:door.disabled?'🔒':''})){
+      const label=document.createElement('span');
+      label.className=key;
+      label.textContent=value;
+      door.append(label);
+    }
+    door.onclick=()=>{
+      if(!roomAccessible(room)) return;
+      $('corridor').close();
+      room.open(room);
+    };
+    return door;
+  });
+  $('doors').replaceChildren(...doors);
+  if(!$('corridor').open) $('corridor').showModal();
+}
+$('prevHall').onclick=()=>showCorridor(corridorIndex-1);
+$('nextHall').onclick=()=>showCorridor(corridorIndex+1);
+$('hallBack').onclick=()=>{$('corridor').close();$('setup').showModal()};
+$('corridor').oncancel=e=>{e.preventDefault();$('hallBack').click()};
+
+function miniature(entry){
+  const rows=designRows(entry);
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  canvas.width=rows[0].length;
+  canvas.height=rows.length;
+  const ctx=canvas.getContext('2d');
+  rows.forEach((row,y)=>row.forEach(([token],x)=>{
+    if(token==='.') return;
+    ctx.fillStyle=entry.colors[token];
+    ctx.fillRect(x,y,1,1);
+  }));
+  return canvas;
+}
+function showLibrary(room){
   readProgress();
   $('libraryMode').textContent=mode==='weave'?'Stitch':'Unravel';
   $('libraryLevels').replaceChildren(...libraryPositions.map(([x,y],index)=>{
-    const number=index+1;
+    const number=room.first+index;
     const entry=campaign.find(item=>item.id===number);
     const completed=Boolean(entry)&&number<=progress[mode];
     const canPlay=Boolean(entry)&&available(entry);
@@ -1967,6 +2050,7 @@ function showLibrary(){
     mark.className='library-mark';
     mark.setAttribute('aria-hidden','true');
     mark.textContent=completed?'★':canPlay?'':'🔒';
+    if(canPlay) button.append(miniature(entry));
     button.append(numberLabel,mark);
     if(canPlay) button.onclick=()=>selectLevel(entry);
     return button;
@@ -1974,7 +2058,7 @@ function showLibrary(){
   $('libraryRoom').showModal();
 }
 function showLevels(){
-  if(!developerTest){showLibrary();return;}
+  if(!developerTest){showCorridor();return;}
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
@@ -2384,7 +2468,7 @@ $('chooseLevels').onclick=()=>{
   $('settingsDialog').close();
   showLevels();
 };
-$('libraryBack').onclick=()=>{$('libraryRoom').close();$('setup').showModal()};
+$('libraryBack').onclick=()=>{$('libraryRoom').close();showCorridor(corridorIndex)};
 $('libraryRoom').addEventListener('cancel',e=>{e.preventDefault();$('libraryBack').click()});
 $('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
 $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
