@@ -1627,7 +1627,6 @@ function stitchFrontier(board){
   return new Set(positions.filter(i=>!board[i]&&around[i].some(j=>board[j])&&keepsTargetsOpen(board,i)));
 }
 function scheduleStitch(board,hands,pending){
- if(heartExperiment())return heartSchedule(board,hands,pending,true);
   const inflight=[...pending], assignments=[];
   for(const hand of hands){
     if(hand.working) continue;
@@ -1642,7 +1641,6 @@ function scheduleStitch(board,hands,pending){
   return assignments;
 }
 function scheduleUnravel(board,hands,pending){
- if(heartExperiment())return heartSchedule(board,hands,pending,false);
   if(hands.every(hand=>hand.working)) return [];
   const exposure=exteriorExposure(board);
   const inflight=[...pending], assignments=[];
@@ -1665,54 +1663,22 @@ function scheduleUnravel(board,hands,pending){
   return assignments;
 }
 
-let heartLayers=[];
 function heartExperiment(){return developerTest&&level.id===1;}
-function buildHeartLayers(){
- const board=design.slice(), layers=[];
- const angle=i=>(Math.atan2(i%columns-seed%columns,-(Math.floor(i/columns)-Math.floor(seed/columns)))+2*Math.PI)%(2*Math.PI);
- while(board.some(v=>v!==null)){
-  const exposure=exteriorExposure(board), layer=[];
-  for(const i of positions.filter(i=>exposure[i]&&i!==seed).sort((a,b)=>angle(a)-angle(b)||a-b)){
-   if(canPull(board,i,exposure)){board[i]=null;layer.push(i);}
-  }
-  if(!layer.length){if(board.filter(v=>v!==null).length===1&&board[seed]!==null){layers.push([seed]);break;}throw Error('Heart contour stalled');}
-  layers.push(layer);
- }
- return layers;
-}
-function heartSchedule(board,hands,pending,stitching){
- const layer=(stitching?heartLayers.slice().reverse():heartLayers).find(g=>g.some(i=>stitching?!board[i]:board[i]!==null));
- if(!layer)return [];
- const inflight=[...pending], assignments=[], exposure=stitching?null:exteriorExposure(board);
- for(const hand of hands){
-  if(hand.working)continue;
-  const variants=subsets(board,inflight,stitching?true:null), fronts=stitching?variants.map(stitchFrontier):null;
-  const index=layer.find(i=>design[i]===hand.c&&!inflight.includes(i)&&(stitching?fronts.every(f=>f.has(i)):variants.every(b=>canPull(b,i,exposure))));
-  if(index!==undefined){inflight.push(index);assignments.push([hand,index]);}
- }
- return assignments;
-}
 function heartPlan(stitching){
- const board=stitching?design.map(()=>false):design.slice(), plan=[];
- let left=stitchCount;
  const capacities=[10,18,8,24,13,20];
- while(left){
-  const layer=(stitching?heartLayers.slice().reverse():heartLayers).find(g=>g.some(i=>stitching?!board[i]:board[i]!==null));
-  const choice=layer.find(i=>heartSchedule(board,[{c:design[i]}],[],stitching).length);
-  if(choice===undefined)throw Error('Heart plan stalled '+left);
-  const hand={c:design[choice],n:0,cap:0,ice:0};
-  while(hand.cap<capacities[plan.length%capacities.length]){
-   const next=heartSchedule(board,[hand],[],stitching)[0];if(!next)break;
-   board[next[1]]=stitching?true:null;hand.cap++;hand.n++;left--;
-  }
-  plan.push(hand);
- }
+ const groups=pigment.map((group,c)=>{
+  let left=group.length, k=c;
+  const spools=[];
+  while(left){const cap=Math.min(left,capacities[k++%capacities.length]);spools.push({c:String(c),n:cap,cap,ice:0});left-=cap;}
+  return spools;
+ });
+ const board=stitching?design.map(()=>false):design.slice();
+ const front=stitching?stitchFrontier(board):new Set(positions.filter(i=>exteriorExposure(board)[i]));
+ const order=groups.map((_,c)=>c).sort((a,b)=>pigment[b].filter(i=>front.has(i)).length-pigment[a].filter(i=>front.has(i)).length);
+ const plan=[];
+ while(groups.some(g=>g.length))for(const c of order)if(groups[c].length)plan.push(groups[c].shift());
  return plan;
 }
-function heartStage(board,stitching){
- return (stitching?heartLayers.slice().reverse():heartLayers).findIndex(g=>g.some(i=>stitching?!board[i]:board[i]!==null));
-}
-
 function makePlan(stitching){
  if(heartExperiment())return heartPlan(stitching);
   // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
@@ -1771,7 +1737,6 @@ function start(){
   queue=[[],[],[],[]];
   const stitching=mode==='weave';
   // Precomputed queues use the same planners as the runtime.
-  if(heartExperiment())heartLayers=buildHeartLayers();
   const verified=heartExperiment()?null:level.spoolPlans?.[Number(stitching)];
   distributeSpools(verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching));
   remaining=stitchCount;
