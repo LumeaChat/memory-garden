@@ -2252,7 +2252,7 @@ function showLevels(){
     inspect.onclick=()=>{$('levelSelect').close();room.open(room)};
     container.append(inspect);
   }
-  for(const entry of catalog.filter(item=>item.id!=='nature-20')){
+  for(const entry of campaign){
     const button=document.createElement('button');
     button.type='button';
     const completed=entry.id==='feather'?featherCleared[mode]:entry.id<=progress[mode];
