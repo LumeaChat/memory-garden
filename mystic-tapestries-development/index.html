@@ -1052,10 +1052,12 @@ function idleHoop(now){
   requestAnimationFrame(idleHoop);
 }
 requestAnimationFrame(idleHoop);
-function stitchEffect(i,gold){
+function stitchEffect(i,gold,colour){
   if(motionPreference.matches||document.hidden||document.querySelector('dialog[open]')) return;
   const effect=document.createElement('span');
   effect.className='stitch-effect'+(gold?' stitch-effect--gold':'');
+  effect.style.color=colour;
+  effect.style.filter='drop-shadow(0 0 3px '+colour+') drop-shadow(0 0 2px white)';
   effect.setAttribute('aria-hidden','true');
   const star='M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z';
   const diamond='M0 -3 L2 0 L0 3 L-2 0Z';
@@ -1286,7 +1288,7 @@ async function consume(hand,i,token,stitching){
     cells[i]=null;
     $('picture').children[i].classList.add('gone');
   }
-  stitchEffect(i,stitching);
+  stitchEffect(i,stitching,colors[hand.c]);
   hand.n--;
   if(!hand.n) active.splice(active.indexOf(hand),1);
   remaining--;
