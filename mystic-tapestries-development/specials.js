@@ -109,6 +109,25 @@ function releaseSeal(seal,spool){
     top:box.top+'px',left:box.left+'px',width:box.width+'px',height:box.height+'px',margin:0});
   document.body.append(overlay);
   const thaw=seal.classList.contains('frost');
+  if(thaw){
+    // A brief crystalline shatter reveals the thread beneath.
+    overlay.style.overflow='visible';
+    const ns='http://www.w3.org/2000/svg';
+    seal.animate([{opacity:1},{opacity:1,filter:'brightness(1.45)',offset:.18},{opacity:0,offset:.55},{opacity:0}],{duration:760,fill:'forwards'});
+    for(let i=0;i<14;i++){
+      const a=i*Math.PI*2/14, x=38+Math.cos(a)*19,y=29+Math.sin(a)*16;
+      const shard=document.createElementNS(ns,'path');
+      const r=3+i%3;
+      shard.setAttribute('d',`M${x} ${y-r*1.6}L${x+r} ${y}L${x} ${y+r*1.4}L${x-r*.65} ${y}Z`);
+      shard.setAttribute('fill',i%3===0?'#ffffff':i%3===1?'#b9edff':'#76bce8');
+      shard.setAttribute('stroke','#efffff');
+      shard.setAttribute('stroke-width','.65');
+      overlay.append(shard);
+      shard.animate([{opacity:0,transform:'translate(0,0)'},{opacity:1,offset:.19},{opacity:.9,transform:`translate(${Math.cos(a)*9}px,${Math.sin(a)*7}px)`,offset:.45},{opacity:0,transform:`translate(${Math.cos(a)*19}px,${Math.sin(a)*13+7}px)`}],{duration:760,easing:'ease-out',fill:'forwards'});
+    }
+    overlay.animate([{opacity:1},{opacity:1}],{duration:760}).finished.then(()=>overlay.remove(),()=>overlay.remove());
+    return;
+  }
   if(!thaw){
     // Peel the lower and upper turns from opposite edges before the tail lifts.
     seal.animate([
