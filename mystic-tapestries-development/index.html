@@ -2373,7 +2373,7 @@ function renderQueue(){
     (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
     (m.kind?' data-special="'+m.kind+'"':'') +
-    ' aria-label="' + spoolLabel(m) + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
+    ' aria-label="' + queueLabel(m) + '" data-i="' + k + '">' +
     spool(m,m.cap) + '</button>').join('') + '</div>').join('');
   if(guarded&&!won){
     const status=reserved.size||active.some(hand=>hand.working)
@@ -2560,7 +2560,12 @@ async function consume(hand,i,token,stitching){
 }
 
 let mode='unravel',target=[],done=[],peekToken=0;
-function spool(m,count){return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="'+(m.picks?'#fabe35':'#a77a48')+'" stroke-width="8" stroke-linecap="round"/>'+spoolDecoration(m)+'<text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
+function spool(m,count){
+  // Never emit hidden thread or capacity information into a sealed SVG.
+  if(m.ice || enchantedLock(m)){
+    return '<svg class="spool" aria-hidden="true" viewBox="0 0 76 58">'+spoolDecoration(m)+'</svg>';
+  }
+  return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="'+(m.picks?'#fabe35':'#a77a48')+'" stroke-width="8" stroke-linecap="round"/>'+spoolDecoration(m)+'<text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
 function updateRemaining(){
   $('remaining').textContent=remaining+(mode==='unravel'?' stitches remaining':' stitches needed');
 }

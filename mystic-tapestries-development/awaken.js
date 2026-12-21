@@ -28,6 +28,76 @@ function previewAwakening(entry){
   awaken(entry,stage,true);
 }
 
+// Particles stay in screen space as the butterfly moves away from each trail.
+function magicDust(id,layer,host,duration){
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',
+    pointerEvents:'none',zIndex:10001});
+  host.append(canvas);
+  const ratio=Math.min(devicePixelRatio,2);
+  canvas.width=innerWidth*ratio;
+  canvas.height=innerHeight*ratio;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(ratio,ratio);
+  const accents={1:['#ff81ad','#ffc2d9'],5:['#64f8ec','#ce96ff','#ff8bbb'],17:['#ff9533','#ffcc7c']};
+  const palette=['#ffce52','#fff6bd','#ffdf85',...accents[id]];
+  const particles=[];
+  const flight=id===5;
+  const start=performance.now();
+  let frame,last=0;
+  function paint(now){
+    const t=now-start;
+    if(t>=duration) return;
+    const rect=layer.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    // Time-based emission keeps the density consistent across refresh rates.
+    const interval=flight?4:7;
+    while(last<t && last<duration-430){
+      const angle=Math.random()*Math.PI*2;
+      const radius=.32+.19*Math.random();
+      const side=Math.random()<.5?-1:1;
+      const x=flight?side*(.06+.33*Math.random()):Math.cos(angle)*radius;
+      const y=flight ? .06+.26*Math.random():Math.sin(angle)*radius;
+      const star=Math.random()<.21;
+      particles.push({born:last,life:480+Math.random()*580,
+        x:cx+rect.width*x,y:cy+rect.height*y,
+        dx:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-65:y*48-15,
+        size:star?3+Math.random()*5:.65+Math.random()*1.55,star,
+        color:palette[Math.floor(Math.random()*palette.length)]});
+      last+=interval;
+    }
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i],age=(t-p.born)/p.life;
+      if(age>=1){particles.splice(i,1);continue}
+      const x=p.x+p.dx*age,y=p.y+p.dy*age;
+      const pulse=Math.sin(Math.PI*age);
+      const size=p.size*(.75+.35*Math.cos(12*age))*pulse;
+      ctx.globalAlpha=Math.min(1,(duration-t)/440)*pulse;
+      ctx.fillStyle=ctx.shadowColor=p.color;
+      ctx.shadowBlur=p.star?9:4;
+      ctx.beginPath();
+      if(p.star){
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4+age*.6,r=k%2?size*.25:size;
+          ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+        }
+      } else if(flight){
+        // Taper each falling fleck into a short glint along its drift.
+        ctx.moveTo(x-size,y);
+        ctx.lineTo(x-p.dx*.13,y-p.dy*.13);
+        ctx.lineTo(x+size,y);
+        ctx.arc(x,y,size,0,Math.PI);
+      } else ctx.arc(x,y,size,0,Math.PI*2);
+      ctx.fill();
+    }
+    if(t<duration) frame=requestAnimationFrame(paint);
+  }
+  frame=requestAnimationFrame(paint);
+  return ()=>{cancelAnimationFrame(frame);canvas.remove()};
+}
+
 function awaken(entry,source,preview=false){
   stopAwakening();
   if(!awakenings.has(entry.id)||motionPreference.matches||mode!=='weave') return;
@@ -46,6 +116,7 @@ function awaken(entry,source,preview=false){
     return anim;
   }
   const duration=entry.id===1?2400:3200;
+  const clearDust=magicDust(entry.id,layer,host,duration);
   const restore=play(source,[{opacity:0},{opacity:0,offset:.87},{opacity:1}],duration);
   play(layer,[{opacity:1},{opacity:1,offset:.87},{opacity:0}],duration);
   if(entry.id===1){
@@ -94,6 +165,7 @@ function awaken(entry,source,preview=false){
       filter:`brightness(${1+d*.09}) drop-shadow(0 0 4px #ffae00)`})),520,{iterations:6,easing:'ease-in-out'});
   }
   function finish(){
+    clearDust();
     animations.forEach(a=>a.cancel());
     layer.remove();
     skip.hidden=true;

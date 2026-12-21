@@ -56,9 +56,12 @@ function blockedSpool(m){
 }
 function spoolLabel(m){
   if(m.picks) return 'Rainbow';
-  const lock=m.ice?'Frozen, '+m.ice+' more spools to thaw, ':
-    enchantedLock(m)?'Enchanted, finish '+names[m.key]+' first, ':'';
-  return lock+names[m.c];
+  return names[m.c];
+}
+function queueLabel(m){
+  if(m.ice) return 'Frozen spool. Place '+m.ice+' more '+(m.ice===1?'spool':'spools')+' to thaw.';
+  if(enchantedLock(m)) return 'Enchanted spool. Finish '+names[m.key]+' stitches to unlock.';
+  return spoolLabel(m)+' spool, capacity '+m.cap;
 }
 
 // SVG paint servers need a document URL because the game uses a shared <base>.
@@ -71,15 +74,25 @@ function spoolDecoration(m){
     <path d="M12 8H64 M12 51H64" stroke="${paint('metal')}" stroke-width="9" stroke-linecap="round"/>
     <path fill="#fffada" d="M12 12l2 7 6 2-6 2-2 7-2-7-6-2 6-2z M64 29l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>`;
   if(m.ice) return `<g class="seal frost">
-    <rect x="15" y="9" width="46" height="40" rx="6" fill="#84ddff" fill-opacity=".29" stroke="#baf4ff" stroke-width="2"/>
-    <path fill="${paint('glacier')}" stroke="#efffff" d="M7 10L12 5 19 6 26 2 37 6 44 3 55 6 64 4 70 11 63 17 60 34 56 15 50 21 47 13 40 17 32 14 29 22 24 16 19 36 15 15 11 24Z"/>
+    <rect x="10" y="6" width="56" height="46" rx="8" fill="#70bfea" stroke="#dcfbff" stroke-width="2"/>
+    <path fill="#addefb" d="M11 12L27 25 11 45ZM26 51L40 25 56 50ZM48 10L64 17 61 42Z"/>
+    <path fill="#508cc7" d="M11 44L28 25 25 51ZM63 16L64 44 53 34Z"/>
+    <path fill="${paint('glacier')}" stroke="#efffff" d="M6 10L12 5 19 6 26 2 37 6 44 3 55 6 64 4 70 11 63 17 60 34 56 15 50 21 47 13 40 17 32 14 29 22 24 16 19 36 15 15 11 24Z"/>
     <path fill="${paint('glacier')}" stroke="white" d="M9 49L16 43 23 46 27 42 36 47 44 45 52 46 59 39 68 48 65 52 56 51 53 57 51 51 33 53 28 51 24 57 22 52 12 53Z"/>
-    <path stroke="white" stroke-width="1.7" d="M18 7l1 20M39 7l-6 5M52 6l-4 5M11 49l10-1"/>
-    <circle cx="65" cy="14" r="10" fill="#164971" stroke="white"/><text x="65" y="20" text-anchor="middle" fill="white" font-size="16">${m.ice}</text></g>`;
+    <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">
+      <path d="M36 17V41M32 20L36 24 40 20M32 38L36 34 40 38"/>
+      <path d="M26 23L46 35M27 28L32 27 31 22M45 30L40 31 41 36M26 35L46 23M27 30L32 31 31 36M45 28L40 27 41 22"/>
+    </g>
+    <circle cx="62" cy="14" r="12" fill="#123d69" stroke="white" stroke-width="2"/>
+    <text x="62" y="21" text-anchor="middle" fill="white" font-weight="bold" font-size="20">${m.ice}</text></g>`;
   if(enchantedLock(m)) return `<g class="seal ribbon">
-    <path d="M17 14Q6 21 17 25M59 33Q72 37 58 45M58 14Q71 18 58 26M17 35Q6 40 17 45" stroke="#86500b" stroke-width="8" fill="none"/>
-    <path d="M14 15C24 7 52 23 63 16L61 25C47 31 26 15 13 23ZM13 34C25 25 48 46 63 34L62 43C45 54 28 33 14 44Z" fill="${paint('metal')}" stroke="#fff2a1" stroke-width="1.2"/>
-    <path d="M15 17Q23 13 32 17M45 42Q55 45 61 39" stroke="white" stroke-width="1.6" fill="none"/>
+    <rect x="10" y="6" width="56" height="46" rx="7" fill="#81400a"/>
+    <path d="M13 8Q28 0 64 9L65 26Q36 17 11 24Z" fill="${paint('metal')}" stroke="#fff4b4"/>
+    <path d="M10 19Q28 11 66 22L65 40Q26 26 10 36Z" fill="${paint('metal')}" stroke="#9e5109" stroke-width="2"/>
+    <path d="M10 34Q31 22 66 36L64 51Q36 39 11 50Z" fill="${paint('metal')}" stroke="#864206" stroke-width="2"/>
+    <path d="M11 48Q26 39 64 49L63 54H14Z" fill="${paint('metal')}" stroke="#ffe185"/>
+    <path d="M12 20Q30 13 62 23M12 35Q30 25 61 36M13 48Q31 41 54 48" stroke="#fff7c0" stroke-width="2" fill="none"/>
+    <path d="M63 12l13 17-13 17-13-17z" fill="#542148"/>
     <path d="M63 16l10 13-10 13-10-13z" fill="${colors[m.key]}" stroke="#fff3aa" stroke-width="2"/>
     <path d="M62 20l-5 8 6-3Z" fill="#fff9"/></g>`;
   return '';
