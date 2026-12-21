@@ -81,6 +81,14 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <small class="hint" id="hint" hidden></small>
 </main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Each hand prefers two touching sides and can also stitch with one touching side or corner. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
+<style>
+#queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
+</style>
+<dialog id="specialNotice" class="setup-panel" aria-labelledby="specialTitle">
+  <h2 id="specialTitle"></h2><p id="specialHelp"></p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+<script src="../mystic-tapestries-development/specials.js"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -1822,7 +1830,7 @@ function heartPlan(stitching){
  while(groups.some(g=>g.length))for(const c of order)if(groups[c].length)plan.push(groups[c].shift());
  return plan;
 }
-function makePlan(stitching){
+function makePlan(stitching,opening=null,used=0){
  if(heartExperiment())return heartPlan(stitching);
   // Give Unravel planned short and long runs. In Stitch, narrow colour frontiers
   // naturally finish some spools early, even with the higher 35-stitch limit.
@@ -1830,8 +1838,8 @@ function makePlan(stitching){
     ? (stitching?[24,15,12,25,11]:[33,28,21,13,6,18])
     : stitching&&Number.isInteger(level.id)&&level.id<5?[8,12,8,11,9,13]
     : stitchCount>=300?[25,32,14,16,21]:[10,18,8,24,13,20];
-  const board=stitching?design.map(()=>false):design.slice();
-  let left=stitchCount;
+  const board=opening??(stitching?design.map(()=>false):design.slice());
+  let left=stitchCount-used;
   const plan=[], hands=[];
   while(left){
     const assignments=stitching?scheduleStitch(board,hands,[]):scheduleUnravel(board,hands,[]);
@@ -1857,9 +1865,9 @@ function makePlan(stitching){
     const counts=pigment.map(group=>group.filter(i=>frontier.has(i)).length);
     const colour=counts.indexOf(Math.max(...counts));
     if(!counts[colour]) throw Error('Spool plan stalled with '+left+' stitches left.');
-    // Build an Unravel solution with one spool at a time. Players may run
+    // Unravel and Rainbow continuations use one spool at a time. Players may run
     // multiple spools concurrently, but the queue has a reliable base order.
-    if(!stitching || hands.length===4) hands.shift();
+    if(opening || !stitching || hands.length===4) hands.shift();
     const hand={c:String(colour),n:0,cap:0,ice:0};
     hands.push(hand);
     plan.push(hand);
@@ -1881,14 +1889,15 @@ function start(){
   const stitching=mode==='weave';
   // Precomputed queues use the same planners as the runtime.
   const verified=heartExperiment()?null:level.spoolPlans?.[Number(stitching)];
-  distributeSpools(verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching));
+  const plan=verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching);
+  distributeSpools(specialPlan(plan,stitching));
   remaining=stitchCount;
   $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
     (c===null?'':stitching?blank(i):stitch(c,i))+'</div>').join('');
   $('weinfo').hidden=false;
   $('peek').hidden=!stitching;
   $('peekSeparator').hidden=!stitching;
-  $('status').textContent='';
+  $('status').textContent=level.id===16?'Choose the rainbow spool to begin.':'';
   updateRemaining();
   render();
   reward();
@@ -2139,6 +2148,12 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
+  for(const [id,kind] of Object.entries(specialLevels)){
+    const test=document.createElement('button');
+    test.textContent='Level '+id+' · '+kind+' spool';
+    test.onclick=()=>selectLevel(campaign[Number(id)-1]);
+    container.append(test);
+  }
   for(const room of rooms.slice(0,4)){
     const inspect=document.createElement('button');
     inspect.textContent='Test levels · '+room.name+' · '+room.first+'–'+room.last;
@@ -2291,7 +2306,7 @@ function render(){
       el.querySelector('.dock-capacity').textContent = m.n;
     }
     el.count = m?.n;
-    if (m) el.setAttribute('aria-label', names[m.c] + ' hand. ' + spoolCount(m,true) +
+    if (m) el.setAttribute('aria-label', spoolLabel(m) + ' hand. ' + spoolCount(m,true) +
       (mode === 'unravel' ? ' threads collected. ' : ' threads left. ') + 'Remaining ' + m.n + ' of ' + m.cap + '.');
     else el.removeAttribute('aria-label');
   });
@@ -2321,13 +2336,14 @@ function safeLastSpool(spool){
 }
 function renderQueue(){
   const guarded=lastDockGuard();
-  const safe=queue.map(lane=>lane[0]&&safeLastSpool(lane[0]));
+  const safe=queue.map(lane=>lane[0]&&!blockedSpool(lane[0])&&safeLastSpool(lane[0]));
   const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
-    (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
+    (enchantedLock(m)?' enchanted':'') +
+    (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
-    ' aria-label="' + names[m.c] + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
-    spool(m,m.cap) + (m.ice ? ' ❄ ' + m.ice : '') + '</button>').join('') + '</div>').join('');
+    ' aria-label="' + spoolLabel(m) + ' spool, capacity ' + m.cap + '" data-i="' + k + '">' +
+    spool(m,m.cap) + '</button>').join('') + '</div>').join('');
   if(guarded&&!won){
     const status=reserved.size||active.some(hand=>hand.working)
       ? 'Let the working hands settle before filling the last dock.'
@@ -2352,6 +2368,10 @@ function placeHand(lane){
   const source = oldRects[0];
   const clone = oldSpools[0]?.cloneNode(true);
   const hand = queue[lane].shift();
+  if(hand.picks) $('status').textContent='';
+  if(specialLevels[level.id]==='Frozen'){
+    for(const spool of queue.flat()) if(spool.ice) spool.ice--;
+  }
   hand.slot = Array.from({length:limit()}, (_, i) => i).find(i => !active.some(m => m.slot === i));
   active.push(hand);
   render();
@@ -2445,7 +2465,7 @@ function pull(i, m, token){
 }
 
 function choose(lane){
-  if(won || active.length>=limit() || !queue[lane]?.[0] || !safeLastSpool(queue[lane][0])) return;
+  if(won || active.length>=limit() || !queue[lane]?.[0] || blockedSpool(queue[lane][0]) || !safeLastSpool(queue[lane][0])) return;
   placeHand(lane);
   pump();
 }
@@ -2453,6 +2473,14 @@ function pump(){
   if(won) return;
   const stitching=mode==='weave';
   const token=epoch;
+  const rainbow=active.find(hand=>hand.picks);
+  if(rainbow){
+    if(reserved.size || rainbow.working) return;
+    const i=rainbow.picks[rainbow.cap-rainbow.n];
+    rainbow.c=design[i];
+    beginStitch(rainbow,i,token,stitching);
+    return;
+  }
   if(stitching){
     for(const [hand,i] of scheduleStitch(done,active,reserved)) beginStitch(hand,i,token,true);
     if(lastDockGuard()) renderQueue();
@@ -2495,7 +2523,7 @@ async function consume(hand,i,token,stitching){
 }
 
 let mode='unravel',target=[],done=[],peekToken=0;
-function spool(m,count){return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="#a77a48" stroke-width="8" stroke-linecap="round"/><text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
+function spool(m,count){return '<svg class="spool" viewBox="0 0 76 58"><rect x="17" y="8" width="42" height="43" rx="8" fill="#d6ad76"/><rect x="18" y="'+(48-36*count/m.cap)+'" width="40" height="'+(36*count/m.cap)+'" rx="5" fill="'+colors[m.c]+'"/><path d="M12 8H64 M12 51H64" stroke="'+(m.picks?'#fabe35':'#a77a48')+'" stroke-width="8" stroke-linecap="round"/>'+spoolDecoration(m)+'<text x="38" y="35" text-anchor="middle" font-size="23" font-weight="bold" fill="white" stroke="#493a35" stroke-width="2" paint-order="stroke">'+count+'</text></svg>'}
 function updateRemaining(){
   $('remaining').textContent=remaining+(mode==='unravel'?' stitches remaining':' stitches needed');
 }
@@ -2558,7 +2586,7 @@ $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes
 if(developerTest){
   $('setupTitle').textContent='Developer test area';
   $('levelSelectTitle').textContent='Choose a tapestry to test';
-  $('levelSelectHelp').textContent='Choose a room to test campaign levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
+  $('levelSelectHelp').textContent='Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
 }
 {
   const entrance=$('setup');
