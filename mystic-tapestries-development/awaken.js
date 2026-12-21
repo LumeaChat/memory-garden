@@ -53,7 +53,7 @@ function magicDust(id,layer,host,duration){
     const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
     ctx.clearRect(0,0,innerWidth,innerHeight);
     // Time-based emission keeps the density consistent across refresh rates.
-    const interval=flight?4:id===1?2.8:3;
+    const interval=flight?4:id===1?2.8:t>2700?1.5:5;
     while(last<t && last<duration-430){
       const angle=Math.random()*Math.PI*2;
       const radius=.32+.19*Math.random();
@@ -62,9 +62,10 @@ function magicDust(id,layer,host,duration){
       const y=flight ? .06+.26*Math.random():Math.sin(angle)*radius;
       const star=Math.random()<(id===1?.43:id===17?.32:.21);
       const flame=id===17?layer.querySelector('.lantern-light svg')?.getBoundingClientRect():null;
+      const burst=id===17&&last>2700;
       particles.push({born:last,life:480+Math.random()*580,
         x:flame?flame.left+flame.width*(.5+(Math.random()-.5)*.7):cx+rect.width*x,y:flame?flame.top+flame.height*(.08+Math.random()*.24):cy+rect.height*y,
-        dx:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-45-Math.random()*75:y*48-15,
+        dx:burst?(Math.random()-.5)*150:x*55+Math.random()*18-9,dy:flight?30+Math.random()*44:id===17?-45-Math.random()*75:y*48-15,
         size:star?3+Math.random()*5:.65+Math.random()*1.55,star,
         color:palette[Math.floor(Math.random()*palette.length)]});
       last+=interval;
@@ -116,7 +117,7 @@ function awaken(entry,source,preview=false){
     animations.push(anim);
     return anim;
   }
-  const duration=entry.id===1?2400:3200;
+  const duration=entry.id===1?2400:entry.id===17?4200:3200;
   const clearDust=magicDust(entry.id,layer,host,duration);
   const restore=play(source,[{opacity:0},{opacity:0,offset:.87},{opacity:1}],duration);
   play(layer,[{opacity:1},{opacity:1,offset:.87},{opacity:0}],duration);
@@ -160,10 +161,18 @@ function awaken(entry,source,preview=false){
       <path fill="#fffde1" d="M18 54Q7 48 19 32Q31 51 18 54Z"/>
     </svg>`;
     layer.append(light);
-    play(light,[{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.85},{opacity:0}],duration);
-    play(light.firstChild,[0,1,-1,2,-2,0].map(d=>({
+    light.style.transformOrigin='50% 95%';
+    light.style.overflow='visible';
+    const halo=document.createElement('span');
+    Object.assign(halo.style,{position:'absolute',left:'50%',top:'45%',width:'420%',height:'290%',transform:'translate(-50%,-50%)',background:'radial-gradient(ellipse,rgba(255,249,195,.88) 0%,rgba(255,199,62,.48) 22%,rgba(255,158,24,.19) 48%,transparent 72%)',pointerEvents:'none',mixBlendMode:'screen'});
+    light.prepend(halo);
+    const flameSvg=light.querySelector('svg');
+    flameSvg.style.position='relative';
+    play(light,[{opacity:0,transform:'scale(.06)'},{opacity:.65,transform:'scale(.22)',offset:.18},{opacity:1,transform:'scale(.65)',offset:.43},{opacity:1,transform:'scale(1)',offset:.64},{opacity:1,transform:'scale(1.05)',offset:.69},{opacity:0,transform:'scale(.25)',offset:.84},{opacity:0}],duration);
+    play(halo,[{opacity:0},{opacity:.35,offset:.25},{opacity:1,offset:.65},{opacity:.85,offset:.74},{opacity:0}],duration);
+    play(flameSvg,[0,1,-1,2,-2,0].map(d=>({
       transform:`rotate(${d*4}deg) scale(${1+d*.07},${1-d*.09})`,
-      filter:`brightness(${1+d*.09}) drop-shadow(0 0 4px #ffae00)`})),520,{iterations:6,easing:'ease-in-out'});
+      filter:`brightness(${1+d*.09}) drop-shadow(0 0 8px #ffdf73) drop-shadow(0 0 16px #ff9e22)`})),520,{iterations:8,easing:'ease-in-out'});
   }
   function finish(){
     clearDust();
