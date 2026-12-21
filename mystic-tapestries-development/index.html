@@ -215,7 +215,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 </dialog>
 <dialog id="libraryRoom" aria-labelledby="libraryTitle">
   <div class="library-scene">
-    <img src="../mystic-tapestries-development/enchanted-library.jpg" width="1169" height="1280" alt="">
+    <img id="roomArt" src="../mystic-tapestries-development/enchanted-library.jpg" width="1169" height="1280" alt="">
     <button id="libraryBack" class="library-back" type="button" aria-label="Back to corridor">←</button>
     <div class="library-heading">
       <h2 id="libraryTitle">The Enchanted Library</h2>
@@ -1975,16 +1975,25 @@ const libraryPositions=[
   [21.6,56.6],[36.6,56.6],[51.1,56.6],[66.1,56.6],[80.7,56.6]
 ];
 const roomDetails = [
-  {name:'Enchanted Library', open:showLibrary}
+  {name:'Enchanted Library', art:'enchanted-library.jpg', width:1169, height:1280, positions:libraryPositions},
+  {name:'Moonlit Atelier', art:'moonlit-atelier.png', width:418, height:640,
+    positions:[[68,245],[139,245],[210,245],[281,245],[351,245],
+               [67,364],[139,364],[210,364],[281,364],[351,364]]},
+  {name:'Botanical Studio', art:'botanical-studio.png', width:416, height:640,
+    positions:[[66,245],[137,245],[208,245],[279,245],[349,245],
+               [66,364],[137,364],[208,364],[279,364],[349,364]]},
+  {name:'Crystal Chamber', art:'crystal-chamber.png', width:418, height:640,
+    positions:[[67,245],[138,245],[209,245],[280,245],[349,245],
+               [67,364],[138,364],[209,364],[280,364],[349,364]]}
 ];
 const rooms=Array.from({length:Math.ceil(release.levelsPerMode/10)},(_,i)=>({
   name:'Room '+(i+1), first:i*10+1, last:Math.min(i*10+10,release.levelsPerMode),
-  ...roomDetails[i]
+  ...roomDetails[i], open:roomDetails[i]?showLibrary:null
 }));
 const corridorCount=Math.ceil(rooms.length/4);
 let corridorIndex=0;
 function roomAccessible(room){
-  return Boolean(room?.open && room.first<=progress[mode]+1 &&
+  return Boolean(room?.open && room.first<=release.freePerMode && room.first<=progress[mode]+1 &&
     campaign.some(entry=>entry.id===room.first));
 }
 function showCorridor(index){
@@ -2048,7 +2057,19 @@ function miniature(entry){
 function showLibrary(room){
   readProgress();
   $('libraryMode').textContent=mode==='weave'?'Stitch':'Unravel';
-  $('libraryLevels').replaceChildren(...libraryPositions.map(([x,y],index)=>{
+  const portrait=room.positions!==libraryPositions;
+  $('libraryRoom').classList.toggle('portrait-room',portrait);
+  $('libraryRoom').style.setProperty('--room-ratio',room.width/room.height);
+  const art=$('roomArt');
+  art.width=room.width;
+  art.height=room.height;
+  art.src='../mystic-tapestries-development/'+room.art;
+  $('libraryTitle').textContent=portrait?room.name:'The '+room.name;
+  $('libraryLevels').setAttribute('aria-label',room.name+' levels');
+  $('libraryBack').setAttribute('aria-label',developerTest?'Back to developer selector':'Back to corridor');
+  $('libraryLevels').replaceChildren(...room.positions.map(([x,y],index)=>{
+    // The library uses percentages. Portrait coordinates refer to the cropped pixels.
+    if(portrait){x=x*100/room.width; y=y*100/room.height;}
     const number=room.first+index;
     const entry=campaign.find(item=>item.id===number);
     const completed=Boolean(entry)&&number<=progress[mode];
@@ -2060,8 +2081,10 @@ function showLibrary(room){
     button.style.setProperty('--x',x+'%');
     button.style.setProperty('--y',y+'%');
     button.dataset.state=state;
+    const milestone=(index+1)%5===0;
+    if(milestone) button.dataset.milestone='true';
     button.disabled=!canPlay;
-    button.setAttribute('aria-label','Level '+number+(entry?' · '+entry.name:'')+
+    button.setAttribute('aria-label','Level '+number+(milestone?' · Milestone':'')+(entry?' · '+entry.name:'')+
       ' · '+(!entry?'Not yet available':completed?'Completed':canPlay?'Available':'Locked'));
     const numberLabel=document.createElement('span');
     numberLabel.className='library-number';
@@ -2082,6 +2105,12 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
+  for(const room of rooms.slice(1,4)){
+    const inspect=document.createElement('button');
+    inspect.textContent='Preview · '+room.name+' · '+room.first+'–'+room.last;
+    inspect.onclick=()=>{$('levelSelect').close();room.open(room)};
+    container.append(inspect);
+  }
   for(const entry of catalog.filter(item=>item.id!=='nature-20')){
     const button=document.createElement('button');
     button.type='button';
@@ -2488,7 +2517,7 @@ $('chooseLevels').onclick=()=>{
   $('settingsDialog').close();
   showLevels();
 };
-$('libraryBack').onclick=()=>{$('libraryRoom').close();showCorridor(corridorIndex)};
+$('libraryBack').onclick=()=>{$('libraryRoom').close();if(developerTest) showLevels();else showCorridor(corridorIndex)};
 $('libraryRoom').addEventListener('cancel',e=>{e.preventDefault();$('libraryBack').click()});
 $('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
 $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
