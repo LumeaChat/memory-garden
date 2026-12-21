@@ -171,7 +171,9 @@ function awaken(entry,source,preview=false){
     Object.assign(halo.style,{position:'absolute',left:'50%',top:'45%',width:'420%',height:'290%',transform:'translate(-50%,-50%)',background:'radial-gradient(ellipse,rgba(255,249,195,.88) 0%,rgba(255,199,62,.48) 22%,rgba(255,158,24,.19) 48%,transparent 72%)',pointerEvents:'none',mixBlendMode:'screen'});
     light.prepend(halo);
     const flameSvg=light.querySelector('svg');
-    flameSvg.style.position='relative';
+    // Keep the original absolute flame positioning inside the lantern window.
+    flameSvg.style.position='absolute';
+    flameSvg.style.zIndex='1';
     play(light,[{opacity:0},{opacity:.18,offset:.18},{opacity:.55,offset:.43},{opacity:1,offset:.64},{opacity:1,offset:.69},{opacity:0,offset:.84},{opacity:0}],duration);
     play(halo,[{opacity:0},{opacity:.35,offset:.25},{opacity:1,offset:.65},{opacity:.85,offset:.74},{opacity:0}],duration);
     play(flameSvg,[0,1,-1,2,-2,0].map(d=>({
