@@ -82,6 +82,102 @@ body:has(dialog[open]) .stitch-effect{display:none}
 </main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Unravel</b><small>Pull threads to clear the tapestry.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Stitch</b><small>Create a tapestry stitch by stitch.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a top-row spool. Hands work clockwise through the first visible stitch from each side of a row or column. A stitch needs two empty sides and cannot split the feather. The next circuit starts automatically when the working hands have no matching targets left. Fill a spool to free its dock.</p><p><b>Stitch:</b> Select a top-row spool to stitch matching colours from the marked starting stitch. Each hand prefers two touching sides and can also stitch with one touching side or corner. An unfilled stitch cannot be sealed inside. Use Quick Peek to see the design.</p><p>Four docks are available. Working hands resume when matching stitches become accessible. Clear or complete the tapestry to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
+
+<style>
+#libraryRoom {
+  width:min(100%, 620px, calc((100dvh - 12px) * 1169 / 1280));
+  max-width:none;
+  max-height:100dvh;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  background:#220f31;
+  color:#fff5da;
+}
+#libraryRoom::backdrop { background:#170b22eb }
+.library-scene { position:relative; isolation:isolate; container-type:inline-size }
+.library-scene > img { display:block; width:100%; height:auto }
+.library-heading {
+  position:absolute;
+  top:5%;
+  left:50%;
+  width:max-content;
+  max-width:76%;
+  transform:translateX(-50%);
+  padding:.42em .9em;
+  border:1px solid #efbb6c;
+  border-radius:1em;
+  background:#2b103be8;
+  box-shadow:0 2px 9px #0f0610;
+  text-align:center;
+}
+.library-heading h2 {
+  margin:0;
+  font:700 clamp(16px,5.2cqi,29px)/1.1 Georgia,serif;
+}
+.library-heading p {
+  margin:.28em 0 0;
+  font-size:clamp(11px,3cqi,16px);
+  color:#ffdd9b;
+}
+.library-back {
+  position:absolute;
+  top:5%;
+  left:3.2%;
+  display:grid;
+  place-items:center;
+  width:clamp(36px,9cqi,47px);
+  aspect-ratio:1;
+  padding:0;
+  border:1px solid #efbb6c;
+  border-radius:50%;
+  background:#2b103b;
+  color:#fff3d3;
+  font-size:clamp(20px,5cqi,28px);
+}
+.library-spool {
+  position:absolute;
+  top:var(--y);
+  left:var(--x);
+  transform:translate(-50%,-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.08em;
+  width:12.3%;
+  height:15.8%;
+  padding:0;
+  border:0;
+  border-radius:24%;
+  background:transparent;
+  color:#fff7e2;
+  text-shadow:0 1px 3px #14041e,0 0 6px #14041e;
+  font:700 clamp(18px,5.5cqi,34px)/1 Georgia,serif;
+  touch-action:manipulation;
+}
+.library-spool:disabled { opacity:1; color:#f0d7e8; cursor:default }
+.library-spool:disabled .library-number { background:#170b2a88 }
+.library-number { min-width:1.28em; padding:.08em .12em; border-radius:.35em; text-align:center }
+.library-spool[data-state="available"] .library-number {
+  background:#34114b;
+  outline:2px solid #ffdc7f;
+  box-shadow:0 0 8px #f7a640;
+}
+.library-mark { min-height:1em; color:#ffdc81; font:700 .5em/1 system-ui }
+.library-spool:focus-visible,.library-back:focus-visible { outline:3px solid #fff3ad; outline-offset:2px }
+</style>
+<dialog id="libraryRoom" aria-labelledby="libraryTitle">
+  <div class="library-scene">
+    <img src="../mystic-tapestries-development/enchanted-library.jpg" width="1169" height="1280" alt="">
+    <button id="libraryBack" class="library-back" type="button" aria-label="Back to modes">←</button>
+    <div class="library-heading">
+      <h2 id="libraryTitle">The Enchanted Library</h2>
+      <p id="libraryMode"></p>
+    </div>
+    <div id="libraryLevels" role="group" aria-label="Library levels"></div>
+  </div>
+</dialog>
 <script>
 const catalog = [
   {
@@ -1824,13 +1920,50 @@ function selectLevel(entry){
 function launchLevel(entry){
   level=entry;
   $('levelSelect').close();
+  $('libraryRoom').close();
   startLevel();
 }
+const libraryPositions=[
+  [21.9,37.4],[36.7,37.4],[51.2,37.4],[65.7,37.4],[80.0,37.4],
+  [21.6,56.6],[36.6,56.6],[51.1,56.6],[66.1,56.6],[80.7,56.6]
+];
+function showLibrary(){
+  readProgress();
+  $('libraryMode').textContent=mode==='weave'?'Stitch':'Unravel';
+  $('libraryLevels').replaceChildren(...libraryPositions.map(([x,y],index)=>{
+    const number=index+1;
+    const entry=campaign.find(item=>item.id===number);
+    const completed=Boolean(entry)&&number<=progress[mode];
+    const canPlay=Boolean(entry)&&available(entry);
+    const state=completed?'completed':canPlay?'available':'locked';
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='library-spool';
+    button.style.setProperty('--x',x+'%');
+    button.style.setProperty('--y',y+'%');
+    button.dataset.state=state;
+    button.disabled=!canPlay;
+    button.setAttribute('aria-label','Level '+number+(entry?' · '+entry.name:'')+
+      ' · '+(!entry?'Not yet available':completed?'Completed':canPlay?'Available':'Locked'));
+    const numberLabel=document.createElement('span');
+    numberLabel.className='library-number';
+    numberLabel.textContent=number;
+    const mark=document.createElement('span');
+    mark.className='library-mark';
+    mark.setAttribute('aria-hidden','true');
+    mark.textContent=completed?'★':canPlay?'':'🔒';
+    button.append(numberLabel,mark);
+    if(canPlay) button.onclick=()=>selectLevel(entry);
+    return button;
+  }));
+  $('libraryRoom').showModal();
+}
 function showLevels(){
+  if(!developerTest){showLibrary();return;}
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  for(const entry of developerTest?catalog.filter(item=>item.id!=='nature-20'):[...campaign,catalog.find(item=>item.id==='feather')]){
+  for(const entry of catalog.filter(item=>item.id!=='nature-20')){
     const button=document.createElement('button');
     button.type='button';
     const completed=entry.id==='feather'?featherCleared[mode]:entry.id<=progress[mode];
@@ -2236,6 +2369,8 @@ $('chooseLevels').onclick=()=>{
   $('settingsDialog').close();
   showLevels();
 };
+$('libraryBack').onclick=()=>{$('libraryRoom').close();$('setup').showModal()};
+$('libraryRoom').addEventListener('cancel',e=>{e.preventDefault();$('libraryBack').click()});
 $('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
 $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
 if(developerTest){
