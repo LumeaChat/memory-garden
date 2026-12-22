@@ -2045,6 +2045,37 @@ function gameplayPalette(source){
     return 'hsl('+hue+' '+sat+'% '+l+'%)';
   });
 }
+// Display-only palette trial. Keep the source shades for completion artwork.
+const butterflyPreview=new URLSearchParams(location.search).get('butterfly');
+const gemTones={
+  purple:'#a456c8',green:'#26a450',blue:'#416ee2',ivory:'#f6ddbc',
+  ruby:'#c20b4c',orange:'#f57912',yellow:'#ffd329',teal:'#06babc',pink:'#fa84bc'
+};
+let butterflyShades;
+function mapButterfly(entry){
+  butterflyShades=null;
+  if(!developerTest || !mosaicTest || butterflyPreview==='original' ||
+     entry!==campaign[4] || designDisplayName(entry)!=='Butterfly' || !importedShades)return;
+  const rgb=hex=>hex.slice(1).match(/../g).map(pair=>parseInt(pair,16));
+  const bases=colors.map((_,c)=>gemTones[glass(c)]);
+  const luminance=importedShades.map(hex=>{
+    if(!hex)return 0;
+    const [r,g,b]=rgb(hex);
+    return .213*r+.715*g+.072*b;
+  });
+  const ranges=pigment.map(indices=>{
+    const values=indices.map(i=>luminance[i]);
+    return [Math.min(...values),Math.max(...values)];
+  });
+  butterflyShades=design.map((c,i)=>{
+    if(c===null)return null;
+    const [low,high]=ranges[c];
+    const tone=(luminance[i]-(low+high)/2)/Math.max(32,high-low);
+    const channels=rgb(bases[c]).map(v=>Math.round(v+tone*(tone<0?v*.42:(255-v)*.52)));
+    return 'rgb('+channels.join(',')+')';
+  });
+  silkColors=bases;
+}
 function loadDesign(entry){
   silkColors=gameplayPalette(entry.colors);
   importedShades=developerTest&&entry.artworkRows?entry.artworkRows.map(row=>row.split(" ")).flat().map(token=>token===".."?null:entry.artworkColors[parseInt(token,10)]):null;
@@ -2061,6 +2092,7 @@ function loadDesign(entry){
   boundary=design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
   pigment=colors.map((_,c)=>design.flatMap((v,i)=>v===String(c)?[i]:[]));
   positions=pigment.flat();
+  mapButterfly(entry);
   stitchCount=positions.length;
   originalDepth=patternDepth();
 }
@@ -2620,7 +2652,7 @@ function showLevels(){
   heading.focus({preventScroll:true});
 }
 function stitch(color,index,shape=shapes[index],palette=colors){
-  if(mosaicTest&&palette===silkColors){const fill=importedShades?.[index]||palette[color];return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><rect x=".6" y=".6" width="22.8" height="22.8" rx="3" fill="'+fill+'"/><path d="M1 21V4Q1 1 4 1H21L17 5H5V17Z" fill="#fff" opacity=".32"/><path d="M23 3V20Q23 23 20 23H3L7 19H19V7Z" fill="#000" opacity=".30"/><rect x="5" y="5" width="14" height="14" rx="1.5" fill="'+fill+'"/><path d="M6 7H17" stroke="#fff" stroke-opacity=".23" stroke-linecap="round"/></svg>';}
+  if(mosaicTest&&palette===silkColors){const fill=butterflyShades?.[index]||importedShades?.[index]||palette[color];return '<svg viewBox="0 0 24 24" preserveAspectRatio="none"><rect x=".6" y=".6" width="22.8" height="22.8" rx="3" fill="'+fill+'"/><path d="M1 21V4Q1 1 4 1H21L17 5H5V17Z" fill="#fff" opacity=".32"/><path d="M23 3V20Q23 23 20 23H3L7 19H19V7Z" fill="#000" opacity=".30"/><rect x="5" y="5" width="14" height="14" rx="1.5" fill="'+fill+'"/><path d="M6 7H17" stroke="#fff" stroke-opacity=".23" stroke-linecap="round"/></svg>';}
 
   const diagonals=shape==='/'?'M21 3L3 21':shape==='\\'?'M3 3L21 21':'M3 3L21 21 M21 3L3 21';
   const highlight=shape==='\\'?'M4 3L21 20':'M20 3L3 20';
@@ -3002,4 +3034,8 @@ if(developerTest){
 startLevel();
 $('setup').showModal();
 $('setup').addEventListener('cancel',e=>e.preventDefault());
+if(developerTest && ['original','gems'].includes(butterflyPreview)){
+  setMode(new URLSearchParams(location.search).get('mode')==='restore'?'weave':'unravel');
+  launchLevel(campaign[4]);
+}
 </script></html>
