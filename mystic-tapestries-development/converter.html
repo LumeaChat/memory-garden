@@ -5,13 +5,30 @@ $('run').onclick=convert;
 const times={Introductory:30,Easy:60,Moderate:120,Hard:150,'Super Hard':180};$('difficulty').onchange=()=>{$('time').value=times[$('difficulty').value];convert()};function convert(){if(!img)return;const seconds=Math.max(15,Math.min(180,+$('time').value||120)),cap=Math.floor(seconds*20),k=Math.max(2,Math.min(16,+$('colors').value||9)),cut=+$('cut').value;
 const sample=document.createElement('canvas'),ctx=sample.getContext('2d',{willReadFrequently:true});let points=[],w,h;const detail=$('detail').checked;
 for(let n=Math.min(128,Math.ceil(Math.sqrt(cap)*2));n>=1;n--){w=Math.max(1,Math.round(n*img.width/Math.max(img.width,img.height)));h=Math.max(1,Math.round(n*img.height/Math.max(img.width,img.height)));sample.width=w*8;sample.height=h*8;ctx.drawImage(img,0,0,sample.width,sample.height);const d=ctx.getImageData(0,0,sample.width,sample.height).data;points=[];
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){let rgb=[0,0,0],count=0;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const p=((y*8+j)*sample.width+x*8+i)*4;let r=d[p],g=d[p+1],b=d[p+2];if(d[p+3]<128||Math.max(r,g,b)<cut||Math.max(r,g,b)-Math.min(r,g,b)<22&&Math.max(r,g,b)<145)continue;rgb[0]+=r;rgb[1]+=g;rgb[2]+=b;count++}if(count>=(detail?7:20))points.push({x,y,rgb:rgb.map(v=>v/count)})}// Fill enclosed blank cells, preserving exterior negative space.
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let rgb=[0,0,0],count=0;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const p=((y*8+j)*sample.width+x*8+i)*4;let r=d[p],g=d[p+1],b=d[p+2];if(d[p+3]<128||Math.max(r,g,b)<cut||Math.max(r,g,b)-Math.min(r,g,b)<22&&Math.max(r,g,b)<145)continue;rgb[0]+=r;rgb[1]+=g;rgb[2]+=b;count++}if(count>=(detail?7:20))points.push({x,y,rgb:rgb.map(v=>v/count)})}// Close narrow thread gaps before filling enclosed holes.
+const original=new Map(points.map(p=>[p.y*w+p.x,p]));
+const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?original.get(y*w+x):undefined;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ if(at(x,y))continue;
+ const pairs=[[[x-1,y],[x+1,y]],[[x,y-1],[x,y+1]],[[x-1,y-1],[x+1,y+1]],[[x-1,y+1],[x+1,y-1]]];
+ const neighbours=pairs.flatMap(pair=>{const a=at(...pair[0]),b=at(...pair[1]);return a&&b?[a,b]:[]});
+ if(neighbours.length)points.push({x,y,rgb:[0,1,2].map(i=>neighbours.reduce((sum,p)=>sum+p.rgb[i],0)/neighbours.length)});
+}
+// Fill enclosed blank cells, preserving exterior negative space.
 const key=(x,y)=>y*w+x, map=new Map(points.map(p=>[key(p.x,p.y),p])),outside=new Set(),todo=[];
 function visit(x,y){if(x<0||y<0||x>=w||y>=h)return;let k=key(x,y);if(map.has(k)||outside.has(k))return;outside.add(k);todo.push([x,y])}
 for(let x=0;x<w;x++){visit(x,0);visit(x,h-1)}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y)}
 for(let i=0;i<todo.length;i++){let [x,y]=todo[i];visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1)}
 let fill=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=key(x,y);if(!map.has(k)&&!outside.has(k))fill.push({x,y})}
 while(fill.length){let next=[];for(const p of fill){let {x,y}=p;let neighbours=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<w&&b<h).map(([a,b])=>map.get(key(a,b))).filter(Boolean);if(!neighbours.length){next.push(p);continue}p.rgb=neighbours[0].rgb;map.set(key(x,y),p);points.push(p)}if(next.length===fill.length)break;fill=next}
+// Bridge disconnected stitch groups using the shortest orthogonal path.
+if(points.length){
+ const seen=new Set(),groups=[];
+ for(const p of points){const start=key(p.x,p.y);if(seen.has(start))continue;const group=[p];seen.add(start);for(let i=0;i<group.length;i++){const {x,y}=group[i];for(const [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){if(a<0||b<0||a>=w||b>=h)continue;const k=key(a,b);if(map.has(k)&&!seen.has(k)){seen.add(k);group.push(map.get(k))}}}groups.push(group)}
+ groups.sort((a,b)=>b.length-a.length);const main=groups.shift();
+ for(const group of groups){let best=Infinity,from,to;for(const a of group)for(const b of main){const d=Math.abs(a.x-b.x)+Math.abs(a.y-b.y);if(d<best){best=d;from=a;to=b}if(best===1)break}
+ if(best>4)continue;let {x,y}=from;while(x!==to.x||y!==to.y){if(x!==to.x)x+=Math.sign(to.x-x);else y+=Math.sign(to.y-y);const k=key(x,y);if(!map.has(k)){const p={x,y,rgb:from.rgb};map.set(k,p);points.push(p);main.push(p)}}main.push(...group)}
+}
 if(points.length<=cap)break}
 if(!points.length){$('status').textContent='No stitches found. Lower the background cutoff.';return}
 const dist=(a,b)=>a.reduce((s,v,i)=>s+(v-b[i])**2,0);let palette=[points[0].rgb];while(palette.length<Math.min(k,points.length)){let p=points.reduce((a,b)=>Math.min(...palette.map(c=>dist(b.rgb,c)))>Math.min(...palette.map(c=>dist(a.rgb,c)))?b:a);if(Math.min(...palette.map(c=>dist(p.rgb,c)))<1)break;palette.push(p.rgb)}
@@ -20,7 +37,8 @@ for(let t=0;t<12;t++){let groups=palette.map(()=>[]);points.forEach(p=>groups[ne
 let grid=Array.from({length:h},()=>Array(w).fill('..'));let occupied=new Set(points.map(p=>p.x+','+p.y));const has=(x,y)=>occupied.has(x+','+y);
 for(const p of points){let {x,y}=p,shape='X';if($('half').checked){let l=has(x-1,y),r=has(x+1,y),u=has(x,y-1),d=has(x,y+1);if(!l&&r&&!u&&d||l&&!r&&u&&!d)shape='/';else if(l&&!r&&!u&&d||!l&&r&&u&&!d)shape=String.fromCharCode(92)}grid[y][x]=nearest(p.rgb)+shape}
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');let cols=palette.map(hex),cv=$('preview'),g=cv.getContext('2d');cv.width=w*16;cv.height=h*16;g.fillStyle='#28262b';g.fillRect(0,0,cv.width,cv.height);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=grid[y][x];if(v==='..')continue;g.strokeStyle=cols[parseInt(v)];g.lineWidth=2.7;g.lineCap='round';g.beginPath();if(v.endsWith('X')||v.endsWith('/')){g.moveTo(x*16+2,y*16+14);g.lineTo(x*16+14,y*16+2)}if(v.endsWith('X')||v.endsWith(String.fromCharCode(92))){g.moveTo(x*16+2,y*16+2);g.lineTo(x*16+14,y*16+14)}g.stroke()}
-let seed=points.reduce((a,b)=>(a.x-w/2)**2+(a.y-h/2)**2<(b.x-w/2)**2+(b.y-h/2)**2?a:b);$('out').value=JSON.stringify({name:'Imported artwork',difficulty:$('difficulty').value,directional:true,rows:grid.map(r=>r.join(' ')),colors:cols,names:cols.map((c,i)=>'Thread '+(i+1)),sleeves:cols.map(()=>50),seed:[seed.x,seed.y]},null,2);$('status').textContent=points.length+' stitches / '+cap+' maximum · estimated '+Math.ceil(points.length/20)+' sec · '+cols.length+' colours · '+w+' × '+h+' grid. Solvability not yet verified.'}
+const connected=new Set(),walk=[points[0]];connected.add(points[0].y*w+points[0].x);for(let i=0;i<walk.length;i++){const {x,y}=walk[i];for(const [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){const k=b*w+a;if(a>=0&&b>=0&&a<w&&b<h&&has(a,b)&&!connected.has(k)){connected.add(k);walk.push({x:a,y:b})}}}
+let seed=points.reduce((a,b)=>(a.x-w/2)**2+(a.y-h/2)**2<(b.x-w/2)**2+(b.y-h/2)**2?a:b);$('out').value=JSON.stringify({name:'Imported artwork',difficulty:$('difficulty').value,directional:true,rows:grid.map(r=>r.join(' ')),colors:cols,names:cols.map((c,i)=>'Thread '+(i+1)),sleeves:cols.map(()=>50),seed:[seed.x,seed.y]},null,2);$('status').textContent=points.length+' stitches / '+cap+' maximum · estimated '+Math.ceil(points.length/20)+' sec · '+cols.length+' colours · '+w+' × '+h+' grid. '+(connected.size===points.length?'All stitch cells connected.':'Warning: disconnected stitches remain; review before importing.')+' Solvability not yet verified.'}
 $('save').onclick=()=>{if(!$('out').value)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'application/json'}));a.download='tapestry-pattern.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('saveImage').onclick=()=>{if(!$('out').value)return;$('preview').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tapestry-preview.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')};
 </script></html>
