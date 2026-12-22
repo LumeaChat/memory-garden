@@ -16,12 +16,13 @@ function sprite(c,type){
 }
 function vessel(m,docked){
   const n=dockProgress(m), dye=m.picks?paint('spectrum'):silkColors[m.c];
-  const h=26*n/m.cap;
+  const gems=Array.from({length:Math.ceil(24*n/m.cap)},(_,i)=>{
+    const row=Math.floor(i/5),col=i%5,x=25+col*6.4+(row%2?1.5:0),y=37-row*5.2;
+    return `<g transform="translate(${x} ${y}) rotate(${i*47%90-45})"><path d="M-3 -1L-1 -3.4L2.7 -2L3.4 1L0 3L-2.8 2Z" fill="${dye}" stroke="#34203b" stroke-width=".45"/><path d="M-3 -1L-1 -3.4L2.7 -2L0 0Z" fill="#fff9"/><path d="M0 0L3.4 1L0 3Z" fill="#0005"/></g>`;
+  }).join('');
   return `<svg class="spool" viewBox="0 0 76 58" aria-hidden="true">
     <image href="${sprite(m.c,'vessel')}" x="14" width="48" height="57"/>
-    <path d="M${31-h*.32} ${37-h}H${45+h*.32}Q55 39 38 40Q21 39 ${31-h*.32} ${37-h}Z" fill="${dye}" opacity="${n ? .72 : 0}"/>
-    <ellipse cx="38" cy="${37-h}" rx="${7+h*.32}" ry="3" fill="${dye}" stroke="#fff9" opacity="${n?1:0}"/>
-    <path d="M12 12L19 4L26 12L19 20Z" fill="${dye}" stroke="#fff2b0" stroke-width="1.5"/>
+    <svg x="0" y="0" width="76" height="58" viewBox="0 0 76 58"><defs><clipPath id="gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap}"><path d="M20 17Q38 12 56 17L55 29Q52 42 38 43Q24 42 21 29Z"/></clipPath></defs><g clip-path="url(#gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap})">${gems}</g></svg>
     <text x="38" y="52" text-anchor="middle" font-size="${docked?17:21}" font-weight="900" fill="white" stroke="#291335" stroke-width="4" paint-order="stroke">${docked?n+'/'+m.cap:m.cap}</text>
   </svg>`;
 }
@@ -41,14 +42,14 @@ function flightLayer(m,restore){
   const layer=document.createElementNS('http://www.w3.org/2000/svg','svg');
   layer.setAttribute('class','yarnflight');
   layer.setAttribute('aria-hidden','true');
-  const gem='<g><path d="M-6 -2L-2 -6L5 -4L6 2L0 6L-5 3Z" fill="'+silkColors[m.c]+'" stroke="white" stroke-width=".6"/><path d="M-6 -2L-2 -6L5 -4L0 0Z" fill="#fff9"/><path d="M0 0L6 2L0 6Z" fill="#190c4266"/></g>';
+  const gem='<g><path d="M-8 -2L-3 -8L6 -5L8 1L1 8L-6 4Z" fill="'+silkColors[m.c]+'" stroke="white" stroke-width=".6"/><path d="M-6 -2L-2 -6L5 -4L0 0Z" fill="#fff9"/><path d="M0 0L6 2L0 6Z" fill="#190c4266"/></g>';
   layer.innerHTML=restore?gem+'<rect x="-5" y="-5" width="10" height="10" fill="'+silkColors[m.c]+'" stroke="white"/>':
     gem.repeat(5)+'<image href="'+sprite(m.c,'hammer')+'" x="-13" y="-10" width="26" height="40"/>';
   document.body.append(layer);
   return layer;
 }
 function pull(i,m,token){
-  return animateStitch(m,i,token,stitchDuration,(slot,layer,t)=>{
+  return animateStitch(m,i,token,Math.max(stitchDuration,240),(slot,layer,t)=>{
     const a=stitchPoint(i), b=gripPoint(slot), p=Math.max(0,(t-.25)/.75);
     const hammer=layer.lastElementChild;
     hammer.setAttribute('transform',`translate(${a.x} ${a.y-15*Math.abs(t-.25)*2}) rotate(${135+65*(t-.25)})`);
@@ -56,17 +57,17 @@ function pull(i,m,token){
     const cube=$('picture').children[i].firstElementChild;
     if(cube&&p)cube.style.opacity=0;
     for(let k=0;k<5;k++){
-      const fragment=layer.children[k], spread=20*Math.sin(Math.PI*p);
+      const fragment=layer.children[k], spread=28*Math.sin(Math.PI*p);
       fragment.style.opacity=p?1:0;
-      fragment.setAttribute('transform',`translate(${a.x+(b.x-a.x)*p+spread*Math.cos(k*1.26)} ${a.y+(b.y-a.y)*p+spread*Math.sin(k*1.26)}) scale(.46) rotate(${k*72+p*200})`);
+      fragment.setAttribute('transform',`translate(${a.x+(b.x-a.x)*p+spread*Math.cos(k*1.26)} ${a.y+(b.y-a.y)*p+spread*Math.sin(k*1.26)}) scale(.85) rotate(${k*72+p*200})`);
     }
   });
 }
 function sewBatch([i],m,token){
-  return animateStitch(m,i,token,stitchDuration,(slot,layer,t)=>{
+  return animateStitch(m,i,token,Math.max(stitchDuration,240),(slot,layer,t)=>{
     const a=gripPoint(slot),b=stitchPoint(i);
     const x=a.x+(b.x-a.x)*t+15*Math.sin(Math.PI*t),y=a.y+(b.y-a.y)*t-32*Math.sin(Math.PI*t);
-    const square=Math.min(1,Math.max(0,(t-.55)*3));
+    const square=Math.min(1,Math.max(0,(t-.78)*5));
     layer.firstElementChild.setAttribute('transform',`translate(${x} ${y}) rotate(${t*180})`);
     layer.firstElementChild.style.opacity=1-square;
     layer.lastElementChild.setAttribute('transform',`translate(${x} ${y})`);
