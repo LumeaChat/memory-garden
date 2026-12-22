@@ -2,7 +2,7 @@
 // The inset gem and contents carry the exact board colour within that family.
 function glass(c){
   const family=names[c].toLowerCase().split(' / ')[0];
-  if(['ivory','green','purple','blue','teal','orange','yellow','pink','ruby'].includes(family))return family;
+  if(['charcoal','ivory','green','purple','blue','teal','orange','yellow','pink','ruby'].includes(family))return family;
   if(family==='red')return 'ruby';
   const [r,g,b]=colors[c].slice(1).match(/../g).map(x=>parseInt(x,16));
   const d=Math.max(r,g,b)-Math.min(r,g,b);
@@ -12,7 +12,10 @@ function glass(c){
     h<254?'blue':h<314?'purple':h<348&&r>190?'pink':'ruby';
 }
 function sprite(c,type){
-  return '../mystic-tapestries-development/mosaic/'+glass(c)+'-'+type+'.png';
+  return '../mystic-tapestries-development/mosaic/'+(glass(c)==='charcoal'?'blue':glass(c))+'-'+type+'.png';
+}
+function glassFilter(c){
+  return glass(c)==='charcoal'?' filter="'+paint('graphite')+'"':'';
 }
 function vessel(m,docked){
   const n=dockProgress(m), dye=m.picks?paint('spectrum'):silkColors[m.c];
@@ -21,7 +24,7 @@ function vessel(m,docked){
     return `<g transform="translate(${x} ${y}) rotate(${i*47%90-45})"><path d="M-3 -1L-1 -3.4L2.7 -2L3.4 1L0 3L-2.8 2Z" fill="${dye}" stroke="#34203b" stroke-width=".45"/><path d="M-3 -1L-1 -3.4L2.7 -2L0 0Z" fill="#fff9"/><path d="M0 0L3.4 1L0 3Z" fill="#0005"/></g>`;
   }).join('');
   return `<svg class="spool" viewBox="0 0 76 58" aria-hidden="true">
-    <image href="${sprite(m.c,'vessel')}" x="14" width="48" height="57"/>
+    <image${glassFilter(m.c)} href="${sprite(m.c,'vessel')}" x="14" width="48" height="57"/>
     <svg x="0" y="0" width="76" height="58" viewBox="0 0 76 58"><defs><clipPath id="gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap}"><path d="M20 17Q38 12 56 17L55 29Q52 42 38 43Q24 42 21 29Z"/></clipPath></defs><g clip-path="url(#gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap})">${gems}</g></svg>
     <text x="38" y="52" text-anchor="middle" font-size="${docked?17:21}" font-weight="900" fill="white" stroke="#291335" stroke-width="4" paint-order="stroke">${docked?n+'/'+m.cap:m.cap}</text>
   </svg>`;
@@ -44,7 +47,7 @@ function flightLayer(m,restore){
   layer.setAttribute('aria-hidden','true');
   const gem='<g><path d="M-8 -2L-3 -8L6 -5L8 1L1 8L-6 4Z" fill="'+silkColors[m.c]+'" stroke="white" stroke-width=".6"/><path d="M-6 -2L-2 -6L5 -4L0 0Z" fill="#fff9"/><path d="M0 0L6 2L0 6Z" fill="#190c4266"/></g>';
   layer.innerHTML=restore?gem+'<rect x="-5" y="-5" width="10" height="10" fill="'+silkColors[m.c]+'" stroke="white"/>':
-    gem.repeat(5)+'<image href="'+sprite(m.c,'hammer')+'" x="-13" y="-10" width="26" height="40"/>';
+    gem.repeat(5)+'<image'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="-13" y="-10" width="26" height="40"/>';
   document.body.append(layer);
   return layer;
 }
