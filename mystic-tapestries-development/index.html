@@ -2244,6 +2244,7 @@ function start(){
   reserved.clear();
   peekToken++;
   won=false;
+  if($('devFinishLevel')) $('devFinishLevel').disabled=false;
   active=[];
   cells=design.slice();
   target=design;
@@ -2274,10 +2275,16 @@ const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtH
 function available(entry){
   return developerTest||entry.id==='feather'||(Number.isInteger(entry.id)&&entry.id<=progress[mode]+1&&roomAccessible(rooms[Math.floor((entry.id-1)/10)]));
 }
+function finishRound(stitching){
+  completeLevel();
+  if(stitching) celebrate();
+  else releaseMagic(level);
+}
 function completeLevel(){
   won=true;
   if(developerTest){
     $('status').textContent='Test complete.';
+    if($('devFinishLevel')) $('devFinishLevel').disabled=true;
     return;
   }
   readProgress();
@@ -2311,6 +2318,24 @@ function fitArtwork(){
   style.setProperty('--chart-x',(-100*centerX/columns)+'%');
   style.setProperty('--chart-y',(-100*centerY/height)+'%');
   style.setProperty('--chart-scale',.96*columns/(2*radius));
+}
+if(developerTest){
+  const finishButton=document.createElement('button');
+  finishButton.id='devFinishLevel';finishButton.type='button';finishButton.textContent='Finish Level';
+  finishButton.style.cssText='font-size:11px;padding:4px 8px;min-height:0;white-space:nowrap';
+  $('weinfo').append(finishButton);
+  finishButton.onclick=()=>{
+    if(won||!remaining)return;
+    resetWorkspaces();peekToken++;reserved.clear();active=[];queue=[[],[],[],[]];
+    const stitching=mode==='weave';
+    cells=design.map(()=>null);done=design.map(c=>c!==null);
+    Array.from($('picture').children).forEach((tile,i)=>{
+      const visible=stitching&&design[i]!==null;
+      tile.classList.toggle('gone',!visible);
+      tile.innerHTML=visible?stitch(design[i],i,shapes[i],silkColors):'';
+    });
+    remaining=0;updateRemaining();finishRound(stitching);render();
+  };
 }
 function startLevel(){
   loadDesign(level);
@@ -2940,9 +2965,7 @@ async function consume(hand,i,token,stitching){
   remaining--;
   updateRemaining();
   if(!remaining){
-    completeLevel();
-    if(stitching) celebrate();
-    else releaseMagic(level);
+    finishRound(stitching);
   }
   render();
   pump();
