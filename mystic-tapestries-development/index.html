@@ -2274,7 +2274,12 @@ function showLevels(){
     group(room.name+' · '+room.first+'–'+room.last,options);
   }
   group('Other design tests',campaign.filter(entry=>typeof entry.id!=='number'&&available(entry)).map(levelOption));
+  // Focus the dialog heading rather than the first native dropdown on opening.
+  const heading=$('levelSelectTitle');
+  heading.tabIndex=-1;
+  heading.setAttribute('autofocus','');
   $('levelSelect').showModal();
+  heading.focus({preventScroll:true});
 }
 function stitch(color,index,shape=shapes[index],palette=colors){
   const diagonals=shape==='/'?'M21 3L3 21':shape==='\\'?'M3 3L21 21':'M3 3L21 21 M21 3L3 21';
