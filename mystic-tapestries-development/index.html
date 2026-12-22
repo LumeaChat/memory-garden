@@ -2239,38 +2239,41 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  for(const [id,name] of awakenings){
-    const preview=document.createElement('button');
-    preview.textContent='Animate · '+id+' · '+name;
-    preview.onclick=()=>{
-      const show=mode==='weave'?previewAwakening:previewRelease;
-      show(campaign[id-1]);
+  function group(title,options){
+    if(!options.length)return;
+    const label=document.createElement('label');
+    label.style.cssText='display:grid;gap:5px;text-align:left;min-width:0;font-weight:600';
+    label.textContent=title;
+    const select=document.createElement('select');
+    select.style.cssText='width:100%;min-width:0;max-width:100%;font-size:14px';
+    select.add(new Option('Choose a test…',''));
+    options.forEach(([name,run],i)=>select.add(new Option(name,String(i))));
+    select.onchange=()=>{
+      if(select.value==='')return;
+      const run=options[Number(select.value)][1];
+      select.value='';
+      run();
     };
-    container.append(preview);
+    label.append(select);
+    container.append(label);
   }
-  for(const [id,kind] of Object.entries(specialLevels)){
-    const test=document.createElement('button');
-    test.textContent='Level '+id+' · '+kind+' spool';
-    test.onclick=()=>selectLevel(campaign[Number(id)-1]);
-    container.append(test);
+  const animationTests=Array.from(awakenings);
+  const specials=Object.entries(specialLevels);
+  const levelOption=entry=>[(entry.id==='feather'?'Hard test':typeof entry.id==='string'?(entry.collection?entry.collection+' · '+entry.number:'Collection 1'):'Level '+entry.id)+' · '+entry.name,()=>selectLevel(entry)];
+  for(const room of rooms){
+    const within=id=>Number(id)>=room.first&&Number(id)<=room.last;
+    const entries=campaign.filter(entry=>typeof entry.id==='number'&&within(entry.id)&&available(entry));
+    const animations=animationTests.filter(([id])=>within(id));
+    const special=specials.filter(([id])=>within(id));
+    if(!entries.length&&!animations.length&&!special.length&&!room.open)continue;
+    const options=[];
+    if(room.open)options.push(['Open room layout',()=>{$('levelSelect').close();room.open(room)}]);
+    options.push(...entries.map(levelOption));
+    options.push(...animations.map(([id,name])=>['Animate · '+id+' · '+name,()=>{const show=mode==='weave'?previewAwakening:previewRelease;show(campaign[id-1]);}]));
+    options.push(...special.map(([id,kind])=>['Level '+id+' · '+kind+' spool',()=>selectLevel(campaign[Number(id)-1])]));
+    group(room.name+' · '+room.first+'–'+room.last,options);
   }
-  for(const room of rooms.slice(0,4)){
-    const inspect=document.createElement('button');
-    inspect.textContent='Test levels · '+room.name+' · '+room.first+'–'+room.last;
-    inspect.onclick=()=>{$('levelSelect').close();room.open(room)};
-    container.append(inspect);
-  }
-  for(const entry of campaign){
-    const button=document.createElement('button');
-    button.type='button';
-    const completed=entry.id==='feather'?featherCleared[mode]:entry.id<=progress[mode];
-    button.disabled=!available(entry);
-    button.dataset.access=typeof entry.id==='string'?'test':entry.id<=release.freePerMode?'free':'planned';
-    button.textContent=(entry.id==='feather'?'Hard test':typeof entry.id==='string'?(entry.collection?entry.collection+' · '+entry.number:'Collection 1'):'Level '+entry.id)+' · '+entry.name+
-      (developerTest?'':completed?' · Replay':button.disabled?' · Locked':'');
-    button.onclick=()=>selectLevel(entry);
-    container.append(button);
-  }
+  group('Other design tests',campaign.filter(entry=>typeof entry.id!=='number'&&available(entry)).map(levelOption));
   $('levelSelect').showModal();
 }
 function stitch(color,index,shape=shapes[index],palette=colors){
@@ -2736,7 +2739,7 @@ $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes
 if(developerTest){
   $('setupTitle').textContent='Developer test area';
   $('levelSelectTitle').textContent='Choose a tapestry to test';
-  $('levelSelectHelp').textContent='Preview the selected mode’s animations. Test a special spool directly, choose a room for levels 1–40, or select an original design below. Tests do not save progress or award Golden Threads.';
+  $('levelSelectHelp').textContent='Choose a room dropdown to test its levels, animations, special spools or room layout. Tests do not save progress or award Golden Threads.';
 }
 {
   const entrance=$('setup');
