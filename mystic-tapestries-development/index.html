@@ -1877,8 +1877,10 @@ if(developerTest){
     // Match the original butterfly release: broken counter-rotating arcs and a dark centre.
     const portal=document.createElement('canvas'),diameter=Math.min(box.width,box.height);
     const ratio=Math.min(2,devicePixelRatio);portal.width=portal.height=Math.ceil(diameter*ratio);
-    Object.assign(portal.style,{position:'fixed',left:box.left+(box.width-diameter)/2+'px',top:box.top+(box.height-diameter)/2+'px',width:diameter+'px',height:diameter+'px',pointerEvents:'none',zIndex:10000});
-    host.append(portal);
+    const priorRingPosition=ring.style.position;
+    if(getComputedStyle(ring).position==='static')ring.style.position='relative';
+    Object.assign(portal.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'100%',height:'100%',pointerEvents:'none',zIndex:10000});
+    ring.append(portal);
     const pc=portal.getContext('2d'),unit=portal.width/250,tau=Math.PI*2;
     pc.translate(portal.width/2,portal.height/2);pc.scale(unit,unit);
     const start=performance.now(),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -1903,7 +1905,7 @@ if(developerTest){
     const a=canvas.animate([{opacity:0,transform:'scale(.12)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #ffdc86)'}],{duration:4400,fill:'both',easing:'ease-in-out'});
     const dust=document.createElement('div');Object.assign(dust.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10002});host.append(dust);
     for(let i=0;i<48;i++){const p=document.createElement('span'),angle=i*2.39996;p.textContent='✦';Object.assign(p.style,{position:'absolute',left:'50%',top:'50%',color:i%2?'#ffdc82':'#fff0bc',fontSize:(7+i%8)+'px'});dust.append(p);p.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.3},{opacity:0,transform:'translate('+Math.cos(angle)*size*.65+'px,'+Math.sin(angle)*size*.65+'px) scale(.3)'}],{duration:1500,delay:i*42,fill:'both'})}
-    const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();cancelAnimationFrame(portalFrame);portal.remove();canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
+    const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();cancelAnimationFrame(portalFrame);portal.remove();ring.style.position=priorRingPosition;canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
   }
   releaseMagic=function(entry,ring=hoop,preview=false){
     if(entry.id==='imported-tapestry'&&entry.artworkRows)return importedFlight(entry,ring,preview);
