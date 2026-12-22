@@ -1746,11 +1746,11 @@ if(developerTest){
   // Experimental motif animations; the public game keeps its approved effects.
   // Categories follow the artwork, not the campaign level number.
   const themes=[
-    [/daisy|tulip|flower|blossom/i,'daisy','#ffe68a'],[/hummingbird|songbird|robin/i,'bird','#75e8bc'],
+    [/daisy|tulip|flower|blossom|lotus/i,'daisy','#ffe68a'],[/hummingbird|songbird|robin/i,'bird','#75e8bc'],
     [/peacock/i,'peacock','#6dd9ef'],[/fox/i,'fox','#ffac68'],
     [/mandala/i,'mandala','#df9aff'],[/feather/i,'feather','#f5d6a4'],
     [/butterfly/i,'butterfly','#ce96ff'],[/heart/i,'heart','#ff81ad'],
-    [/lantern/i,'lantern','#ffcc7c']
+    [/lantern/i,'lantern','#ffcc7c'],[/moon|celestial|star/i,'celestial','#fff0bc']
   ];
   function animationTheme(entry){
     const explicit=entry.animationCategory||entry.animationKind;
@@ -1889,7 +1889,7 @@ if(developerTest){
     $('magicPreview').showModal();
     awaken(entry,ring,true);
   };
-  function batchKind(entry){const kind=animationTheme(entry)?.[1];return ['butterfly','feather'].includes(kind)?kind:null;}
+  function batchKind(entry){const kind=animationTheme(entry)?.[1];return ['butterfly','feather','daisy','mandala','celestial'].includes(kind)?kind:null;}
   function importedFlight(entry,ring,preview,releasing=true){
     stopAwakening();
     if(motionPreference.matches||document.hidden)return;
@@ -1955,7 +1955,13 @@ if(developerTest){
     const initial={opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'};
     const restore=releasing?[]:Array.from(ring.children).filter(el=>el!==portal).map(el=>el.animate([{opacity:0},{opacity:0,offset:.87},{opacity:1}],{duration:4400,fill:'both'}));
     const featherFrames=[initial,{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(-12%,-15%) rotate(-18deg)',offset:.48},{opacity:1,transform:'translate(14%,-36%) rotate(18deg)',offset:.68},{opacity:0,transform:'translate(-18%,-105%) rotate(-22deg) scale(.6)'}];
-    const a=canvas.animate(kind==='feather'?featherFrames:[{opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #ffdc86)'}],{duration:4400,fill:'both',easing:'ease-in-out'});
+    const categoryFrames={
+      daisy:[initial,{opacity:1,transform:'scale(.88)',offset:.22},{opacity:1,transform:'scale(1.13) rotate(-4deg)',offset:.52},{opacity:1,transform:'scale(1.04) rotate(3deg)',offset:.78},{opacity:0,transform:'scale(1.12)'}],
+      mandala:[initial,{opacity:1,transform:'scale(.85) rotate(20deg)',offset:.22},{opacity:1,transform:'scale(1.08) rotate(90deg)',offset:.55},{opacity:1,transform:'scale(1) rotate(155deg)',offset:.8},{opacity:0,transform:'scale(1.12) rotate(180deg)'}],
+      celestial:[initial,{opacity:1,transform:'scale(1) rotate(-5deg)',offset:.25},{opacity:1,transform:'translateY(-8%) rotate(5deg)',filter:'drop-shadow(0 0 30px #fff0bc)',offset:.55},{opacity:1,transform:'translateY(-15%) rotate(-4deg)',offset:.78},{opacity:0,transform:'translateY(-45%) scale(.8)'}],
+      lantern:[initial,{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translateY(-8%) rotate(-3deg)',filter:'drop-shadow(0 0 32px #ffb83c)',offset:.52},{opacity:1,transform:'translateY(-22%) rotate(3deg)',offset:.76},{opacity:0,transform:'translateY(-85%) scale(.65)'}]
+    };
+    const a=canvas.animate(categoryFrames[kind]||(kind==='feather'?featherFrames:[{opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #ffdc86)'}]),{duration:4400,fill:'both',easing:'ease-in-out'});
     const dust=document.createElement('div');Object.assign(dust.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10002});host.append(dust);
     for(let i=0;i<(releasing?48:120);i++){const p=document.createElement('span'),angle=i*2.39996;p.textContent='✦';Object.assign(p.style,{position:'absolute',left:'50%',top:'50%',color:i%2?'#ffdc82':'#fff0bc',fontSize:(releasing?7+i%8:3+i%9)+'px'});dust.append(p);p.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.3},{opacity:0,transform:'translate('+Math.cos(angle)*size*.65+'px,'+Math.sin(angle)*size*.65+'px) scale(.3)'}],{duration:releasing?1500:1900,delay:i*(releasing?42:19),fill:'both'})}
     const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();restore.forEach(animation=>animation.cancel());cancelAnimationFrame(portalFrame);portal.remove();ring.style.position=priorRingPosition;canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
