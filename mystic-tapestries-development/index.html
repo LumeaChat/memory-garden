@@ -1727,7 +1727,10 @@ if(developerTest){
   const layout=document.createElement('style');
   layout.textContent=`
     main.lower-docks{grid-template-rows:auto minmax(0,1fr) auto auto auto auto!important}
-    main.lower-docks .workbench{margin:0 auto -3px;aspect-ratio:auto;height:clamp(62px,11dvh,94px);background:url(dock-shelf.webp) center / 100% 100% no-repeat}
+    main.lower-docks .workbench{margin:0 auto -3px;aspect-ratio:auto;height:clamp(62px,11dvh,94px);background:url(dock-shelf.webp) center top / 100% 125% no-repeat;isolation:isolate}
+    main.lower-docks .workbench::after{display:none}
+    main.lower-docks .workbench::before{content:"";position:absolute;inset:auto 0 0;height:12%;background:linear-gradient(90deg,#78502e,#c39560 12%,#a87542 88%,#78502e);border-inline:2px solid #79502c;pointer-events:none;z-index:-1}
+    main.lower-docks .crate{border-top:0}
     main.lower-docks .crate{margin:0 auto;border-radius:0 0 10px 10px}
     main.lower-docks .slots{inset:10% 3.8% 12% 3.1%}
     
