@@ -1848,14 +1848,37 @@ if(developerTest){
     const rows=entry.artworkRows.map(r=>r.split(' ')),h=rows.length,w=rows[0].length;
     const canvas=document.createElement('canvas');canvas.width=w*12;canvas.height=h*12;
     const ctx=canvas.getContext('2d');ctx.lineCap='round';
-    rows.forEach((row,y)=>row.forEach((t,x)=>{if(t==='..')return;const c=entry.artworkColors[parseInt(t)],shape=t.slice(-1);ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.beginPath();if(shape!=='/'){ctx.moveTo(x*12+2,y*12+2);ctx.lineTo(x*12+10,y*12+10)}if(shape!==String.fromCharCode(92)){ctx.moveTo(x*12+10,y*12+2);ctx.lineTo(x*12+2,y*12+10)}ctx.stroke()}));
+    // Sapphire hummingbird: continuous, shoulder-anchored deformation of the original stitch mesh.
+    // Other imported motifs retain their intact release animation.
+    const bird=entry.animationKind==='sapphire-hummingbird';
+    const stitches=[];
+    rows.forEach((row,y)=>row.forEach((t,x)=>{if(t==='..')return;stitches.push({x,y,c:entry.artworkColors[parseInt(t)],shape:t.slice(-1)})}));
+    let wingFrame=0;
+    function drawFlight(now){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const beat=Math.sin(now*Math.PI*2/105);
+      for(const {x,y,c,shape} of stitches){
+        const u=(x+.5)/w,v=(y+.5)/h;
+        // Smooth falloff to zero at the shoulder and body; no independently cut-out pieces.
+        const clamp=n=>Math.max(0,Math.min(1,n));
+        const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
+        const weight=bird?smooth((.59-u)/.24)*smooth((.55-v)/.22):0;
+        const dx=weight*beat*(.54-u)*w*2.1,dy=weight*beat*(.39-v)*h*3.1;
+        const px=x*12+dx,py=y*12+dy;
+        ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.beginPath();
+        if(shape!=='/'){ctx.moveTo(px+2,py+2);ctx.lineTo(px+10,py+10)}
+        if(shape!==String.fromCharCode(92)){ctx.moveTo(px+10,py+2);ctx.lineTo(px+2,py+10)}ctx.stroke();
+      }
+      if(bird)wingFrame=requestAnimationFrame(drawFlight);
+    }
+    drawFlight(0);
     const size=Math.min(box.width,box.height)*.83;
     Object.assign(canvas.style,{position:'fixed',width:size+'px',height:size+'px',objectFit:'contain',left:box.left+(box.width-size)/2+'px',top:box.top+(box.height-size)/2+'px',zIndex:10001,pointerEvents:'none'});
     host.append(canvas);skip.hidden=false;
     const a=canvas.animate([{opacity:0,transform:'scale(.12)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #76eaff)'}],{duration:4400,fill:'both',easing:'ease-in-out'});
     const dust=document.createElement('div');Object.assign(dust.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10002});host.append(dust);
     for(let i=0;i<48;i++){const p=document.createElement('span'),angle=i*2.39996;p.textContent='✦';Object.assign(p.style,{position:'absolute',left:'50%',top:'50%',color:i%2?'#ffdc82':'#8deeff',fontSize:(7+i%8)+'px'});dust.append(p);p.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.3},{opacity:0,transform:'translate('+Math.cos(angle)*size*.65+'px,'+Math.sin(angle)*size*.65+'px) scale(.3)'}],{duration:1500,delay:i*42,fill:'both'})}
-    const finish=()=>{a.cancel();canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
+    const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
   }
   releaseMagic=function(entry,ring=hoop,preview=false){
     if(entry.id==='imported-tapestry'&&entry.artworkRows)return importedFlight(entry,ring,preview);
@@ -2388,7 +2411,7 @@ function showLevels(){
   const importer=document.createElement('input');importer.type='file';importer.accept='.json,application/json';
   const importLabel=document.createElement('label');importLabel.textContent='Import tapestry for '+(mode==='weave'?'Stitch':'Unravel')+' testing';importLabel.append(importer);container.append(importLabel);
   const importAction=document.createElement('select');importAction.add(new Option('Play imported tapestry','play'));importAction.add(new Option('Preview imported Unravel animation','animation'));container.insertBefore(importAction,importLabel);
-  importer.onchange=async()=>{try{const entry=JSON.parse(await importer.files[0].text());const rows=entry.rows.map(r=>r.split(' ')),art=entry.artworkRows.map(r=>r.split(' '));if(!rows.length||rows.length>128||!rows[0].length||rows[0].length>128||rows.some((r,y)=>r.length!==rows[0].length||art[y]?.length!==r.length)||!entry.colors.length||entry.colors.length>9||![...entry.colors,...entry.artworkColors].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('Invalid tapestry dimensions or colours');for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){const t=rows[y][x],a=art[y][x];if(t==='..'?a!=='..':!(t.length===2&&Number(t[0])<entry.colors.length&&Number.isInteger(Number(t[0]))&&['X','/',String.fromCharCode(92)].includes(t[1])&&/^\d+$/.test(a.slice(0,-1))&&parseInt(a)<entry.artworkColors.length))throw Error('Invalid stitch data')}entry.id='imported-tapestry';entry.source='import';entry.name='Imported tapestry';entry.directional=true;entry.spoolPlans=undefined;if(importAction.value==='animation'){$('levelSelect').close();const show=()=>previewRelease(entry);$('restartPreview').hidden=false;$('restartPreview').onclick=()=>{stopAwakening();show()};show()}else launchLevel(entry)}catch(e){alert('Cannot import tapestry: '+e.message)}};
+  importer.onchange=async()=>{try{const entry=JSON.parse(await importer.files[0].text());const rows=entry.rows.map(r=>r.split(' ')),art=entry.artworkRows.map(r=>r.split(' '));if(!rows.length||rows.length>128||!rows[0].length||rows[0].length>128||rows.some((r,y)=>r.length!==rows[0].length||art[y]?.length!==r.length)||!entry.colors.length||entry.colors.length>9||![...entry.colors,...entry.artworkColors].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('Invalid tapestry dimensions or colours');for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){const t=rows[y][x],a=art[y][x];if(t==='..'?a!=='..':!(t.length===2&&Number(t[0])<entry.colors.length&&Number.isInteger(Number(t[0]))&&['X','/',String.fromCharCode(92)].includes(t[1])&&/^\d+$/.test(a.slice(0,-1))&&parseInt(a)<entry.artworkColors.length))throw Error('Invalid stitch data')}entry.animationKind=entry.name==='Sapphire hummingbird'?'sapphire-hummingbird':null;entry.id='imported-tapestry';entry.source='import';entry.name=entry.name||'Imported tapestry';entry.directional=true;entry.spoolPlans=undefined;if(importAction.value==='animation'){$('levelSelect').close();const show=()=>previewRelease(entry);$('restartPreview').hidden=false;$('restartPreview').onclick=()=>{stopAwakening();show()};show()}else launchLevel(entry)}catch(e){alert('Cannot import tapestry: '+e.message)}};
 
   function group(title,options){
     if(!options.length)return;
