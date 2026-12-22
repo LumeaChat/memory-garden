@@ -1719,6 +1719,14 @@ let level=campaign[0];
 let progress={unravel:0,weave:0}, featherCleared={unravel:false,weave:false};
 const progressKey='mtDevelopmentProgress1';
 const developerTest=new URLSearchParams(location.search).get('dev')==='1';
+if(developerTest){
+  const style=document.createElement('style');
+  style.textContent='#queue .lane > .queue-piece:not(:first-child):disabled {filter:grayscale(1) !important;opacity:.65 !important}';
+  document.head.append(style);
+  const dialog=document.getElementById('howDialog');
+  dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Unravel:</b> Select a matching spool from the top row to remove stitches.</p><p><b>Weave:</b> Select a matching spool from the top row to add stitches and complete the design.</p><p>Stitches must stay linked. You cannot add or remove stitches in a way that creates gaps or leaves isolated stitches.</p><p>Only spools in the top row can be selected. The lower rows become available as spools move up. Working hands resume when matching stitches become accessible.</p><p>Clear or complete the tapestry to progress to the next level.</p><form method="dialog"><button>Close</button></form>';
+}
+
 function readProgress(){
   try {
     const saved=JSON.parse(localStorage.getItem(progressKey)||'{}');
