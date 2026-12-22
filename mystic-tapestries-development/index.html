@@ -1969,6 +1969,7 @@ if(developerTest){
   releaseMagic=function(entry,ring=hoop,preview=false){
     if(batchKind(entry))return importedFlight(entry,ring,preview,true);
     if(entry.id==='imported-tapestry'&&entry.artworkRows)return importedFlight(entry,ring,preview);
+    if(animationTheme(entry)?.[1]==='bird'&&entry.animationKind!=='sapphire-hummingbird')return motifMagic(entry,ring,preview,true);
     if(animationTheme(entry))return importedFlight(entry,ring,preview,true);
     return originalRelease(entry,ring,preview);
   };
