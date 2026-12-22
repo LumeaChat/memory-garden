@@ -4,31 +4,23 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;img=await c
 $('run').onclick=convert;
 const times={Introductory:30,Easy:60,Moderate:120,Hard:150,'Super Hard':180};$('difficulty').onchange=()=>{$('time').value=times[$('difficulty').value];convert()};function convert(){if(!img)return;const seconds=Math.max(15,Math.min(180,+$('time').value||120)),cap=Math.floor(seconds*20),k=Math.max(2,Math.min(16,+$('colors').value||9)),cut=+$('cut').value;
 const sample=document.createElement('canvas'),ctx=sample.getContext('2d',{willReadFrequently:true});let points=[],w,h;const detail=$('detail').checked;
-for(let n=Math.min(128,Math.ceil(Math.sqrt(cap)*2));n>=1;n--){w=Math.max(1,Math.round(n*img.width/Math.max(img.width,img.height)));h=Math.max(1,Math.round(n*img.height/Math.max(img.width,img.height)));sample.width=w*8;sample.height=h*8;ctx.drawImage(img,0,0,sample.width,sample.height);const d=ctx.getImageData(0,0,sample.width,sample.height).data;points=[];
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){let rgb=[0,0,0],count=0;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const p=((y*8+j)*sample.width+x*8+i)*4;let r=d[p],g=d[p+1],b=d[p+2];if(d[p+3]<128||Math.max(r,g,b)<cut||Math.max(r,g,b)-Math.min(r,g,b)<22&&Math.max(r,g,b)<145)continue;rgb[0]+=r;rgb[1]+=g;rgb[2]+=b;count++}if(count>=(detail?7:20))points.push({x,y,rgb:rgb.map(v=>v/count)})}// Close narrow thread gaps before filling enclosed holes.
-const original=new Map(points.map(p=>[p.y*w+p.x,p]));
-const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?original.get(y*w+x):undefined;
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){
- if(at(x,y))continue;
- const pairs=[[[x-1,y],[x+1,y]],[[x,y-1],[x,y+1]],[[x-1,y-1],[x+1,y+1]],[[x-1,y+1],[x+1,y-1]]];
- const neighbours=pairs.flatMap(pair=>{const a=at(...pair[0]),b=at(...pair[1]);return a&&b?[a,b]:[]});
- if(neighbours.length)points.push({x,y,rgb:[0,1,2].map(i=>neighbours.reduce((sum,p)=>sum+p.rgb[i],0)/neighbours.length)});
-}
-// Fill enclosed blank cells, preserving exterior negative space.
-const key=(x,y)=>y*w+x, map=new Map(points.map(p=>[key(p.x,p.y),p])),outside=new Set(),todo=[];
-function visit(x,y){if(x<0||y<0||x>=w||y>=h)return;let k=key(x,y);if(map.has(k)||outside.has(k))return;outside.add(k);todo.push([x,y])}
-for(let x=0;x<w;x++){visit(x,0);visit(x,h-1)}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y)}
-for(let i=0;i<todo.length;i++){let [x,y]=todo[i];visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1)}
-let fill=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=key(x,y);if(!map.has(k)&&!outside.has(k))fill.push({x,y})}
-while(fill.length){let next=[];for(const p of fill){let {x,y}=p;let neighbours=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<w&&b<h).map(([a,b])=>map.get(key(a,b))).filter(Boolean);if(!neighbours.length){next.push(p);continue}p.rgb=neighbours[0].rgb;map.set(key(x,y),p);points.push(p)}if(next.length===fill.length)break;fill=next}
-// Bridge disconnected stitch groups using the shortest orthogonal path.
-if(points.length){
- const seen=new Set(),groups=[];
- for(const p of points){const start=key(p.x,p.y);if(seen.has(start))continue;const group=[p];seen.add(start);for(let i=0;i<group.length;i++){const {x,y}=group[i];for(const [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){if(a<0||b<0||a>=w||b>=h)continue;const k=key(a,b);if(map.has(k)&&!seen.has(k)){seen.add(k);group.push(map.get(k))}}}groups.push(group)}
- groups.sort((a,b)=>b.length-a.length);const main=groups.shift();
- for(const group of groups){let best=Infinity,from,to;for(const a of group)for(const b of main){const d=Math.abs(a.x-b.x)+Math.abs(a.y-b.y);if(d<best){best=d;from=a;to=b}if(best===1)break}
- if(best>4)continue;let {x,y}=from;while(x!==to.x||y!==to.y){if(x!==to.x)x+=Math.sign(to.x-x);else y+=Math.sign(to.y-y);const k=key(x,y);if(!map.has(k)){const p={x,y,rgb:from.rgb};map.set(k,p);points.push(p);main.push(p)}}main.push(...group)}
-}
+// Reconstruct at source resolution before resampling. Keep original colour samples immutable.
+const scale=Math.min(1,768/Math.max(img.width,img.height)),sw=Math.max(1,Math.round(img.width*scale)),sh=Math.max(1,Math.round(img.height*scale));sample.width=sw;sample.height=sh;ctx.drawImage(img,0,0,sw,sh);
+const src=ctx.getImageData(0,0,sw,sh).data,N=sw*sh,mask=new Uint8Array(N),owner=new Int32Array(N).fill(-1),q=new Int32Array(N);let tail=0;
+for(let i=0;i<N;i++){const p=i*4,r=src[p],g=src[p+1],b=src[p+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);if(src[p+3]>=128&&hi>=cut&&(hi-lo>=22||hi>=145)){mask[i]=1;owner[i]=i;q[tail++]=i}}
+function neighbours(i,fn){const x=i%sw,y=Math.floor(i/sw);if(x)fn(i-1);if(x+1<sw)fn(i+1);if(y)fn(i-sw);if(y+1<sh)fn(i+sw)}
+const distance=new Uint16Array(N);for(let head=0;head<tail;head++){const i=q[head];neighbours(i,j=>{if(owner[j]<0){owner[j]=owner[i];distance[j]=distance[i]+1;q[tail++]=j}})}
+// Close thread-sized gaps, not broad exterior spaces.
+const radius=Math.max(2,Math.round(Math.max(sw,sh)/95)),dilated=new Uint8Array(N),closed=new Uint8Array(N);for(let i=0;i<N;i++)dilated[i]=owner[i]>=0&&distance[i]<=radius?1:0;
+const edgeDist=new Uint16Array(N).fill(65535);tail=0;for(let i=0;i<N;i++)if(!dilated[i]){edgeDist[i]=0;q[tail++]=i}for(let head=0;head<tail;head++){const i=q[head];neighbours(i,j=>{if(edgeDist[j]===65535){edgeDist[j]=edgeDist[i]+1;q[tail++]=j}})}
+for(let i=0;i<N;i++)closed[i]=mask[i]||dilated[i]&&edgeDist[i]>radius?1:0;
+for(let n=Math.min(128,Math.ceil(Math.sqrt(cap)*2));n>=1;n--){
+w=Math.max(1,Math.round(n*sw/Math.max(sw,sh)));h=Math.max(1,Math.round(n*sh/Math.max(sw,sh)));points=[];
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){let count=0,total=0;const votes=new Map();for(let j=Math.floor(y*sh/h);j<Math.ceil((y+1)*sh/h);j++)for(let i=Math.floor(x*sw/w);i<Math.ceil((x+1)*sw/w);i++){total++;const a=j*sw+i;if(!closed[a]||owner[a]<0)continue;count++;const p=owner[a]*4,r=src[p],g=src[p+1],b=src[p+2];const key=(r>>5)*64+(g>>5)*8+(b>>5);let v=votes.get(key);if(!v){v=[0,0,0,0];votes.set(key,v)}v[0]+=r;v[1]+=g;v[2]+=b;v[3]++}
+if(count>=total*(detail?.23:.45)&&votes.size){const v=[...votes.values()].reduce((a,b)=>a[3]>=b[3]?a:b);points.push({x,y,rgb:v.slice(0,3).map(c=>c/v[3])})}}
+const map=new Map(points.map(p=>[p.y*w+p.x,p])),outside=new Set(),todo=[];function visit(x,y){if(x<0||y<0||x>=w||y>=h)return;const k=y*w+x;if(map.has(k)||outside.has(k))return;outside.add(k);todo.push([x,y])}for(let x=0;x<w;x++){visit(x,0);visit(x,h-1)}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y)}for(let i=0;i<todo.length;i++){const [x,y]=todo[i];visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1)}
+// Every repaired cell samples the nearest ORIGINAL foreground pixel, never a previously filled cell.
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x;if(map.has(k)||outside.has(k))continue;const a=Math.min(sh-1,Math.floor((y+.5)*sh/h))*sw+Math.min(sw-1,Math.floor((x+.5)*sw/w));if(owner[a]<0)continue;const p=owner[a]*4;points.push({x,y,rgb:[src[p],src[p+1],src[p+2]]})}
 if(points.length<=cap)break}
 if(!points.length){$('status').textContent='No stitches found. Lower the background cutoff.';return}
 // Quantise within colour families, never across them.
