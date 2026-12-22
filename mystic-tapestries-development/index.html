@@ -2279,6 +2279,7 @@ function available(entry){
 }
 function finishRound(stitching){
   completeLevel();
+  if(developerTest&&motionPreference.matches)return;
   if(stitching) celebrate();
   else releaseMagic(level);
 }
@@ -2619,8 +2620,35 @@ function distributeSpools(ordered){
   ordered.forEach((spool,index) => queue[index%queue.length].push(spool));
 }
 
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let motionSettings={auto:true,manual:true,reduced:systemMotion.matches};
+if(developerTest){try{Object.assign(motionSettings,JSON.parse(localStorage.getItem('mtDevMotionSettings')||'{}'))}catch{}}
+const motionPreference={get matches(){return developerTest?motionSettings.reduced:systemMotion.matches},addEventListener(...args){systemMotion.addEventListener(...args)}};
 const hoop=document.querySelector('.embroidery-hoop');
+let dragPointer=null,dragAngle=0,manualPauseUntil=0;
+if(developerTest){
+ const panel=document.querySelector('#settingsDialog .settings-actions');
+ const style=document.createElement('style');
+ style.textContent='main[data-manual-hoop="true"] .board-stage .embroidery-hoop{pointer-events:auto;touch-action:none;cursor:grab} main[data-manual-hoop="true"] .board-stage .embroidery-hoop:active{cursor:grabbing} main[data-reduced-motion="true"] *, main[data-reduced-motion="true"] *::before, main[data-reduced-motion="true"] *::after{animation:none!important;transition:none!important}';
+ document.head.append(style);
+ function applyMotion(){
+  document.querySelector('main').dataset.manualHoop=String(motionSettings.manual);
+  document.querySelector('main').dataset.reducedMotion=String(motionSettings.reduced);
+  try{localStorage.setItem('mtDevMotionSettings',JSON.stringify(motionSettings))}catch{}
+ }
+ for(const [key,title] of [['auto','Automatic hoop rotation'],['manual','Manual hoop rotation'],['reduced','Reduced motion']]){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.checked=motionSettings[key];label.append(input,' '+title);
+  input.onchange=()=>{motionSettings[key]=input.checked;applyMotion();if(key==='reduced'&&input.checked)stopAwakening();};
+  panel.prepend(label);
+ }
+ applyMotion();
+ function pointerAngle(e){const r=hoop.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI}
+ hoop.addEventListener('pointerdown',e=>{if(!motionSettings.manual||won||dragPointer!==null||e.button!==0)return;dragPointer=e.pointerId;dragAngle=pointerAngle(e);hoop.setPointerCapture(e.pointerId);e.preventDefault()});
+ hoop.addEventListener('pointermove',e=>{if(e.pointerId!==dragPointer)return;const next=pointerAngle(e);hoopAngle+=((next-dragAngle+540)%360)-180;dragAngle=next;hoop.style.transform='rotate('+hoopAngle+'deg)'});
+ function endDrag(e){if(e.pointerId!==dragPointer)return;dragPointer=null;manualPauseUntil=performance.now()+1500;primaryMotion=undefined;}
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])hoop.addEventListener(type,endDrag);
+}
 const turning={idle:4.5,pull:9,stitch:36,aim:9,response:7};
 const movingHands=new Map();
 let hoopAngle=0, hoopVelocity=0, lastTurn=0, primaryMotion, aimAngle=0;
@@ -2635,6 +2663,7 @@ function updateHoop(now){
   if(now===lastTurn) return;
   const dt=lastTurn?Math.min(.04,(now-lastTurn)/1000):0;
   lastTurn=now;
+  if(developerTest&&(motionPreference.matches||!motionSettings.auto||dragPointer!==null||now<manualPauseUntil)){hoopVelocity=0;primaryMotion=undefined;return;}
   if(motionPreference.matches){
     if(hoopAngle||hoopVelocity) resetHoop();
     return;
