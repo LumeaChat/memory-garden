@@ -1842,6 +1842,22 @@ if(developerTest){
     if(experimental.has(entry.id)&&mode==='weave')return motifMagic(entry,source,preview,false);
     return originalAwaken(entry,source,preview);
   };
+  const originalPreviewAwakening=previewAwakening;
+  previewAwakening=function(entry){
+    if(!batchKind(entry))return originalPreviewAwakening(entry);
+    const ring=hoop.cloneNode(false);
+    ring.style.cssText='aspect-ratio:1;width:min(100%,52dvh);max-width:100%;height:auto;margin:24px auto 0;position:relative';
+    const fabric=getComputedStyle(hoop);
+    ring.style.background=fabric.background;ring.style.boxShadow=fabric.boxShadow;
+    const art=embroidery(entry);
+    Object.assign(art.style,{position:'absolute',inset:'9%',width:'82%',height:'82%',aspectRatio:'auto'});
+    for(const panel of art.querySelectorAll('svg.panel'))Object.assign(panel.style,{width:'100%',height:'100%'});
+    ring.append(art);
+    $('previewStage').replaceChildren(ring);
+    $('previewName').textContent=entry.name;
+    $('magicPreview').showModal();
+    awaken(entry,ring,true);
+  };
   function batchKind(entry){return entry.id===5||/butterfly/i.test(entry.name)?'butterfly':/feather/i.test(entry.name)?'feather':null;}
   function importedFlight(entry,ring,preview,releasing=true){
     stopAwakening();
