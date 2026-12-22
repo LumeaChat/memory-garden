@@ -17,6 +17,10 @@ function sprite(c,type){
 function glassFilter(c){
   return glass(c)==='charcoal'?' filter="'+paint('graphite')+'"':'';
 }
+function wandArt(m){
+  const dye=m.picks?paint('spectrum'):silkColors[m.c];
+  return '<path d="M-1 15L1 15L2 -7L-2 -7Z" fill="#d99b35" stroke="#80501e" stroke-width=".7"/><path d="M0 13V-6" stroke="#fff1b1" stroke-width=".8"/><path d="M-3 -7L0 -4L3 -7L3 -10L-3 -10Z" fill="#f7cf71" stroke="#a56c26" stroke-width=".6"/><path d="M0 -18L5 -12L3 -7L-3 -7L-5 -12Z" fill="'+dye+'" stroke="#ffe8a3" stroke-width=".9"/><path d="M0 -18L0 -10L-5 -12Z" fill="#fff9"/><path d="M0 -10L5 -12L3 -7Z" fill="#0004"/>';
+}
 function vessel(m,docked){
   const n=dockProgress(m), dye=m.picks?paint('spectrum'):silkColors[m.c];
   const gems=Array.from({length:Math.ceil(24*n/m.cap)},(_,i)=>{
@@ -26,6 +30,7 @@ function vessel(m,docked){
   return `<svg class="spool" viewBox="0 0 76 58" aria-hidden="true">
     <image${glassFilter(m.c)} href="${sprite(m.c,'vessel')}" x="${developerTest&&mode==='unravel'?7:14}" width="48" height="57" transform="${developerTest&&mode==='unravel'?'translate(7 0)':''}"/>
     ${developerTest&&mode==='unravel'?'<image class="resting-hammer"'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="54" y="12" width="20" height="31"/>':''}
+    ${developerTest&&mode==='weave'?'<g class="resting-wand" transform="translate(64 28) rotate(18) scale(.85)">'+wandArt(m)+'</g>':''}
     <svg x="0" y="0" width="76" height="58" viewBox="0 0 76 58"><defs><clipPath id="gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap}"><path d="M20 17Q38 12 56 17L55 29Q52 42 38 43Q24 42 21 29Z"/></clipPath></defs><g clip-path="url(#gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap})">${gems}</g></svg>
     <text x="38" y="52" text-anchor="middle" font-size="${docked?17:21}" font-weight="900" fill="white" stroke="#291335" stroke-width="4" paint-order="stroke">${docked?n+'/'+m.cap:m.cap}</text>
   </svg>`;
@@ -49,6 +54,9 @@ function flightLayer(m,restore){
   const gem='<g><path d="M-8 -2L-3 -8L6 -5L8 1L1 8L-6 4Z" fill="'+silkColors[m.c]+'" stroke="white" stroke-width=".6"/><path d="M-6 -2L-2 -6L5 -4L0 0Z" fill="#fff9"/><path d="M0 0L6 2L0 6Z" fill="#190c4266"/></g>';
   layer.innerHTML=restore?gem+'<rect x="-5" y="-5" width="10" height="10" fill="'+silkColors[m.c]+'" stroke="white"/>':
     gem.repeat(5)+'<image'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="-13" y="-10" width="26" height="40"/>';
+  if(restore&&developerTest){
+    layer.innerHTML+='<g class="wand-dust">'+Array.from({length:5},()=>'<path d="M0 -3L.8 -.8L3 0L.8 .8L0 3L-.8 .8L-3 0L-.8 -.8Z" fill="#ffe7a0"/>').join('')+'</g><g class="flying-wand">'+wandArt(m)+'</g>';
+  }
   document.body.append(layer);
   return layer;
 }
@@ -82,8 +90,22 @@ function sewBatch([i],m,token){
     const square=Math.min(1,Math.max(0,(t-.78)*5));
     layer.firstElementChild.setAttribute('transform',`translate(${x} ${y}) rotate(${t*180})`);
     layer.firstElementChild.style.opacity=1-square;
-    layer.lastElementChild.setAttribute('transform',`translate(${x} ${y})`);
-    layer.lastElementChild.style.opacity=square;
+    const placed=layer.children[1];
+    placed.setAttribute('transform',`translate(${x} ${y})`);
+    placed.style.opacity=square;
+    if(developerTest){
+      const rest=slot.querySelector('.resting-wand')?.getBoundingClientRect();
+      const home=rest?{x:rest.left+rest.width/2,y:rest.top+rest.height/2}:a;
+      const lift=Math.sin(Math.PI*t);
+      const wx=home.x+(a.x-home.x)*lift,wy=home.y-24*lift;
+      layer.lastElementChild.setAttribute('transform',`translate(${wx} ${wy}) rotate(${18-55*lift}) scale(${.85+.2*lift})`);
+      const dust=layer.children[2];
+      Array.from(dust.children).forEach((spark,k)=>{
+        const q=Math.max(0,t-(k+1)*.055);
+        spark.setAttribute('transform',`translate(${a.x+(b.x-a.x)*q+15*Math.sin(Math.PI*q)} ${a.y+(b.y-a.y)*q-32*Math.sin(Math.PI*q)+(k%2?4:-4)}) scale(${1-k*.12})`);
+        spark.style.opacity=q?Math.sin(Math.PI*t):0;
+      });
+    }
   },true);
 }
 function vanish(m){
@@ -100,5 +122,5 @@ function vanish(m){
 
 // Keep the parked hammer visible only when its matching flying hammer is idle.
 if(new URLSearchParams(location.search).get('dev')==='1'){
- const style=document.createElement('style');style.textContent='.slot.working .resting-hammer{opacity:0}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.slot.working .resting-hammer,.slot.working .resting-wand{opacity:0}';document.head.append(style);
 }
