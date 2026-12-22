@@ -117,6 +117,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   <h2 id="previewName"></h2>
   <div id="previewStage"></div>
   <button id="skipPreview" hidden>Skip animation</button>
+  <button id="restartPreview" hidden>Restart animation</button>
   <button id="closePreview">Back to tests</button>
 </dialog>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -2394,7 +2395,14 @@ function showLevels(){
     const options=[];
     if(room.open)options.push(['Open room layout',()=>{$('levelSelect').close();room.open(room)}]);
     options.push(...entries.map(levelOption));
-    options.push(...animations.map(([id,name])=>['Animate · '+id+' · '+name,()=>{const show=mode==='weave'?previewAwakening:previewRelease;show(campaign[id-1]);}]));
+    options.push(...animations.map(([id,name])=>['Animate · '+id+' · '+name,()=>{
+      const show=mode==='weave'?previewAwakening:previewRelease;
+      const entry=campaign[id-1];
+      const restart=$('restartPreview');
+      restart.hidden=false;
+      restart.onclick=()=>{stopAwakening();show(entry)};
+      show(entry);
+    }]));
     options.push(...special.map(([id,kind])=>['Level '+id+' · '+kind+' spool',()=>selectLevel(campaign[Number(id)-1])]));
     group(room.name+' · '+room.first+'–'+room.last,options);
   }
