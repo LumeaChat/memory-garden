@@ -96,7 +96,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
     <div class="queue" id="queue"></div>
   </div>
   <small class="hint" id="hint" hidden></small>
-</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break cubes to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Shatter</b> — Choose a top-row vessel. Matching exposed cubes break into gems. Fill the vessel to free its dock.</p><p><b>Restore</b> — Choose a vessel to place matching cubes from the marked starting point. Use Quick Peek to see the design.</p><p>Four docks are available. Active vessels resume when matching cubes become accessible. Clear or complete the mosaic to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
+</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break gems to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Shatter</b> — Choose a top-row vessel. Matching exposed gems break into gems. Fill the vessel to free its dock.</p><p><b>Restore</b> — Choose a vessel to place matching gems from the marked starting point. Use Quick Peek to see the design.</p><p>Four docks are available. Active vessels resume when matching gems become accessible. Clear or complete the mosaic to earn a Golden Thread.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <style>
 #queue .queue-piece:not([data-special]):not(:first-child):disabled {opacity:.9;filter:none}
@@ -152,7 +152,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 #setup .mode-card img{height:64px;width:54px;object-fit:contain}
 #setup .mode-card small{display:block}
 </style>
-<script src="../mystic-tapestries-development/mosaic.js?v=mosaic15"></script>
+<script src="../mystic-tapestries-development/mosaic.js?v=mosaic16"></script>
 <script src="../mystic-tapestries-development/specials.js?v=mosaic15"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
@@ -2006,7 +2006,7 @@ if(developerTest){
   style.textContent='#queue .lane > .queue-piece:not(:first-child):disabled {filter:grayscale(1) !important;opacity:.65 !important}';
   document.head.append(style);
   const dialog=document.getElementById('howDialog');
-  dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Shatter</b> Select a matching vessel from the top row to remove cubes.</p><p><b>Restore</b> Select a matching vessel from the top row to add cubes and complete the design.</p><p>Cubes must stay linked. You cannot add or remove cubes in a way that creates gaps or leaves isolated cubes.</p><p>Only vessels in the top row can be selected. The lower rows become available as vessels move up. Active vessels resume when matching cubes become accessible.</p><p>Clear or complete the mosaic to progress to the next level.</p><form method="dialog"><button>Close</button></form>';
+  dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Shatter</b> Select a matching vessel from the top row to remove gems.</p><p><b>Restore</b> Select a matching vessel from the top row to add gems and complete the design.</p><p>Gems must stay linked. You cannot add or remove gems in a way that creates gaps or leaves isolated gems.</p><p>Only vessels in the top row can be selected. The lower rows become available as vessels move up. Active vessels resume when matching gems become accessible.</p><p>Clear or complete the mosaic to progress to the next level.</p><form method="dialog"><button>Close</button></form>';
 }
 
 function readProgress(){
@@ -2559,7 +2559,7 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
-  const mosaicLabel=document.createElement('label'),mosaicCheck=document.createElement('input');mosaicCheck.type='checkbox';mosaicCheck.checked=mosaicTest;mosaicCheck.onchange=()=>{mosaicTest=mosaicCheck.checked};mosaicLabel.append(mosaicCheck,' Mosaic cubes');container.append(mosaicLabel);
+  const mosaicLabel=document.createElement('label'),mosaicCheck=document.createElement('input');mosaicCheck.type='checkbox';mosaicCheck.checked=mosaicTest;mosaicCheck.onchange=()=>{mosaicTest=mosaicCheck.checked};mosaicLabel.append(mosaicCheck,' Mosaic gems');container.append(mosaicLabel);
   const featherTest=campaign.find(e=>e.source==='feather'||e.id==='feather');if(featherTest){const button=document.createElement('button');button.textContent='Play mosaic feather';button.onclick=()=>{mosaicTest=true;selectLevel(featherTest)};container.append(button)}
   const importer=document.createElement('input');importer.type='file';importer.accept='.json,application/json';
   const importLabel=document.createElement('label');importLabel.textContent='Import mosaic for '+(mode==='weave'?'Restore':'Shatter')+' testing';importLabel.append(importer);container.append(importLabel);
@@ -2958,7 +2958,7 @@ async function consume(hand,i,token,stitching){
 
 let mode='unravel',target=[],done=[],peekToken=0;
 function updateRemaining(){
-  $('remaining').textContent=remaining+(mode==='unravel'?' cubes remaining':' cubes needed');
+  $('remaining').textContent=remaining+(mode==='unravel'?' gems remaining':' gems needed');
 }
 $('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i,shapes[i],silkColors)});setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
 function setMode(next){
@@ -2995,7 +2995,7 @@ if(developerTest){
 {
   const entrance=$('setup');
   $('setupTitle').textContent='Mystic Mosaics';
-  for(const [id,title,detail,art] of [['unmode','Shatter','Break cubes and collect gems','purple-hammer'],['wemode','Restore','Build a mosaic from gems','teal-vessel']]){
+  for(const [id,title,detail,art] of [['unmode','Shatter','Break gems and collect gems','purple-hammer'],['wemode','Restore','Build a mosaic from gems','teal-vessel']]){
     $(id).innerHTML=`<img alt="" src="../mystic-tapestries-development/mosaic/${art}.png"><span><b>${title}</b><small>${detail}</small></span>`;
   }
 }
