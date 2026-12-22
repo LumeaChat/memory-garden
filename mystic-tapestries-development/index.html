@@ -1744,24 +1744,34 @@ if(developerTest){const button=document.createElement('button');button.textConte
 
 if(developerTest){
   // Experimental motif animations; the public game keeps its approved effects.
+  // Categories follow the artwork, not the campaign level number.
   const themes=[
-    [/daisy/i,'daisy','#ffe68a'],[/hummingbird/i,'bird','#75e8bc'],
+    [/daisy|tulip|flower|blossom/i,'daisy','#ffe68a'],[/hummingbird|songbird|robin/i,'bird','#75e8bc'],
     [/peacock/i,'peacock','#6dd9ef'],[/fox/i,'fox','#ffac68'],
-    [/mandala/i,'mandala','#df9aff'],[/feather/i,'feather','#f5d6a4']
+    [/mandala/i,'mandala','#df9aff'],[/feather/i,'feather','#f5d6a4'],
+    [/butterfly/i,'butterfly','#ce96ff'],[/heart/i,'heart','#ff81ad'],
+    [/lantern/i,'lantern','#ffcc7c']
   ];
-  const experimental=new Map();
+  function animationTheme(entry){
+    const explicit=entry.animationCategory||entry.animationKind;
+    const aliases={'flower':'daisy','hummingbird':'bird','sapphire-hummingbird':'bird'};
+    const kind=aliases[explicit]||explicit;
+    return themes.find(([,category])=>category===kind)||
+      themes.find(([pattern])=>pattern.test(entry.name||''))||
+      themes.find(([,category])=>category===({1:'heart',5:'butterfly',17:'lantern','nature-16':'lantern'}[entry.source??entry.id]));
+  }
+  function experimentalTheme(entry){
+    const theme=animationTheme(entry);
+    return theme&&['daisy','bird','peacock','fox','mandala','feather'].includes(theme[1])?theme:null;
+  }
   for(const entry of campaign){
-    const theme=themes.find(([pattern])=>pattern.test(entry.name));
-    if(theme&&Number.isInteger(entry.id)&&!awakenings.has(entry.id)){
-      experimental.set(entry.id,theme);
-      awakenings.set(entry.id,entry.name);
-    }
+    if(animationTheme(entry))awakenings.set(entry.id,entry.name);
   }
   const originalAwaken=awaken,originalRelease=releaseMagic;
   function motifMagic(entry,source,preview,releasing){
     stopAwakening();
     if(motionPreference.matches||document.hidden)return;
-    const [,kind,tint]=experimental.get(entry.id);
+    const [,kind,tint]=experimentalTheme(entry);
     const host=preview?document.getElementById('magicPreview'):document.body;
     const skip=document.getElementById(preview?'skipPreview':'skipMagic');
     const box=source.getBoundingClientRect();
@@ -1858,7 +1868,9 @@ if(developerTest){
   }
   awaken=function(entry,source,preview=false){
     if(batchKind(entry)&&mode==='weave')return importedFlight(entry,source,preview,false);
-    if(experimental.has(entry.id)&&mode==='weave')return motifMagic(entry,source,preview,false);
+    if(experimentalTheme(entry)&&mode==='weave')return motifMagic(entry,source,preview,false);
+    const kind=animationTheme(entry)?.[1];
+    if(kind==='heart'||kind==='lantern')return originalAwaken({...entry,id:kind==='heart'?1:17},source,preview);
     return originalAwaken(entry,source,preview);
   };
   const originalPreviewAwakening=previewAwakening;
@@ -1877,7 +1889,7 @@ if(developerTest){
     $('magicPreview').showModal();
     awaken(entry,ring,true);
   };
-  function batchKind(entry){return entry.id===5||/butterfly/i.test(entry.name)?'butterfly':/feather/i.test(entry.name)?'feather':null;}
+  function batchKind(entry){const kind=animationTheme(entry)?.[1];return ['butterfly','feather'].includes(kind)?kind:null;}
   function importedFlight(entry,ring,preview,releasing=true){
     stopAwakening();
     if(motionPreference.matches||document.hidden)return;
@@ -1887,7 +1899,7 @@ if(developerTest){
     const ctx=canvas.getContext('2d');ctx.lineCap='round';
     // Sapphire hummingbird: continuous, shoulder-anchored deformation of the original stitch mesh.
     // Other imported motifs retain their intact release animation.
-    const bird=entry.animationKind==='sapphire-hummingbird',kind=batchKind(entry),butterfly=kind==='butterfly';
+    const bird=entry.animationKind==='sapphire-hummingbird',kind=animationTheme(entry)?.[1],butterfly=kind==='butterfly';
     const stitches=[];
     rows.forEach((row,y)=>row.forEach((t,x)=>{if(t[0]==='.')return;stitches.push({x,y,c:(entry.artworkColors||entry.colors)[parseInt(t)],shape:entry.directional?t.slice(-1):'X'})}));
     let wingFrame=0;
@@ -1951,7 +1963,7 @@ if(developerTest){
   releaseMagic=function(entry,ring=hoop,preview=false){
     if(batchKind(entry))return importedFlight(entry,ring,preview,true);
     if(entry.id==='imported-tapestry'&&entry.artworkRows)return importedFlight(entry,ring,preview);
-    if(experimental.has(entry.id))return motifMagic(entry,ring,preview,true);
+    if(animationTheme(entry))return importedFlight(entry,ring,preview,true);
     return originalRelease(entry,ring,preview);
   };
 }
