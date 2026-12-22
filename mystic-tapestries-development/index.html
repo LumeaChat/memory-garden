@@ -2431,7 +2431,7 @@ function designDisplayName(entry){
 }
 function startLevel(){
   loadDesign(level);
-  $('designTitle').textContent=designDisplayName(level);
+  $('designTitle').textContent=developerTest?'Level':designDisplayName(level);
   $('levelNumber').textContent=Number.isInteger(level.id)?level.id:(level.id==='nature-16'?17:level.number??'Test');
   $('picture').setAttribute('aria-label',level.name+' mosaic');
   fitArtwork();
