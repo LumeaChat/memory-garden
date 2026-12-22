@@ -11,13 +11,17 @@ for(let i=0;i<N;i++){const p=i*4,r=src[p],g=src[p+1],b=src[p+2],hi=Math.max(r,g,
 function neighbours(i,fn){const x=i%sw,y=Math.floor(i/sw);if(x)fn(i-1);if(x+1<sw)fn(i+1);if(y)fn(i-sw);if(y+1<sh)fn(i+sw)}
 const distance=new Uint16Array(N);for(let head=0;head<tail;head++){const i=q[head];neighbours(i,j=>{if(owner[j]<0){owner[j]=owner[i];distance[j]=distance[i]+1;q[tail++]=j}})}
 // Close thread-sized gaps, not broad exterior spaces.
-const radius=Math.max(2,Math.round(Math.max(sw,sh)/95)),dilated=new Uint8Array(N),closed=new Uint8Array(N);for(let i=0;i<N;i++)dilated[i]=owner[i]>=0&&distance[i]<=radius?1:0;
+const radius=Math.max(3,Math.round(Math.max(sw,sh)/38)),dilated=new Uint8Array(N),closed=new Uint8Array(N);for(let i=0;i<N;i++)dilated[i]=owner[i]>=0&&distance[i]<=radius?1:0;
 const edgeDist=new Uint16Array(N).fill(65535);tail=0;for(let i=0;i<N;i++)if(!dilated[i]){edgeDist[i]=0;q[tail++]=i}for(let head=0;head<tail;head++){const i=q[head];neighbours(i,j=>{if(edgeDist[j]===65535){edgeDist[j]=edgeDist[i]+1;q[tail++]=j}})}
 for(let i=0;i<N;i++)closed[i]=mask[i]||dilated[i]&&edgeDist[i]>radius?1:0;
 for(let n=Math.min(128,Math.ceil(Math.sqrt(cap)*2));n>=1;n--){
 w=Math.max(1,Math.round(n*sw/Math.max(sw,sh)));h=Math.max(1,Math.round(n*sh/Math.max(sw,sh)));points=[];
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){let count=0,total=0;const votes=new Map();for(let j=Math.floor(y*sh/h);j<Math.ceil((y+1)*sh/h);j++)for(let i=Math.floor(x*sw/w);i<Math.ceil((x+1)*sw/w);i++){total++;const a=j*sw+i;if(!closed[a]||owner[a]<0)continue;count++;const p=owner[a]*4,r=src[p],g=src[p+1],b=src[p+2];const key=(r>>5)*64+(g>>5)*8+(b>>5);let v=votes.get(key);if(!v){v=[0,0,0,0];votes.set(key,v)}v[0]+=r;v[1]+=g;v[2]+=b;v[3]++}
 if(count>=total*(detail?.23:.45)&&votes.size){const v=[...votes.values()].reduce((a,b)=>a[3]>=b[3]?a:b);points.push({x,y,rgb:v.slice(0,3).map(c=>c/v[3])})}}
+// Close residual narrow grid channels using original source colours.
+const initial=new Set(points.map(p=>p.y*w+p.x));
+const present=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&initial.has(y*w+x);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(present(x,y))continue;let bridge=false;for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){for(let a=1;a<=2;a++)for(let b=1;b<=2;b++)if(a+b<=3&&present(x-dx*a,y-dy*a)&&present(x+dx*b,y+dy*b))bridge=true}if(!bridge)continue;const a=Math.min(sh-1,Math.floor((y+.5)*sh/h))*sw+Math.min(sw-1,Math.floor((x+.5)*sw/w));if(owner[a]<0)continue;const p=owner[a]*4;points.push({x,y,rgb:[src[p],src[p+1],src[p+2]]})}
 const map=new Map(points.map(p=>[p.y*w+p.x,p])),outside=new Set(),todo=[];function visit(x,y){if(x<0||y<0||x>=w||y>=h)return;const k=y*w+x;if(map.has(k)||outside.has(k))return;outside.add(k);todo.push([x,y])}for(let x=0;x<w;x++){visit(x,0);visit(x,h-1)}for(let y=0;y<h;y++){visit(0,y);visit(w-1,y)}for(let i=0;i<todo.length;i++){const [x,y]=todo[i];visit(x-1,y);visit(x+1,y);visit(x,y-1);visit(x,y+1)}
 // Every repaired cell samples the nearest ORIGINAL foreground pixel, never a previously filled cell.
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x;if(map.has(k)||outside.has(k))continue;const a=Math.min(sh-1,Math.floor((y+.5)*sh/h))*sw+Math.min(sw-1,Math.floor((x+.5)*sw/w));if(owner[a]<0)continue;const p=owner[a]*4;points.push({x,y,rgb:[src[p],src[p+1],src[p+2]]})}
