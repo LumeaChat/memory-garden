@@ -1866,7 +1866,7 @@ readProgress();
 let shapes,colors,names,columns,height,seed,design,around,pigment,cardinal,boundary,positions,stitchCount,sleeveRows,originalDepth;
 function designRows(entry){return entry.rows.map(row=>entry.directional?row.split(' '):[...row])}
 // Keep the source palette intact for previews, miniatures and celebrations.
-let silkColors;
+let silkColors, importedShades=null;
 function gameplayPalette(source){
   // Separate neighbouring dyes in hue as well as lightness. Leave neutrals neutral.
   const used=[];
@@ -1890,6 +1890,7 @@ function gameplayPalette(source){
 }
 function loadDesign(entry){
   silkColors=gameplayPalette(entry.colors);
+  importedShades=developerTest&&entry.id==="imported-tapestry"?entry.artworkRows.map(row=>row.split(" ")).flat().map(token=>token===".."?null:entry.artworkColors[parseInt(token,10)]):null;
   ({colors,names,sleeves:sleeveRows}=entry);
   const rows=designRows(entry);
   columns=rows[0].length;
@@ -2365,6 +2366,10 @@ function showLevels(){
   readProgress();
   const container=$('levelChoices');
   container.replaceChildren();
+  const importer=document.createElement('input');importer.type='file';importer.accept='.json,application/json';
+  const importLabel=document.createElement('label');importLabel.textContent='Import tapestry for '+(mode==='weave'?'Stitch':'Unravel')+' testing';importLabel.append(importer);container.append(importLabel);
+  importer.onchange=async()=>{try{const entry=JSON.parse(await importer.files[0].text());const rows=entry.rows.map(r=>r.split(' ')),art=entry.artworkRows.map(r=>r.split(' '));if(!rows.length||rows.length>128||!rows[0].length||rows[0].length>128||rows.some((r,y)=>r.length!==rows[0].length||art[y]?.length!==r.length)||!entry.colors.length||entry.colors.length>9||![...entry.colors,...entry.artworkColors].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('Invalid tapestry dimensions or colours');for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){const t=rows[y][x],a=art[y][x];if(t==='..'?a!=='..':!(t.length===2&&Number(t[0])<entry.colors.length&&Number.isInteger(Number(t[0]))&&['X','/',String.fromCharCode(92)].includes(t[1])&&/^\d+$/.test(a.slice(0,-1))&&parseInt(a)<entry.artworkColors.length))throw Error('Invalid stitch data')}entry.id='imported-tapestry';entry.source='import';entry.name='Imported tapestry';entry.directional=true;entry.spoolPlans=undefined;launchLevel(entry)}catch(e){alert('Cannot import tapestry: '+e.message)}};
+
   function group(title,options){
     if(!options.length)return;
     const label=document.createElement('label');
@@ -2419,7 +2424,7 @@ function stitch(color,index,shape=shapes[index],palette=colors){
   const highlight=shape==='\\'?'M4 3L21 20':'M20 3L3 20';
   const edge=palette===silkColors?'<path d="'+diagonals+'" stroke="#24132e" stroke-opacity=".72" stroke-width="9" stroke-linecap="round" fill="none"/>':'';
   return '<svg viewBox="0 0 24 24" preserveAspectRatio="none">'+edge+'<path d="'+diagonals+
-    '" stroke="'+palette[color]+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
+    '" stroke="'+(importedShades?.[index]||palette[color])+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
     '" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
 }
 function limit(){return 4}
