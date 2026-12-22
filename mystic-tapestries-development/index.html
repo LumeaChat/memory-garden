@@ -1838,21 +1838,23 @@ if(developerTest){
     stopAwakening=finish;skip.onclick=finish;main.onfinish=()=>{if(stopAwakening===finish)finish()};
   }
   awaken=function(entry,source,preview=false){
+    if(batchKind(entry)&&mode==='weave')return importedFlight(entry,source,preview,false);
     if(experimental.has(entry.id)&&mode==='weave')return motifMagic(entry,source,preview,false);
     return originalAwaken(entry,source,preview);
   };
-  function importedFlight(entry,ring,preview){
+  function batchKind(entry){return entry.id===5||/butterfly/i.test(entry.name)?'butterfly':/feather/i.test(entry.name)?'feather':null;}
+  function importedFlight(entry,ring,preview,releasing=true){
     stopAwakening();
     if(motionPreference.matches||document.hidden)return;
     const host=preview?$('magicPreview'):document.body,skip=$(preview?'skipPreview':'skipMagic'),box=ring.getBoundingClientRect();
-    const rows=entry.artworkRows.map(r=>r.split(' ')),h=rows.length,w=rows[0].length;
+    const rows=entry.artworkRows?entry.artworkRows.map(r=>r.split(' ')):designRows(entry),h=rows.length,w=rows[0].length;
     const canvas=document.createElement('canvas');canvas.width=w*12;canvas.height=h*12;
     const ctx=canvas.getContext('2d');ctx.lineCap='round';
     // Sapphire hummingbird: continuous, shoulder-anchored deformation of the original stitch mesh.
     // Other imported motifs retain their intact release animation.
-    const bird=entry.animationKind==='sapphire-hummingbird';
+    const bird=entry.animationKind==='sapphire-hummingbird',kind=batchKind(entry),butterfly=kind==='butterfly';
     const stitches=[];
-    rows.forEach((row,y)=>row.forEach((t,x)=>{if(t==='..')return;stitches.push({x,y,c:entry.artworkColors[parseInt(t)],shape:t.slice(-1)})}));
+    rows.forEach((row,y)=>row.forEach((t,x)=>{if(t[0]==='.')return;stitches.push({x,y,c:(entry.artworkColors||entry.colors)[parseInt(t)],shape:entry.directional?t.slice(-1):'X'})}));
     let wingFrame=0;
     function drawFlight(now){
       ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1864,12 +1866,13 @@ if(developerTest){
         const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
         const weight=bird?smooth((.59-u)/.24)*smooth((.55-v)/.22):0;
         const dx=weight*beat*(.54-u)*w*2.1,dy=weight*beat*(.39-v)*h*3.1;
-        const px=x*12+dx,py=y*12+dy;
+        const fold=butterfly?.48+.52*Math.abs(Math.cos(now*Math.PI/220)):1;
+        const px=butterfly?(w/2+(x-w/2)*fold)*12:x*12+dx,py=y*12+dy;
         ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.beginPath();
         if(shape!=='/'){ctx.moveTo(px+2,py+2);ctx.lineTo(px+10,py+10)}
         if(shape!==String.fromCharCode(92)){ctx.moveTo(px+10,py+2);ctx.lineTo(px+2,py+10)}ctx.stroke();
       }
-      if(bird)wingFrame=requestAnimationFrame(drawFlight);
+      if(bird||butterfly)wingFrame=requestAnimationFrame(drawFlight);
     }
     drawFlight(0);
     const size=Math.min(box.width,box.height)*.83;
@@ -1880,7 +1883,7 @@ if(developerTest){
     const priorRingPosition=ring.style.position;
     if(getComputedStyle(ring).position==='static')ring.style.position='relative';
     Object.assign(portal.style,{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'100%',height:'100%',pointerEvents:'none',zIndex:10000});
-    ring.append(portal);
+    if(releasing)ring.append(portal);
     const pc=portal.getContext('2d'),unit=portal.width/250,tau=Math.PI*2;
     pc.translate(portal.width/2,portal.height/2);pc.scale(unit,unit);
     const start=performance.now(),ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -1900,14 +1903,18 @@ if(developerTest){
       }
       pc.restore();if(t<1)portalFrame=requestAnimationFrame(paintPortal);
     }
-    portalFrame=requestAnimationFrame(paintPortal);
+    if(releasing)portalFrame=requestAnimationFrame(paintPortal);
     host.append(canvas);skip.hidden=false;
-    const a=canvas.animate([{opacity:0,transform:'scale(.12)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #ffdc86)'}],{duration:4400,fill:'both',easing:'ease-in-out'});
+    const initial={opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'};
+    const restore=releasing?null:ring.animate([{opacity:0},{opacity:0,offset:.87},{opacity:1}],{duration:4400,fill:'both'});
+    const featherFrames=[initial,{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(-12%,-15%) rotate(-18deg)',offset:.48},{opacity:1,transform:'translate(14%,-36%) rotate(18deg)',offset:.68},{opacity:0,transform:'translate(-18%,-105%) rotate(-22deg) scale(.6)'}];
+    const a=canvas.animate(kind==='feather'?featherFrames:[{opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'},{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(2%,-8%) rotate(-3deg)',offset:.48},{opacity:1,transform:'translate(-3%,-15%) rotate(2deg)',offset:.64},{opacity:0,transform:'translate(75%,-120%) scale(.48)',filter:'drop-shadow(0 0 18px #ffdc86)'}],{duration:4400,fill:'both',easing:'ease-in-out'});
     const dust=document.createElement('div');Object.assign(dust.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10002});host.append(dust);
     for(let i=0;i<48;i++){const p=document.createElement('span'),angle=i*2.39996;p.textContent='✦';Object.assign(p.style,{position:'absolute',left:'50%',top:'50%',color:i%2?'#ffdc82':'#fff0bc',fontSize:(7+i%8)+'px'});dust.append(p);p.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.3},{opacity:0,transform:'translate('+Math.cos(angle)*size*.65+'px,'+Math.sin(angle)*size*.65+'px) scale(.3)'}],{duration:1500,delay:i*42,fill:'both'})}
-    const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();cancelAnimationFrame(portalFrame);portal.remove();ring.style.position=priorRingPosition;canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
+    const finish=()=>{cancelAnimationFrame(wingFrame);a.cancel();restore?.cancel();cancelAnimationFrame(portalFrame);portal.remove();ring.style.position=priorRingPosition;canvas.remove();dust.remove();skip.hidden=true;stopAwakening=()=>{}};stopAwakening=finish;skip.onclick=finish;a.onfinish=finish;
   }
   releaseMagic=function(entry,ring=hoop,preview=false){
+    if(batchKind(entry))return importedFlight(entry,ring,preview,true);
     if(entry.id==='imported-tapestry'&&entry.artworkRows)return importedFlight(entry,ring,preview);
     if(experimental.has(entry.id))return motifMagic(entry,ring,preview,true);
     return originalRelease(entry,ring,preview);
