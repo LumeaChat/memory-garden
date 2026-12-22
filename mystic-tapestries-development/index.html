@@ -1720,6 +1720,8 @@ let level=campaign[0];
 let progress={unravel:0,weave:0}, featherCleared={unravel:false,weave:false};
 const progressKey='mtDevelopmentProgress1';
 const developerTest=new URLSearchParams(location.search).get('dev')==='1';
+if(developerTest){const button=document.createElement('button');button.textContent='Tapestry Converter';button.style.marginTop='12px';button.onclick=()=>location.href=new URL('converter.html',location.href).href;document.getElementById('setup').append(button);}
+
 
 if(developerTest){
   // Experimental motif animations; the public game keeps its approved effects.
