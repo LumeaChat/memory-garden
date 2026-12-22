@@ -5,7 +5,7 @@ function explainSpool(kind,description){
   // The required enchantment colour differs between the two modes.
   if(explained.has(description)) return;
   explained.add(description);
-  $('specialTitle').textContent=kind+' spool';
+  $('specialTitle').textContent=kind+' vessel';
   $('specialHelp').textContent=description;
   $('specialNotice').showModal();
 }
@@ -30,19 +30,19 @@ function rainbowPlan(stitching,random=Math.random){
 function specialPlan(plan,stitching){
   const kind=specialLevels[level.id];
   if(kind==='Rainbow'){
-    explainSpool(kind,'Choose the rainbow first. It works three random reachable stitches of any colour, then the other spools unlock.');
+    explainSpool(kind,'Choose the rainbow first. It works three random reachable cubes of any colour, then the other vessels unlock.');
     return rainbowPlan(stitching);
   }
   if(kind==='Frozen'){
     Object.assign(plan[2],{kind,ice:2});
-    explainSpool(kind,'Place two other spools in the docks to melt the ice. The snowflake counts down as you play.');
+    explainSpool(kind,'Place two other vessels in the docks to melt the ice. The snowflake counts down as you play.');
   }
   if(kind==='Enchanted'){
     // Choose a colour whose entire supply precedes the ribbon in planner order.
     const key=stitching?'7':'3';
     const last=plan.findLastIndex(m=>m.c===key);
     Object.assign(plan[last+1],{kind,key});
-    explainSpool(kind,'The gold ribbon unlocks when you finish every '+names[key]+' stitch. Its gem shows the required colour.');
+    explainSpool(kind,'The gold ribbon unlocks when you finish every '+names[key]+' cube. Its gem shows the required colour.');
   }
   return plan;
 }
@@ -59,9 +59,9 @@ function spoolLabel(m){
   return names[m.c];
 }
 function queueLabel(m){
-  if(m.ice) return 'Frozen spool. Place '+m.ice+' more '+(m.ice===1?'spool':'spools')+' to thaw.';
-  if(enchantedLock(m)) return 'Enchanted spool. Finish '+names[m.key]+' stitches to unlock.';
-  return spoolLabel(m)+' spool, capacity '+m.cap;
+  if(m.ice) return 'Frozen vessel. Place '+m.ice+' more '+(m.ice===1?'vessel':'vessels')+' to thaw.';
+  if(enchantedLock(m)) return 'Enchanted vessel. Finish '+names[m.key]+' cubes to unlock.';
+  return spoolLabel(m)+' vessel, capacity '+m.cap;
 }
 
 // SVG paint servers need a document URL because the game uses a shared <base>.
@@ -93,7 +93,7 @@ function spoolDecoration(m){
     <path d="M11 48Q26 39 64 49L63 54H14Z" fill="${paint('metal')}" stroke="#ffe185"/>
     <path d="M12 20Q30 13 62 23M12 35Q30 25 61 36M13 48Q31 41 54 48" stroke="#fff7c0" stroke-width="2" fill="none"/>
     <path d="M63 12l13 17-13 17-13-17z" fill="#542148"/>
-    <path d="M63 16l10 13-10 13-10-13z" fill="${colors[m.key]}" stroke="#fff3aa" stroke-width="2"/>
+    <path d="M63 16l10 13-10 13-10-13z" fill="${silkColors[m.key]}" stroke="#fff3aa" stroke-width="2"/>
     <path d="M62 20l-5 8 6-3Z" fill="#fff9"/></g>`;
   return '';
 }
