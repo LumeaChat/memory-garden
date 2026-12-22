@@ -1727,9 +1727,13 @@ if(developerTest){
   const layout=document.createElement('style');
   layout.textContent=`
     main.lower-docks{grid-template-rows:auto minmax(0,1fr) auto auto auto auto!important}
-    main.lower-docks .workbench{margin:0 auto 5px;aspect-ratio:auto;height:clamp(62px,11dvh,94px)}
+    main.lower-docks .workbench{margin:0 auto -3px;aspect-ratio:auto;height:clamp(62px,11dvh,94px);background:linear-gradient(90deg,#78502e,#c39560 12%,#a87542 88%,#78502e);border:2px solid #79502c;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:inset 2px 2px #e5bc7b,inset -2px 0 #e5bc7b}
+    main.lower-docks .crate{margin:0 auto;border-top:0;border-radius:0 0 10px 10px;box-shadow:inset 2px 0 #e5bc7b,inset -2px -2px #e5bc7b}
+    main.lower-docks .slot{background:#4e2d20;border:1px solid #b98a53}
+    main.lower-docks .slot-locked::after{content:"🔒";display:block;align-self:center;color:#ffe3a0}
+    main.lower-docks .workbench::after{display:none}
     main.lower-docks .slots{inset:10% 3.8% 12% 3.1%}
-    main.lower-docks #slots .hand-art{transform:rotate(180deg)}
+    
     main.lower-docks .board-stage .hoop-stand{width:min(97cqw,calc(92cqh - 12px))}
   `;
   document.head.append(layout);
@@ -2783,7 +2787,7 @@ function flightLayer(color, needle = false){
 function gripPoint(slot, pose){
   const art = slot.querySelector('.hand-art').getBoundingClientRect();
   const [x,y] = poses[pose].grip;
-  return {x:art.left + art.width*(developerTest?1-x:x), y:art.top + art.height*(developerTest?1-y:y)};
+  return {x:art.left + art.width*x, y:art.top + art.height*y};
 }
 
 function stitchPoint(i){
