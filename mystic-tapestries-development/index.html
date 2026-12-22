@@ -1764,7 +1764,59 @@ if(developerTest){
     const frames=paths[kind].map((transform,i)=>({transform,opacity:i===0?(releasing?0:1):i===4?0:1,filter:'drop-shadow(0 0 '+(i===2?15:5)+'px '+tint+')'}));
     if(releasing)frames[0].transform='scale(.12)';
     if(!releasing)play(source,[{opacity:0},{opacity:0,offset:.87},{opacity:1}],duration);
-    const main=play(layer,frames,duration,{easing:'ease-in-out'});
+    // Separate actual stitch regions so plants and seated animals do not fly.
+    const rows=designRows(entry),w=rows[0].length,h=rows.length;
+    function region(test){
+      let art='';
+      rows.forEach((row,y)=>row.forEach((token,x)=>{
+        if(token[0]!=='.'&&test(x,y,token[0]))art+=stitch(token[0],0,token[1]||'X',entry.colors).replace('<svg ', '<svg x="'+x+'" y="'+y+'" width="1" height="1" overflow="visible" ');
+      }));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 '+w+' '+h);
+      svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible';
+      svg.innerHTML=art;return svg;
+    }
+    let main;
+    if(kind==='bird'){
+      const flower=(x,y)=>x>= (y<14?99:y===14?24:y<19?22:21);
+      const wing=(x,y)=>!flower(x,y)&&y<=14&&x<15;
+      const flowers=region(flower),body=region((x,y)=>!flower(x,y)&&!wing(x,y)),wings=region(wing);
+      const bird=document.createElement('div');
+      bird.style.cssText='position:absolute;inset:0;overflow:visible';
+      bird.append(body,wings);layer.replaceChildren(flowers,bird);
+      wings.style.transformOrigin='46% 40%';
+      play(wings,[{transform:'scaleX(1) rotate(0deg)'},{transform:'scaleX(.22) rotate(20deg)'},{transform:'scaleX(1) rotate(0deg)'}],95,{iterations:35});
+      play(bird,[{transform:'none',opacity:releasing?0:1},{transform:'translate(-2%,-4%)',opacity:1,offset:.18},{transform:'translate(2%,-7%)',offset:.4},{transform:'translate(-3%,-12%)',offset:.58},{transform:'translate(42%,-95%) scale(.55)',opacity:0}],duration,{easing:'ease-in-out'});
+      main=play(layer,[{opacity:releasing?0:1},{opacity:1,offset:.18},{opacity:1,offset:.86},{opacity:0}],duration);
+    }else if(kind==='fox'||kind==='peacock'||kind==='daisy'){
+      // Grounded movement: head and tail, feather fan, or flower petals.
+      let fixed,moving,origin,motion;
+      if(kind==='fox'){
+        const head=(x,y)=>y<14;
+        const tail=(x,y)=>y>=17&&x>=17;
+        fixed=region((x,y)=>!head(x,y)&&!tail(x,y));
+        moving=region(head);origin='42% 42%';
+        motion=['rotate(0deg)','rotate(-5deg) translateY(-2%)','rotate(3deg)','rotate(0deg)'];
+        const tailArt=region(tail);tailArt.style.transformOrigin='60% 65%';
+        layer.replaceChildren(fixed,tailArt,moving);
+        play(tailArt,[{transform:'rotate(0deg)'},{transform:'rotate(-4deg)'},{transform:'rotate(3deg)'},{transform:'rotate(0deg)'}],1700,{iterations:2});
+      }else if(kind==='peacock'){
+        const fan=(x,y)=>y>=22;
+        fixed=region((x,y)=>!fan(x,y));moving=region(fan);origin='50% 64%';
+        motion=['scaleX(1)','scaleX(1.09)','scaleX(1.04)','scaleX(1)'];
+        layer.replaceChildren(fixed,moving);
+      }else{
+        const petals=(x,y,c)=>y<15&&(c==='0'||c==='3');
+        fixed=region((x,y,c)=>!petals(x,y,c));moving=region(petals);origin='50% 40%';
+        motion=['scale(.92)','scale(1.08)','scale(1.02)','scale(1)'];
+        layer.replaceChildren(fixed,moving);
+      }
+      moving.style.transformOrigin=origin;
+      play(moving,motion.map(transform=>({transform})),2700,{easing:'ease-in-out'});
+      main=play(layer,[{opacity:releasing?0:1},{opacity:1,offset:.2},{opacity:1,offset:.85},{opacity:0}],duration);
+    }else{
+      main=play(layer,frames,duration,{easing:'ease-in-out'});
+    }
     // Independently animated sparks surround the motif, not the playable tiles.
     const sparks=document.createElement('div');
     Object.assign(sparks.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10001});
