@@ -1755,7 +1755,7 @@ if(developerTest){
     [/peacock/i,'peacock','#6dd9ef'],[/fox/i,'fox','#ffac68'],
     [/mandala/i,'mandala','#df9aff'],[/feather/i,'feather','#f5d6a4'],
     [/butterfly/i,'butterfly','#ce96ff'],[/heart/i,'heart','#ff81ad'],
-    [/lantern/i,'lantern','#ffcc7c'],[/moon|celestial|star/i,'celestial','#fff0bc']
+    [/lantern/i,'lantern','#ffcc7c'],[/moon|celestial|star/i,'celestial','#fff0bc'],[/owl|phoenix/i,'avian','#ffe2a1'],[/dragonfly|fairy|pegasus|dragon/i,'winged','#d9baff'],[/unicorn/i,'animal','#ffe0c5'],[/mushroom house|crystal castle/i,'building','#ffd78a'],[/leaf|tree|mushroom/i,'botanical','#a9e7a4'],[/book|dreamcatcher/i,'object','#ffd78a'],[/celtic knot/i,'symbol','#e9c5ff'],[/mermaid|seashell/i,'aquatic','#9eeaff']
   ];
   function animationTheme(entry){
     const explicit=entry.animationCategory||entry.animationKind;
@@ -1872,6 +1872,7 @@ if(developerTest){
     stopAwakening=finish;skip.onclick=finish;main.onfinish=()=>{if(stopAwakening===finish)finish()};
   }
   awaken=function(entry,source,preview=false){
+    if(entry.animationKind==='sapphire-hummingbird'&&mode==='weave')return importedFlight(entry,source,preview,false);
     if(batchKind(entry)&&mode==='weave')return importedFlight(entry,source,preview,false);
     if(experimentalTheme(entry)&&mode==='weave')return motifMagic(entry,source,preview,false);
     const kind=animationTheme(entry)?.[1];
@@ -1894,7 +1895,7 @@ if(developerTest){
     $('magicPreview').showModal();
     awaken(entry,ring,true);
   };
-  function batchKind(entry){const kind=animationTheme(entry)?.[1];return ['butterfly','feather','daisy','mandala','celestial'].includes(kind)?kind:null;}
+  function batchKind(entry){const kind=animationTheme(entry)?.[1];return ['butterfly','feather','daisy','mandala','celestial','avian','winged','animal','building','botanical','object','symbol','aquatic','bird','lantern'].includes(kind)?kind:null;}
   function importedFlight(entry,ring,preview,releasing=true){
     stopAwakening();
     if(motionPreference.matches||document.hidden)return;
@@ -1904,7 +1905,7 @@ if(developerTest){
     const ctx=canvas.getContext('2d');ctx.lineCap='round';
     // Sapphire hummingbird: continuous, shoulder-anchored deformation of the original stitch mesh.
     // Other imported motifs retain their intact release animation.
-    const bird=entry.animationKind==='sapphire-hummingbird',kind=animationTheme(entry)?.[1],butterfly=kind==='butterfly';
+    const bird=entry.animationKind==='sapphire-hummingbird',kind=animationTheme(entry)?.[1],butterfly=kind==='butterfly',songbird=entry.source==='songbird'||entry.id==='songbird'||/songbird|robin/i.test(entry.name),otherWing=kind==='avian'||kind==='winged';
     const stitches=[];
     rows.forEach((row,y)=>row.forEach((t,x)=>{if(t[0]==='.')return;stitches.push({x,y,c:(entry.artworkColors||entry.colors)[parseInt(t)],shape:entry.directional?t.slice(-1):'X'})}));
     let wingFrame=0;
@@ -1919,12 +1920,14 @@ if(developerTest){
         const weight=bird?smooth((.59-u)/.24)*smooth((.55-v)/.22):0;
         const dx=weight*beat*(.54-u)*w*2.1,dy=weight*beat*(.39-v)*h*3.1;
         const fold=butterfly?.48+.52*Math.abs(Math.cos(now*Math.PI/220)):1;
-        const px=butterfly?(w/2+(x-w/2)*fold)*12:x*12+dx,py=y*12+dy;
+        let px=butterfly?(w/2+(x-w/2)*fold)*12:x*12+dx,py=y*12+dy;
+        if(songbird){const flap=Math.sin(now*Math.PI*2/240),wing=smooth((.60-u)/.24)*smooth((v-.38)/.16)*smooth((.86-v)/.13);px+=wing*flap*(.57-u)*w*2;py-=wing*flap*18;const beak=x>=20&&y===6;if(beak)py+=Math.max(0,Math.sin(now*Math.PI*2/380))*((x-19)*2.5);}
+        else if(otherWing){const flap=Math.sin(now*Math.PI*2/300),weight=smooth((Math.abs(u-.5)-.12)/.28)*smooth((.72-v)/.3);px+=(.5-u)*weight*flap*w*2;py+=weight*flap*14;}
         ctx.strokeStyle=c;ctx.lineWidth=3.5;ctx.beginPath();
         if(shape!=='/'){ctx.moveTo(px+2,py+2);ctx.lineTo(px+10,py+10)}
         if(shape!==String.fromCharCode(92)){ctx.moveTo(px+10,py+2);ctx.lineTo(px+2,py+10)}ctx.stroke();
       }
-      if(bird||butterfly)wingFrame=requestAnimationFrame(drawFlight);
+      if(bird||butterfly||songbird||otherWing)wingFrame=requestAnimationFrame(drawFlight);
     }
     drawFlight(0);
     const size=Math.min(box.width,box.height)*.83;
@@ -1960,7 +1963,14 @@ if(developerTest){
     const initial={opacity:releasing?0:1,transform:releasing?'scale(.12)':'scale(1)',filter:'drop-shadow(0 0 20px #ffd77a)'};
     const restore=releasing?[]:Array.from(ring.children).filter(el=>el!==portal).map(el=>el.animate([{opacity:0},{opacity:0,offset:.87},{opacity:1}],{duration:4400,fill:'both'}));
     const featherFrames=[initial,{opacity:1,transform:'scale(1)',offset:.28},{opacity:1,transform:'translate(-12%,-15%) rotate(-18deg)',offset:.48},{opacity:1,transform:'translate(14%,-36%) rotate(18deg)',offset:.68},{opacity:0,transform:'translate(-18%,-105%) rotate(-22deg) scale(.6)'}];
+    const grounded=(mid,end='scale(1)')=>[initial,{opacity:1,transform:'scale(1)',offset:.22},{opacity:1,transform:mid,filter:'drop-shadow(0 0 25px #ffe0a0)',offset:.55},{opacity:1,transform:end,offset:.82},{opacity:0,transform:end}];
     const categoryFrames={
+      animal:grounded('translateY(-3%) rotate(-3deg) scale(1.04)','translateX(12%) scale(.96)'),
+      building:grounded('scale(1.04)','scale(1)'),
+      botanical:grounded('rotate(-4deg) scale(1.06)','rotate(3deg) scale(1.02)'),
+      object:grounded('translateY(-12%) rotate(-6deg)','translateY(-20%) rotate(5deg)'),
+      symbol:grounded('rotate(45deg) scale(1.1)','rotate(90deg) scale(1)'),
+      aquatic:grounded('translate(5%,-5%) rotate(5deg)','translate(-5%,-12%) rotate(-5deg)'),
       daisy:[initial,{opacity:1,transform:'scale(.88)',offset:.22},{opacity:1,transform:'scale(1.13) rotate(-4deg)',offset:.52},{opacity:1,transform:'scale(1.04) rotate(3deg)',offset:.78},{opacity:0,transform:'scale(1.12)'}],
       mandala:[initial,{opacity:1,transform:'scale(.85) rotate(20deg)',offset:.22},{opacity:1,transform:'scale(1.08) rotate(90deg)',offset:.55},{opacity:1,transform:'scale(1) rotate(155deg)',offset:.8},{opacity:0,transform:'scale(1.12) rotate(180deg)'}],
       celestial:[initial,{opacity:1,transform:'scale(1) rotate(-5deg)',offset:.25},{opacity:1,transform:'translateY(-8%) rotate(5deg)',filter:'drop-shadow(0 0 30px #fff0bc)',offset:.55},{opacity:1,transform:'translateY(-15%) rotate(-4deg)',offset:.78},{opacity:0,transform:'translateY(-45%) scale(.8)'}],
