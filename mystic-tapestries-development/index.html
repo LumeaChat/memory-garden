@@ -1719,6 +1719,79 @@ let level=campaign[0];
 let progress={unravel:0,weave:0}, featherCleared={unravel:false,weave:false};
 const progressKey='mtDevelopmentProgress1';
 const developerTest=new URLSearchParams(location.search).get('dev')==='1';
+
+if(developerTest){
+  // Experimental motif animations; the public game keeps its approved effects.
+  const themes=[
+    [/daisy/i,'daisy','#ffe68a'],[/hummingbird/i,'bird','#75e8bc'],
+    [/peacock/i,'peacock','#6dd9ef'],[/fox/i,'fox','#ffac68'],
+    [/mandala/i,'mandala','#df9aff'],[/feather/i,'feather','#f5d6a4']
+  ];
+  const experimental=new Map();
+  for(const entry of campaign){
+    const theme=themes.find(([pattern])=>pattern.test(entry.name));
+    if(theme&&Number.isInteger(entry.id)&&!awakenings.has(entry.id)){
+      experimental.set(entry.id,theme);
+      awakenings.set(entry.id,entry.name);
+    }
+  }
+  const originalAwaken=awaken,originalRelease=releaseMagic;
+  function motifMagic(entry,source,preview,releasing){
+    stopAwakening();
+    if(motionPreference.matches||document.hidden)return;
+    const [,kind,tint]=experimental.get(entry.id);
+    const host=preview?document.getElementById('magicPreview'):document.body;
+    const skip=document.getElementById(preview?'skipPreview':'skipMagic');
+    const box=source.getBoundingClientRect();
+    const layer=embroidery(entry);
+    layer.classList.add('awakening');
+    Object.assign(layer.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none'});
+    host.append(layer);
+    skip.hidden=false;
+    const animations=[];
+    const play=(el,frames,duration,options={})=>{
+      const a=el.animate(frames,{duration,fill:'both',...options});animations.push(a);return a;
+    };
+    const duration=3800;
+    const paths={
+      daisy:['scale(1)','scale(1.13) rotate(-5deg)','scale(1.05) rotate(5deg)','scale(1.18)','scale(1.04)'],
+      bird:['scale(1)','translate(-8%,-8%) rotate(-9deg) scale(.93)','translate(12%,-22%) rotate(9deg) scale(.83)','translate(-8%,-48%) rotate(-12deg) scale(.65)','translate(35%,-95%) scale(.3)'],
+      peacock:['scale(1)','scale(.92,1.02)','scale(1.13,1.04)','scale(1.06,1.02)','scale(1)'],
+      fox:['scale(1)','translateY(3%) scale(1.08,.94)','translate(8%,-5%) rotate(-4deg)','translate(25%,0) rotate(3deg) scale(.8)','translate(95%,-12%) scale(.45)'],
+      mandala:['rotate(0deg) scale(1)','rotate(35deg) scale(1.08)','rotate(90deg) scale(1.14)','rotate(150deg) scale(1.05)','rotate(180deg) scale(1)'],
+      feather:['rotate(0deg)','translate(-10%,-12%) rotate(-16deg)','translate(12%,-30%) rotate(16deg)','translate(-12%,-55%) rotate(-20deg)','translate(18%,-95%) rotate(22deg) scale(.45)']
+    };
+    const frames=paths[kind].map((transform,i)=>({transform,opacity:i===0?(releasing?0:1):i===4?0:1,filter:'drop-shadow(0 0 '+(i===2?15:5)+'px '+tint+')'}));
+    if(releasing)frames[0].transform='scale(.12)';
+    if(!releasing)play(source,[{opacity:0},{opacity:0,offset:.87},{opacity:1}],duration);
+    const main=play(layer,frames,duration,{easing:'ease-in-out'});
+    // Independently animated sparks surround the motif, not the playable tiles.
+    const sparks=document.createElement('div');
+    Object.assign(sparks.style,{position:'fixed',left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px',pointerEvents:'none',zIndex:10001});
+    host.append(sparks);
+    for(let i=0;i<64;i++){
+      const p=document.createElement('span'),a=i*2.39996;
+      const radius=.12+(i%9)*.035;
+      Object.assign(p.style,{position:'absolute',left:(50+100*radius*Math.cos(a))+'%',top:(50+100*radius*Math.sin(a))+'%',color:i%3?tint:'#fff2bd',fontSize:(i%5===0?17:8)+'px',textShadow:'0 0 8px '+tint});
+      p.textContent=i%5===0?'✦':'·';sparks.append(p);
+      const dx=Math.cos(a)*(45+i%7*9),dy=Math.sin(a)*55-(kind==='daisy'?65:25);
+      play(p,[{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.25,transform:'scale(1)'},{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.2)'}],1000+i%5*110,{delay:i*39});
+    }
+    function finish(){
+      animations.forEach(a=>a.cancel());layer.remove();sparks.remove();skip.hidden=true;stopAwakening=()=>{};
+    }
+    stopAwakening=finish;skip.onclick=finish;main.onfinish=()=>{if(stopAwakening===finish)finish()};
+  }
+  awaken=function(entry,source,preview=false){
+    if(experimental.has(entry.id)&&mode==='weave')return motifMagic(entry,source,preview,false);
+    return originalAwaken(entry,source,preview);
+  };
+  releaseMagic=function(entry,ring=hoop,preview=false){
+    if(experimental.has(entry.id))return motifMagic(entry,ring,preview,true);
+    return originalRelease(entry,ring,preview);
+  };
+}
+
 if(developerTest){
   const style=document.createElement('style');
   style.textContent='#queue .lane > .queue-piece:not(:first-child):disabled {filter:grayscale(1) !important;opacity:.65 !important}';
