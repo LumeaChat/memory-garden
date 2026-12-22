@@ -49,7 +49,7 @@ function flightLayer(m,restore){
   return layer;
 }
 function pull(i,m,token){
-  return animateStitch(m,i,token,Math.max(stitchDuration,240),(slot,layer,t)=>{
+  return animateStitch(m,i,token,Math.max(stitchDuration,200),(slot,layer,t)=>{
     const a=stitchPoint(i), b=gripPoint(slot), p=Math.max(0,(t-.25)/.75);
     const hammer=layer.lastElementChild;
     hammer.setAttribute('transform',`translate(${a.x} ${a.y-15*Math.abs(t-.25)*2}) rotate(${135+65*(t-.25)})`);
@@ -64,7 +64,7 @@ function pull(i,m,token){
   });
 }
 function sewBatch([i],m,token){
-  return animateStitch(m,i,token,Math.max(stitchDuration,240),(slot,layer,t)=>{
+  return animateStitch(m,i,token,Math.max(stitchDuration,200),(slot,layer,t)=>{
     const a=gripPoint(slot),b=stitchPoint(i);
     const x=a.x+(b.x-a.x)*t+15*Math.sin(Math.PI*t),y=a.y+(b.y-a.y)*t-32*Math.sin(Math.PI*t);
     const square=Math.min(1,Math.max(0,(t-.78)*5));
