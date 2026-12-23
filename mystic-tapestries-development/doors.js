@@ -4,8 +4,8 @@ const trialQuery=new URLSearchParams(location.search);
 const trialName=trialQuery.get('dev')==='1' ? trialQuery.get('test') ||
   (trialQuery.get('doors')==='4'?'doors':trialQuery.get('gates')==='4'?'gates':'') : '';
 const obstacleTest=['doors','gates','example','shift','seals','rainbow'].includes(trialName)?trialName:'';
-let doors=[],toggled=false;
-function stopDoors(){doors=[];toggled=false}
+let doors=[];
+function stopDoors(){doors=[]}
 
 function prepareQueue(plan,stitching,snapshot){
   if(snapshot?.queue){
@@ -43,7 +43,6 @@ function prepareQueue(plan,stitching,snapshot){
   doors=Array.from(layout,ch=>({type:ch.toLowerCase(),closed:ch!=='-'&&ch===ch.toUpperCase()}));
 }
 function selectedVessel(){
-  toggled=true;
   for(const d of doors){
     if(d.type==='-')continue;
     d.closed=!d.closed;
@@ -54,20 +53,28 @@ function selectedVessel(){
   }
   for(const m of queue.flat())if(m.ice)m.ice--;
 }
-function drawDoors(){
-  doors.forEach(({type,closed},i)=>{
-    const button=$('queue').children[i]?.firstElementChild;
-    if(!button||type==='-')return;
+function drawDoors(safe){
+  Array.from($('queue').children).forEach((lane,i)=>{
+    const {type,closed}=doors[i]||{};
+    let fixture=lane.querySelector('.fixture');
+    if(!type||type==='-'){
+      fixture?.remove();
+      return;
+    }
     const gate=type==='g';
-    button.classList.add(gate?'magic-gate':'magic-door');
-    if(type==='s')button.classList.add('changing');
-    if(toggled)button.classList.add('toggled');
-    if(!closed)return;
-    button.classList.add('covered');
-    button.disabled=true;
-    button.setAttribute('aria-label',gate?'Raised gate. '+queueLabel(queue[i][0]):'Closed magic door');
+    if(!fixture){
+      fixture=document.createElement('span');
+      fixture.setAttribute('aria-hidden','true');
+    }
+    fixture.className='fixture '+(gate?'magic-gate':'magic-door')+
+      (type==='s'?' changing':'')+(closed?' covered':'');
+    if(!fixture.parentNode)lane.append(fixture);
+    const button=lane.querySelector('button');
+    if(!button)return;
+    button.disabled=closed||won||active.length>=limit()||!safe[i];
+    button.setAttribute('aria-label',closed&&!gate?'Closed magic door':
+      (closed?'Raised gate. ':'')+queueLabel(queue[i][0]));
   });
-  toggled=false;
 }
 
 // Switching configurations never overwrites another developer run.

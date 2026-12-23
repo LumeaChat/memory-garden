@@ -31,7 +31,7 @@ main[data-hand="left"] .side-controls,main[data-hand="left"] #fabricToggle{left:
 #exit{background:#48245e;color:#fff4d8}
 main .workbench,main .crate{width:100%;max-width:400px}
 #slots .piece{width:100%}
-#queue .queue-piece{height:clamp(30px,6.1dvh,52px)}
+#queue .queue-piece{height:var(--row-height)}
 </style>
 <style>
 /* Only the hoop and its fabric rotate. The stand and controls are siblings. */
@@ -155,10 +155,10 @@ body:has(dialog[open]) .stitch-effect{display:none}
 #setup .mode-card img{height:64px;width:54px;object-fit:contain}
 #setup .mode-card small{display:block}
 </style>
-<script src="../mystic-tapestries-development/palettes.js?v=select1"></script>
-<script src="../mystic-tapestries-development/doors.js?v=select1"></script>
-<script src="../mystic-tapestries-development/mosaic.js?v=select1"></script>
-<script src="../mystic-tapestries-development/specials.js?v=select1"></script>
+<script src="../mystic-tapestries-development/palettes.js?v=slots1"></script>
+<script src="../mystic-tapestries-development/doors.js?v=slots1"></script>
+<script src="../mystic-tapestries-development/mosaic.js?v=slots1"></script>
+<script src="../mystic-tapestries-development/specials.js?v=slots1"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -2013,9 +2013,6 @@ if(developerTest){const button=document.createElement('button');button.textConte
 }
 
 {
-  const style=document.createElement('style');
-  style.textContent='#queue .lane > .queue-piece:not(:first-child):disabled {filter:none !important;opacity:.82 !important}';
-  document.head.append(style);
   const dialog=document.getElementById('howDialog');
   dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Shatter</b> Select a matching vessel from the top row to remove gems.</p><p><b>Restore</b> Select a matching vessel from the top row to add gems and complete the design.</p><p>Each successful pick toggles all doors and gates. Closed doors hide vessels. Raised gates block visible vessels. Waiting changes nothing. A violet star door swaps colour and capacity with its frozen reserve each time it reopens.</p><p>Ice counts down when you pick other vessels. Finish the ribbon’s gem colour to unwrap it. Choose the rainbow first to work three reachable gems of any colour.</p><p>Gems must stay linked. You cannot add or remove gems in a way that creates gaps or leaves isolated gems.</p><p>Only vessels in the top row can be selected. The lower rows become available as vessels move up. Active vessels resume when matching gems become accessible.</p><p>Shatter the mosaic, then restore it to complete the level. Retry Phase keeps a successful Shatter. Restart Mosaic starts again from Shatter.</p><form method="dialog"><button>Close</button></form>';
 }
@@ -2879,14 +2876,14 @@ function safeLastSpool(spool){
 function renderQueue(){
   const guarded=lastDockGuard();
   const safe=queue.map(lane=>lane[0]&&!blockedSpool(lane[0])&&safeLastSpool(lane[0]));
-  const markup = queue.map((lane,k) => '<div class="lane">' + lane.slice(0,3).map((m,i) =>
+  const markup = queue.map((lane,k) => lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
     (enchantedLock(m)?' enchanted':'') +
     (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
     (m.kind?' data-special="'+(m.sealId||m.kind)+'"':'') +
     ' aria-label="' + queueLabel(m) + '" data-i="' + k + '">' +
-    spool(m,m.cap) + '</button>').join('') + '</div>').join('');
+    spool(m,m.cap) + '</button>').join(''));
   if(guarded&&!won){
     const status=reserved.size||active.some(hand=>hand.working)
       ? 'Let the active vessels settle before filling the last dock.'
@@ -2895,13 +2892,22 @@ function renderQueue(){
   } else if(/^(Let the active|Choose an outlined|No front vessel)/.test($('status').textContent)){
     $('status').textContent='';
   }
-  const signature=doors.map(d=>d.type+Number(d.closed)).join('')+markup;
+  const signature=doors.map(d=>d.type+Number(d.closed)).join('')+JSON.stringify(markup);
   if ($('queue').dataset.markup === signature) return;
   $('queue').dataset.markup = signature;
   const previous=Array.from($('queue').querySelectorAll('[data-special] .seal'),
     seal=>[seal,seal.closest('button').dataset.special]);
-  $('queue').innerHTML = markup;
-  drawDoors();
+  // Only vessels are replaceable. The physical lane and its fixture stay put.
+  const rack=$('queue');
+  markup.forEach((html,i)=>{
+    const lane=rack.children[i]||rack.appendChild(document.createElement('div'));
+    lane.className='lane';
+    if(lane.dataset.vessels===html)return;
+    lane.dataset.vessels=html;
+    lane.querySelectorAll('button').forEach(button=>button.remove());
+    lane.insertAdjacentHTML('afterbegin',html);
+  });
+  drawDoors(safe);
   for(const [seal,id] of previous){
     const current=$('queue').querySelector('[data-special="'+id+'"] .spool');
     if(current&&!current.querySelector('.seal')) releaseSeal(seal,current);
@@ -3087,7 +3093,7 @@ if(developerTest){
   }
 }
 </script>
-<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=select1">
+<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=slots1">
 <section id="home" hidden aria-labelledby="homeTitle">
   <div class="windows" aria-hidden="true"></div>
   <div class="tabletop" aria-hidden="true"></div>
@@ -3136,4 +3142,4 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 #journey button{padding:12px}
 #journey :is(#advance,#continueGame){background:#136661}
 </style>
-<script src="../mystic-tapestries-development/journey.js?v=select1"></script></html>
+<script src="../mystic-tapestries-development/journey.js?v=slots1"></script></html>
