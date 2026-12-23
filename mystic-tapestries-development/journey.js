@@ -37,6 +37,10 @@ function checkpoint(){
 }
 function beginPhase(entry,phase,snapshot=null){
   panel.close();
+  $('confirmRestart').close();
+  $('home').hidden=true;
+  document.querySelector('main').hidden=false;
+  hoop.append($('picture'));
   paused=false;
   level=entry;
   mode=phase;
@@ -72,10 +76,10 @@ function resumeJourney(snapshot){
   beginPhase(campaign[snapshot.id-1],snapshot.mode,snapshot);
 }
 function showPanel(kind,note=''){
-  for(const id of ['settingsDialog','howDialog','profileDialog'])$(id)?.close();
+  for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
   const complete=kind==='complete', end=complete&&level.id===lastPreviewLevel;
   $('journeyTitle').textContent=complete?(end?'End of preview':'Level '+level.id+' complete'):
-    kind==='saved'?'Progress saved':kind==='conflict'?'Progress changed in another tab':
+    kind==='conflict'?'Progress changed in another tab':
     kind==='error'?'Could not save':'No moves left';
   $('journeyNote').textContent=note || (end?'You completed all five preview levels.':
     complete?'Mosaic restored.':kind==='failed'?'Retry this phase with a fresh queue.':
@@ -132,16 +136,25 @@ function saveExit(){
   paused=true;
   resetWorkspaces();
   reserved.clear();
-  showPanel(stored?'saved':'error');
+  if(stored)showHome(savedRound);
+  else showPanel('error');
 }
 panel.oncancel=e=>e.preventDefault();
 $('advance').onclick=()=>{
   if(won&&mode==='weave'&&level.id<lastPreviewLevel)beginPhase(campaign[level.id],'unravel');
 };
 $('exit').onclick=$('saveExit').onclick=saveExit;
-$('restartMosaic').onclick=()=>beginPhase(level,'unravel');
+function confirmRestart(action){
+  $('approveRestart').onclick=()=>{
+    $('confirmRestart').close();
+    action();
+  };
+  $('confirmRestart').showModal();
+}
+$('cancelRestart').onclick=()=>$('confirmRestart').close();
+$('restartMosaic').onclick=()=>confirmRestart(()=>beginPhase(level,'unravel'));
 $('reset').textContent='Restart Mosaic';
-$('reset').onclick=()=>{$('settingsDialog').close();beginPhase(level,'unravel')};
+$('reset').onclick=()=>confirmRestart(()=>{$('settingsDialog').close();beginPhase(level,'unravel')});
 const retry=document.createElement('button');
 retry.textContent='Retry Phase';
 retry.onclick=()=>{$('settingsDialog').close();beginPhase(level,mode)};
@@ -161,11 +174,13 @@ if(developerTest){
     if(levels)showLevels();
     else $('setup').showModal();
   }
-  $('testLevels').onclick=$('changeMode').onclick=()=>openTests(false);
+  $('homeTests').hidden=false;
+  $('homeTests').onclick=$('testLevels').onclick=$('changeMode').onclick=()=>openTests(false);
   $('chooseLevels').onclick=()=>openTests(true);
   $('changeMode').textContent='Developer tests';
   $('setup').oncancel=e=>e.preventDefault();
   $('resume').hidden=false;
+  $('resume').textContent='Return to homepage';
   $('resume').onclick=()=>location.reload();
 }
 // A restored browser history entry must not revive an earlier level.
@@ -175,7 +190,49 @@ window.addEventListener('pageshow',event=>{
     if(readJourney()?.revision!==revision)location.reload();
   }catch{}
 });
+// Only committed changes are displayed. Pending moves belong to resumeJourney.
+function showHome(snapshot){
+  paused=true;
+  panel.close();
+  document.querySelector('main').hidden=true;
+  $('home').hidden=false;
+  const entry=campaign[(snapshot?.id??1)-1];
+  if(snapshot){
+    revision=snapshot.revision;
+    journeyClaims=snapshot.claims.slice();
+    mosaicTest=snapshot.mosaic;
+  }
+  loadDesign(entry);
+  const changed=new Set(snapshot?.changed);
+  const restoring=snapshot?.mode==='weave';
+  const picture=$('picture');
+  $('homeBoard').append(picture);
+  fitArtwork();
+  picture.setAttribute('aria-label','Level '+entry.id+' mosaic');
+  picture.innerHTML=design.map((c,i)=>{
+    const visible=c!==null && (restoring===changed.has(i));
+    const placeholder=restoring&&c!==null&&!visible;
+    return '<div class="tile'+(visible||placeholder?'':' gone')+'">'+
+      (visible?stitch(c,i,shapes[i],silkColors):placeholder?blank(i):'')+'</div>';
+  }).join('');
+  const end=snapshot?.won&&entry.id===lastPreviewLevel;
+  $('homeLevel').textContent='Level '+entry.id;
+  $('welcome').textContent=end?'End of preview · All five levels complete':snapshot?'Welcome back':'Welcome';
+  $('homePlay').textContent=!snapshot?'Begin Your Journey':snapshot.won?'Continue Your Journey':
+    !restoring?'Resume Shatter':changed.size||snapshot.active.length?'Resume Restore':'Begin Restore';
+  function proceed(restart){
+    try{
+      if((readJourney()?.revision??0)!==revision)return showPanel('conflict');
+    }catch{ $('welcome').textContent='Browser storage unavailable. Progress may not be saved.' }
+    if(!snapshot||restart)beginPhase(entry,'unravel');
+    else if(snapshot.won&&!end)beginPhase(campaign[entry.id],'unravel');
+    else resumeJourney(snapshot);
+  }
+  $('homePlay').onclick=()=>proceed(false);
+  $('homeRestart').hidden=!snapshot;
+  $('homeRestart').onclick=()=>confirmRestart(()=>proceed(true));
+  $('homeHelp').onclick=()=>$('howDialog').showModal();
+}
 let initial;
 try{initial=readJourney()}catch{}
-if(initial&&inPreview(initial))resumeJourney(initial);
-else beginPhase(campaign[0],'unravel');
+showHome(initial&&inPreview(initial)?initial:null);

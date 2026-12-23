@@ -2324,6 +2324,7 @@ const turtlePlans=[
 ];
 function start(){
   resetWorkspaces();
+  hoopFrame=requestAnimationFrame(idleHoop);
   reserved.clear();
   peekToken++;
   won=false;
@@ -2764,11 +2765,11 @@ function updateHoop(now){
   hoopAngle+=hoopVelocity*dt;
   hoop.style.transform='rotate('+hoopAngle+'deg)';
 }
+let hoopFrame,peekTimer;
 function idleHoop(now){
   updateHoop(now);
-  requestAnimationFrame(idleHoop);
+  hoopFrame=requestAnimationFrame(idleHoop);
 }
-requestAnimationFrame(idleHoop);
 function stitchEffect(i,gold,colour){
   if(motionPreference.matches||document.hidden||document.querySelector('dialog[open]')) return;
   const effect=document.createElement('span');
@@ -2788,6 +2789,8 @@ function stitchEffect(i,gold,colour){
 
 
 function resetWorkspaces(){
+  cancelAnimationFrame(hoopFrame);
+  clearTimeout(peekTimer);
   stopAwakening();
   epoch++;
   resetHoop();
@@ -3023,7 +3026,7 @@ let mode='unravel',target=[],done=[],peekToken=0;
 function updateRemaining(){
   $('remaining').textContent=remaining+(mode==='unravel'?' gems remaining':' gems needed');
 }
-$('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i,shapes[i],silkColors)});setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
+$('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i,shapes[i],silkColors)});clearTimeout(peekTimer);peekTimer=setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
 function setMode(next){
   if(!developerTest)return;
   resetWorkspaces();
@@ -3057,6 +3060,33 @@ if(developerTest){
   }
 }
 </script>
+<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=home1">
+<section id="home" hidden aria-labelledby="homeTitle">
+  <div class="windows" aria-hidden="true"></div>
+  <div class="tabletop" aria-hidden="true"></div>
+  <div class="workshop">
+    <h1 id="homeTitle"><span>Mystic Mosaics</span></h1>
+    <div class="easel">
+      <div class="foot"></div>
+      <div class="upright"></div><div class="upright right"></div>
+      <div class="board-stage" id="homeBoard"></div>
+      <h2 id="homeLevel"></h2>
+    </div>
+    <button id="homePlay"></button>
+    <div class="homeActions">
+      <button id="homeRestart"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 21a12 12 0 1 1-2-13" fill="none" stroke="currentColor" stroke-width="4"/><path fill="currentColor" d="M29 2v13L17 11Z"/></svg>Restart Mosaic</button>
+      <button id="homeHelp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 3 2 6V26Q10 23 16 28Q22 23 30 26V6Q22 3 16 8V28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg>How to Play</button>
+    </div>
+    <p id="welcome"></p>
+  </div>
+  <button id="homeTests" hidden>Developer tests</button>
+</section>
+<dialog id="confirmRestart" class="setup-panel">
+  <h2>Restart this mosaic?</h2>
+  <p>Start again from Shatter. Your current progress on this level will be lost. Claimed rewards stay saved.</p>
+  <button id="cancelRestart" autofocus>Cancel</button>
+  <button id="approveRestart">Restart Mosaic</button>
+</dialog>
 <dialog id="journey" class="setup-panel" aria-labelledby="journeyTitle">
   <h2 id="journeyTitle"></h2><p id="journeyNote"></p>
   <div class="settings-actions">
@@ -3068,9 +3098,11 @@ if(developerTest){
   </div>
 </dialog>
 <style>
+main[hidden],#home[hidden],#home button[hidden]{display:none!important}
+
 #journey button[hidden],#settingsDialog button[hidden]{display:none!important}
 #journey::backdrop{background:#251131ad}
 #journey button{padding:12px}
 #journey :is(#advance,#continueGame){background:#136661}
 </style>
-<script src="../mystic-tapestries-development/journey.js?v=sequence1"></script></html>
+<script src="../mystic-tapestries-development/journey.js?v=home1"></script></html>

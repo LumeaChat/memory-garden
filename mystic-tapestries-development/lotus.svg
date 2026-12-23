@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 86">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5bf"/><stop offset=".35" stop-color="#e38b18"/><stop offset=".68" stop-color="#fff4b1"/><stop offset="1" stop-color="#a44c03"/></linearGradient>
+  <linearGradient id="leaf" x2=".22" y2="1"><stop stop-color="#ddf26a"/><stop offset=".46" stop-color="#3c973b"/><stop offset=".56" stop-color="#12412e"/><stop offset="1" stop-color="#36903c"/></linearGradient>
+  <linearGradient id="rose" x2=".3" y2="1"><stop stop-color="#ffebfb"/><stop offset=".49" stop-color="#fb78ce"/><stop offset=".8" stop-color="#c20783"/><stop offset="1" stop-color="#711256"/></linearGradient>
+  <g id="side" stroke="url(#gold)" stroke-width="2.5">
+   <path fill="url(#leaf)" d="M108 60Q59 27 9 65Q39 60 75 69Z"/>
+   <path fill="url(#leaf)" d="M101 61Q71 42 39 80Q67 77 101 61Z"/>
+   <path fill="url(#rose)" d="M117 69Q82 76 60 34Q102 32 117 69ZM116 64Q84 54 88 17Q119 28 116 64Z"/>
+   <path fill="#fff6f6" stroke="none" d="M69 38L92 43L80 49ZM92 24L105 37L94 39Z"/>
+  </g>
+ </defs>
+ <use href="#side"/><use href="#side" transform="translate(240) scale(-1 1)"/>
+ <path fill="url(#rose)" stroke="#65232a" stroke-width="8" d="M120 7Q167 49 120 74Q73 49 120 7Z"/>
+ <path fill="url(#rose)" stroke="url(#gold)" stroke-width="5" d="M120 7Q167 49 120 74Q73 49 120 7Z"/>
+ <path fill="#fff2fd" d="M120 14L132 37L119 48L105 37Z"/><path fill="#ffb5eb" d="M120 48L135 36L120 65Z"/>
+</svg>
