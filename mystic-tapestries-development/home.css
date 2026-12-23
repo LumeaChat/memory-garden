@@ -178,3 +178,18 @@ body main {height:var(--room-height);padding-block:3px}
   .workbench{grid-area:3/2}
   .crate{grid-area:4/2}
 }
+
+#queue button.magic-door {position:relative;overflow:hidden}
+#queue button.magic-door.covered {opacity:1;filter:none;outline:none}
+.magic-door.covered .spool {visibility:hidden}
+.magic-door::before,.magic-door::after {
+  content:"✧";position:absolute;inset:0 50% 0 0;z-index:3;display:grid;place-items:center;
+  box-sizing:border-box;border:1px solid #ffdc84;border-radius:4px 0 0 4px;
+  background:linear-gradient(100deg,#310e50,#863e94,#42184d);
+  box-shadow:inset 0 0 0 2px #361031,inset 0 0 0 3px #da9a45;
+  font:20px Georgia;color:#ffe599;transform:translateX(-104%);pointer-events:none;
+}
+.magic-door::after {inset:0 0 0 50%;transform:translateX(104%);border-radius:0 4px 4px 0}
+.magic-door.covered::before,.magic-door.covered::after {transform:none}
+body:has(main[data-reduced-motion="false"]) .magic-door::before,
+body:has(main[data-reduced-motion="false"]) .magic-door::after {transition:transform .28s ease}

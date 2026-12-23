@@ -14,6 +14,7 @@ function checkpoint(){
   // targets in reservation order, without serialising animation objects.
   const snapshot={
     revision:revision+1,id:level.id,mode,won,claims:journeyClaims,
+    palette:adaptive?1:0,covered:doors.map(d=>!!(d.closed||d.opening)),
     mosaic:mosaicTest,remaining,queue,
     active:active.map(({c,n,cap,slot})=>({c,n,cap,slot})),
     pending:[...reserved].map(i=>[active.find(h=>h.pending===i).slot,i]),
@@ -49,7 +50,7 @@ function beginPhase(entry,phase,snapshot=null){
   level=entry;
   mode=phase;
   $('modeLabel').textContent=phase==='weave'?'Restore':'Shatter';
-  startLevel();
+  startLevel(snapshot);
   if(!snapshot){checkpoint();return}
   queue=snapshot.queue;
   active=snapshot.active;
@@ -197,7 +198,7 @@ function showHome(snapshot,feedback='',earned=false){
     journeyClaims=snapshot.claims.slice();
     mosaicTest=snapshot.mosaic;
   }
-  loadDesign(entry);
+  loadDesign(entry,snapshot);
   const changed=new Set(snapshot?.changed);
   reward();
   const restoring=snapshot?.mode==='weave';

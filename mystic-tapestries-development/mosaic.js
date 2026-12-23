@@ -12,9 +12,11 @@ function glass(c){
     h<254?'blue':h<314?'purple':h<348&&r>190?'pink':'ruby';
 }
 function sprite(c,type){
+  if(adaptive)return "../mystic-tapestries-development/mosaic/blue-"+type+".png";
   return '../mystic-tapestries-development/mosaic/'+(glass(c)==='charcoal'?'blue':glass(c))+'-'+type+'.png';
 }
 function glassFilter(c){
+  if(adaptive)return ' filter="'+paint("glass-"+c)+'"';
   return glass(c)==='charcoal'?' filter="'+paint('graphite')+'"':'';
 }
 function wandArt(m){
@@ -120,4 +122,44 @@ function vanish(m){
 // Keep the parked hammer visible only when its matching flying hammer is idle.
 if(new URLSearchParams(location.search).get('dev')==='1'){
  const style=document.createElement('style');style.textContent='.slot.working .resting-hammer,.slot.working .resting-wand{opacity:0}';document.head.append(style);
+}
+
+// Isolate the blue glass, retaining the original gold frame and reflections.
+function installGlassTints(palette){
+  let defs=document.getElementById('glass-tints');
+  if(!defs){
+    defs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    defs.id='glass-tints';
+    defs.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
+    document.body.append(defs);
+  }
+  defs.innerHTML=palette.map((hex,i)=>{
+    const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+    const rows=channels.map(v=>'0 '+(v*1.65)+' 0 0 0').join(' ');
+    return `<filter id="glass-${i}" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -12 0 12 0 0" result="mask"/>
+      <feColorMatrix in="SourceGraphic" values="${rows} 0 0 0 1 0"/>
+      <feComposite in2="mask" operator="in"/>
+      <feComposite in2="SourceGraphic" operator="atop"/>
+    </filter>`;
+  }).join('');
+}
+
+// The map only stores cluster membership. Sample actual artwork on load so
+// the vessel, tools and playable tiles share one colour even after recolouring.
+function sampleGlass(group,source){
+  const sums=group.names.map(()=>[0,0,0,0]);
+  design.forEach((c,i)=>{
+    if(c===null)return;
+    const hex=source[i];
+    for(let k=0;k<3;k++)sums[c][k]+=parseInt(hex.slice(1+2*k,3+2*k),16);
+    sums[c][3]++;
+  });
+  // Lift deep shadows for legibility against the dark hoop and wooden shelf.
+  return sums.map(sum=>{
+    const rgb=sum.slice(0,3).map(v=>v/sum[3]);
+    const peak=Math.max(...rgb);
+    const lift=Math.max(0,1-peak/150);
+    return '#'+rgb.map(v=>Math.round(v+(255-v)*lift*.23).toString(16).padStart(2,'0')).join('');
+  });
 }
