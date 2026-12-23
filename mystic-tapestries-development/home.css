@@ -1,9 +1,9 @@
 #home {
   --gold:linear-gradient(175deg,#fffad0,#ffc45a 16%,#9f4807 32%,#ffdb68 48%,#fff5b6 52%,#c16b12 72%,#ffdf78 90%,#8c3600);
   --timber:linear-gradient(90deg,#572108,#c17736 12%,#683210 26%,#ab5722 50%,#662409 84%,#ce8c42 94%,#4a1e10);
-  --u:min(1vw,.64dvh);
+  --u:min(1vw,calc(var(--room-height) * .0064));
   --table:calc(50% + 24 * var(--u));
-  position:fixed;inset:0;isolation:isolate;overflow:auto;
+  position:fixed;inset:var(--top) 0 var(--bottom);isolation:isolate;overflow:auto;
   display:grid;place-items:center;text-align:center;background:#734126;
   font-family:Georgia,'Times New Roman',serif;color:#fff4cf;
 }
@@ -89,7 +89,7 @@
 #homeTests{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));right:8px;font-size:12px;padding:5px 9px;color:#ffe9bb;background:#24121cda;border:1px solid #daa355}
 #confirmRestart button{padding:10px 14px}
 @media(min-aspect-ratio: 1/1){
-  #home{--u:.624dvh;--table:65%}
+  #home{--u:calc(var(--room-height) * .00624);--table:65%}
   .windows::before{background-size:max(100%,150dvh) auto;background-position:50% top}
   .workshop{padding-top:7em}
   #homeTitle{font-size:11.2em}
@@ -98,7 +98,7 @@
 }
 #home .easel::after{content:"";position:absolute;inset:auto 0 -2em;height:7em;background:radial-gradient(ellipse,#351306ab,transparent 70%);z-index:-1}
 @media (orientation:landscape) and (max-height:520px) {
-  #home{--u:.575dvh;--table:63%}
+  #home{--u:calc(var(--room-height) * .00575);--table:63%}
   #home button:not(#homeTests){min-height:38px}
   .workshop{padding-top:10em}
 }
@@ -108,7 +108,7 @@
   #home{--table:calc(50% + 24 * var(--u))}
 }
 @media (orientation:portrait) and (min-aspect-ratio: 3/5){
-  #home:has(#homeTests:not([hidden])){--u:.595dvh}
+  #home:has(#homeTests:not([hidden])){--u:calc(var(--room-height) * .00595)}
 }
 
 #homeTitle svg {
@@ -136,4 +136,45 @@
 }
 @media(max-height:700px) and (orientation:portrait){
   #home:has(#homeTests:not([hidden])) .workshop{padding-top:10em}
+}
+
+:root {
+  --top:calc(46px + env(safe-area-inset-top));
+  --bottom:calc(46px + env(safe-area-inset-bottom));
+  --room-height:calc(100dvh - var(--top) - var(--bottom));
+}
+body {padding-block:var(--top) var(--bottom);background:#281628}
+body main {height:var(--room-height);padding-block:3px}
+.currency-bar,#menunav {
+  position:fixed;left:0;right:0;z-index:20;margin:auto;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(#41264d,#191328);border:0 solid #ebc477;border-radius:0;
+  padding-inline:max(8px,env(safe-area-inset-left),50vw - 210px) max(8px,env(safe-area-inset-right),50vw - 210px);
+}
+.currency-bar {top:0;height:var(--top);padding-block:env(safe-area-inset-top) 0;border-bottom-width:1px}
+#menunav {bottom:0;height:var(--bottom);padding-bottom:env(safe-area-inset-bottom);border-top-width:1px}
+#menunav button,.currency-bar button {height:44px;width:44px;background:none;border:0;color:#ffe4a0;padding:0}
+#menunav button {width:24%;display:grid;place-items:center}
+#menunav svg {width:28px;height:28px}
+#menunav button:hover,.currency-bar button:hover {background:#ffffff18}
+#welcome svg {width:1.15em;height:1.15em;vertical-align:middle;margin-left:.2em}
+@media(max-height:650px){
+  #home .homeActions{margin-top:1.6em}
+  #home #welcome{margin-top:.25em}
+  #home .workshop{padding-top:6em}
+  #home.completed .homeActions button:not(#homeTests){min-height:38px}
+}
+/* Give the hoop its own column on short landscape screens. */
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body main.lower-docks{
+    width:min(100%,840px);max-width:none;
+    grid-template-columns:1fr 1.15fr;
+    grid-template-rows:auto 1fr auto auto 1fr!important;
+    column-gap:10px;
+  }
+  .game-head{grid-area:1/1}
+  .board-stage{grid-area:2/1/6/2}
+  .instructions{grid-area:2/2;align-self:end}
+  .workbench{grid-area:3/2}
+  .crate{grid-area:4/2}
 }

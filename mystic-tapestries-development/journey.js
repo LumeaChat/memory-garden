@@ -41,6 +41,7 @@ function storeJourney(snapshot){
 function beginPhase(entry,phase,snapshot=null){
   panel.close();
   $('confirmRestart').close();
+  retry.hidden=$('reset').hidden=false;
   $('home').hidden=true;
   document.querySelector('main').hidden=false;
   hoop.append($('picture'));
@@ -108,7 +109,7 @@ function finishJourneyLevel(){
   function complete(){
     if(token!==epoch||paused)return;
     resetWorkspaces();
-    showHome(savedRound,first?'+1 Golden Thread':'');
+    showHome(savedRound,'',first);
     if(!stored)showPanel('error');
   }
   // Existing awakenings hide their Skip button on finish, skip or interruption.
@@ -184,11 +185,12 @@ window.addEventListener('pageshow',event=>{
   }catch{}
 });
 // Only committed changes are displayed. Pending moves belong to resumeJourney.
-function showHome(snapshot,feedback=''){
+function showHome(snapshot,feedback='',earned=false){
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
   paused=true;
   panel.close();
   document.querySelector('main').hidden=true;
+  retry.hidden=$('reset').hidden=true;
   $('home').hidden=false;
   const entry=campaign[(snapshot?.id??1)-1];
   if(snapshot){
@@ -197,6 +199,7 @@ function showHome(snapshot,feedback=''){
   }
   loadDesign(entry);
   const changed=new Set(snapshot?.changed);
+  reward();
   const restoring=snapshot?.mode==='weave';
   const picture=$('picture');
   $('homeBoard').append(picture);
@@ -214,7 +217,10 @@ function showHome(snapshot,feedback=''){
   $('home').classList.toggle('completed',completed);
   $('homeLevel').textContent='Level '+entry.id+(completed?' Complete':'');
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
-  $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
+  $('welcome').textContent=[message,earned?'+1 Golden Gem':feedback].filter(Boolean).join(' · ');
+  if(earned){
+    $('welcome').append($('gold').previousElementSibling.cloneNode(true));
+  }
   $('homePlay').hidden=Boolean(end);
   $('homePlay').textContent=!snapshot?'Begin Your Journey':completed?'Next Level':
     unstarted?'Start Shatter':!restoring?'Resume Shatter':
@@ -249,3 +255,20 @@ let initial;
 try{initial=readJourney()}catch{}
 if(initial&&inPreview(initial))revision=initial.revision;
 showHome(initial&&inPreview(initial)?initial:null);
+
+// Mystic Games defaults to Memory Gardens. Its map has no view parameter.
+for(const button of $('menunav').querySelectorAll('button')){
+  button.onclick=()=>{
+    if(!paused){
+      saveExit();
+      if($('home').hidden || panel.open)return;
+    }
+    const route=new URL('../launch-candidate/index.html',location.href);
+    const action=button.dataset.action;
+    route.searchParams.set('v','developer-area-1');
+    route.searchParams.set('game','memory');
+    if(action!=='garden')route.searchParams.set('view',action);
+    if(developerTest)route.searchParams.set('dev','1');
+    location.assign(route);
+  };
+}
