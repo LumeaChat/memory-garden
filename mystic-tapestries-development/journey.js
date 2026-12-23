@@ -20,6 +20,9 @@ function checkpoint(){
     changed:positions.filter(i=>mode==='weave'?done[i]:cells[i]===null)
   };
   savedRound=snapshot;
+  return storeJourney(snapshot);
+}
+function storeJourney(snapshot){
   try{
     if((readJourney()?.revision??0)!==revision){
       paused=true;
@@ -66,7 +69,7 @@ function beginPhase(entry,phase,snapshot=null){
     beginStitch(active.find(h=>h.slot===slot),i,epoch,mode==='weave');
   }
   render();
-  if(won)showPanel('complete');
+  if(won)showHome(snapshot);
   else pump();
 }
 function resumeJourney(snapshot){
@@ -77,24 +80,18 @@ function resumeJourney(snapshot){
 }
 function showPanel(kind,note=''){
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
-  const complete=kind==='complete', end=complete&&level.id===lastPreviewLevel;
-  $('journeyTitle').textContent=complete?(end?'End of preview':'Level '+level.id+' complete'):
-    kind==='conflict'?'Progress changed in another tab':
+  $('journeyTitle').textContent=kind==='conflict'?'Progress changed in another tab':
     kind==='error'?'Could not save':'No moves left';
-  $('journeyNote').textContent=note || (end?'You completed all five preview levels.':
-    complete?'Mosaic restored.':kind==='failed'?'Retry this phase with a fresh queue.':
-    kind==='error'?'Keep this page open and check browser storage.':
-    kind==='conflict'?'Reload the latest saved progress.':$('designTitle').parentElement.textContent);
-  $('advance').hidden=!complete||end;
-  $('continueGame').hidden=complete;
+  $('journeyNote').textContent=note || (kind==='failed'?'Retry this phase with a fresh queue.':
+    kind==='error'?'Keep this page open and check browser storage.':'Reload the latest saved progress.');
   $('continueGame').textContent=kind==='failed'?'Retry Phase':kind==='conflict'?'Reload':'Resume';
   $('continueGame').onclick=()=>{
     if(kind==='conflict')return location.reload();
     if(kind==='failed')beginPhase(level,mode);
+    else if(!$('home').hidden)panel.close();
     else resumeJourney(savedRound);
   };
-  $('restartMosaic').hidden=!complete;
-  $('saveExit').hidden=!complete&&kind!=='failed';
+  $('saveExit').hidden=kind!=='failed';
   $('testLevels').hidden=!developerTest||kind==='conflict';
   if(!panel.open)panel.showModal();
 }
@@ -110,9 +107,9 @@ function finishJourneyLevel(){
   const token=epoch;
   function complete(){
     if(token!==epoch||paused)return;
-    const message=first?'+1 Golden Thread.':'';
-    showPanel('complete',[(level.id===lastPreviewLevel?'All five preview levels complete.':''),message,
-      stored?'':'Save unavailable. Keep this page open.'].filter(Boolean).join(' '));
+    resetWorkspaces();
+    showHome(savedRound,first?'+1 Golden Thread':'');
+    if(!stored)showPanel('error');
   }
   // Existing awakenings hide their Skip button on finish, skip or interruption.
   try{celebrate()}catch(error){
@@ -140,9 +137,6 @@ function saveExit(){
   else showPanel('error');
 }
 panel.oncancel=e=>e.preventDefault();
-$('advance').onclick=()=>{
-  if(won&&mode==='weave'&&level.id<lastPreviewLevel)beginPhase(campaign[level.id],'unravel');
-};
 $('exit').onclick=$('saveExit').onclick=saveExit;
 function confirmRestart(action){
   $('approveRestart').onclick=()=>{
@@ -152,7 +146,6 @@ function confirmRestart(action){
   $('confirmRestart').showModal();
 }
 $('cancelRestart').onclick=()=>$('confirmRestart').close();
-$('restartMosaic').onclick=()=>confirmRestart(()=>beginPhase(level,'unravel'));
 $('reset').textContent='Restart Mosaic';
 $('reset').onclick=()=>confirmRestart(()=>{$('settingsDialog').close();beginPhase(level,'unravel')});
 const retry=document.createElement('button');
@@ -191,14 +184,14 @@ window.addEventListener('pageshow',event=>{
   }catch{}
 });
 // Only committed changes are displayed. Pending moves belong to resumeJourney.
-function showHome(snapshot){
+function showHome(snapshot,feedback=''){
+  for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
   paused=true;
   panel.close();
   document.querySelector('main').hidden=true;
   $('home').hidden=false;
   const entry=campaign[(snapshot?.id??1)-1];
   if(snapshot){
-    revision=snapshot.revision;
     journeyClaims=snapshot.claims.slice();
     mosaicTest=snapshot.mosaic;
   }
@@ -216,23 +209,43 @@ function showHome(snapshot){
       (visible?stitch(c,i,shapes[i],silkColors):placeholder?blank(i):'')+'</div>';
   }).join('');
   const end=snapshot?.won&&entry.id===lastPreviewLevel;
-  $('homeLevel').textContent='Level '+entry.id;
-  $('welcome').textContent=end?'End of preview · All five levels complete':snapshot?'Welcome back':'Welcome';
-  $('homePlay').textContent=!snapshot?'Begin Your Journey':snapshot.won?'Continue Your Journey':
-    !restoring?'Resume Shatter':changed.size||snapshot.active.length?'Resume Restore':'Begin Restore';
+  const completed=Boolean(snapshot?.won);
+  const unstarted=Boolean(snapshot?.unstarted);
+  $('home').classList.toggle('completed',completed);
+  $('homeLevel').textContent='Level '+entry.id+(completed?' Complete':'');
+  const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
+  $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
+  $('homePlay').hidden=Boolean(end);
+  $('homePlay').textContent=!snapshot?'Begin Your Journey':completed?'Next Level':
+    unstarted?'Start Shatter':!restoring?'Resume Shatter':
+    changed.size||snapshot.active.length?'Resume Restore':'Begin Restore';
+  $('homeSave').hidden=!completed&&!unstarted;
+  $('homeSave').onclick=()=>{
+    const saved={...snapshot,revision:revision+1};
+    if(storeJourney(saved))showHome(saved,'Saved');
+    else if(!panel.open)showPanel('error');
+  };
   function proceed(restart){
     try{
       if((readJourney()?.revision??0)!==revision)return showPanel('conflict');
     }catch{ $('welcome').textContent='Browser storage unavailable. Progress may not be saved.' }
-    if(!snapshot||restart)beginPhase(entry,'unravel');
-    else if(snapshot.won&&!end)beginPhase(campaign[entry.id],'unravel');
+    if(!snapshot||restart||unstarted)beginPhase(entry,'unravel');
+    else if(completed){
+      if(end)return;
+      // Commit the new level before showing it. Its queue is created only on Start.
+      const next={revision:revision+1,id:entry.id+1,mode:'unravel',unstarted:true,
+        won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
+      if(storeJourney(next))showHome(next);
+      else if(!panel.open)showPanel('error');
+    }
     else resumeJourney(snapshot);
   }
   $('homePlay').onclick=()=>proceed(false);
-  $('homeRestart').hidden=!snapshot;
+  $('homeRestart').hidden=!snapshot||unstarted;
   $('homeRestart').onclick=()=>confirmRestart(()=>proceed(true));
   $('homeHelp').onclick=()=>$('howDialog').showModal();
 }
 let initial;
 try{initial=readJourney()}catch{}
+if(initial&&inPreview(initial))revision=initial.revision;
 showHome(initial&&inPreview(initial)?initial:null);

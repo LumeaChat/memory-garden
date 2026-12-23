@@ -3060,12 +3060,17 @@ if(developerTest){
   }
 }
 </script>
-<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=home1">
+<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=home2">
 <section id="home" hidden aria-labelledby="homeTitle">
   <div class="windows" aria-hidden="true"></div>
   <div class="tabletop" aria-hidden="true"></div>
   <div class="workshop">
-    <h1 id="homeTitle"><span>Mystic Mosaics</span></h1>
+    <h1 id="homeTitle"><svg aria-hidden="true" viewBox="0 0 910 205" preserveAspectRatio="none">
+      <path d="M104 41Q455 -15 806 41C933 60 922 208 795 190Q455 130 115 190C-12 208 -23 60 104 41Z" stroke="#803809" stroke-width="24" fill="#121430"/>
+      <path d="M104 41Q455 -15 806 41C933 60 922 208 795 190Q455 130 115 190C-12 208 -23 60 104 41Z" stroke="#ffca55" stroke-width="17" fill="#121430"/>
+      <path d="M104 41Q455 -15 806 41C933 60 922 208 795 190Q455 130 115 190C-12 208 -23 60 104 41Z" stroke="#fff1bc" stroke-width="5" fill="#121430"/>
+      <path d="M106 54Q455 0 804 54C913 70 905 192 796 177Q455 117 114 177C5 192 -3 70 106 54Z" stroke="#e8aa45" stroke-width="3" fill="none"/>
+    </svg><span>Mystic Mosaics</span></h1>
     <div class="easel">
       <div class="foot"></div>
       <div class="upright"></div><div class="upright right"></div>
@@ -3075,9 +3080,10 @@ if(developerTest){
     <button id="homePlay"></button>
     <div class="homeActions">
       <button id="homeRestart"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 21a12 12 0 1 1-2-13" fill="none" stroke="currentColor" stroke-width="4"/><path fill="currentColor" d="M29 2v13L17 11Z"/></svg>Restart Mosaic</button>
+      <button id="homeSave" hidden>Save &amp; Exit</button>
       <button id="homeHelp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 3 2 6V26Q10 23 16 28Q22 23 30 26V6Q22 3 16 8V28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg>How to Play</button>
     </div>
-    <p id="welcome"></p>
+    <p id="welcome" role="status"></p>
   </div>
   <button id="homeTests" hidden>Developer tests</button>
 </section>
@@ -3090,9 +3096,7 @@ if(developerTest){
 <dialog id="journey" class="setup-panel" aria-labelledby="journeyTitle">
   <h2 id="journeyTitle"></h2><p id="journeyNote"></p>
   <div class="settings-actions">
-    <button id="advance">Next Level</button>
     <button id="continueGame">Resume</button>
-    <button id="restartMosaic">Restart Mosaic</button>
     <button id="saveExit">Save &amp; Exit</button>
     <button id="testLevels">Developer tests</button>
   </div>
@@ -3105,4 +3109,4 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 #journey button{padding:12px}
 #journey :is(#advance,#continueGame){background:#136661}
 </style>
-<script src="../mystic-tapestries-development/journey.js?v=home1"></script></html>
+<script src="../mystic-tapestries-development/journey.js?v=home2"></script></html>
