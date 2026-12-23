@@ -31,6 +31,7 @@ function vessel(m,docked){
   }).join('');
   return `<svg class="spool" viewBox="0 0 76 58" aria-hidden="true">
     <image${glassFilter(m.c)} href="${sprite(m.c,'vessel')}" x="${mode==='unravel'?7:14}" width="48" height="57" transform="${mode==='unravel'?'translate(7 0)':''}"/>
+    ${m.picks?'<ellipse cx="38" cy="24" rx="17" ry="12" fill="'+paint('spectrum')+'" stroke="#ffda71" stroke-width="2"/>':''}
     ${mode==='unravel'?'<image class="resting-hammer"'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="54" y="12" width="20" height="31"/>':''}
     ${mode==='weave'?'<g class="resting-wand" transform="translate(64 28) rotate(18) scale(.85)">'+wandArt(m)+'</g>':''}
     <svg x="0" y="0" width="76" height="58" viewBox="0 0 76 58"><defs><clipPath id="gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap}"><path d="M20 17Q38 12 56 17L55 29Q52 42 38 43Q24 42 21 29Z"/></clipPath></defs><g clip-path="url(#gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap})">${gems}</g></svg>

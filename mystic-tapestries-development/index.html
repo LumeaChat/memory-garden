@@ -155,10 +155,10 @@ body:has(dialog[open]) .stitch-effect{display:none}
 #setup .mode-card img{height:64px;width:54px;object-fit:contain}
 #setup .mode-card small{display:block}
 </style>
-<script src="../mystic-tapestries-development/palettes.js?v=doors1"></script>
-<script src="../mystic-tapestries-development/doors.js?v=doors1"></script>
-<script src="../mystic-tapestries-development/mosaic.js?v=doors1"></script>
-<script src="../mystic-tapestries-development/specials.js?v=mosaic15"></script>
+<script src="../mystic-tapestries-development/palettes.js?v=select1"></script>
+<script src="../mystic-tapestries-development/doors.js?v=select1"></script>
+<script src="../mystic-tapestries-development/mosaic.js?v=select1"></script>
+<script src="../mystic-tapestries-development/specials.js?v=select1"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
 <style>
@@ -2017,7 +2017,7 @@ if(developerTest){const button=document.createElement('button');button.textConte
   style.textContent='#queue .lane > .queue-piece:not(:first-child):disabled {filter:none !important;opacity:.82 !important}';
   document.head.append(style);
   const dialog=document.getElementById('howDialog');
-  dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Shatter</b> Select a matching vessel from the top row to remove gems.</p><p><b>Restore</b> Select a matching vessel from the top row to add gems and complete the design.</p><p>Magic Sliding Doors hide the front vessel. Wait for the doors to open before choosing it. Its replacement starts hidden.</p><p>Gems must stay linked. You cannot add or remove gems in a way that creates gaps or leaves isolated gems.</p><p>Only vessels in the top row can be selected. The lower rows become available as vessels move up. Active vessels resume when matching gems become accessible.</p><p>Shatter the mosaic, then restore it to complete the level. Retry Phase keeps a successful Shatter. Restart Mosaic starts again from Shatter.</p><form method="dialog"><button>Close</button></form>';
+  dialog.innerHTML='<h2 id="howTitle">How to play</h2><p><b>Shatter</b> Select a matching vessel from the top row to remove gems.</p><p><b>Restore</b> Select a matching vessel from the top row to add gems and complete the design.</p><p>Each successful pick toggles all doors and gates. Closed doors hide vessels. Raised gates block visible vessels. Waiting changes nothing. A violet star door swaps colour and capacity with its frozen reserve each time it reopens.</p><p>Ice counts down when you pick other vessels. Finish the ribbon’s gem colour to unwrap it. Choose the rainbow first to work three reachable gems of any colour.</p><p>Gems must stay linked. You cannot add or remove gems in a way that creates gaps or leaves isolated gems.</p><p>Only vessels in the top row can be selected. The lower rows become available as vessels move up. Active vessels resume when matching gems become accessible.</p><p>Shatter the mosaic, then restore it to complete the level. Retry Phase keeps a successful Shatter. Restart Mosaic starts again from Shatter.</p><form method="dialog"><button>Close</button></form>';
 }
 
 function readProgress(){
@@ -2364,15 +2364,14 @@ function start(snapshot){
   const trialPlans=level===turtleTrial?turtlePlans:charcoalPlans;
   const verified=adaptive?adaptive.plans[Number(stitching)]:gemShades?trialPlans[Number(stitching)]:Number.isInteger(level.id)&&level.id>=1&&level.id<=5?[[[["0",10],["0",18],["1",8],["1",14],["3",9],["0",20],["4",6],["0",18],["0",8],["3",6],["0",13],["1",1],["4",1],["1",1],["0",8],["0",14],["2",13],["5",5],["2",3]],[["5",5],["0",12],["0",8],["0",11],["0",9],["0",13],["0",8],["0",12],["3",8],["2",11],["0",9],["0",13],["3",7],["0",12],["1",8],["1",11],["4",7],["1",5],["2",5],["0",2]]],[[["0",25],["0",32],["2",14],["5",16],["1",21],["0",25],["2",32],["4",14],["5",16],["3",16],["0",25],["0",32],["1",14],["0",16],["2",21],["5",25],["1",16],["4",14],["2",8],["3",7],["2",3],["0",32],["4",14],["1",2],["2",11],["0",21],["1",3],["5",6],["1",1],["0",10],["1",1],["3",5],["0",4],["3",4],["4",3],["3",1],["5",1],["2",1]],[["1",8],["2",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["2",9],["0",13],["2",8],["0",12],["2",8],["3",11],["4",9],["1",13],["0",8],["2",12],["5",8],["3",11],["4",9],["5",13],["5",8],["0",12],["4",8],["2",11],["5",9],["0",13],["4",8],["5",12],["2",8],["0",11],["5",9],["2",13],["0",8],["1",8],["3",8],["4",11],["0",9],["5",5],["3",3],["2",9],["1",8],["0",11],["0",2],["1",3]]],[[["0",25],["8",32],["1",14],["0",16],["3",21],["1",25],["2",32],["6",14],["5",9],["8",21],["4",25],["8",32],["1",14],["0",16],["3",21],["7",20],["5",12],["1",14],["2",12],["6",9],["8",21],["1",29],["4",14],["1",2],["0",12],["5",3],["8",6],["1",2],["3",3],["7",2],["1",1],["8",4],["0",3],["3",1],["4",10],["6",1],["0",3],["3",1],["1",1],["4",1],["5",1],["6",2],["4",4],["0",3],["1",1],["4",4],["6",1]],[["6",8],["4",12],["1",8],["4",11],["1",9],["3",13],["0",8],["0",12],["1",8],["3",11],["7",9],["2",13],["1",8],["0",12],["1",8],["0",11],["1",9],["0",13],["3",8],["1",12],["0",8],["2",11],["7",9],["2",13],["0",8],["4",12],["5",8],["8",11],["4",9],["1",13],["3",8],["6",12],["8",8],["4",11],["5",9],["8",13],["8",8],["8",12],["8",8],["8",11],["8",9],["8",13],["1",8],["8",12],["3",5],["5",4],["6",7],["0",3],["4",3],["8",11],["1",8],["5",4],["1",9],["7",4],["3",2],["2",7],["0",3],["1",3]]],[[["6",25],["0",32],["1",14],["6",16],["2",8],["3",22],["1",32],["7",14],["5",2],["6",21],["0",25],["6",32],["3",14],["4",16],["0",21],["6",25],["1",32],["7",14],["0",16],["3",8],["6",25],["7",32],["4",11],["0",16],["1",19],["6",25],["0",3],["1",1],["7",1],["6",11],["0",2],["1",1],["3",2]],[["6",8],["6",12],["1",8],["0",11],["0",9],["0",13],["1",8],["1",12],["1",8],["1",11],["1",9],["0",13],["1",8],["0",12],["4",8],["1",11],["0",9],["6",13],["0",8],["7",12],["6",8],["1",11],["0",9],["6",13],["6",8],["7",12],["3",8],["6",11],["6",9],["7",13],["4",8],["0",12],["3",8],["6",11],["6",9],["6",13],["6",8],["6",12],["6",8],["7",11],["6",9],["3",13],["6",8],["0",12],["4",8],["1",10],["3",9],["6",13],["7",7],["3",7],["2",8],["4",3],["0",7],["1",3],["6",7],["5",2],["7",6],["3",1]]],[[["1",25],["1",32],["0",14],["0",16],["1",21],["0",25],["2",22],["1",14],["0",4],["1",21],["1",25],["6",32],["1",14],["3",13],["7",21],["2",25],["4",32],["1",14],["1",16],["6",16],["0",1],["1",32],["4",14],["7",10],["3",12],["2",17],["3",2],["6",2],["7",2],["4",16],["1",3],["2",2],["4",7],["5",6],["4",1],["7",1],["2",1],["3",2],["1",1],["2",2],["3",1],["4",3],["1",3]],[["2",25],["1",32],["1",14],["1",16],["1",21],["3",25],["4",32],["1",14],["0",16],["2",21],["1",25],["0",32],["1",14],["4",16],["1",21],["6",25],["7",32],["1",14],["6",16],["1",21],["4",11],["2",18],["1",14],["0",11],["1",7],["3",5],["5",4],["6",9],["4",11],["0",1],["1",7],["2",3],["7",2],["5",2],["4",3],["1",1],["2",2]]]][level.id-1][Number(stitching)]:level.developerArtwork||heartExperiment()?null:campaignPlan(level.id,stitching)??level.spoolPlans?.[Number(stitching)];
   const plan=verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching);
-  distributeSpools(specialPlan(plan,stitching));
-  startDoors(snapshot?.covered);
+  prepareQueue(specialPlan(plan,stitching),stitching,snapshot);
   remaining=stitchCount;
   $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
     (c===null?'':stitching?blank(i):stitch(c,i,shapes[i],silkColors))+'</div>').join('');
   $('weinfo').hidden=false;
   $('peek').hidden=!stitching;
   $('peekSeparator').hidden=!stitching;
-  $('status').textContent=level.id===16?'Choose the rainbow vessel to begin.':'';
+  $('status').textContent=queue[0][0]?.picks?'Choose the rainbow vessel to begin.':'';
   updateRemaining();
   render();
   reward();
@@ -2885,26 +2884,27 @@ function renderQueue(){
     (enchantedLock(m)?' enchanted':'') +
     (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
-    (m.kind?' data-special="'+m.kind+'"':'') +
+    (m.kind?' data-special="'+(m.sealId||m.kind)+'"':'') +
     ' aria-label="' + queueLabel(m) + '" data-i="' + k + '">' +
     spool(m,m.cap) + '</button>').join('') + '</div>').join('');
   if(guarded&&!won){
     const status=reserved.size||active.some(hand=>hand.working)
       ? 'Let the active vessels settle before filling the last dock.'
-      : safe.some(Boolean)?'Choose an outlined vessel that can free a dock.':'No front vessel can free a dock. Restart to try another order.';
+      : safe.some((ok,i)=>ok&&!doors[i]?.closed)?'Choose an outlined vessel that can free a dock.':'No front vessel can free a dock. Restart to try another order.';
     $('status').textContent=status;
   } else if(/^(Let the active|Choose an outlined|No front vessel)/.test($('status').textContent)){
     $('status').textContent='';
   }
-  if ($('queue').dataset.markup === markup) return;
-  $('queue').dataset.markup = markup;
-  const previous=$('queue').querySelector('[data-special] .seal');
-  const kind=previous?.closest('button').dataset.special;
+  const signature=doors.map(d=>d.type+Number(d.closed)).join('')+markup;
+  if ($('queue').dataset.markup === signature) return;
+  $('queue').dataset.markup = signature;
+  const previous=Array.from($('queue').querySelectorAll('[data-special] .seal'),
+    seal=>[seal,seal.closest('button').dataset.special]);
   $('queue').innerHTML = markup;
   drawDoors();
-  if(previous){
-    const current=$('queue').querySelector('[data-special="'+kind+'"] .spool');
-    if(current&&!current.querySelector('.seal')) releaseSeal(previous,current);
+  for(const [seal,id] of previous){
+    const current=$('queue').querySelector('[data-special="'+id+'"] .spool');
+    if(current&&!current.querySelector('.seal')) releaseSeal(seal,current);
   }
   $('hint').textContent = mode === 'weave'
     ? 'Golden outlines show vessels ready to restore. Choose any top-row vessel.'
@@ -2920,9 +2920,7 @@ function placeHand(lane){
   const clone = oldSpools[0]?.cloneNode(true);
   const hand = queue[lane].shift();
   if(hand.picks) $('status').textContent='';
-  if(specialLevels[level.id]==='Frozen'){
-    for(const spool of queue.flat()) if(spool.ice) spool.ice--;
-  }
+  selectedVessel();
   hand.slot = Array.from({length:limit()}, (_, i) => i).find(i => !active.some(m => m.slot === i));
   active.push(hand);
   render();
@@ -2986,8 +2984,7 @@ function animateStitch(m, index, token, duration, paint, needle = false){
 
 function choose(lane){
   if(paused || won || active.length>=limit() || !queue[lane]?.[0] || blockedSpool(queue[lane][0]) || !safeLastSpool(queue[lane][0])) return;
-  if(doors[lane]?.closed||doors[lane]?.opening)return;
-  coverReplacement(lane);
+  if(doors[lane]?.closed)return;
   placeHand(lane);
   pump();
   checkpoint();
@@ -3011,7 +3008,7 @@ function pump(){
     for(const [hand,i] of scheduleUnravel(cells,active,reserved)) beginStitch(hand,i,token,false);
   }
   if(reserved.size && $('status').textContent.startsWith('No active vessel')) $('status').textContent='';
-  if(!reserved.size && remaining && !$('queue').querySelector('button:enabled,button[data-available=true]')){
+  if(!reserved.size && remaining && !$('queue').querySelector('button:enabled')){
     showPanel('failed');
     $('status').textContent='No active vessel can continue. Restart to try another order.';
   }
@@ -3090,7 +3087,7 @@ if(developerTest){
   }
 }
 </script>
-<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=doors1">
+<link rel="stylesheet" href="../mystic-tapestries-development/home.css?v=select1">
 <section id="home" hidden aria-labelledby="homeTitle">
   <div class="windows" aria-hidden="true"></div>
   <div class="tabletop" aria-hidden="true"></div>
@@ -3139,4 +3136,4 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 #journey button{padding:12px}
 #journey :is(#advance,#continueGame){background:#136661}
 </style>
-<script src="../mystic-tapestries-development/journey.js?v=doors1"></script></html>
+<script src="../mystic-tapestries-development/journey.js?v=select1"></script></html>

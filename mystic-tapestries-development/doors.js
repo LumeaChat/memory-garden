@@ -1,49 +1,90 @@
-// A door belongs to a lane, never to the vessel travelling to the dock.
-const doors=[];
-function stopDoors(){
-  for(const d of doors)clearTimeout(d.timer);
-  doors.length=0;
-}
-function startDoors(covered){
-  stopDoors();
-  if(!adaptive)return;
-  const override=developerTest?new URLSearchParams(location.search).get('doors'):null;
-  const count=/^[0-4]$/.test(override)?Number(override):level.id-1;
-  for(let i=0;i<count;i++){
-    doors.push({closed:covered?.[i]??(i%2===0)});
-    scheduleDoor(i,1400+i*790);
+// Test runs get independent saves. Use the existing Daisy board for combined
+// mechanics so the opening order and every dependency can be checked together.
+const trialQuery=new URLSearchParams(location.search);
+const trialName=trialQuery.get('dev')==='1' ? trialQuery.get('test') ||
+  (trialQuery.get('doors')==='4'?'doors':trialQuery.get('gates')==='4'?'gates':'') : '';
+const obstacleTest=['doors','gates','example','shift','seals','rainbow'].includes(trialName)?trialName:'';
+let doors=[],toggled=false;
+function stopDoors(){doors=[];toggled=false}
+
+function prepareQueue(plan,stitching,snapshot){
+  if(snapshot?.queue){
+    queue=snapshot.queue;
+    doors=snapshot.barriers?.map(d=>({...d}))||[];
+    return;
   }
+  const test=adaptive&&level.id===1?obstacleTest:'';
+  let order=[0,1,2,3], layout='';
+  if(test==='doors'||test==='gates')layout=test==='doors'?'dDdD':'gGgG';
+  if(test==='example'){
+    layout='DDd-';
+    order=[2,0,3,1];
+  }
+  if(test==='seals'){
+    layout='dGdG';
+    // The verified order alternates lanes 0/2 with 1/3. Neither ice
+    // counter depends on the later ribbon or on selecting itself.
+    freeze(plan[2],2);
+    freeze(plan[5],stitching?3:5);
+    Object.assign(plan[7],{kind:'Enchanted',key:stitching?'1':'0'});
+  }
+  if(test==='shift'){
+    // Keep a different-colour reserve sealed until every other vessel is
+    // selected. The door is open on the penultimate turn in either phase.
+    const reserve=plan.pop(), changing=plan.pop();
+    if(changing.c===reserve.c)throw Error('Missing contrasting reserve');
+    freeze(reserve,plan.length+1);
+    layout=plan.length%2?'S---':'s---';
+    queue=[[changing],[reserve],plan,[]];
+  }else{
+    if(test==='rainbow')plan=rainbowPlan(stitching,Math.random,plan);
+    plan.forEach((m,i)=>queue[order[i%4]].push(m));
+  }
+  doors=Array.from(layout,ch=>({type:ch.toLowerCase(),closed:ch!=='-'&&ch===ch.toUpperCase()}));
 }
-function scheduleDoor(i,delay){
-  const d=doors[i];
-  clearTimeout(d.timer);
-  d.timer=setTimeout(()=>{
-    if(paused||won||!queue[i].length)return;
-    if(document.hidden||document.querySelector('dialog[open]'))return scheduleDoor(i,400);
-    if(d.opening)d.opening=false;
-    else {
-      d.closed=!d.closed;
-      d.opening=!d.closed&&!motionPreference.matches;
+function selectedVessel(){
+  toggled=true;
+  for(const d of doors){
+    if(d.type==='-')continue;
+    d.closed=!d.closed;
+    if(d.type==='s'&&!d.closed&&queue[0].length){
+      const a=queue[0][0],b=queue[1][0];
+      for(const field of ['c','cap','n'])[a[field],b[field]]=[b[field],a[field]];
     }
-    drawDoors();
-    scheduleDoor(i,d.opening?300:d.closed?1700+210*i:3900+270*i);
-  },delay);
-}
-function coverReplacement(i){
-  if(!doors[i])return;
-  doors[i].closed=true;
-  scheduleDoor(i,1900+i*230);
+  }
+  for(const m of queue.flat())if(m.ice)m.ice--;
 }
 function drawDoors(){
-  doors.forEach(({closed,opening},i)=>{
+  doors.forEach(({type,closed},i)=>{
     const button=$('queue').children[i]?.firstElementChild;
-    if(!button)return;
-    if(!button.dataset.available){
-      button.dataset.available=String(!button.disabled);
-      button.classList.add('magic-door');
-    }
-    button.classList.toggle('covered',closed);
-    button.disabled=closed||!!opening||button.dataset.available!=='true';
-    button.setAttribute('aria-label',closed||opening?'Magic sliding doors closed':queueLabel(queue[i][0]));
+    if(!button||type==='-')return;
+    const gate=type==='g';
+    button.classList.add(gate?'magic-gate':'magic-door');
+    if(type==='s')button.classList.add('changing');
+    if(toggled)button.classList.add('toggled');
+    if(!closed)return;
+    button.classList.add('covered');
+    button.disabled=true;
+    button.setAttribute('aria-label',gate?'Raised gate. '+queueLabel(queue[i][0]):'Closed magic door');
   });
+  toggled=false;
+}
+
+// Switching configurations never overwrites another developer run.
+function addObstacleTests(){
+  const label=document.createElement('label');
+  label.textContent='Daisy test ';
+  const select=document.createElement('select');
+  for(const [id,title] of Object.entries({'':'Normal campaign',doors:'Four doors',gates:'Four gates',example:'Three doors',shift:'Colour change',seals:'Ice and ribbon',rainbow:'Rainbow'})){
+    select.add(new Option(title,id,false,id===obstacleTest));
+  }
+  select.onchange=()=>{
+    const url=new URL(location.href);
+    url.searchParams.delete('doors');
+    url.searchParams.delete('gates');
+    url.searchParams.set('test',select.value);
+    location.assign(url);
+  };
+  label.append(select);
+  $('setup').prepend(label);
 }

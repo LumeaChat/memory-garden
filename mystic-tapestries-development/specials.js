@@ -12,7 +12,7 @@ function explainSpool(kind,description){
 
 // Reserve the opening three moves as one exclusive hand. Plan from the
 // resulting board, so no regular spool contains any of those threads.
-function rainbowPlan(stitching,random=Math.random){
+function rainbowPlan(stitching,random=Math.random,plan=null){
   const board=stitching?design.map(()=>false):design.slice();
   const picks=[];
   while(picks.length<3){
@@ -23,10 +23,18 @@ function rainbowPlan(stitching,random=Math.random){
     picks.push(index);
     board[index]=stitching?true:null;
   }
-  const rest=makePlan(stitching,board);
+  // Debit each actual pick from the largest vessel of that colour.
+  if(plan)for(const i of picks){
+    const m=plan.filter(m=>m.c===design[i]).sort((a,b)=>b.cap-a.cap)[0];
+    m.n--;m.cap--;
+  }
+  const rest=plan||makePlan(stitching,board);
   return [{kind:'Rainbow',picks,c:design[picks[0]],n:3,cap:3},...rest];
 }
 
+function freeze(m,selections){
+  Object.assign(m,{kind:'Frozen',sealId:'ice-'+selections,ice:selections});
+}
 function specialPlan(plan,stitching){
   const kind=specialLevels[level.id];
   if(kind==='Rainbow'){
@@ -60,7 +68,7 @@ function spoolLabel(m){
 }
 function queueLabel(m){
   if(m.ice) return 'Frozen vessel. Place '+m.ice+' more '+(m.ice===1?'vessel':'vessels')+' to thaw.';
-  if(enchantedLock(m)) return 'Enchanted vessel. Finish '+names[m.key]+' cubes to unlock.';
+  if(enchantedLock(m)) return 'Enchanted vessel. Finish '+names[m.key]+' gems to unlock.';
   return spoolLabel(m)+' vessel, capacity '+m.cap;
 }
 

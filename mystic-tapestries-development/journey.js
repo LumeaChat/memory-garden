@@ -1,7 +1,7 @@
 // The player preview and the developer sandbox never share saves or rewards.
 const lastPreviewLevel=5;
 const inPreview=entry=>Number.isInteger(entry.id)&&entry.id>=1&&entry.id<=lastPreviewLevel;
-const journeyKey='mtDevelopmentJourney1'+(developerTest?'Test':'Player');
+const journeyKey='mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player');
 let journeyClaims=[], paused=false, savedRound, revision=0;
 const panel=$('journey');
 
@@ -14,9 +14,9 @@ function checkpoint(){
   // targets in reservation order, without serialising animation objects.
   const snapshot={
     revision:revision+1,id:level.id,mode,won,claims:journeyClaims,
-    palette:adaptive?1:0,covered:doors.map(d=>!!(d.closed||d.opening)),
+    palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
     mosaic:mosaicTest,remaining,queue,
-    active:active.map(({c,n,cap,slot})=>({c,n,cap,slot})),
+    active:active.map(({c,n,cap,slot,picks,kind})=>({c,n,cap,slot,picks,kind})),
     pending:[...reserved].map(i=>[active.find(h=>h.pending===i).slot,i]),
     changed:positions.filter(i=>mode==='weave'?done[i]:cells[i]===null)
   };
@@ -156,6 +156,7 @@ retry.onclick=()=>{$('settingsDialog').close();beginPhase(level,mode)};
 $('reset').before(retry);
 $('chooseLevels').hidden=$('changeMode').hidden=!developerTest;
 if(developerTest){
+  addObstacleTests();
   function openTests(levels){
     if(!paused){
       checkpoint();

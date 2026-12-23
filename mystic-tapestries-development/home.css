@@ -191,5 +191,23 @@ body main {height:var(--room-height);padding-block:3px}
 }
 .magic-door::after {inset:0 0 0 50%;transform:translateX(104%);border-radius:0 4px 4px 0}
 .magic-door.covered::before,.magic-door.covered::after {transform:none}
-body:has(main[data-reduced-motion="false"]) .magic-door::before,
-body:has(main[data-reduced-motion="false"]) .magic-door::after {transition:transform .28s ease}
+main[data-reduced-motion="false"] .magic-door.toggled::before,
+main[data-reduced-motion="false"] .magic-door.toggled::after {animation:slidePanel .24s ease-out}
+.magic-door::before {--away:-104%}
+.magic-door::after {--away:104%}
+main[data-reduced-motion="false"] .magic-door.toggled:not(.covered)::before,
+main[data-reduced-motion="false"] .magic-door.toggled:not(.covered)::after {animation-direction:reverse}
+@keyframes slidePanel {from{transform:translateX(var(--away))}to{transform:none}}
+#queue .magic-gate {position:relative;overflow:hidden}
+#queue .magic-gate.covered {opacity:1;filter:none;outline:none}
+.magic-gate::after {
+  content:"";position:absolute;inset:10% 0 0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 12%,#60350c 12% 13%,#ffdf89 13% 16%,#99601a 16% 18%,transparent 18% 25%);
+  border-block:3px ridge #ffcf65;transform:translateY(95%);
+}
+.magic-gate.covered::after {transform:none}
+.magic-door.changing::before,.magic-door.changing::after {content:"★";color:#acfaff}
+main[data-reduced-motion="false"] .magic-gate.toggled.covered::after {animation:rise .24s ease-out}
+main[data-reduced-motion="false"] .magic-gate.toggled:not(.covered)::after {animation:lower .24s ease-out}
+@keyframes rise {from{transform:translateY(95%)}}
+@keyframes lower {from{transform:none}}
