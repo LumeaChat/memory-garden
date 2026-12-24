@@ -282,7 +282,7 @@
         !Number.isInteger(level) || level < 1 || level > cap) throw Error('Choose an accessible test level.');
     await transaction(game, (state,progress,root) => {
       root.testPaid = paid;
-      if (id !== 'life' && !root.unlocked?.includes(id)) (root.unlocked ??= []).push(id);
+      if (paid) root.unlocked = worlds.filter(worldId => worldId !== 'life');
       const completed = Array.from({length:level-(record ? 0 : 1)},(_,i)=>i+1);
       const count = completed.length;
       state.rewards = {
