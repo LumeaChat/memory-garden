@@ -31,6 +31,7 @@ function vessel(m,docked){
   }).join('');
   return `<svg class="spool" viewBox="0 0 76 58" aria-hidden="true">
     <image${glassFilter(m.c)} href="${sprite(m.c,'vessel')}" x="${mode==='unravel'?7:14}" width="48" height="57" transform="${mode==='unravel'?'translate(7 0)':''}"/>
+    <svg x="14" y="0" width="48" height="57" viewBox="0 0 48 57"><defs><radialGradient id="plain-bowl-${docked?'d':'q'}-${m.c}" cx="34%" cy="24%" r="80%"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".36" stop-color="#fff" stop-opacity=".08"/><stop offset=".72" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></radialGradient></defs><path d="M5 14 Q24 21 43 14 C47 23 44 36 36 41 Q24 48 12 41 C4 36 1 23 5 14Z" fill="${dye}"/><path d="M5 14 Q24 21 43 14 C47 23 44 36 36 41 Q24 48 12 41 C4 36 1 23 5 14Z" fill="url(#plain-bowl-${docked?'d':'q'}-${m.c})"/></svg>
     ${m.picks?'<ellipse cx="38" cy="24" rx="17" ry="12" fill="'+paint('spectrum')+'" stroke="#ffda71" stroke-width="2"/>':''}
     ${mode==='unravel'?'<image class="resting-hammer"'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="54" y="12" width="20" height="31"/>':''}
     ${mode==='weave'?'<g class="resting-wand" transform="translate(64 28) rotate(18) scale(.85)">'+wandArt(m)+'</g>':''}
