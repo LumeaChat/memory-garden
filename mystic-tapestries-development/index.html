@@ -80,7 +80,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 #picture .feather-seed{background:#ffdf80;width:100%;height:100%}
 
 /* Keep vessel art bright; place the capacity on the upper vessel surface. */
-#queue .queue-piece:disabled{opacity:1;filter:none}
+#queue .queue-piece:disabled{opacity:1!important;filter:none!important}
 #queue .queue-piece > svg.spool > text:last-child{transform:translateY(-30px)}
 #queue .queue-piece:disabled > svg.spool > text:last-child{fill:#a0a0a0}
 </style>
@@ -107,7 +107,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 </main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break gems to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Shatter</b> — Choose a top-row vessel. Matching exposed gems break into gems. Fill the vessel to free its dock.</p><p><b>Restore</b> — Choose a vessel to place matching gems from the marked starting point. Use Quick Peek to see the design.</p><p>Four docks are available. Active vessels resume when matching gems become accessible. Clear or complete the mosaic to earn a Golden Gem.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <style>
-#queue .queue-piece:not([data-special]):not(:first-child):disabled {opacity:.9;filter:none}
+
 #picture .tile > svg:first-child > path:last-child[stroke="#fff"] {stroke-opacity:.34}
 /* Preserve the original hand baseline and grip coordinates above the shelf. */
 #slots .piece {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 16px}
@@ -115,7 +115,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
   position:relative;align-self:start;justify-self:center;
   width:100%;height:auto;max-width:none;margin:-2px 0 0;
 }
-#queue .queue-piece:is(.frozen,.enchanted):disabled {opacity:.96;filter:none}
+
 </style>
 <link rel="stylesheet" href="../mystic-tapestries-development/awaken.css?v=mosaic15">
 <script src="../mystic-tapestries-development/awaken.js?v=mosaic15"></script>
