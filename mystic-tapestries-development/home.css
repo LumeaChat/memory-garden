@@ -188,7 +188,10 @@ body main {height:var(--room-height);padding-block:3px}
 #queue .lane:has(.fixture.covered) > button:first-child {opacity:1;filter:none;outline:none}
 #queue .lane:has(.magic-door.covered) > button:first-child .spool {visibility:hidden}
 #queue .lane > button.queue-piece:not(:first-child):disabled {
-  filter:brightness(.64);opacity:.84;
+  filter:none;opacity:1;
+}
+#queue .lane > button.queue-piece:not(:first-child):disabled .spool > text {
+  fill:#aaa6ad;stroke:#514953;
 }
 .magic-door::before,.magic-door::after {
   content:"✧";position:absolute;inset:0 50% 0 0;z-index:3;display:grid;place-items:center;
