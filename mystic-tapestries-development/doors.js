@@ -3,7 +3,7 @@
 const trialQuery=new URLSearchParams(location.search);
 const trialName=trialQuery.get('dev')==='1' ? trialQuery.get('test') ||
   (trialQuery.get('doors')==='4'?'doors':trialQuery.get('gates')==='4'?'gates':'') : '';
-const obstacleTest=['doors','gates','example','shift','seals','rainbow'].includes(trialName)?trialName:'';
+const obstacleTest=['doors','gates','example','shift','seals','rainbow','key'].includes(trialName)?trialName:'';
 let doors=[];
 function stopDoors(){doors=[]}
 
@@ -82,7 +82,7 @@ function addObstacleTests(){
   const label=document.createElement('label');
   label.textContent='Daisy test ';
   const select=document.createElement('select');
-  for(const [id,title] of Object.entries({'':'Normal campaign',doors:'Four doors',gates:'Four gates',example:'Three doors',shift:'Colour change',seals:'Ice and ribbon',rainbow:'Rainbow'})){
+  for(const [id,title] of Object.entries({'':'Normal campaign',doors:'Four doors',gates:'Four gates',example:'Three doors',shift:'Colour change',seals:'Ice and ribbon',rainbow:'Rainbow',key:'Hidden golden key'})){
     select.add(new Option(title,id,false,id===obstacleTest));
   }
   select.onchange=()=>{
