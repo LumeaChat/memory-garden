@@ -123,6 +123,11 @@ body:has(> main:not([hidden])) main.lower-docks .board-stage{grid-row:1;min-heig
 body:has(> main:not([hidden])) main.lower-docks .instructions{grid-row:2}
 body:has(> main:not([hidden])) main.lower-docks .workbench{grid-row:3}
 body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
+#picture .tile.dock-key-anchor{z-index:8;visibility:visible!important;opacity:1!important;transform:none!important}
+#picture .tile.dock-key-anchor::after{content:"";position:absolute;inset:50% auto auto 50%;width:clamp(20px,7vw,34px);height:clamp(20px,7vw,34px);transform:translate(-50%,-50%);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M25 29L53 57M43 47l8-8M50 54l8-8' stroke='%23ffe49a' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='18' r='12' fill='none' stroke='%23f7c452' stroke-width='7'/%3E%3C/svg%3E");filter:drop-shadow(0 0 4px #a46b14);pointer-events:none}
+#slots .key-locked::after{content:"";width:22px;height:29px;background:#20150e;clip-path:polygon(35% 0,65% 0,85% 20%,85% 40%,62% 55%,80% 100%,20% 100%,38% 55%,15% 40%,15% 20%);filter:drop-shadow(0 0 2px gold)}
+#slots .key-locked{background:linear-gradient(145deg,#b98943,#6b421e);border:1px solid #e8c67e}
+.dock-key-flight{position:fixed;width:36px;height:36px;z-index:9999;pointer-events:none;filter:drop-shadow(0 0 6px gold)}
 </style>
 <div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" title="Rare Gems" role="group" aria-label="Rare Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#a8bdf3" stroke="#fff1bc" stroke-width="1.5"/><path fill="#9ffaff" d="M2 12 8 4 11 12"/><path fill="#fff" d="M8 4H24L16 8"/><path fill="#fffde4" d="M11 12 16 8 21 12"/><path fill="#ffcbf0" d="M21 12 24 4 30 12"/><path fill="#7e85df" d="M2 12H11L16 29"/><path fill="#b9f4ed" d="M11 12H21L16 29"/><path fill="#c07fc6" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span>0</span></span><span class="currency" title="Golden Gems" role="group" aria-label="Golden Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#ecc12c" stroke="#fff1bc" stroke-width="1.5"/><path fill="#fff191" d="M2 12 8 4 11 12"/><path fill="#fffbc5" d="M8 4H24L16 8"/><path fill="#fffddd" d="M11 12 16 8 21 12"/><path fill="#ffbe27" d="M21 12 24 4 30 12"/><path fill="#e58b09" d="M2 12H11L16 29"/><path fill="#ffdb39" d="M11 12H21L16 29"/><path fill="#bc5905" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span id="gold">0</span></span><span class="gamebar-only" id="gamebarTitle"></span><button onclick="document.getElementById('exit').click()" class="bar-button gamebar-only" id="gamebarExit" aria-label="Save and exit" type="button"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button><button class="bar-button" id="settings" aria-label="Settings">⚙</button><span class="gamebar-only" id="gamebarGems"><span id="gamebarCaption">Gems left</span><strong id="gamebarCount">0</strong></span></div>
 <footer id="menunav" aria-label="Main navigation"><button type="button" class="nav" data-action="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8" fill="none" stroke="#ffe8b0" stroke-width="2.4"/><path d="M5 10 12 4l7 6v11h-5v-6h-4v6H5z" fill="#eacb87" stroke="#fff0c8" stroke-width=".7"/></svg></button><button type="button" class="nav" data-action="garden" aria-label="Sanctuaries" title="Sanctuaries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 19v-8m0 5-4-3m4 0 4-4"/></svg></button><button type="button" class="nav" data-action="cards" aria-label="Mystic Gallery" title="Mystic Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="16" rx="2" transform="rotate(-12 10 13)"/><rect x="8" y="3" width="14" height="16" rx="2" fill="#326657"/><circle cx="17.5" cy="7" r="1.5" fill="currentColor"/><path d="m9 17 5-6 3 3 2-2 2 5z" fill="currentColor" stroke="none"/></svg></button><button type="button" class="nav" data-action="shop" aria-label="Shop" title="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg></button></footer>
@@ -2407,6 +2412,7 @@ function start(snapshot){
   const trialPlans=level===turtleTrial?turtlePlans:charcoalPlans;
   const verified=adaptive?adaptive.plans[Number(stitching)]:gemShades?trialPlans[Number(stitching)]:Number.isInteger(level.id)&&level.id>=1&&level.id<=5?[[[["0",10],["0",18],["1",8],["1",14],["3",9],["0",20],["4",6],["0",18],["0",8],["3",6],["0",13],["1",1],["4",1],["1",1],["0",8],["0",14],["2",13],["5",5],["2",3]],[["5",5],["0",12],["0",8],["0",11],["0",9],["0",13],["0",8],["0",12],["3",8],["2",11],["0",9],["0",13],["3",7],["0",12],["1",8],["1",11],["4",7],["1",5],["2",5],["0",2]]],[[["0",25],["0",32],["2",14],["5",16],["1",21],["0",25],["2",32],["4",14],["5",16],["3",16],["0",25],["0",32],["1",14],["0",16],["2",21],["5",25],["1",16],["4",14],["2",8],["3",7],["2",3],["0",32],["4",14],["1",2],["2",11],["0",21],["1",3],["5",6],["1",1],["0",10],["1",1],["3",5],["0",4],["3",4],["4",3],["3",1],["5",1],["2",1]],[["1",8],["2",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["2",9],["0",13],["2",8],["0",12],["2",8],["3",11],["4",9],["1",13],["0",8],["2",12],["5",8],["3",11],["4",9],["5",13],["5",8],["0",12],["4",8],["2",11],["5",9],["0",13],["4",8],["5",12],["2",8],["0",11],["5",9],["2",13],["0",8],["1",8],["3",8],["4",11],["0",9],["5",5],["3",3],["2",9],["1",8],["0",11],["0",2],["1",3]]],[[["0",25],["8",32],["1",14],["0",16],["3",21],["1",25],["2",32],["6",14],["5",9],["8",21],["4",25],["8",32],["1",14],["0",16],["3",21],["7",20],["5",12],["1",14],["2",12],["6",9],["8",21],["1",29],["4",14],["1",2],["0",12],["5",3],["8",6],["1",2],["3",3],["7",2],["1",1],["8",4],["0",3],["3",1],["4",10],["6",1],["0",3],["3",1],["1",1],["4",1],["5",1],["6",2],["4",4],["0",3],["1",1],["4",4],["6",1]],[["6",8],["4",12],["1",8],["4",11],["1",9],["3",13],["0",8],["0",12],["1",8],["3",11],["7",9],["2",13],["1",8],["0",12],["1",8],["0",11],["1",9],["0",13],["3",8],["1",12],["0",8],["2",11],["7",9],["2",13],["0",8],["4",12],["5",8],["8",11],["4",9],["1",13],["3",8],["6",12],["8",8],["4",11],["5",9],["8",13],["8",8],["8",12],["8",8],["8",11],["8",9],["8",13],["1",8],["8",12],["3",5],["5",4],["6",7],["0",3],["4",3],["8",11],["1",8],["5",4],["1",9],["7",4],["3",2],["2",7],["0",3],["1",3]]],[[["6",25],["0",32],["1",14],["6",16],["2",8],["3",22],["1",32],["7",14],["5",2],["6",21],["0",25],["6",32],["3",14],["4",16],["0",21],["6",25],["1",32],["7",14],["0",16],["3",8],["6",25],["7",32],["4",11],["0",16],["1",19],["6",25],["0",3],["1",1],["7",1],["6",11],["0",2],["1",1],["3",2]],[["6",8],["6",12],["1",8],["0",11],["0",9],["0",13],["1",8],["1",12],["1",8],["1",11],["1",9],["0",13],["1",8],["0",12],["4",8],["1",11],["0",9],["6",13],["0",8],["7",12],["6",8],["1",11],["0",9],["6",13],["6",8],["7",12],["3",8],["6",11],["6",9],["7",13],["4",8],["0",12],["3",8],["6",11],["6",9],["6",13],["6",8],["6",12],["6",8],["7",11],["6",9],["3",13],["6",8],["0",12],["4",8],["1",10],["3",9],["6",13],["7",7],["3",7],["2",8],["4",3],["0",7],["1",3],["6",7],["5",2],["7",6],["3",1]]],[[["1",25],["1",32],["0",14],["0",16],["1",21],["0",25],["2",22],["1",14],["0",4],["1",21],["1",25],["6",32],["1",14],["3",13],["7",21],["2",25],["4",32],["1",14],["1",16],["6",16],["0",1],["1",32],["4",14],["7",10],["3",12],["2",17],["3",2],["6",2],["7",2],["4",16],["1",3],["2",2],["4",7],["5",6],["4",1],["7",1],["2",1],["3",2],["1",1],["2",2],["3",1],["4",3],["1",3]],[["2",25],["1",32],["1",14],["1",16],["1",21],["3",25],["4",32],["1",14],["0",16],["2",21],["1",25],["0",32],["1",14],["4",16],["1",21],["6",25],["7",32],["1",14],["6",16],["1",21],["4",11],["2",18],["1",14],["0",11],["1",7],["3",5],["5",4],["6",9],["4",11],["0",1],["1",7],["2",3],["7",2],["5",2],["4",3],["1",1],["2",2]]]][level.id-1][Number(stitching)]:level.developerArtwork||heartExperiment()?null:campaignPlan(level.id,stitching)??level.spoolPlans?.[Number(stitching)];
   const plan=verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching);
+  setupDockKey(plan,stitching);
   prepareQueue(specialPlan(plan,stitching),stitching,snapshot);
   remaining=stitchCount;
   $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
@@ -2755,7 +2761,39 @@ function stitch(color,index,shape=shapes[index],palette=colors){
     '" stroke="'+(importedShades?.[index]||palette[color])+'" stroke-width="7" stroke-linecap="round" fill="none"/><path d="'+highlight+
     '" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
 }
-function limit(){return 4}
+let keyRegion=[],keyAnchor=-1,keyReleased=true;
+const keyTrial=()=>developerTest&&new URLSearchParams(location.search).get('test')==='key';
+function setupDockKey(plan,stitching){
+  keyRegion=[];keyAnchor=-1;keyReleased=true;
+  if(!keyTrial()||!plan[0]||plan[0].picks)return;
+  const board=stitching?design.map(()=>false):design.slice();
+  const hand={c:plan[0].c};
+  for(let n=0;n<Math.min(3,plan[0].cap);n++){
+    const moves=stitching?scheduleStitch(board,[hand],[]):scheduleUnravel(board,[hand],[]);
+    if(!moves.length)break;
+    const i=moves[0][1];keyRegion.push(i);board[i]=stitching?true:null;
+  }
+  if(keyRegion.length){keyAnchor=keyRegion[keyRegion.length-1];keyReleased=false;}
+}
+const dockKeyArt='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 29L53 57M43 47l8-8M50 54l8-8" stroke="#ffe49a" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="18" r="12" fill="none" stroke="#f7c452" stroke-width="7"/><path d="M10 12l5-4" stroke="#fff5ce" stroke-width="3" stroke-linecap="round"/></svg>';
+function updateDockKey(animate=true){
+  if(keyAnchor<0)return;
+  const tile=$('picture').children[keyAnchor];if(!tile)return;
+  const ready=keyRegion.every(i=>mode==='weave'?done[i]:cells[i]===null);
+  if(!ready){tile.classList.add('dock-key-anchor');return;}
+  if(keyReleased)return;
+  keyReleased=true;
+  const from=tile.getBoundingClientRect(),to=$('slots').children[3]?.getBoundingClientRect();
+  tile.classList.remove('dock-key-anchor');
+  if(animate&&to&&!motionPreference.matches){
+    const flight=document.createElement('div');flight.className='dock-key-flight';flight.innerHTML=dockKeyArt;
+    Object.assign(flight.style,{left:(from.left+from.width/2-18)+'px',top:(from.top+from.height/2-18)+'px'});
+    document.body.append(flight);
+    const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2;
+    flight.animate([{transform:'none'},{transform:'translate('+dx*.5+'px,'+(dy*.5-35)+'px) rotate(25deg)'},{transform:'translate('+dx+'px,'+dy+'px) rotate(90deg) scale(.5)',opacity:0}],{duration:650,easing:'ease-in-out'}).finished.catch(()=>{}).finally(()=>flight.remove());
+  }
+}
+function limit(){return keyReleased?4:3}
 function distributeSpools(ordered){
   // The planned sequence can be played from the fronts of the four lanes in order.
   ordered.forEach((spool,index) => queue[index%queue.length].push(spool));
@@ -2878,10 +2916,14 @@ function workSlot(m){
 
 function render(){
   const slots = $('slots');
-  if (slots.children.length !== limit()+1){
-    slots.innerHTML = Array.from({length:limit()}, () => '<div class="slot" role="group"></div>').join('') +
+  if (slots.children.length !== 5){
+    slots.innerHTML = Array.from({length:4}, () => '<div class="slot" role="group"></div>').join('') +
       '<div class="slot slot-locked" role="img" aria-label="Fifth dock locked"></div>';
   }
+  updateDockKey(false);
+  const fourth=slots.children[3];
+  fourth.classList.toggle('key-locked',!keyReleased);
+  if(!keyReleased)fourth.setAttribute('aria-label','Fourth dock locked: release the golden key');
   Array.from(slots.children).slice(0,limit()).forEach((el, i) => {
     const m = active.find(hand => hand.slot === i);
     if (el.hand !== m){
@@ -3091,6 +3133,7 @@ async function consume(hand,i,token,stitching){
   hand.n--;
   if(!hand.n){vanish(hand);active.splice(active.indexOf(hand),1)}
   remaining--;
+  updateDockKey();
   updateRemaining();
   if(!remaining){
     finishRound(stitching);
