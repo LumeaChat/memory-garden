@@ -21,6 +21,7 @@ function evaluate({st,plan,lanes,policy,first,cache}){
    else{
      const score=i=>{
        const {c,cap}=queue[i][0];
+       if(policy==="scan")return -taken[i]*4-i;
        const visible=memo("seen"+c,()=>st?scheduleStitch(board,[{c}],[]).length:
          pigment[c].filter(j=>board[j]!==null&&(cardinal[j].length<4||cardinal[j].some(k=>board[k]===null))).length);
        const priority=policy==='visible'?Number(!!visible):policy==='rotate'?0:policy==='small'?(visible?100:0)-cap:
@@ -76,4 +77,4 @@ function measure(i,m,trial,policies=['rotate','small','balance']){
 if(require.main===module)for(const [i,p] of opening.entries())for(const [m,plan] of p.plans.entries()){
  console.log(i,m,JSON.stringify(measure(i,m,{plan})));
 }
-module.exports={opening,run,measure};
+module.exports={opening,run,measure,evaluate};

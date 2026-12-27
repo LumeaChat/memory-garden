@@ -45,10 +45,10 @@ function solve({st,plan,lanes}){
   }
   return !hands.length&&positions.every(i=>st?board[i]:board[i]===null);
 }
-function replay(key,{bases,remap,plans}){
+function replay(key,{bases,remap,plans,lanes}){
   const p=patterns[key];
   const design=p.rows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:remap[+t[0]]));
   const width=design.length/p.rows.length;
-  return plans.map((plan,m)=>simulate({id:6,catalogId:key},design,width,p.rows.length,p.seed[1]*width+p.seed[0],bases.length,{st:!!m,plan}));
+  return plans.map((plan,m)=>simulate({id:key==="daisy-5"?1:6,catalogId:key},design,width,p.rows.length,p.seed[1]*width+p.seed[0],bases.length,{st:!!m,plan,lanes:lanes?.[m]}));
 }
 module.exports={simulate,replay,read,patterns,invalid,rules};

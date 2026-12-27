@@ -102,8 +102,8 @@ function showPanel(kind,note=''){
   if(!panel.open)panel.showModal();
 }
 function finishJourneyLevel(){
-  const first=!developerTest&&!journeyClaims.includes(level.catalogId||level.id);
-  if(first)journeyClaims.push(level.catalogId||level.id);
+  const first=!developerTest&&!journeyClaims.includes(rewardSlot(level));
+  if(first)journeyClaims.push(rewardSlot(level));
   reward();
   updateRemaining();
   render();
@@ -226,7 +226,7 @@ function showHome(snapshot,feedback='',earned=false){
     try{
       if((readJourney()?.revision??0)!==revision)return showPanel('conflict');
     }catch{ $('welcome').textContent='Browser storage unavailable. Progress may not be saved.' }
-    if(!snapshot||restart||unstarted)beginPhase(entry,'unravel');
+    if(!snapshot||restart||unstarted)beginPhase(restart?journeyLevels[entry.id-1]:entry,'unravel');
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.

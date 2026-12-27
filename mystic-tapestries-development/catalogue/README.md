@@ -23,3 +23,25 @@ node catalogue/verify.cjs
 ```
 
 Search prioritizes exposed colours, retries with a scarcity bias, memoizes settled boards with remaining supplies and hands, and backtracks with a node budget per attempt. It proposes queues only. Admission replays both phases against the JavaScript runtime before appending keys. The 54 additions keep the first 77 levels intact.
+
+## Variable capacities and Daisy swap
+
+From mystic-tapestries-development, the following rebuilds the capacity changes in a scratch checkout. Use the specified baseline for the comparisons. The assembly step writes manifest.js. The batch covers 126 catalogue records. All 10 existing introductory phase plans also pass through the repetition audit and remain unchanged. The loader exchanges the two Daisy slots, and keeps the original board for isolated obstacle trials and compatible saves. Earlier opening reports above describe the pre-swap route.
+
+```sh
+git show 5ad271e:mystic-tapestries-development/catalogue/manifest.js > before.js
+g++ -std=c++17 -O3 catalogue/search.cpp -o search
+node catalogue/batches.cjs before.js > jobs
+./search < jobs > proposed
+node catalogue/validate-batches.cjs before.js proposed > checked
+python3 catalogue/retry.py ./search jobs proposed > retry
+node catalogue/validate-batches.cjs before.js retry > checked-retry
+node catalogue/focus.cjs before.js proposed > focus
+node catalogue/assemble.cjs before.js focus checked checked-retry
+node catalogue/sample.cjs before.js
+node catalogue/verify.cjs
+```
+
+A phase is flagged when one capacity of 20 or less accounts for at least 40% of selections. The solver tries large varied batches first, then smaller ones. Target upper bounds are 30/50/75/100. Minimum ordinary capacity is always 10. Colour tails and blocked hands can finish below the preferred Hard and Super Hard bands. Search failures get narrower retries. A retained queue is preferable to an unverified replacement. The focus step splits early vessels on selected boards for additional routes and checks the resulting lane schedules with actual selectors.
+
+The sample compares four starting lanes in each phase under two deterministic policies. Visible prefers exposed colours or Restore-ready fronts, rotating on ties. Scan takes the least-used enabled lane, breaking ties left to right. W indicates completion, - a stall. The last columns count distinct successful paths and opening lanes. Trials wait for settled moves. These are probes of choice sensitivity, not player success rates or a stopwatch test.

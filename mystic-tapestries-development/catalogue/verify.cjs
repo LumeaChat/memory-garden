@@ -28,7 +28,7 @@ const updated=new Function(read('catalogue/intro-plans.js')+';return openingQueu
 for(const [i,p] of opening.entries()){
  const [columns,height,seed]=[[15,19,142],[34,34,594],[32,31,528],[33,31,545],[32,26,432]][i];
  const design=Array.from(p.map,x=>x==='.'?null:String(parseInt(x,36)));
- const checked=updated[i].map(({plan,lanes},m)=>simulate({id:i+1},design,columns,height,seed,p.names.length,{st:!!m,plan,lanes}));
+ const checked=updated[i].map(({plan,lanes},m)=>simulate(i===0?{id:18,catalogId:'daisy-original'}:{id:i+1},design,columns,height,seed,p.names.length,{st:!!m,plan,lanes}));
  if(!checked.every(Boolean))throw Error('Opening level '+(i+1));
 }
 const [route,plans]=new Function(read('catalogue/manifest.js')+';return [catalogueRoute,cataloguePlans]')();

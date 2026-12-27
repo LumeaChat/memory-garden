@@ -2,7 +2,7 @@
 using namespace std;
 using V = vector<int>;
 const int MX = 17000;
-int strategy;
+int strategy, ceiling;
 unordered_set<string> visited;
 int w, h, n, start, tile[MX], depths[MX], ex[MX], seen[MX], tick, q[MX], nodes;
 V adj[MX], near4[MX], edges, group[10], pos;
@@ -195,7 +195,7 @@ bool dfs(State &s, int rem) {
         score += st ? linked(b, i) : ex[i] > 0;
       if (score) {
         // Prioritize accessible colours, then favour scarce colours on retry.
-        int weight = strategy ? score * 1000 / (s.left[c] + 30) : score;
+        int weight = strategy%2 ? score * 1000 / (s.left[c] + 30) : score;
         opts.push_back({-weight, c});
       }
     }
@@ -203,8 +203,14 @@ bool dfs(State &s, int rem) {
   for (auto [score, c] : opts) {
     if (nodes < 0)
       return false;
-    int nleft = s.left[c],
-        cap = nleft < 20 ? nleft : min(nleft - 10, strategy ? 12 : 10);
+    // Vary large batches deterministically. Leave room for a legal tail.
+    int nleft = s.left[c];
+    int floorSize = max(10, ceiling / 5);
+    int target = ceiling - (path.size()*17 + c*7 + st*13) % (ceiling/3+1);
+    if(strategy >= 2) target = max(floorSize, target/2);
+    int cap = nleft <= ceiling && nleft <= target + floorSize
+      ? nleft : min(nleft - floorSize, target);
+    if(cap < 10) cap=nleft;
     State z = s;
     z.hs.push_back({c, cap, -1, (int)path.size()});
     V pending;
@@ -261,6 +267,9 @@ bool dfs(State &s, int rem) {
 int main() {
   string key, line;
   while (cin >> key >> w >> h >> start >> line) {
+    auto split=line.find(':');
+    ceiling=split==string::npos?75:stoi(line.substr(split+1));
+    line=line.substr(0,split);
     n = w * h;
     pos.clear();
     edges.clear();
@@ -307,7 +316,7 @@ int main() {
             if (tile[j] >= 0 && depths[j] == n)
               depths[j] = depths[q[k]] + 1, q[t++] = j;
       }
-      for (strategy = 0; strategy < 2; strategy++) {
+      for (strategy = 0; strategy < 4; strategy++) {
         visited.clear();
         nodes = pos.size() / 10 + 90;
         path.clear();

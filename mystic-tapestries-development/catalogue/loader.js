@@ -1,15 +1,30 @@
-// Display numbers are positional. Saves and reward claims use permanent keys.
+// Keep both Daisies, with stable artwork keys. Existing saves finish on the
+// board they started, including the former 18th level and its reward slot.
 const journeyLevels=campaign.slice(0,5);
 for(const key of catalogueRoute){
   journeyLevels.push({...sourcePatterns[key],id:journeyLevels.length+1,catalogId:key,source:key});
 }
+const formerDaisy=journeyLevels.find(e=>e.catalogId==='daisy-5');
+if(!obstacleTest){
+  journeyLevels[0]={...formerDaisy,id:1};
+  journeyLevels[formerDaisy.id-1]={...campaign[0],id:formerDaisy.id,catalogId:'daisy-original'};
+}
 function levelForSave(snapshot){
+  if(snapshot?.catalogId==='daisy-5'&&snapshot.id===formerDaisy.id)return formerDaisy;
   if(snapshot?.catalogId)return journeyLevels.find(e=>e.catalogId===snapshot.catalogId);
+  if(snapshot?.id===1&&!snapshot.unstarted)return campaign[0];
   const id=snapshot?.id??1;
   if(Number.isInteger(id)&&id>=1&&id<=5)return journeyLevels[id-1];
 }
+function rewardSlot(entry){
+  if(entry.id===1)return 1;
+  if(entry.catalogId==='daisy-original')return 'daisy-5';
+  return entry.catalogId||entry.id;
+}
 function cataloguePalette(entry){
-  const {bases,remap,plans}=cataloguePlans[entry.catalogId];
+  if(entry.catalogId==='daisy-original')return {...mosaicPalettes[0],
+    plans:openingQueues[0].map(q=>q.plan),lanes:openingQueues[0].map(q=>q.lanes)};
+  const {bases,remap,plans,lanes}=cataloguePlans[entry.catalogId];
   const map=designRows(entry).flat().map(token=>token==='..'?'.':remap[+token[0]]).join('');
-  return {map,names:bases.map(i=>entry.names[i]),plans};
+  return {map,names:bases.map(i=>entry.names[i]),plans,lanes};
 }
