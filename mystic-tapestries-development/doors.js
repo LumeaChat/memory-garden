@@ -7,7 +7,7 @@ const obstacleTest=['doors','gates','example','shift','seals','rainbow','key'].i
 let doors=[];
 function stopDoors(){doors=[]}
 
-function prepareQueue(plan,stitching,snapshot){
+function prepareQueue(plan,stitching,snapshot,lanes){
   if(snapshot?.queue){
     queue=snapshot.queue;
     doors=snapshot.barriers?.map(d=>({...d}))||[];
@@ -38,7 +38,7 @@ function prepareQueue(plan,stitching,snapshot){
     queue=[[changing],[reserve],plan,[]];
   }else{
     if(test==='rainbow')plan=rainbowPlan(stitching,Math.random,plan);
-    plan.forEach((m,i)=>queue[order[i%4]].push(m));
+    plan.forEach((m,i)=>queue[lanes?.[i]??order[i%4]].push(m));
   }
   doors=Array.from(layout,ch=>({type:ch.toLowerCase(),closed:ch!=='-'&&ch===ch.toUpperCase()}));
 }

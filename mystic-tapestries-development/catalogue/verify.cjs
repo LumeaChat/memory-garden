@@ -1,55 +1,4 @@
-// Run with Node from the game directory. Exercise the browser's real selectors,
-// waiting for each hand to settle before selecting the next front vessel.
-const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8');
-const patterns=JSON.parse(read('catalogue/patterns.js').split('sourcePatterns=')[1]);
-const invalid=JSON.parse(read('catalogue/validation.json'));
-const html=read('index.html');
-const rules=html.slice(html.indexOf('function adjacent('),html.indexOf('function heartExperiment'));
-const dock=html.slice(html.indexOf('function limit()'),html.indexOf('}',html.indexOf('function limit()'))+1);
-const guard=html.slice(html.indexOf('function lastDockGuard'),html.indexOf('function renderQueue'));
-const doorsJs=read('doors.js'),specials=read('specials.js');
-const queueRules=doorsJs.slice(doorsJs.indexOf('function prepareQueue'),doorsJs.indexOf('function selectedVessel'));
-const blocked=specials.slice(specials.indexOf('function blockedSpool'),specials.indexOf('function spoolLabel'));
-const simulate=new Function('level','design','columns','height','seed','count','trial',rules+dock+guard+queueRules+blocked+`
-const keyReleased=true,obstacleTest='',heartExperiment=()=>false,enchantedLock=()=>false;
-let active,done,mode,reserved;
-let doors=[],queue=[[],[],[],[]];
-const adaptive=true;
-const around=design.map((_,i)=>adjacent(i,true)),cardinal=design.map((_,i)=>adjacent(i,false));
-const boundary=design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
-const pigment=Array.from({length:count},(_,c)=>design.flatMap((v,i)=>v===String(c)?[i]:[]));
-const positions=pigment.flat(),originalDepth=patternDepth();
-return (${solve.toString()})(trial)
-`);
-function solve({st,plan}){
-  const board=st?design.map(()=>false):design.slice(),hands=[],pending=[];
-  active=hands;done=board;reserved=new Set();mode=st?'weave':'unravel';
-  prepareQueue(plan.map(([c,cap])=>({c,cap,n:cap,ice:0})),st);
-  for(let turn=0;turn<plan.length;turn++){
-    const vessel=queue[turn%4].shift();
-    if(!vessel||blockedSpool(vessel)||!safeLastSpool(vessel))return false;
-    const {c,cap}=vessel;
-    if(cap<10||hands.length>=limit())return false;
-    hands.push({c,n:cap});
-    for(;;){
-      const moves=(st?scheduleStitch:scheduleUnravel)(board,hands,pending.map(m=>m[1]));
-      for(const [h,i] of moves){h.working=true;pending.push([h,i])}
-      if(!pending.length)break;
-      const [h,i]=pending.shift();
-      if(design[i]!==h.c)throw Error('wrong colour');
-      h.working=false;
-      board[i]=st?true:null;
-      if(!--h.n)hands.splice(hands.indexOf(h),1);
-    }
-  }
-  return !hands.length&&positions.every(i=>st?board[i]:board[i]===null);
-}
-function replay(key,{bases,remap,plans}){
-  const p=patterns[key];
-  const design=p.rows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:remap[+t[0]]));
-  const width=design.length/p.rows.length;
-  return plans.map((plan,m)=>simulate({id:6,catalogId:key},design,width,p.rows.length,p.seed[1]*width+p.seed[0],bases.length,{st:!!m,plan}));
-}
+const {simulate,replay,read,patterns,invalid,rules}=require('./runtime.cjs');
 const compare=new Function('columns','height','design',rules+`
 const around=design.map((_,i)=>adjacent(i,true)),cardinal=design.map((_,i)=>adjacent(i,false));
 const boundary=design.flatMap((_,i)=>cardinal[i].length<4?[i]:[]);
@@ -75,10 +24,11 @@ for(let w=2;w<=12;w++)for(let h=2;h<=12;h++){
 }
 console.log('121 differential checks passed');
 const opening=new Function(read('palettes.js')+';return mosaicPalettes')();
+const updated=new Function(read('catalogue/intro-plans.js')+';return openingQueues')();
 for(const [i,p] of opening.entries()){
  const [columns,height,seed]=[[15,19,142],[34,34,594],[32,31,528],[33,31,545],[32,26,432]][i];
  const design=Array.from(p.map,x=>x==='.'?null:String(parseInt(x,36)));
- const checked=p.plans.map((plan,m)=>simulate({id:i+1},design,columns,height,seed,p.names.length,{st:!!m,plan}));
+ const checked=updated[i].map(({plan,lanes},m)=>simulate({id:i+1},design,columns,height,seed,p.names.length,{st:!!m,plan,lanes}));
  if(!checked.every(Boolean))throw Error('Opening level '+(i+1));
 }
 const [route,plans]=new Function(read('catalogue/manifest.js')+';return [catalogueRoute,cataloguePlans]')();
