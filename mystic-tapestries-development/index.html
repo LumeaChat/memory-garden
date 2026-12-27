@@ -9,7 +9,7 @@
 .queue-piece{display:flex;align-items:center;justify-content:center;width:100%;max-width:86px;padding:3px 1px;min-height:56px}
 .queue-piece:disabled{opacity:.57}
 .queue-piece.frozen{background:#d6f1ff;border-color:#76b9dc}
-.queue-piece.weave-guide{outline:2px solid #d5a83f;outline-offset:1px;background:#fff3ce}
+
 .hand-art{display:block;width:100%;aspect-ratio:440/242;flex:none;background-image:url(hand-poses.webp);background-repeat:no-repeat;background-size:500% 300%;background-position:var(--pose,0%) 50%;pointer-events:none}
 .spool{display:block;width:40px;height:30px;margin-top:-3px}
 .queue-piece .spool{width:34px;height:25px;margin-top:-2px}
@@ -92,7 +92,7 @@ main.lower-docks .workbench::before{display:none}
 #queue{--row-height:clamp(38px,8.5dvh,76px)!important;gap:2px}
 #queue .lane{display:grid;background:none;border:0;box-shadow:none;padding:0;gap:0;grid-template-rows:repeat(3,var(--row-height))}
 #queue .lane > .queue-piece{height:var(--row-height);min-height:0;width:100%;max-width:none;padding:0;border:0;box-shadow:none;background:none}
-#queue .lane > .queue-piece.weave-guide{outline:2px solid #ffe3a0}
+
 @media (orientation:landscape) and (max-height:550px){#queue{--row-height:clamp(28px,10dvh,52px)!important}}
 
 /* Calm, grain-free play surface and a darker tabletop for the chalices. */
@@ -3035,7 +3035,7 @@ function renderQueue(){
   if(guarded&&!won){
     const status=reserved.size||active.some(hand=>hand.working)
       ? 'Let the active vessels settle before filling the last dock.'
-      : safe.some((ok,i)=>ok&&!doors[i]?.closed)?'Choose an outlined vessel that can free a dock.':'No front vessel can free a dock. Restart to try another order.';
+      : safe.some((ok,i)=>ok&&!doors[i]?.closed)?'Choose a vessel that can free a dock.':'No front vessel can free a dock. Restart to try another order.';
     $('status').textContent=status;
   } else if(/^(Let the active|Choose an outlined|No front vessel)/.test($('status').textContent)){
     $('status').textContent='';
@@ -3061,7 +3061,7 @@ function renderQueue(){
     if(current&&!current.querySelector('.seal')) releaseSeal(seal,current);
   }
   $('hint').textContent = mode === 'weave'
-    ? 'Golden outlines show vessels ready to restore. Choose any top-row vessel.'
+    ? 'Choose a top-row vessel to restore gems.'
     : 'Choose the top-row vessel in any queue.';
   document.querySelectorAll('[data-i]').forEach(button => button.onclick = () => choose(+button.dataset.i));
 }
