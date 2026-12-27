@@ -191,7 +191,7 @@ body main {height:var(--room-height);padding-block:3px}
   filter:none;opacity:1;
 }
 #queue .lane > button.queue-piece:not(:first-child):disabled .spool > text {
-  fill:#aaa6ad;stroke:#514953;
+  fill:none!important;stroke:#fff0d2!important;stroke-width:.85px!important;paint-order:normal!important;
 }
 .magic-door::before,.magic-door::after {
   content:"✧";position:absolute;inset:0 50% 0 0;z-index:3;display:grid;place-items:center;
