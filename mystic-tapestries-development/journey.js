@@ -20,6 +20,10 @@ function checkpoint(){
     pending:[...reserved].map(i=>[active.find(h=>h.pending===i).slot,i]),
     changed:positions.filter(i=>mode==='weave'?done[i]:cells[i]===null)
   };
+  // During the empty-hoop flourish Shatter is finished, not the level.
+  if(won&&mode==='unravel')Object.assign(snapshot,{
+    mode:'weave',won:false,beginRestore:true,changed:[],active:[],pending:[],remaining:stitchCount
+  });
   savedRound=snapshot;
   return storeJourney(snapshot);
 }
@@ -78,7 +82,7 @@ function resumeJourney(snapshot){
   revision=snapshot.revision;
   journeyClaims=snapshot.claims;
   mosaicTest=snapshot.mosaic;
-  beginPhase(campaign[snapshot.id-1],snapshot.mode,snapshot);
+  beginPhase(campaign[snapshot.id-1],snapshot.mode,snapshot.beginRestore?null:snapshot);
 }
 function showPanel(kind,note=''){
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
@@ -106,27 +110,12 @@ function finishJourneyLevel(){
   if($('devFinishLevel'))$('devFinishLevel').disabled=true;
   const stored=checkpoint();
   if(paused)return;
-  const token=epoch;
-  function complete(){
-    if(token!==epoch||paused)return;
+  const effect=restoreEndings[Math.floor(Math.random()*restoreEndings.length)];
+  finishWithMagic(effect,()=>{
     resetWorkspaces();
     showHome(savedRound,'',first);
     if(!stored)showPanel('error');
-  }
-  // Existing awakenings hide their Skip button on finish, skip or interruption.
-  try{celebrate()}catch(error){
-    console.error('Restore animation failed',error);
-    stopAwakening();
-    complete();
-    return;
-  }
-  if($('skipMagic').hidden)return complete();
-  const watcher=new MutationObserver(()=>{
-    if(!$('skipMagic').hidden)return;
-    watcher.disconnect();
-    complete();
   });
-  watcher.observe($('skipMagic'),{attributes:true,attributeFilter:['hidden']});
 }
 function saveExit(){
   if(paused)return;
@@ -273,4 +262,14 @@ for(const button of $('menunav').querySelectorAll('button')){
     if(developerTest)route.searchParams.set('dev','1');
     location.assign(route);
   };
+}
+
+if(developerTest){
+  for(const [id,name] of Object.entries(endings))$('endingStyle').add(new Option(name,id));
+  const options=new URLSearchParams(location.search);
+  const effect=options.get('effect');
+  if(Object.hasOwn(endings,effect)){
+    const entry=campaign.find(e=>e.id===Number(options.get('design')))||campaign[4];
+    previewEnding(entry,effect);
+  }
 }
