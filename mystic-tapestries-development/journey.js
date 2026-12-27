@@ -1,6 +1,6 @@
 // The player preview and the developer sandbox never share saves or rewards.
-const lastPreviewLevel=5;
-const inPreview=entry=>Number.isInteger(entry.id)&&entry.id>=1&&entry.id<=lastPreviewLevel;
+const lastPreviewLevel=journeyLevels.length;
+const inPreview=entry=>Boolean(entry.id&&levelForSave(entry));
 const journeyKey='mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player');
 let journeyClaims=[], paused=false, savedRound, revision=0;
 const panel=$('journey');
@@ -13,7 +13,7 @@ function checkpoint(){
   // A move commits only when consume updates both board and vessel. Keep pending
   // targets in reservation order, without serialising animation objects.
   const snapshot={
-    revision:revision+1,id:level.id,mode,won,claims:journeyClaims,
+    revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
     mosaic:mosaicTest,remaining,queue,
     active:active.map(({c,n,cap,slot,picks,kind})=>({c,n,cap,slot,picks,kind})),
@@ -82,7 +82,7 @@ function resumeJourney(snapshot){
   revision=snapshot.revision;
   journeyClaims=snapshot.claims;
   mosaicTest=snapshot.mosaic;
-  beginPhase(campaign[snapshot.id-1],snapshot.mode,snapshot.beginRestore?null:snapshot);
+  beginPhase(levelForSave(snapshot),snapshot.mode,snapshot.beginRestore?null:snapshot);
 }
 function showPanel(kind,note=''){
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
@@ -102,8 +102,8 @@ function showPanel(kind,note=''){
   if(!panel.open)panel.showModal();
 }
 function finishJourneyLevel(){
-  const first=!developerTest&&!journeyClaims.includes(level.id);
-  if(first)journeyClaims.push(level.id);
+  const first=!developerTest&&!journeyClaims.includes(level.catalogId||level.id);
+  if(first)journeyClaims.push(level.catalogId||level.id);
   reward();
   updateRemaining();
   render();
@@ -183,7 +183,7 @@ function showHome(snapshot,feedback='',earned=false){
   document.querySelector('main').hidden=true;
   retry.hidden=$('reset').hidden=true;
   $('home').hidden=false;
-  const entry=campaign[(snapshot?.id??1)-1];
+  const entry=levelForSave(snapshot);
   if(snapshot){
     journeyClaims=snapshot.claims.slice();
     mosaicTest=snapshot.mosaic;
@@ -230,7 +230,7 @@ function showHome(snapshot,feedback='',earned=false){
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.
-      const next={revision:revision+1,id:entry.id+1,mode:'unravel',unstarted:true,
+      const next={revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
         won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
       if(storeJourney(next))showHome(next);
       else if(!panel.open)showPanel('error');
@@ -269,7 +269,7 @@ if(developerTest){
   const options=new URLSearchParams(location.search);
   const effect=options.get('effect');
   if(Object.hasOwn(endings,effect)){
-    const entry=campaign.find(e=>e.id===Number(options.get('design')))||campaign[4];
+    const entry=journeyLevels.find(e=>e.id===Number(options.get('design')))||campaign[4];
     previewEnding(entry,effect);
   }
 }

@@ -2145,7 +2145,7 @@ let adaptive=null;
 function loadDesign(entry,snapshot=null){
   // A saved queue must finish with the colour IDs it was built with.
   const legacy=snapshot?.queue && !snapshot.palette && !snapshot.won;
-  adaptive=mosaicTest&&!legacy&&campaign[entry.id-1]===entry&&!(entry.id===5&&butterflyPreview==='original')
+  adaptive=entry.catalogId?cataloguePalette(entry):mosaicTest&&!legacy&&campaign[entry.id-1]===entry&&!(entry.id===5&&butterflyPreview==='original')
     ? mosaicPalettes[entry.id-1] : null;
   silkColors=gameplayPalette(entry.colors);
   importedShades=entry.artworkRows?entry.artworkRows.map(row=>row.split(" ")).flat().map(token=>token===".."?null:entry.artworkColors[parseInt(token,10)]):null;
@@ -2282,7 +2282,53 @@ function stitchFrontier(board){
 }
 // Scheduling only asks about particular gems. Avoid flooding every candidate
 // for every reserved move, retaining the disconnected-region fallback.
+// For large boards, find all placements that would seal off unfilled gems
+// in one iterative articulation-point pass. Treat the exterior as node 0
+// (all open boundary cells link back to it). Blank-only holes are legal.
+// Shatter uses the same traversal on occupied, diagonally linked gems.
+// Its single root is a cut vertex only if it has multiple DFS children.
+function cutTargets(board,restore){
+  const graph=restore?cardinal:around;
+  const n=board.length, seen=new Int32Array(n), low=new Int32Array(n);
+  const next=new Uint8Array(n), gems=new Int32Array(n), blocked=new Uint8Array(n);
+  let time=0;
+  for(const start of restore?boundary:positions){
+    if((restore?board[start]:board[start]===null)||seen[start])continue;
+    let children=0;
+    const stack=[start];
+    while(stack.length){
+      const i=stack[stack.length-1], neighbors=graph[i];
+      if(!seen[i]){
+        seen[i]=++time;
+        low[i]=restore&&neighbors.length<4?0:time;
+        gems[i]=Number(design[i]!==null);
+      }
+      if(next[i]<neighbors.length){
+        const j=neighbors[next[i]++];
+        if(restore?board[j]:board[j]===null)continue;
+        if(!seen[j]){
+          if(i===start)children++;
+          stack.push(j);
+        }
+        else low[i]=Math.min(low[i],seen[j]);
+      }else{
+        stack.pop();
+        if(!stack.length)continue;
+        const parent=stack[stack.length-1];
+        if(low[i]>=seen[parent]&&gems[i])blocked[parent]=1;
+        gems[parent]+=gems[i];
+        low[parent]=Math.min(low[parent],low[i]);
+      }
+    }
+    if(!restore){blocked[start]=Number(children>1);break}
+  }
+  return blocked;
+}
 function stitchCandidates(board){
+  if(level.catalogId&&board[seed]){
+    let blocked;
+    return {has:i=>!board[i]&&around[i].some(j=>board[j])&&!(blocked??=cutTargets(board,true))[i]};
+  }
   if(!adaptive || !board[seed])return stitchFrontier(board);
   const linked=i=>!board[i]&&around[i].some(j=>board[j])&&keepsTargetsOpen(board,i);
   return positions.some(linked)?{has:linked}:stitchFrontier(board);
@@ -2310,12 +2356,15 @@ function scheduleUnravel(board,hands,pending){
     // Open exterior paths remain open after other pulls. Connectivity,
     // however, must hold for every order in which the pending pulls finish.
     const boards=subsets(board,inflight,null);
+    const cuts=[];
     let best;
     for(const index of pigment[hand.c]){
       if(!exposure[index]||inflight.includes(index)) continue;
       if(best!==undefined && (originalDepth[index]>originalDepth[best] ||
         (originalDepth[index]===originalDepth[best]&&exposure[index]<=exposure[best]))) continue;
-      if(boards.every(state=>canPull(state,index,exposure))) best=index;
+      if(boards.every((state,k)=>level.catalogId
+          ? !(cuts[k]??=cutTargets(state,false))[index]
+          : canPull(state,index,exposure))) best=index;
     }
     if(best===undefined) continue;
     inflight.push(best);
@@ -2416,7 +2465,7 @@ function start(snapshot){
   const verified=adaptive?adaptive.plans[Number(stitching)]:gemShades?trialPlans[Number(stitching)]:Number.isInteger(level.id)&&level.id>=1&&level.id<=5?[[[["0",10],["0",18],["1",8],["1",14],["3",9],["0",20],["4",6],["0",18],["0",8],["3",6],["0",13],["1",1],["4",1],["1",1],["0",8],["0",14],["2",13],["5",5],["2",3]],[["5",5],["0",12],["0",8],["0",11],["0",9],["0",13],["0",8],["0",12],["3",8],["2",11],["0",9],["0",13],["3",7],["0",12],["1",8],["1",11],["4",7],["1",5],["2",5],["0",2]]],[[["0",25],["0",32],["2",14],["5",16],["1",21],["0",25],["2",32],["4",14],["5",16],["3",16],["0",25],["0",32],["1",14],["0",16],["2",21],["5",25],["1",16],["4",14],["2",8],["3",7],["2",3],["0",32],["4",14],["1",2],["2",11],["0",21],["1",3],["5",6],["1",1],["0",10],["1",1],["3",5],["0",4],["3",4],["4",3],["3",1],["5",1],["2",1]],[["1",8],["2",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["1",9],["0",13],["0",8],["0",12],["0",8],["0",11],["2",9],["0",13],["2",8],["0",12],["2",8],["3",11],["4",9],["1",13],["0",8],["2",12],["5",8],["3",11],["4",9],["5",13],["5",8],["0",12],["4",8],["2",11],["5",9],["0",13],["4",8],["5",12],["2",8],["0",11],["5",9],["2",13],["0",8],["1",8],["3",8],["4",11],["0",9],["5",5],["3",3],["2",9],["1",8],["0",11],["0",2],["1",3]]],[[["0",25],["8",32],["1",14],["0",16],["3",21],["1",25],["2",32],["6",14],["5",9],["8",21],["4",25],["8",32],["1",14],["0",16],["3",21],["7",20],["5",12],["1",14],["2",12],["6",9],["8",21],["1",29],["4",14],["1",2],["0",12],["5",3],["8",6],["1",2],["3",3],["7",2],["1",1],["8",4],["0",3],["3",1],["4",10],["6",1],["0",3],["3",1],["1",1],["4",1],["5",1],["6",2],["4",4],["0",3],["1",1],["4",4],["6",1]],[["6",8],["4",12],["1",8],["4",11],["1",9],["3",13],["0",8],["0",12],["1",8],["3",11],["7",9],["2",13],["1",8],["0",12],["1",8],["0",11],["1",9],["0",13],["3",8],["1",12],["0",8],["2",11],["7",9],["2",13],["0",8],["4",12],["5",8],["8",11],["4",9],["1",13],["3",8],["6",12],["8",8],["4",11],["5",9],["8",13],["8",8],["8",12],["8",8],["8",11],["8",9],["8",13],["1",8],["8",12],["3",5],["5",4],["6",7],["0",3],["4",3],["8",11],["1",8],["5",4],["1",9],["7",4],["3",2],["2",7],["0",3],["1",3]]],[[["6",25],["0",32],["1",14],["6",16],["2",8],["3",22],["1",32],["7",14],["5",2],["6",21],["0",25],["6",32],["3",14],["4",16],["0",21],["6",25],["1",32],["7",14],["0",16],["3",8],["6",25],["7",32],["4",11],["0",16],["1",19],["6",25],["0",3],["1",1],["7",1],["6",11],["0",2],["1",1],["3",2]],[["6",8],["6",12],["1",8],["0",11],["0",9],["0",13],["1",8],["1",12],["1",8],["1",11],["1",9],["0",13],["1",8],["0",12],["4",8],["1",11],["0",9],["6",13],["0",8],["7",12],["6",8],["1",11],["0",9],["6",13],["6",8],["7",12],["3",8],["6",11],["6",9],["7",13],["4",8],["0",12],["3",8],["6",11],["6",9],["6",13],["6",8],["6",12],["6",8],["7",11],["6",9],["3",13],["6",8],["0",12],["4",8],["1",10],["3",9],["6",13],["7",7],["3",7],["2",8],["4",3],["0",7],["1",3],["6",7],["5",2],["7",6],["3",1]]],[[["1",25],["1",32],["0",14],["0",16],["1",21],["0",25],["2",22],["1",14],["0",4],["1",21],["1",25],["6",32],["1",14],["3",13],["7",21],["2",25],["4",32],["1",14],["1",16],["6",16],["0",1],["1",32],["4",14],["7",10],["3",12],["2",17],["3",2],["6",2],["7",2],["4",16],["1",3],["2",2],["4",7],["5",6],["4",1],["7",1],["2",1],["3",2],["1",1],["2",2],["3",1],["4",3],["1",3]],[["2",25],["1",32],["1",14],["1",16],["1",21],["3",25],["4",32],["1",14],["0",16],["2",21],["1",25],["0",32],["1",14],["4",16],["1",21],["6",25],["7",32],["1",14],["6",16],["1",21],["4",11],["2",18],["1",14],["0",11],["1",7],["3",5],["5",4],["6",9],["4",11],["0",1],["1",7],["2",3],["7",2],["5",2],["4",3],["1",1],["2",2]]]][level.id-1][Number(stitching)]:level.developerArtwork||heartExperiment()?null:campaignPlan(level.id,stitching)??level.spoolPlans?.[Number(stitching)];
   const plan=verified?verified.map(([c,cap])=>({c,n:cap,cap,ice:0})):makePlan(stitching);
   setupDockKey(plan,stitching);
-  prepareQueue(specialPlan(plan,stitching),stitching,snapshot);
+  prepareQueue(level.catalogId?plan:specialPlan(plan,stitching),stitching,snapshot);
   remaining=stitchCount;
   $('picture').innerHTML=design.map((c,i)=>'<div class="tile '+(c===null?'gone':'')+'">'+
     (c===null?'':stitching?blank(i):stitch(c,i,shapes[i],silkColors))+'</div>').join('');
@@ -2702,7 +2751,7 @@ function showLevels(){
   container.insertBefore(importAction,importLabel);
   const target=document.createElement('select');
   target.hidden=true;
-  campaign.filter(inPreview).forEach(e=>target.add(new Option('Level '+e.id,String(e.id))));
+  journeyLevels.forEach(e=>target.add(new Option('Level '+e.id,String(e.id))));
   container.insertBefore(target,importLabel);
   importAction.onchange=()=>{target.hidden=importAction.value!=='replace'};
   const exportNote=document.createElement('small');
@@ -2739,13 +2788,19 @@ function showLevels(){
     label.append(select);
     container.append(label);
   }
-  group('Playable levels',campaign.filter(inPreview).map(entry=>['Level '+entry.id,()=>launchLevel(entry)]));
+  group('Playable levels',journeyLevels.map(entry=>['Level '+entry.id+(entry.catalogId?' — '+entry.name+' ('+entry.difficulty+')':''),()=>launchLevel(entry)]));
   function testAnimation(entry){
     previewEnding(entry,mode==='weave'?'cascade':'shatter');
   }
-  const tests=new Map(campaign.map(entry=>[entry.id,entry]));
-  for(const [id,entry] of importedTests)tests.set(id,entry);
+  const tests=new Map(journeyLevels.map(entry=>[entry.id,entry]));
+  const included=new Set(journeyLevels.map(entry=>entry.catalogId));
+  for(const [key,entry] of Object.entries(sourcePatterns)){
+    if(!included.has(key)&&!['butterfly-5','dragonfly-5','blooming-tulip-5','crescent-moon-5'].includes(key))tests.set(key,entry);
+  }
+  for(const [id,entry] of importedTests)if(!String(id).startsWith("daisy-preview-"))tests.set(id,entry);
   group('Animation tests',Array.from(tests.values(),entry=>[entry.name,()=>testAnimation(entry)]));
+  const legacyTests=campaign.slice(5).filter(entry=>!entry.developerArtwork);
+  group('Legacy animation tests',legacyTests.map(entry=>[entry.name,()=>testAnimation(entry)]));
   // Focus the dialog heading rather than the first native dropdown on opening.
   const heading=$('levelSelectTitle');
   heading.tabIndex=-1;
@@ -3244,4 +3299,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 #endingStyle{color:#361739;background:#fff2d6;padding:5px;border-radius:8px}
 </style>
 <script src="../mystic-tapestries-development/celebrations.js?v=magic1"></script>
-<script src="../mystic-tapestries-development/journey.js?v=magic1"></script></html>
+<script src="../mystic-tapestries-development/catalogue/patterns.js?v=bulk1"></script>
+<script src="../mystic-tapestries-development/catalogue/manifest.js?v=bulk1"></script>
+<script src="../mystic-tapestries-development/catalogue/loader.js?v=bulk1"></script>
+<script src="../mystic-tapestries-development/journey.js?v=bulk1"></script></html>
