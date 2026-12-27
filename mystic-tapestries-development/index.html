@@ -3027,7 +3027,6 @@ function renderQueue(){
   const markup = queue.map((lane,k) => lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
     (enchantedLock(m)?' enchanted':'') +
-    (mode === 'weave' && i === 0 && !won && active.length < limit() && safe[k] && (m.picks||guarded||readyToStitch(m.c)) ? ' weave-guide' : '') +
     '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
     (m.kind?' data-special="'+(m.sealId||m.kind)+'"':'') +
     ' aria-label="' + queueLabel(m) + '" data-i="' + k + '">' +
