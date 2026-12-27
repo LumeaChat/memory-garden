@@ -36,7 +36,7 @@ function vessel(m,docked){
     ${mode==='unravel'?'<image class="resting-hammer"'+glassFilter(m.c)+' href="'+sprite(m.c,'hammer')+'" x="54" y="12" width="20" height="31"/>':''}
     ${mode==='weave'?'<g class="resting-wand" transform="translate(64 28) rotate(18) scale(.85)">'+wandArt(m)+'</g>':''}
     <svg x="0" y="0" width="76" height="58" viewBox="0 0 76 58"><defs><clipPath id="gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap}"><path d="M20 17Q38 12 56 17L55 29Q52 42 38 43Q24 42 21 29Z"/></clipPath></defs><g clip-path="url(#gem-bowl-${docked?'d':'q'}-${m.c}-${m.cap})">${gems}</g></svg>
-    <text x="38" y="52" text-anchor="middle" font-size="${docked?17:21}" font-weight="900" fill="white" stroke="#291335" stroke-width="4" paint-order="stroke">${docked?n+'/'+m.cap:m.cap}</text>
+    <text x="38" y="52" text-anchor="middle" font-size="${docked?13:16}" font-weight="700" fill="white" stroke="#291335" stroke-width="2.8" paint-order="stroke">${docked?n+'/'+m.cap:m.cap}</text>
   </svg>`;
 }
 function dockSpool(m){return vessel(m,true)}
