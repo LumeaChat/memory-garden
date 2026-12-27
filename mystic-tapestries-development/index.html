@@ -82,7 +82,7 @@ body:has(dialog[open]) .stitch-effect{display:none}
 /* Keep vessel art bright; place the capacity on the upper vessel surface. */
 #queue .queue-piece:disabled{opacity:1!important;filter:none!important}
 #queue .queue-piece > svg.spool > text:last-child{transform:translateY(-17px);stroke-width:1.35px}
-#queue .queue-piece:disabled > svg.spool > text:last-child{fill:transparent;stroke:#fff0d2;stroke-width:1px}
+#queue .queue-piece:disabled svg.spool text:last-child{fill:none!important;stroke:#fff0d2!important;stroke-width:.85px!important;paint-order:normal!important}
 
 /* Open chalice layout: retain the dock and fixed lane fixtures. */
 body:has(> main:not([hidden])){--bottom:env(safe-area-inset-bottom)}
