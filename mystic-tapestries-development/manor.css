@@ -1,0 +1,61 @@
+/* All three crops share the supplied photograph's scale. The window centre
+   is (601,400) in the 1206 x 812 room, with a 634 px clear opening. */
+body:has(> main:not([hidden])) main.lower-docks {
+  width:min(100%,max(420px,74dvh));max-width:none;
+  height:calc(100dvh - var(--top) - env(safe-area-inset-bottom));
+  background:#25121c; padding-block:0;row-gap:0;
+}
+main.lower-docks::after,main.lower-docks .board-stage::before,
+main.lower-docks .wood-post,main.lower-docks .wood-base,main.lower-docks .wood-clamp,
+main.lower-docks .embroidery-hoop::before,main.lower-docks .embroidery-hoop::after {display:none}
+body main.lower-docks::before {
+  content:"";position:absolute;grid-row:2/-1;inset:0 -10px;
+  background:#401d16 url(manor-table.webp) center center/cover no-repeat;
+  border:none;border-radius:0;z-index:-1;
+}
+body main.lower-docks .crate,body main.lower-docks .instructions {
+  background:none;box-shadow:none;border:0;color:#ffe9bc;text-shadow:0 1px 3px black;
+}
+body main.lower-docks .instructions {padding:2px 0}
+body main.lower-docks .board-stage {
+  --glass:min(94cqw,79cqh);
+  position:relative;isolation:isolate;overflow:visible;
+  margin-inline:-9px;
+}
+body main.lower-docks .board-stage::after,
+body main.lower-docks .hoop-stand::after{
+  content:"";position:absolute;pointer-events:none;
+  top:50%;left:50%;transform:translate(-50%,-49.26%);
+  background:center/contain no-repeat;
+}
+body main.lower-docks .board-stage::after {
+  z-index:-1;width:calc(var(--glass) * 1.90221);aspect-ratio:1206/812;
+  transform:translate(-49.834%,-49.26%);background-image:url(manor-room.webp);
+}
+body main.lower-docks .board-stage .hoop-stand {
+  width:var(--glass)!important;aspect-ratio:1;margin:0;padding:0;
+}
+body main.lower-docks .hoop-stand::after {
+  z-index:3;width:138.8%;aspect-ratio:880/812;background-image:url(manor-frame.webp);
+}
+body main.lower-docks .board-stage .embroidery-hoop {
+  width:100%;height:100%;max-width:none;margin:0;padding:0;
+  box-shadow:none;border:0;
+}
+body main.lower-docks .board-stage #picture {width:calc(100% * var(--chart-scale))}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body:has(> main:not([hidden])) main.lower-docks{
+    width:min(100%,920px);grid-template-rows:1fr auto auto auto 1fr!important;
+  }
+  body:has(> main:not([hidden])) main.lower-docks .board-stage {grid-row:1/-1;margin-right:0}
+  body main.lower-docks::before {grid-area:1/2/-1/3}
+}
+main.lower-docks .instructions button {color:#45213a;text-shadow:none}
+main.lower-docks #fabricToggle {right:5px;bottom:5px}
+main.lower-docks[data-hand="left"] #fabricToggle {left:5px;right:auto}
+@media (max-height:650px) {
+  body main.lower-docks .board-stage {--glass:min(94cqw,82cqh)}
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body main.lower-docks .board-stage {overflow:hidden;--glass:min(90cqw,78cqh)}
+}
