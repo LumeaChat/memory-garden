@@ -136,3 +136,11 @@ fixed. Single-mechanic lessons run from 6 through 12, practice through 19,
 pairs from 20 and triples from 41. Run
 `node catalogue/stage-check.cjs --variety` to replay only the overrides in
 variety-stages.js. Other configurations use the verified catalogue IDs.
+
+### Journey v3
+
+New journeys use pace.js. Existing unversioned and v1 saves keep their original sequence, and v2 saves keep variety.js. The first 20 levels match v2. All later entries carry their v2 stage configurations by catalogue ID.
+
+Run `node catalogue/pace-check.cjs` from the game directory to verify the frozen ordering, spacing and workload bands. The ordering heuristic counts gems plus 18 points per planned selection and 90 per mechanic across both phases. These weights approximate effort and do not change difficulty labels. Keep the shipped order immutable for saved journeys.
+
+Use `?dev=1&pace=1` for the separate v3 sandbox. Append `&boosters=all` for temporary access to all four boosters on the same save.

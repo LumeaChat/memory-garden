@@ -135,7 +135,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
 @keyframes keyHalo{0%,73%,100%{opacity:0;transform:scale(.4)}93%{opacity:1;transform:scale(1.2)}}
 @keyframes keySpark{0%,24%{transform:translate(var(--spark-x),var(--spark-y))}0%,99%,100%{opacity:0}12%,94%{opacity:1}24%,84%{opacity:0}86%{transform:translate(0,0) scale(.4)}100%{transform:translate(0,-10px) scale(1.3)}}
 </style>
-<div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" title="Rare Gems" role="group" aria-label="Rare Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#a8bdf3" stroke="#fff1bc" stroke-width="1.5"/><path fill="#9ffaff" d="M2 12 8 4 11 12"/><path fill="#fff" d="M8 4H24L16 8"/><path fill="#fffde4" d="M11 12 16 8 21 12"/><path fill="#ffcbf0" d="M21 12 24 4 30 12"/><path fill="#7e85df" d="M2 12H11L16 29"/><path fill="#b9f4ed" d="M11 12H21L16 29"/><path fill="#c07fc6" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span>0</span></span><span class="currency" title="Golden Gems" role="group" aria-label="Golden Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#ecc12c" stroke="#fff1bc" stroke-width="1.5"/><path fill="#fff191" d="M2 12 8 4 11 12"/><path fill="#fffbc5" d="M8 4H24L16 8"/><path fill="#fffddd" d="M11 12 16 8 21 12"/><path fill="#ffbe27" d="M21 12 24 4 30 12"/><path fill="#e58b09" d="M2 12H11L16 29"/><path fill="#ffdb39" d="M11 12H21L16 29"/><path fill="#bc5905" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span id="gold">0</span></span><span class="gamebar-only" id="gamebarTitle"></span><button onclick="document.getElementById('exit').click()" class="bar-button gamebar-only" id="gamebarExit" aria-label="Save and exit" type="button"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button><button type="button" class="gamebar-only" id="magicTools" aria-label="Magic boosters">✦ Magic</button><button class="bar-button" id="settings" aria-label="Settings">⚙</button><span class="gamebar-only" id="gamebarGems"><span id="gamebarCaption">Gems left</span><strong id="gamebarCount">0</strong></span></div>
+<div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" title="Rare Gems" role="group" aria-label="Rare Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#a8bdf3" stroke="#fff1bc" stroke-width="1.5"/><path fill="#9ffaff" d="M2 12 8 4 11 12"/><path fill="#fff" d="M8 4H24L16 8"/><path fill="#fffde4" d="M11 12 16 8 21 12"/><path fill="#ffcbf0" d="M21 12 24 4 30 12"/><path fill="#7e85df" d="M2 12H11L16 29"/><path fill="#b9f4ed" d="M11 12H21L16 29"/><path fill="#c07fc6" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span>0</span></span><span class="currency" title="Golden Gems" role="group" aria-label="Golden Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#ecc12c" stroke="#fff1bc" stroke-width="1.5"/><path fill="#fff191" d="M2 12 8 4 11 12"/><path fill="#fffbc5" d="M8 4H24L16 8"/><path fill="#fffddd" d="M11 12 16 8 21 12"/><path fill="#ffbe27" d="M21 12 24 4 30 12"/><path fill="#e58b09" d="M2 12H11L16 29"/><path fill="#ffdb39" d="M11 12H21L16 29"/><path fill="#bc5905" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span id="gold">0</span></span><span class="gamebar-only" id="gamebarTitle"></span><button onclick="document.getElementById('exit').click()" class="bar-button gamebar-only" id="gamebarExit" aria-label="Save and exit" type="button"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button><button class="bar-button" id="settings" aria-label="Settings">⚙</button><span class="gamebar-only" id="gamebarGems"><span id="gamebarCaption">Gems left</span><strong id="gamebarCount">0</strong></span></div>
 <footer id="menunav" aria-label="Main navigation"><button type="button" class="nav" data-action="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8" fill="none" stroke="#ffe8b0" stroke-width="2.4"/><path d="M5 10 12 4l7 6v11h-5v-6h-4v6H5z" fill="#eacb87" stroke="#fff0c8" stroke-width=".7"/></svg></button><button type="button" class="nav" data-action="garden" aria-label="Sanctuaries" title="Sanctuaries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 19v-8m0 5-4-3m4 0 4-4"/></svg></button><button type="button" class="nav" data-action="cards" aria-label="Mystic Gallery" title="Mystic Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="16" rx="2" transform="rotate(-12 10 13)"/><rect x="8" y="3" width="14" height="16" rx="2" fill="#326657"/><circle cx="17.5" cy="7" r="1.5" fill="currentColor"/><path d="m9 17 5-6 3 3 2-2 2 5z" fill="currentColor" stroke="none"/></svg></button><button type="button" class="nav" data-action="shop" aria-label="Shop" title="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg></button></footer>
 <main>
   <header class="game-head"><h1><span id="designTitle">Enchanted Heart</span> <span id="levelNumber">1</span> – <span id="modeLabel">Shatter</span></h1></header>
@@ -154,6 +154,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
     <div class="basket-trim" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="queue" id="queue"></div>
   </div>
+  <div class="spell-row" id="spellRow" role="group" aria-label="Boosters"></div>
   <small class="hint" id="hint" hidden></small>
 </main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break gems to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p><b>Shatter</b> — Choose a top-row vessel. Matching exposed gems break into gems. Fill the vessel to free its dock.</p><p><b>Restore</b> — Choose a vessel to place matching gems from the marked starting point. Use Quick Peek to see the design.</p><p>Four docks are available. Active vessels resume when matching gems become accessible. Clear or complete the mosaic to earn a Golden Gem.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle">Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
@@ -3390,8 +3391,27 @@ if(developerTest){
   <button id="approveRestart">Restart Mosaic</button>
 </dialog>
 <style>
-#magicTools{width:auto;height:34px;min-height:32px;padding:4px 7px;font:bold 13px Georgia;color:#ffe391;background:#442044;border:1px solid #dea74c;border-radius:14px;white-space:nowrap}
-@media(max-width:360px){#gamebarTitle{font-size:10px}#magicTools{padding:3px;font-size:11px}.currency-bar{gap:2px}}
+body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
+  grid-template-rows:minmax(0,1fr) auto auto auto auto!important;
+}
+#spellRow{grid-row:5;align-self:start}
+.spell-row:not(:empty){display:flex;justify-content:center;gap:clamp(4px,1.6vw,9px);padding:4px 2px 5px;isolation:isolate}
+.spell-row:empty,.spell-row[hidden]{display:none!important}
+.spell-row button[data-spell]{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:0 1 76px;height:49px;min-height:44px;min-width:0;padding:1px 3px 3px;
+  color:#ffebaa;font:bold 12px/1 Georgia;border:1px solid #f4bc51;border-radius:16px 16px 11px 11px;
+  background:radial-gradient(ellipse at 48% 0,#854185,#461338 73%);
+  box-shadow:inset 0 0 0 2px #461529,inset 0 0 0 3px #b8752b,0 2px 4px #1d091c;
+}
+.spell-row svg{width:28px;height:28px;filter:drop-shadow(0 1px 1px #3b1000)}
+.spell-row b{position:absolute;top:-3px;right:-2px;border:1px solid #ffe5a4;border-radius:50%;width:18px;background:#ffcf64;color:#46203b;font:bold 12px/16px system-ui}
+.spell-row button:disabled{filter:grayscale(.85);opacity:.72}
+.spell-row button:active{transform:translateY(1px)}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){grid-template-rows:1fr auto auto auto auto 1fr!important}
+  #spellRow{grid-column:2}
+}
 #magicMenu{width:min(94vw,390px);max-height:88dvh;overflow:auto;padding:16px}
 #magicMenu p{margin:8px auto;font-size:14px;line-height:1.4}
 #magicOptions{display:grid;gap:7px;margin:12px 0}
@@ -3406,13 +3426,14 @@ if(developerTest){
   <h2 id="magicHeading">Magic boosters</h2>
   <p id="magicInfo" role="status"></p>
   <div id="magicOptions"></div>
-  <button id="magicBack">Back</button>
+
   <button id="magicCancel">Cancel</button>
 </dialog>
 <dialog id="journey" class="setup-panel" aria-labelledby="journeyTitle">
   <h2 id="journeyTitle"></h2><p id="journeyNote"></p>
+  <div id="magicRescue" class="spell-row" role="group" aria-label="Rescue boosters"></div>
   <div class="settings-actions">
-    <button id="magicRescue">✦ Try magic</button><button id="continueGame">Resume</button>
+    <button id="continueGame">Resume</button>
     <button id="saveExit">Save &amp; Exit</button>
     <button id="testLevels">Developer tests</button>
   </div>
@@ -3437,10 +3458,11 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/catalogue/relaxed-plans.js?v=relax1"></script>
 <script src="../mystic-tapestries-development/catalogue/variety.js?v=2"></script>
 <script src="../mystic-tapestries-development/catalogue/variety-stages.js?v=2"></script>
-<script src="../mystic-tapestries-development/catalogue/loader.js?v=variety2"></script>
+<script src="../mystic-tapestries-development/catalogue/pace.js?v=3"></script>
+<script src="../mystic-tapestries-development/catalogue/loader.js?v=pace3"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
 <script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
-<script src="../mystic-tapestries-development/stage.js?v=variety2"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=magic2"></script>
-<script src="../mystic-tapestries-development/journey.js?v=magic2"></script></html>
+<script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=pace3"></script>
+<script src="../mystic-tapestries-development/journey.js?v=pace3"></script></html>

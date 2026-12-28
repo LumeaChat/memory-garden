@@ -13,7 +13,7 @@ function checkpoint(){
   // A move commits only when consume updates both board and vessel. Keep pending
   // targets in reservation order, without serialising animation objects.
   const snapshot={
-    charges:{...magicCharges},routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
+    highestLevel,charges:{...magicCharges},routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
     stage:{version:1,features:stageFeatures,region:stageFeatures.includes('key')?keyRegion:null,
       released:keyReleased,pending:Boolean(keyFlight)},
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
@@ -237,7 +237,7 @@ function showHome(snapshot,feedback='',earned=false){
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.
-      const next={routeVersion,revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
+      const next={highestLevel,routeVersion,revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
         won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
       if(storeJourney(next))showHome(next);
       else if(!panel.open)showPanel('error');

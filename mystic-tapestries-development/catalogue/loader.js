@@ -3,18 +3,20 @@
 // A journey owns its sequence, including checkpoints before the next phase
 // starts. Never map the numeric cursor of a previous journey onto a new order.
 const varietyPreview=developerTest&&!obstacleTest&&trialQuery.get('variety')==='1';
+const pacePreview=developerTest&&!obstacleTest&&trialQuery.get('pace')==='1';
 const campaignSaveKey='mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player')+
-  (varietyPreview?'Variety2':'');
+  (pacePreview?'Pace3':varietyPreview?'Variety2':'');
 function savedRoute(){
   if(obstacleTest||trialQuery.get('relaxed')&&developerTest)return 1;
   try{
     const saved=JSON.parse(localStorage.getItem(campaignSaveKey)||'null');
-    return !saved||saved.routeVersion===2?2:1;
+    if(!saved)return varietyPreview&&!pacePreview?2:3;
+    return [2,3].includes(saved.routeVersion)?saved.routeVersion:1;
   }catch{return 1}
 }
 const routeVersion=savedRoute();
 const journeyLevels=campaign.slice(0,5);
-for(const key of routeVersion===2?balancedRoute:catalogueRoute){
+for(const key of routeVersion===3?pacedRoute:routeVersion===2?balancedRoute:catalogueRoute){
   journeyLevels.push({...sourcePatterns[key],id:journeyLevels.length+1,catalogId:key,source:key});
 }
 const formerDaisy=journeyLevels.find(e=>e.catalogId==='daisy-5');

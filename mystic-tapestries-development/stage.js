@@ -44,7 +44,7 @@ function stageQueue(plan,st,lanes,features){
 
 let stageFeatures=[];
 function prepareStage(plan,st,snapshot,lanes){
-  const single=routeVersion===2&&varietyStages[level.catalogId];
+  const single=routeVersion>=2&&varietyStages[level.catalogId];
   const configured=single?[single]:stagePlans[level.catalogId]?.[Number(st)];
   stageFeatures=snapshot?snapshot.stage?.features??[]:
     !obstacleTest&&!relaxedEntry&&level.id>5&&journeyLevels[level.id-1]===level

@@ -10,7 +10,7 @@ assert(!fits([[1],[2,3]],gates));
 assert(fits([[1],[2,3],[4]],gates));
 function check({st}){
   const keyFlight=null,epoch=1,paused=false,won=false;
-  const spoolLabel=h=>h.c;
+  const spoolLabel=h=>h.c,magicUnlocked=()=>true;
   mode=st?'weave':'unravel';
   done=design.map(()=>false);cells=design.slice();
   active=[];reserved=new Set();remaining=design.length;

@@ -5,17 +5,47 @@ const magicKinds={
   recall:['↶ Magic Recall','Return a stalled chalice to the back of a queue with its remaining gems.'],
   blast:['✹ Magic Blast','Work up to three reachable gems using matching front chalices. Each keeps its last gem.']
 };
+const unlockAt={lift:10,recall:15,carpet:20,blast:30};
+const testAll=developerTest&&trialQuery.get('boosters')==='all';
+let highestLevel=0;
+function magicUnlocked(kind){
+  return Object.hasOwn(unlockAt,kind)&&(testAll||highestLevel>=unlockAt[kind]);
+}
+const spellArt={
+  lift:'<path d="M4 12h16c0 5-3 8-8 8s-8-3-8-8Zm8 8v4m-5 0h10M9 8l5-5 5 5m-5-5v12" transform="translate(2 0)"/><path d="M23 5v6m-3-3h6"/>',
+  recall:'<path d="M4 12a10 10 0 1 1 2 10M4 4v9h9" stroke-width="3"/><path d="m15 11 3 4-3 4-3-4Z" fill="#ffbc94"/>',
+  carpet:'<path d="M3 10q5-6 11-2t11-1l-1 13q-5 5-11 1T2 23Z" fill="#b73a8a"/><path d="m9 14 5-2 4 4-5 2Zm-6 8-1 3m5-4-1 3m14-2-1 3m5-5-1 3"/>',
+  blast:'<path d="m13 2 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff4ac"/><path d="M22 2v6m-3-3h6M4 21v4m-2-2h4"/>'
+};
+function drawSpells(){
+  for(const id of ['spellRow','magicRescue']){
+    const row=$(id);
+    row.replaceChildren();
+    for(const kind of Object.keys(unlockAt).filter(magicUnlocked)){
+      const b=document.createElement('button'),count=magicCharges[kind];
+      const label=kind[0].toUpperCase()+kind.slice(1);
+      b.type='button';b.dataset.spell=kind;
+      b.setAttribute('aria-label','Magic '+label+', '+count+' charges');
+      b.disabled=!count;
+      b.innerHTML='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+spellArt[kind]+'</svg>'+label+'<b>'+count+'</b>';
+      b.onclick=()=>openMagic(kind);
+      row.append(b);
+    }
+  }
+}
 let magicCharges;
 function resetCharges(snapshot){
   let prior=snapshot;
   if(!prior)try{prior=readJourney()}catch{}
+  highestLevel=Math.max(level.id||0,prior?.highestLevel||0,prior?.id||0);
   const same=prior?.id===level.id&&prior.catalogId===level.catalogId&&prior.mode===mode&&!prior.beginRestore;
   magicCharges=Object.fromEntries(Object.keys(magicKinds).map(k=>[k,same?(prior.charges?.[k]??2):2]));
+  drawSpells();
 }
 function magicBlock(){
   if(paused||won||!remaining)return 'Start a phase to use magic.';
   if(keyFlight||landingEpoch===epoch||reserved.size||active.some(h=>h.working||h.flying))
-    return 'Let moving chalices and gems settle, then reopen Magic.';
+    return 'Let moving chalices and gems settle, then try again.';
   if([...active,...queue.flat()].some(h=>h.picks))return 'Finish the rainbow chalice first.';
   if(doors.some(d=>d.type==='s')&&(queue[0].length||queue[1].length))
     return 'Magic waits until the colour-changing chalice and its linked reserve have both been chosen.';
@@ -34,6 +64,7 @@ function barrierTurnsFit(lanes,barriers){
   return even<=Math.ceil(total/2)&&odd<=Math.floor(total/2);
 }
 function magicMoves(kind){
+  if(!magicUnlocked(kind))return [];
   const moves=[],st=mode==='weave',board=st?done:cells,schedule=st?scheduleStitch:scheduleUnravel;
   const open=i=>!doors[i]?.closed;
   const free=Array.from({length:limit()},(_,i)=>i).find(i=>!active.some(h=>h.slot===i));
@@ -89,19 +120,15 @@ function magicPage(kind){
   const generation=++magicSession,token=epoch;
   const list=$('magicOptions');
   list.replaceChildren();
-  $('magicBack').hidden=!kind;
-  $('magicHeading').textContent=kind?magicKinds[kind][0]:'Magic boosters';
-  function option(label,action,h,count){
+  if(!magicUnlocked(kind))return;
+  $('magicHeading').textContent=magicKinds[kind][0];
+  function option(label,action,h){
     const button=document.createElement('button');
     button.type='button';
     if(h){
       const dot=document.createElement('i');dot.style.background=silkColors[h.c];button.append(dot);
     }
     button.append(label);
-    if(count!==undefined){
-      const badge=document.createElement('b');badge.textContent='×'+count;button.append(badge);
-      button.disabled=!count;
-    }
     button.onclick=()=>{
       if(magicMenu.open&&generation===magicSession&&token===epoch&&!button.disabled)action();
     };
@@ -109,43 +136,35 @@ function magicPage(kind){
   }
   const reason=magicBlock();
   if(reason){$('magicInfo').textContent=reason;return}
-  if(!kind){
-    const helpKey=journeyKey+':magicHelp1';
-    let first=!explained.has(helpKey);
-    try{
-      first=first&&!localStorage.getItem(helpKey);
-      localStorage.setItem(helpKey,'1');
-    }catch{}
-    explained.add(helpKey);
-    $('magicInfo').textContent=first?
-      'Pick a spell, then a target. Lift reaches lower rows, Carpet adds a dock, Recall frees a dock and Blast works gems. Cancel is free. Two test charges each per phase.':
-      'Test charges left this phase. Cancel is free.';
-    for(const [k,[name]] of Object.entries(magicKinds))option(name,()=>magicPage(k),null,magicCharges[k]);
-    return;
-  }
+  const helpKey=journeyKey+':spellHelp:'+kind;
+  let first=!explained.has(helpKey);
+  try{
+    first=first&&!localStorage.getItem(helpKey);
+    localStorage.setItem(helpKey,'1');
+  }catch{}
+  explained.add(helpKey);
   const moves=magicMoves(kind);
   const empty={
     lift:'You need a free dock and a reachable colour in row 2 or 3.',
     carpet:!keyReleased?'Unlock the fourth dock first.':active.some(h=>h.slot===4)?'The carpet is in use.':'No front chalice can work now.',
-    recall:doors.length&&doors.every(d=>d.type!=='-')?'Recall needs a lane without a door or gate.':'No stalled chalice can safely return. A carpet return needs a free ordinary dock.',
+    recall:doors.length&&doors.every(d=>d.type!=='-')?'Recall needs a lane without a door or gate.':'No stalled chalice can safely return to an unrestricted lane.',
     blast:'No reachable gem has spare matching supply in an open front chalice.'
   };
-  $('magicInfo').textContent=magicKinds[kind][1]+' '+(moves.length?'':' '+empty[kind]+' ')+
+  $('magicInfo').textContent=magicKinds[kind][1]+(first?' Choose a target to spend one test charge. Cancel is free. ':' ')+(moves.length?'':' '+empty[kind]+' ')+
     'Closed lanes, ice and ribbons stay locked. Moves must leave enough open turns.';
   for(const move of moves)option(move.label,()=>useMagic(kind,move),move.h);
 }
-function openMagic(){
-  magicPage();
+function openMagic(kind){
+  if(!magicUnlocked(kind)||!magicCharges[kind]||magicMenu.open||paused||won)return;
+  magicPage(kind);
   magicMenu.showModal();
 }
-$('magicTools').onclick=$('magicRescue').onclick=openMagic;
-$('magicBack').onclick=()=>magicPage();
 $('magicCancel').onclick=()=>magicMenu.close();
 
 // Recheck object identities immediately before the synchronous save. While
 // reservations exist the menu is read-only, so no pending work is discarded.
 function useMagic(kind,target){
-  if(!magicMenu.open||magicBlock()||!magicCharges[kind])return;
+  if(!magicUnlocked(kind)||!magicMenu.open||magicBlock()||!magicCharges[kind])return;
   const move=magicMoves(kind).find(m=>m.h===target.h&&m.lane===target.lane&&m.row===target.row&&m.slot===target.slot&&
     (!m.hits||m.hits.length===target.hits.length&&m.hits.every(({h,i},k)=>h===target.hits[k].h&&i===target.hits[k].i)));
   if(!move)return magicPage(kind);
@@ -183,6 +202,7 @@ function useMagic(kind,target){
     return;
   }
   magicMenu.close();
+  drawSpells();
   panel.close();
   $('status').textContent='';
   if(hits){
