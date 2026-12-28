@@ -60,7 +60,7 @@ function requestFinish(){
   queueMicrotask(()=>{
     if(token!==finishTicket)return;
     finishTicket=undefined;
-    if(token!==epoch||paused||won)return;
+    if(token!==epoch||paused||won||keyFlight)return;
     const order=finishBatch();
     if(!order.length)return;
     const free=Array.from({length:limit()},(_,i)=>i).filter(i=>!active.some(h=>h.slot===i));
