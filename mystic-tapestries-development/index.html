@@ -135,7 +135,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
 @keyframes keyHalo{0%,73%,100%{opacity:0;transform:scale(.4)}93%{opacity:1;transform:scale(1.2)}}
 @keyframes keySpark{0%,24%{transform:translate(var(--spark-x),var(--spark-y))}0%,99%,100%{opacity:0}12%,94%{opacity:1}24%,84%{opacity:0}86%{transform:translate(0,0) scale(.4)}100%{transform:translate(0,-10px) scale(1.3)}}
 </style>
-<div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" title="Rare Gems" role="group" aria-label="Rare Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#a8bdf3" stroke="#fff1bc" stroke-width="1.5"/><path fill="#9ffaff" d="M2 12 8 4 11 12"/><path fill="#fff" d="M8 4H24L16 8"/><path fill="#fffde4" d="M11 12 16 8 21 12"/><path fill="#ffcbf0" d="M21 12 24 4 30 12"/><path fill="#7e85df" d="M2 12H11L16 29"/><path fill="#b9f4ed" d="M11 12H21L16 29"/><path fill="#c07fc6" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span>0</span></span><span class="currency" title="Golden Gems" role="group" aria-label="Golden Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#ecc12c" stroke="#fff1bc" stroke-width="1.5"/><path fill="#fff191" d="M2 12 8 4 11 12"/><path fill="#fffbc5" d="M8 4H24L16 8"/><path fill="#fffddd" d="M11 12 16 8 21 12"/><path fill="#ffbe27" d="M21 12 24 4 30 12"/><path fill="#e58b09" d="M2 12H11L16 29"/><path fill="#ffdb39" d="M11 12H21L16 29"/><path fill="#bc5905" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span id="gold">0</span></span><span class="gamebar-only" id="gamebarTitle"></span><button onclick="document.getElementById('exit').click()" class="bar-button gamebar-only" id="gamebarExit" aria-label="Save and exit" type="button"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button><button class="bar-button" id="settings" aria-label="Settings">⚙</button><span class="gamebar-only" id="gamebarGems"><span id="gamebarCaption">Gems left</span><strong id="gamebarCount">0</strong></span></div>
+<div class="currency-bar"><button class="bar-button" id="profile" aria-label="Guest profile">♙</button><span class="currency" title="Rare Gems" role="group" aria-label="Rare Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#a8bdf3" stroke="#fff1bc" stroke-width="1.5"/><path fill="#9ffaff" d="M2 12 8 4 11 12"/><path fill="#fff" d="M8 4H24L16 8"/><path fill="#fffde4" d="M11 12 16 8 21 12"/><path fill="#ffcbf0" d="M21 12 24 4 30 12"/><path fill="#7e85df" d="M2 12H11L16 29"/><path fill="#b9f4ed" d="M11 12H21L16 29"/><path fill="#c07fc6" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span>0</span></span><span class="currency" title="Golden Gems" role="group" aria-label="Golden Gems"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 12 8 3H24L31 12 16 30Z" fill="#ecc12c" stroke="#fff1bc" stroke-width="1.5"/><path fill="#fff191" d="M2 12 8 4 11 12"/><path fill="#fffbc5" d="M8 4H24L16 8"/><path fill="#fffddd" d="M11 12 16 8 21 12"/><path fill="#ffbe27" d="M21 12 24 4 30 12"/><path fill="#e58b09" d="M2 12H11L16 29"/><path fill="#ffdb39" d="M11 12H21L16 29"/><path fill="#bc5905" d="M21 12H30L16 29"/><path d="M4 12H28M8 4L11 12 16 29 21 12 24 4" stroke="#fff" opacity=".6" fill="none"/></svg><span id="gold">0</span></span><span class="gamebar-only" id="gamebarTitle"></span><button onclick="document.getElementById('exit').click()" class="bar-button gamebar-only" id="gamebarExit" aria-label="Save and exit" type="button"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button><button type="button" class="gamebar-only" id="magicTools" aria-label="Magic boosters">✦ Magic</button><button class="bar-button" id="settings" aria-label="Settings">⚙</button><span class="gamebar-only" id="gamebarGems"><span id="gamebarCaption">Gems left</span><strong id="gamebarCount">0</strong></span></div>
 <footer id="menunav" aria-label="Main navigation"><button type="button" class="nav" data-action="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8" fill="none" stroke="#ffe8b0" stroke-width="2.4"/><path d="M5 10 12 4l7 6v11h-5v-6h-4v6H5z" fill="#eacb87" stroke="#fff0c8" stroke-width=".7"/></svg></button><button type="button" class="nav" data-action="garden" aria-label="Sanctuaries" title="Sanctuaries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11M3 21h18M12 19v-8m0 5-4-3m4 0 4-4"/></svg></button><button type="button" class="nav" data-action="cards" aria-label="Mystic Gallery" title="Mystic Gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="16" rx="2" transform="rotate(-12 10 13)"/><rect x="8" y="3" width="14" height="16" rx="2" fill="#326657"/><circle cx="17.5" cy="7" r="1.5" fill="currentColor"/><path d="m9 17 5-6 3 3 2-2 2 5z" fill="currentColor" stroke="none"/></svg></button><button type="button" class="nav" data-action="shop" aria-label="Shop" title="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l2 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg></button></footer>
 <main>
   <header class="game-head"><h1><span id="designTitle">Enchanted Heart</span> <span id="levelNumber">1</span> – <span id="modeLabel">Shatter</span></h1></header>
@@ -213,7 +213,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
 #setup .mode-card small{display:block}
 </style>
 <script src="../mystic-tapestries-development/palettes.js?v=slots1"></script>
-<script src="../mystic-tapestries-development/doors.js?v=finish1"></script>
+<script src="../mystic-tapestries-development/doors.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/mosaic.js?v=chalice-counts3"></script>
 <script src="../mystic-tapestries-development/specials.js?v=slots1"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
@@ -3043,6 +3043,7 @@ function stitchEffect(i,gold,colour){
 
 
 function resetWorkspaces(){
+  $('magicMenu').close();
   cancelKeyFlight();
   stopDoors();
   cancelAnimationFrame(hoopFrame);
@@ -3073,7 +3074,12 @@ function render(){
   const fourth=slots.children[3];
   fourth.classList.toggle('key-locked',!keyReleased);
   if(!keyReleased)fourth.setAttribute('aria-label','Fourth dock locked: release the golden key');
-  Array.from(slots.children).slice(0,limit()).forEach((el, i) => {
+  const carpet=active.some(h=>h.slot===4);
+  slots.children[4].className=carpet?'slot carpet':'slot slot-locked';
+  slots.children[4].setAttribute('role',carpet?'group':'img');
+  slots.parentElement.setAttribute('aria-label',carpet?'Working docks and Magic Carpet':'Working docks');
+  Array.from(slots.children).forEach((el, i) => {
+    if(i===3&&!keyReleased)return;
     const m = active.find(hand => hand.slot === i);
     if (el.hand !== m){
       el.hand = m;
@@ -3084,6 +3090,7 @@ function render(){
     el.count = m?.n;
     if (m) el.setAttribute('aria-label',spoolLabel(m)+' vessel. '+dockProgress(m)+' of '+m.cap+
       (mode==='unravel'?' gems collected.':' gems remaining.'));
+    else if(i===4)el.setAttribute('aria-label','Magic Carpet inactive');
     else el.removeAttribute('aria-label');
   });
   renderQueue();
@@ -3093,8 +3100,9 @@ function readyToStitch(c){
   return scheduleStitch(done,[{c}],reserved).length>0;
 }
 function lastDockGuard(){
-  return !heartExperiment()&&mode==='weave'&&Number.isInteger(level.id)&&level.id<=5&&active.length===limit()-1;
+  return !heartExperiment()&&mode==='weave'&&Number.isInteger(level.id)&&level.id<=5&&ordinaryCount()===limit()-1;
 }
+function ordinaryCount(){return active.filter(h=>h.slot!==4).length}
 function safeLastSpool(spool){
   if(heartExperiment())return true;
   if(!lastDockGuard()) return true;
@@ -3119,7 +3127,7 @@ function renderQueue(){
   const markup = queue.map((lane,k) => lane.slice(0,3).map((m,i) =>
     '<button class="queue-piece ' + (m.ice ? 'frozen' : '') +
     (enchantedLock(m)?' enchanted':'') +
-    '" ' + (won || i > 0 || m.ice || active.length >= limit() || !safe[k] ? 'disabled' : '') +
+    '" ' + (won || i > 0 || m.ice || ordinaryCount() >= limit() || !safe[k] ? 'disabled' : '') +
     (m.kind?' data-special="'+(m.sealId||m.kind)+'"':'') +
     ' aria-label="' + queueLabel(m) + '" data-i="' + k + '">' +
     spool(m,m.cap) + '</button>').join(''));
@@ -3189,7 +3197,8 @@ function flyHand(hand,source,clone){
   const item=dock.querySelector('.piece');
   item.style.visibility='hidden';
   const flight=clone.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-36}px) rotate(-12deg)`},{transform:`translate(${dx}px,${dy}px) scale(${end.height/source.height})`}],{duration:230,easing:'ease-out'});
-  hand.arrival=flight.finished.catch(()=>{}).finally(()=>{clone.remove();item.style.visibility=''});
+  hand.flying=true;
+  hand.arrival=flight.finished.catch(()=>{}).finally(()=>{hand.flying=false;clone.remove();item.style.visibility=''});
   return hand.arrival;
 }
 
@@ -3233,7 +3242,7 @@ function animateStitch(m, index, token, duration, paint, needle = false){
 }
 
 function choose(lane){
-  if(paused || won || active.length>=limit() || !queue[lane]?.[0] || blockedSpool(queue[lane][0]) || !safeLastSpool(queue[lane][0])) return;
+  if(paused || won || ordinaryCount()>=limit() || !queue[lane]?.[0] || blockedSpool(queue[lane][0]) || !safeLastSpool(queue[lane][0])) return;
   if(doors[lane]?.closed)return;
   placeHand(lane);
   pump();
@@ -3380,10 +3389,30 @@ if(developerTest){
   <button id="cancelRestart" autofocus>Cancel</button>
   <button id="approveRestart">Restart Mosaic</button>
 </dialog>
+<style>
+#magicTools{width:auto;height:34px;min-height:32px;padding:4px 7px;font:bold 13px Georgia;color:#ffe391;background:#442044;border:1px solid #dea74c;border-radius:14px;white-space:nowrap}
+@media(max-width:360px){#gamebarTitle{font-size:10px}#magicTools{padding:3px;font-size:11px}.currency-bar{gap:2px}}
+#magicMenu{width:min(94vw,390px);max-height:88dvh;overflow:auto;padding:16px}
+#magicMenu p{margin:8px auto;font-size:14px;line-height:1.4}
+#magicOptions{display:grid;gap:7px;margin:12px 0}
+#magicOptions button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;font-size:15px;min-height:44px}
+#magicOptions b{margin-left:auto}
+#magicOptions i{width:18px;height:18px;border-radius:50%;border:2px solid #f8d87c;box-shadow:0 1px 4px #201225}
+#slots .carpet::before{content:"";position:absolute;inset:29% 6% 8%;border:2px solid #ffda75;border-radius:40% 40% 14% 14%;background:linear-gradient(150deg,#542280,#ad2873);box-shadow:0 0 10px #ffbd41}
+#slots .carpet::after{content:"";position:absolute;bottom:1%;left:5%;right:5%;height:10%;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,#fcca64 0 3px,#a32975 3px 6px);border-top:2px solid gold}
+#slots .carpet .piece{position:relative;z-index:1}
+</style>
+<dialog id="magicMenu" class="setup-panel" aria-labelledby="magicHeading">
+  <h2 id="magicHeading">Magic boosters</h2>
+  <p id="magicInfo" role="status"></p>
+  <div id="magicOptions"></div>
+  <button id="magicBack">Back</button>
+  <button id="magicCancel">Cancel</button>
+</dialog>
 <dialog id="journey" class="setup-panel" aria-labelledby="journeyTitle">
   <h2 id="journeyTitle"></h2><p id="journeyNote"></p>
   <div class="settings-actions">
-    <button id="continueGame">Resume</button>
+    <button id="magicRescue">✦ Try magic</button><button id="continueGame">Resume</button>
     <button id="saveExit">Save &amp; Exit</button>
     <button id="testLevels">Developer tests</button>
   </div>
@@ -3410,7 +3439,8 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/catalogue/variety-stages.js?v=2"></script>
 <script src="../mystic-tapestries-development/catalogue/loader.js?v=variety2"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
-<script src="../mystic-tapestries-development/finish.js?v=key2"></script>
+<script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
 <script src="../mystic-tapestries-development/stage.js?v=variety2"></script>
-<script src="../mystic-tapestries-development/journey.js?v=variety2"></script></html>
+<script src="../mystic-tapestries-development/boosters.js?v=magic2"></script>
+<script src="../mystic-tapestries-development/journey.js?v=magic2"></script></html>

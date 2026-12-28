@@ -74,7 +74,7 @@ function drawDoors(safe){
     if(!fixture.parentNode)lane.append(fixture);
     const button=lane.querySelector('button');
     if(!button)return;
-    button.disabled=closed||won||active.length>=limit()||!safe[i];
+    button.disabled=closed||won||ordinaryCount()>=limit()||!safe[i];
     button.setAttribute('aria-label',closed&&!gate?'Closed magic door':
       (closed?'Raised gate. ':'')+queueLabel(queue[i][0]));
   });

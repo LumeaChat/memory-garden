@@ -13,7 +13,7 @@ function checkpoint(){
   // A move commits only when consume updates both board and vessel. Keep pending
   // targets in reservation order, without serialising animation objects.
   const snapshot={
-    routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
+    charges:{...magicCharges},routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
     stage:{version:1,features:stageFeatures,region:stageFeatures.includes('key')?keyRegion:null,
       released:keyReleased,pending:Boolean(keyFlight)},
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
@@ -56,6 +56,7 @@ function beginPhase(entry,phase,snapshot=null){
   paused=false;
   level=entry;
   mode=phase;
+  resetCharges(snapshot);
   $('modeLabel').textContent=phase==='weave'?'Restore':'Shatter';
   startLevel(snapshot);
   if(!snapshot){checkpoint();if(!paused)teachStage();return}
@@ -89,6 +90,8 @@ function resumeJourney(snapshot){
   beginPhase(levelForSave(snapshot),snapshot.mode,snapshot.beginRestore?null:snapshot);
 }
 function showPanel(kind,note=''){
+  $('magicMenu').close();
+  $('magicRescue').hidden=kind!=='failed';
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
   $('journeyTitle').textContent=kind==='conflict'?'Progress changed in another tab':
     kind==='error'?'Could not save':'No moves left';

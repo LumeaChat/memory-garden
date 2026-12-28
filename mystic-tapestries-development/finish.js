@@ -2,7 +2,7 @@
 // Replay each reservation once, in the same order used by saved games.
 function finishBatch(){
   const queued=queue.flat();
-  if(!queued.length||queued.length+active.length!==limit()||
+  if(!queued.length||queued.length+ordinaryCount()!==limit()||
      [...queued,...active].some(h=>h.picks))return [];
   const restoring=mode==='weave',source=restoring?done:cells;
   const open=(b,i)=>restoring?!b[i]:b[i]!==null;
@@ -55,7 +55,7 @@ let finishTicket,landingEpoch;
 const landingHands=new WeakSet();
 function requestFinish(){
   if(finishTicket===epoch||landingEpoch===epoch||paused||won)return;
-  if(active.length+queue.reduce((n,l)=>n+l.length,0)!==limit())return;
+  if(ordinaryCount()+queue.reduce((n,l)=>n+l.length,0)!==limit())return;
   const token=finishTicket=epoch;
   queueMicrotask(()=>{
     if(token!==finishTicket)return;

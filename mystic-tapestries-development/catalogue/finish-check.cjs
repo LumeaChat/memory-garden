@@ -9,6 +9,7 @@ function probe({n,used,locked,block,st}){
  const vessel=()=>({c:'0',n:1,cap:1});
  for(let i=0;i<used;i++)active.push(vessel());
  for(let i=0;i<n;i++)queue[i%4].push(vessel());
+ if(block==='carpet')active[0].slot=4;
  const first=queue[0][0];
  if(block==='later')Object.assign(queue[1][0],{key:'0',c:'1'});
  if(block==='ice')first.ice=1;
@@ -43,6 +44,9 @@ for(const st of [true,false]){
  assert.equal(test(2,1,false,'working'),-1);
  assert.equal(test(3,1),0);
  assert.equal(test(4,1),-1);
+ assert.equal(test(4,1,false,'carpet'),0);
+ assert.equal(test(3,1,false,'carpet'),-1);
+ assert.equal(test(2,3,false,'carpet'),0);
  assert.equal(test(5),-1);
  assert.equal(test(4,0,true),-1);
  assert.equal(test(3,0,true),0);
