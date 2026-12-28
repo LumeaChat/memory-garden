@@ -1,7 +1,7 @@
 // The player preview and the developer sandbox never share saves or rewards.
 const lastPreviewLevel=journeyLevels.length;
 const inPreview=entry=>Boolean(entry.id&&levelForSave(entry));
-const journeyKey=relaxedEntry?'mtRelaxed1:'+trialKey:'mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player');
+const journeyKey=relaxedEntry?'mtRelaxed1:'+trialKey:campaignSaveKey;
 let journeyClaims=[], paused=false, savedRound, revision=0;
 const panel=$('journey');
 
@@ -13,7 +13,7 @@ function checkpoint(){
   // A move commits only when consume updates both board and vessel. Keep pending
   // targets in reservation order, without serialising animation objects.
   const snapshot={
-    revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
+    routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
     stage:{version:1,features:stageFeatures,region:stageFeatures.includes('key')?keyRegion:null,
       released:keyReleased,pending:Boolean(keyFlight)},
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
@@ -222,7 +222,7 @@ function showHome(snapshot,feedback='',earned=false){
     changed.size||snapshot.active.length?'Resume Restore':'Begin Restore';
   $('homeSave').hidden=!completed&&!unstarted;
   $('homeSave').onclick=()=>{
-    const saved={...snapshot,revision:revision+1};
+    const saved={...snapshot,routeVersion,revision:revision+1};
     if(storeJourney(saved))showHome(saved,'Saved');
     else if(!panel.open)showPanel('error');
   };
@@ -234,7 +234,7 @@ function showHome(snapshot,feedback='',earned=false){
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.
-      const next={revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
+      const next={routeVersion,revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
         won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
       if(storeJourney(next))showHome(next);
       else if(!panel.open)showPanel('error');

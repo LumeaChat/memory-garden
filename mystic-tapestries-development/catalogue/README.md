@@ -119,3 +119,20 @@ It does not regenerate puzzle solutions. First encounters use single
 mechanics on levels 6–19. Pairs begin at 20 and triples at 41.
 Version 1 saves carry the phase features, queue, barriers, key region and
 pending unlock. Legacy saves restore the original queue until a fresh phase.
+
+### Balanced route (version 2)
+
+Fresh journeys use the frozen order in variety.js. Unversioned and version 1
+journeys keep catalogueRoute, including the original Daisy at 18. The loader
+swaps the two Daisies in both versions before resolving saves. Keep both
+route tables immutable for existing saves. Use ?dev=1&variety=1 for an
+independent version 2 test save.
+
+Run `node catalogue/variety-check.cjs` to reproduce the seeded order and
+check membership, spacing, introductions and diversity. Workload uses the
+difficulty label, gem count and combined base selections for both phases.
+Small turtle designs provide occasional lighter rounds. The first five stay
+fixed. Single-mechanic lessons run from 6 through 12, practice through 19,
+pairs from 20 and triples from 41. Run
+`node catalogue/stage-check.cjs --variety` to replay only the overrides in
+variety-stages.js. Other configurations use the verified catalogue IDs.

@@ -1,7 +1,20 @@
 // Keep both Daisies, with stable artwork keys. Existing saves finish on the
 // board they started, including the former 18th level and its reward slot.
+// A journey owns its sequence, including checkpoints before the next phase
+// starts. Never map the numeric cursor of a previous journey onto a new order.
+const varietyPreview=developerTest&&!obstacleTest&&trialQuery.get('variety')==='1';
+const campaignSaveKey='mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player')+
+  (varietyPreview?'Variety2':'');
+function savedRoute(){
+  if(obstacleTest||trialQuery.get('relaxed')&&developerTest)return 1;
+  try{
+    const saved=JSON.parse(localStorage.getItem(campaignSaveKey)||'null');
+    return !saved||saved.routeVersion===2?2:1;
+  }catch{return 1}
+}
+const routeVersion=savedRoute();
 const journeyLevels=campaign.slice(0,5);
-for(const key of catalogueRoute){
+for(const key of routeVersion===2?balancedRoute:catalogueRoute){
   journeyLevels.push({...sourcePatterns[key],id:journeyLevels.length+1,catalogId:key,source:key});
 }
 const formerDaisy=journeyLevels.find(e=>e.catalogId==='daisy-5');

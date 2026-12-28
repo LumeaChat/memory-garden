@@ -1,9 +1,12 @@
 // Run from the game directory. --build selects only verified feature sets.
 const {simulate,read,patterns}=require('./runtime.cjs');
-const [route,plans]=new Function(read('catalogue/manifest.js')+';return [catalogueRoute,cataloguePlans]')();
+const [legacyRoute,plans]=new Function(read('catalogue/manifest.js')+';return [catalogueRoute,cataloguePlans]')();
 const opening=new Function(read('palettes.js')+';return mosaicPalettes[0]')();
 const intro=new Function(read('catalogue/intro-plans.js')+';return openingQueues[0]')();
 const build=process.argv.includes('--build');
+const variety=process.argv.includes('--variety');
+if(variety&&build)throw Error('The original stage table is frozen');
+const [route,changes]=variety?new Function(read('catalogue/variety.js')+read('catalogue/variety-stages.js')+';return [balancedRoute,varietyStages]')():[legacyRoute,{}];
 const output=build?{}:new Function(read('catalogue/stages.js')+';return stagePlans')();
 function play({plan,lanes,st,features}){
   const board=st?design.map(()=>false):design.slice();
@@ -60,6 +63,11 @@ for(const [index,key] of route.entries()){
     p.rows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:data.remap[+t[0]]));
   const height=daisy?19:p.rows.length,w=design.length/height;
   const entry={id,catalogId:daisy?'daisy-original':key,relaxed:true};
+  if(variety){
+    const feature=changes[entry.catalogId];
+    if(!feature)continue;
+    output[entry.catalogId]=[[feature],[feature]];
+  }
   if(build)output[entry.catalogId]=[];
   for(let m=0;m<2;m++){
     const trial=daisy?intro[m]:{plan:data.plans[m],lanes:data.lanes?.[m]};
