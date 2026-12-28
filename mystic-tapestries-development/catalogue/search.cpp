@@ -2,7 +2,8 @@
 using namespace std;
 using V = vector<int>;
 const int MX = 17000;
-int strategy, ceiling;
+int strategy, ceiling, expanded;
+bool relaxed;
 unordered_set<string> visited;
 int w, h, n, start, tile[MX], depths[MX], ex[MX], seen[MX], tick, q[MX], nodes;
 V adj[MX], near4[MX], edges, group[10], pos;
@@ -134,7 +135,7 @@ bool eligible(B &b, int i, const V &pending, int k) {
 int pick(B &b, int c, V &pending) {
   int best = -1;
   for (int i : group[c]) {
-    if (st ? (cut[i] || !linked(b, i)) : !ex[i])
+    if (st ? ((!relaxed && cut[i]) || !linked(b, i)) : !ex[i])
       continue;
     if (best != -1) {
       if (st) {
@@ -148,7 +149,7 @@ int pick(B &b, int c, V &pending) {
         continue;
     }
     if (find(pending.begin(), pending.end(), i) != pending.end() ||
-        !eligible(b, i, pending, 0))
+        (!relaxed && !eligible(b, i, pending, 0)))
       continue;
     best = i;
     if (st) {
@@ -178,6 +179,7 @@ bool dfs(State &s, int rem) {
   }
   if (!visited.insert(key).second || --nodes < 0)
     return false;
+  ++expanded;
   auto &b = s.b;
   if (!st)
     expose(b);
@@ -218,7 +220,7 @@ bool dfs(State &s, int rem) {
     while (true) {
       if (!st)
         expose(z.b);
-      else
+      else if (!relaxed)
         findCuts(z.b);
       for (auto &a : z.hs)
         if (a.p < 0) {
@@ -264,7 +266,8 @@ bool dfs(State &s, int rem) {
   }
   return false;
 }
-int main() {
+int main(int argc, char **argv) {
+  relaxed = argc == 2 && string(argv[1]) == "--relaxed";
   string key, line;
   while (cin >> key >> w >> h >> start >> line) {
     auto split=line.find(':');
@@ -298,6 +301,7 @@ int main() {
       for (int i : g)
         pos.push_back(i);
     for (int m = 0; m < 2; m++) {
+      expanded = 0;
       st = m;
       State s;
       s.b.resize(n);
@@ -323,6 +327,7 @@ int main() {
         if (dfs(s, pos.size()))
           break;
       }
+      if (argc > 1) cerr << key << " " << m << " " << expanded << endl;
       cout << key << " " << m << " [";
       for (int j = 0; j < path.size(); j++)
         cout << (j ? "," : "") << "[\"" << path[j].first << "\","

@@ -45,3 +45,21 @@ node catalogue/verify.cjs
 A phase is flagged when one capacity of 20 or less accounts for at least 40% of selections. The solver tries large varied batches first, then smaller ones. Target upper bounds are 30/50/75/100. Minimum ordinary capacity is always 10. Colour tails and blocked hands can finish below the preferred Hard and Super Hard bands. Search failures get narrower retries. A retained queue is preferable to an unverified replacement. The focus step splits early vessels on selected boards for additional routes and checks the resulting lane schedules with actual selectors.
 
 The sample compares four starting lanes in each phase under two deterministic policies. Visible prefers exposed colours or Restore-ready fronts, rotating on ties. Scan takes the least-used enabled lane, breaking ties left to right. W indicates completion, - a stall. The last columns count distinct successful paths and opening lanes. Trials wait for settled moves. These are probes of choice sensitivity, not player success rates or a stopwatch test.
+
+## Relaxed development trial
+
+Use `?dev=1&relaxed=daisy-5` or `?dev=1&relaxed=mermaid-4`. Each opens only that design and uses its own save. Obstacle tests take precedence. Ordinary plans, artwork data, palettes and campaign order are unchanged.
+
+Run these commands from the game directory. Only the two trial designs are selected. The generator writes relaxed-plans.js. The search reports expanded settled states on stderr by key and phase (0 Shatter, 1 Restore), before lane tuning. The comparison uses the actual published schedules and commits reservations in order, waiting for vessels to settle before selecting again.
+
+```sh
+g++ -std=c++17 -O3 catalogue/search.cpp -o search
+node catalogue/trial-input.cjs > trial.in
+./search --strict < trial.in > strict.out
+./search --relaxed < trial.in > relaxed.out
+node catalogue/relaxed.cjs < relaxed.out
+node catalogue/relaxed-check.cjs
+node catalogue/compare-relaxed.cjs
+```
+
+Each strategy starts once in each lane. Rotate cycles lanes. Scan takes the least-used enabled lane, leftmost first. Small prefers an exposed or ready colour then small capacity (a simulation using engine readiness, no on-screen guide). Capacity simply picks the smallest enabled vessel and was excluded from tuning. W marks completion and - a stall. Counts include overlap across strategies. The sample measures queue sensitivity, not human success rates.

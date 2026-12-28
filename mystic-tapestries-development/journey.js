@@ -1,7 +1,7 @@
 // The player preview and the developer sandbox never share saves or rewards.
 const lastPreviewLevel=journeyLevels.length;
 const inPreview=entry=>Boolean(entry.id&&levelForSave(entry));
-const journeyKey='mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player');
+const journeyKey=relaxedEntry?'mtRelaxed1:'+trialKey:'mtDevelopmentJourney1'+(developerTest?'Test'+obstacleTest:'Player');
 let journeyClaims=[], paused=false, savedRound, revision=0;
 const panel=$('journey');
 
@@ -202,7 +202,7 @@ function showHome(snapshot,feedback='',earned=false){
     return '<div class="tile'+(visible||placeholder?'':' gone')+'">'+
       (visible?stitch(c,i,shapes[i],silkColors):placeholder?blank(i):'')+'</div>';
   }).join('');
-  const end=snapshot?.won&&entry.id===lastPreviewLevel;
+  const end=snapshot?.won&&(entry.relaxed||entry.id===lastPreviewLevel);
   const completed=Boolean(snapshot?.won);
   const unstarted=Boolean(snapshot?.unstarted);
   $('home').classList.toggle('completed',completed);
@@ -226,7 +226,7 @@ function showHome(snapshot,feedback='',earned=false){
     try{
       if((readJourney()?.revision??0)!==revision)return showPanel('conflict');
     }catch{ $('welcome').textContent='Browser storage unavailable. Progress may not be saved.' }
-    if(!snapshot||restart||unstarted)beginPhase(restart?journeyLevels[entry.id-1]:entry,'unravel');
+    if(!snapshot||restart||unstarted)beginPhase(restart&&!entry.relaxed?journeyLevels[entry.id-1]:entry,'unravel');
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.

@@ -9,7 +9,13 @@ if(!obstacleTest){
   journeyLevels[0]={...formerDaisy,id:1};
   journeyLevels[formerDaisy.id-1]={...campaign[0],id:formerDaisy.id,catalogId:'daisy-original'};
 }
+// Single-design sandbox. Never mutate the campaign entry or combine trials.
+const trialKey=developerTest&&!obstacleTest?trialQuery.get('relaxed'):null;
+const trialSource=trialKey&&Object.hasOwn(relaxedPlans,trialKey)
+  ? journeyLevels.find(e=>e.catalogId===trialKey):null;
+const relaxedEntry=trialSource?{...trialSource,relaxed:true}:null;
 function levelForSave(snapshot){
+  if(relaxedEntry)return !snapshot||snapshot.catalogId===trialKey?relaxedEntry:null;
   if(snapshot?.catalogId==='daisy-5'&&snapshot.id===formerDaisy.id)return formerDaisy;
   if(snapshot?.catalogId)return journeyLevels.find(e=>e.catalogId===snapshot.catalogId);
   if(snapshot?.id===1&&!snapshot.unstarted)return campaign[0];
@@ -26,5 +32,6 @@ function cataloguePalette(entry){
     plans:openingQueues[0].map(q=>q.plan),lanes:openingQueues[0].map(q=>q.lanes)};
   const {bases,remap,plans,lanes}=cataloguePlans[entry.catalogId];
   const map=designRows(entry).flat().map(token=>token==='..'?'.':remap[+token[0]]).join('');
-  return {map,names:bases.map(i=>entry.names[i]),plans,lanes};
+  const schedule=entry.relaxed?relaxedPlans[entry.catalogId]:{plans,lanes};
+  return {map,names:bases.map(i=>entry.names[i]),...schedule};
 }

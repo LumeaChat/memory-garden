@@ -2337,8 +2337,11 @@ function scheduleStitch(board,hands,pending){
   const inflight=[...pending], assignments=[];
   for(const hand of hands){
     if(hand.working) continue;
-    const frontiers=subsets(board,inflight,true).map(stitchCandidates);
-    const eligible=index=>!inflight.includes(index)&&frontiers.every(frontier=>frontier.has(index));
+    // A placed neighbour stays placed. Pending targets cannot be used as anchors.
+    const frontiers=level.relaxed?null:subsets(board,inflight,true).map(stitchCandidates);
+    const eligible=index=>!inflight.includes(index)&&(level.relaxed
+      ? !board[index]&&(!board[seed]?index===seed:around[index].some(j=>board[j]))
+      : frontiers.every(frontier=>frontier.has(index)));
     const i=pigment[hand.c].find(index=>eligible(index)&&cardinal[index].filter(j=>board[j]).length>=2)
       ?? pigment[hand.c].find(eligible);
     if(i===undefined) continue;
@@ -2355,14 +2358,14 @@ function scheduleUnravel(board,hands,pending){
     if(hand.working) continue;
     // Open exterior paths remain open after other pulls. Connectivity,
     // however, must hold for every order in which the pending pulls finish.
-    const boards=subsets(board,inflight,null);
+    const boards=level.relaxed?null:subsets(board,inflight,null);
     const cuts=[];
     let best;
     for(const index of pigment[hand.c]){
       if(!exposure[index]||inflight.includes(index)) continue;
       if(best!==undefined && (originalDepth[index]>originalDepth[best] ||
         (originalDepth[index]===originalDepth[best]&&exposure[index]<=exposure[best]))) continue;
-      if(boards.every((state,k)=>level.catalogId
+      if(level.relaxed||boards.every((state,k)=>level.catalogId
           ? !(cuts[k]??=cutTargets(state,false))[index]
           : canPull(state,index,exposure))) best=index;
     }
@@ -2574,7 +2577,7 @@ function launchLevel(entry){
   if(!developerTest || !inPreview(entry))return;
   $('levelSelect').close();
   $('libraryRoom').close();
-  beginPhase(entry,mode);
+  beginPhase(relaxedEntry||entry,mode);
 }
 const libraryPositions=[
   [21.9,37.4],[36.7,37.4],[51.2,37.4],[65.7,37.4],[80.0,37.4],
@@ -2791,7 +2794,7 @@ function showLevels(){
     label.append(select);
     container.append(label);
   }
-  group('Playable levels',journeyLevels.map(entry=>['Level '+entry.id+(entry.catalogId?' — '+entry.name+' ('+entry.difficulty+')':''),()=>launchLevel(entry)]));
+  group('Playable levels',(relaxedEntry?[relaxedEntry]:journeyLevels).map(entry=>['Level '+entry.id+(entry.catalogId?' — '+entry.name+' ('+entry.difficulty+')':''),()=>launchLevel(entry)]));
   function testAnimation(entry){
     previewEnding(entry,mode==='weave'?'cascade':'shatter');
   }
@@ -3303,6 +3306,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/celebrations.js?v=magic1"></script>
 <script src="../mystic-tapestries-development/catalogue/patterns.js?v=bulk1"></script>
 <script src="../mystic-tapestries-development/catalogue/manifest.js?v=batch3"></script>
-<script src="../mystic-tapestries-development/catalogue/loader.js?v=batch3"></script>
+<script src="../mystic-tapestries-development/catalogue/relaxed-plans.js?v=relax1"></script>
+<script src="../mystic-tapestries-development/catalogue/loader.js?v=relax1"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
-<script src="../mystic-tapestries-development/journey.js?v=batch3"></script></html>
+<script src="../mystic-tapestries-development/journey.js?v=relax1"></script></html>

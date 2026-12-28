@@ -22,6 +22,7 @@ function evaluate({st,plan,lanes,policy,first,cache}){
      const score=i=>{
        const {c,cap}=queue[i][0];
        if(policy==="scan")return -taken[i]*4-i;
+       if(policy==='capacity')return -cap*4-(i-offset+4)%4;
        const visible=memo("seen"+c,()=>st?scheduleStitch(board,[{c}],[]).length:
          pigment[c].filter(j=>board[j]!==null&&(cardinal[j].length<4||cardinal[j].some(k=>board[k]===null))).length);
        const priority=policy==='visible'?Number(!!visible):policy==='rotate'?0:policy==='small'?(visible?100:0)-cap:
