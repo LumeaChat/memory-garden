@@ -1,8 +1,8 @@
 const {read,simulate}=require('./runtime.cjs');
 const opening=new Function(read('palettes.js')+';return mosaicPalettes')();
-function evaluate({st,plan,lanes,policy,first,cache}){
+function evaluate({st,plan,lanes,policy,first,cache,automatic=false}){
  const board=st?design.map(()=>false):design.slice(),hands=[],pending=[],path=[];
- active=hands;done=board;reserved=new Set();mode=st?'weave':'unravel';
+ active=hands;cells=done=board;reserved=new Set();mode=st?'weave':'unravel';
  const vessels=plan.map(([c,cap])=>({c,cap,n:cap,ice:0}));
  prepareQueue(vessels,st,null,lanes);
  const taken=[0,0,0,0];
@@ -16,7 +16,13 @@ function evaluate({st,plan,lanes,policy,first,cache}){
    let options=[0,1,2,3].filter(i=>queue[i].length&&hands.length<limit()&&!blockedSpool(queue[i][0])&&memo("guard"+JSON.stringify(queue[i][0]),()=>safeLastSpool(queue[i][0])));
    if(!options.length)break;
    const offset=turn?(Number(path.at(-1))+1)%4:first;
-   if(policy==='known')options=[lanes?lanes[turn]:turn%4].filter(i=>options.includes(i));
+   let auto=-1;
+   if(automatic&&plan.length-turn<=limit()-hands.length){
+     remaining=positions.filter(j=>st?!board[j]:board[j]!==null).length;
+     auto=finishLane();
+   }
+   if(auto>=0)options=options.filter(i=>i===auto);
+   else if(policy==='known')options=[lanes?lanes[turn]:turn%4].filter(i=>options.includes(i));
    else if(!turn)options=[first];
    else{
      const score=i=>{
@@ -61,7 +67,7 @@ function run(i,m,trial){
  if(phase!==i*2+m){phase=i*2+m;cache=new Map()}
  const p=opening[i], [w,h,seed]=[[15,19,142],[34,34,594],[32,31,528],[33,31,545],[32,26,432]][i];
  const design=Array.from(p.map,x=>x==='.'?null:String(parseInt(x,36)));
- return simulate({id:i+1},design,w,h,seed,p.names.length,{st:!!m,evaluate:evaluate.toString(),...trial,cache});
+ return simulate({id:i+1,relaxed:true},design,w,h,seed,p.names.length,{st:!!m,evaluate:evaluate.toString(),...trial,cache});
 }
 function measure(i,m,trial,policies=['rotate','small','balance']){
  const wins=new Set(),stats={};

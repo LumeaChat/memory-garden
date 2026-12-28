@@ -43,6 +43,9 @@ function prepareQueue(plan,stitching,snapshot,lanes){
   doors=Array.from(layout,ch=>({type:ch.toLowerCase(),closed:ch!=='-'&&ch===ch.toUpperCase()}));
 }
 function selectedVessel(){
+  advanceObstacles(doors,queue);
+}
+function advanceObstacles(doors,queue){
   for(const d of doors){
     if(d.type==='-')continue;
     d.closed=!d.closed;

@@ -3,7 +3,7 @@ using namespace std;
 using V = vector<int>;
 const int MX = 17000;
 int strategy, ceiling, expanded;
-bool relaxed;
+bool relaxed, island;
 unordered_set<string> visited;
 int w, h, n, start, tile[MX], depths[MX], ex[MX], seen[MX], tick, q[MX], nodes;
 V adj[MX], near4[MX], edges, group[10], pos;
@@ -119,6 +119,9 @@ bool linked(const B &b, int i) {
       return true;
   return false;
 }
+void checkIsland(const B &b) {
+  island = relaxed && b[start] && none_of(pos.begin(),pos.end(),[&](int i){return linked(b,i);});
+}
 bool eligible(B &b, int i, const V &pending, int k) {
   if (st && pending.empty())
     return !cut[i];
@@ -135,7 +138,7 @@ bool eligible(B &b, int i, const V &pending, int k) {
 int pick(B &b, int c, V &pending) {
   int best = -1;
   for (int i : group[c]) {
-    if (st ? ((!relaxed && cut[i]) || !linked(b, i)) : !ex[i])
+    if (st ? ((!relaxed && cut[i]) || (island ? b[i] || !pending.empty() : !linked(b, i))) : !ex[i])
       continue;
     if (best != -1) {
       if (st) {
@@ -183,6 +186,7 @@ bool dfs(State &s, int rem) {
   auto &b = s.b;
   if (!st)
     expose(b);
+  if(st) checkIsland(b);
   vector<pair<int, int>> opts;
   for (int c = 0; c < s.left.size(); c++)
     if (s.left[c]) {
@@ -194,7 +198,7 @@ bool dfs(State &s, int rem) {
         continue;
       int score = 0;
       for (int i : group[c])
-        score += st ? linked(b, i) : ex[i] > 0;
+        score += st ? (island ? !b[i] : linked(b, i)) : ex[i] > 0;
       if (score) {
         // Prioritize accessible colours, then favour scarce colours on retry.
         int weight = strategy%2 ? score * 1000 / (s.left[c] + 30) : score;
@@ -222,6 +226,7 @@ bool dfs(State &s, int rem) {
         expose(z.b);
       else if (!relaxed)
         findCuts(z.b);
+      if(st) checkIsland(z.b);
       for (auto &a : z.hs)
         if (a.p < 0) {
           int i = pick(z.b, a.c, pending);
@@ -267,7 +272,7 @@ bool dfs(State &s, int rem) {
   return false;
 }
 int main(int argc, char **argv) {
-  relaxed = argc == 2 && string(argv[1]) == "--relaxed";
+  relaxed = argc == 1 || string(argv[1]) == "--relaxed";
   string key, line;
   while (cin >> key >> w >> h >> start >> line) {
     auto split=line.find(':');

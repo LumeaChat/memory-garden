@@ -9,6 +9,8 @@ if(!obstacleTest){
   journeyLevels[0]={...formerDaisy,id:1};
   journeyLevels[formerDaisy.id-1]={...campaign[0],id:formerDaisy.id,catalogId:'daisy-original'};
 }
+// Also cover the original opening entry used when resuming older saves.
+for(const entry of [...journeyLevels,campaign[0],formerDaisy])entry.relaxed=true;
 // Single-design sandbox. Never mutate the campaign entry or combine trials.
 const trialKey=developerTest&&!obstacleTest?trialQuery.get('relaxed'):null;
 const trialSource=trialKey&&Object.hasOwn(relaxedPlans,trialKey)
@@ -32,6 +34,6 @@ function cataloguePalette(entry){
     plans:openingQueues[0].map(q=>q.plan),lanes:openingQueues[0].map(q=>q.lanes)};
   const {bases,remap,plans,lanes}=cataloguePlans[entry.catalogId];
   const map=designRows(entry).flat().map(token=>token==='..'?'.':remap[+token[0]]).join('');
-  const schedule=entry.relaxed?relaxedPlans[entry.catalogId]:{plans,lanes};
+  const schedule=entry===relaxedEntry?relaxedPlans[entry.catalogId]:{plans,lanes};
   return {map,names:bases.map(i=>entry.names[i]),...schedule};
 }

@@ -208,7 +208,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
 #setup .mode-card small{display:block}
 </style>
 <script src="../mystic-tapestries-development/palettes.js?v=slots1"></script>
-<script src="../mystic-tapestries-development/doors.js?v=lanes2"></script>
+<script src="../mystic-tapestries-development/doors.js?v=finish1"></script>
 <script src="../mystic-tapestries-development/mosaic.js?v=chalice-counts3"></script>
 <script src="../mystic-tapestries-development/specials.js?v=slots1"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
@@ -2334,13 +2334,15 @@ function stitchCandidates(board){
   return positions.some(linked)?{has:linked}:stitchFrontier(board);
 }
 function scheduleStitch(board,hands,pending){
+  // Only after a whole component is complete may one new island be seeded.
+  const island=level.relaxed&&board[seed]&&!positions.some(i=>!board[i]&&around[i].some(j=>board[j]));
   const inflight=[...pending], assignments=[];
   for(const hand of hands){
     if(hand.working) continue;
     // A placed neighbour stays placed. Pending targets cannot be used as anchors.
     const frontiers=level.relaxed?null:subsets(board,inflight,true).map(stitchCandidates);
     const eligible=index=>!inflight.includes(index)&&(level.relaxed
-      ? !board[index]&&(!board[seed]?index===seed:around[index].some(j=>board[j]))
+      ? !board[index]&&(!board[seed]?index===seed:island?!inflight.length:around[index].some(j=>board[j]))
       : frontiers.every(frontier=>frontier.has(index)));
     const i=pigment[hand.c].find(index=>eligible(index)&&cardinal[index].filter(j=>board[j]).length>=2)
       ?? pigment[hand.c].find(eligible);
@@ -3013,7 +3015,10 @@ function safeLastSpool(spool){
   if(heartExperiment())return true;
   if(!lastDockGuard()) return true;
   if(reserved.size||active.some(hand=>hand.working)) return false;
-  const board=done.slice(), hands=[...active,spool].map(hand=>({c:hand.c,n:hand.n}));
+  return freesDock(done,[...active,spool]);
+}
+function freesDock(source,vessels){
+  const board=source.slice(), hands=vessels.map(hand=>({c:hand.c,n:hand.n}));
   // Predict only whether this choice frees a dock, without changing actual spools.
   for(;;){
     const moves=scheduleStitch(board,hands,[]);
@@ -3164,6 +3169,7 @@ function pump(){
     for(const [hand,i] of scheduleUnravel(cells,active,reserved)) beginStitch(hand,i,token,false);
   }
   if(reserved.size && $('status').textContent.startsWith('No active vessel')) $('status').textContent='';
+  if(!reserved.size && remaining)requestFinish();
   if(!reserved.size && remaining && !$('queue').querySelector('button:enabled')){
     showPanel('failed');
     $('status').textContent='No active vessel can continue. Restart to try another order.';
@@ -3305,8 +3311,9 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 </style>
 <script src="../mystic-tapestries-development/celebrations.js?v=magic1"></script>
 <script src="../mystic-tapestries-development/catalogue/patterns.js?v=bulk1"></script>
-<script src="../mystic-tapestries-development/catalogue/manifest.js?v=batch3"></script>
+<script src="../mystic-tapestries-development/catalogue/manifest.js?v=finish1"></script>
 <script src="../mystic-tapestries-development/catalogue/relaxed-plans.js?v=relax1"></script>
-<script src="../mystic-tapestries-development/catalogue/loader.js?v=relax1"></script>
+<script src="../mystic-tapestries-development/catalogue/loader.js?v=finish1"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
-<script src="../mystic-tapestries-development/journey.js?v=relax1"></script></html>
+<script src="../mystic-tapestries-development/finish.js?v=finish1"></script>
+<script src="../mystic-tapestries-development/journey.js?v=finish1"></script></html>

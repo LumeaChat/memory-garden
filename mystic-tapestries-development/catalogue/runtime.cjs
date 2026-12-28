@@ -8,10 +8,10 @@ const rules=html.slice(html.indexOf('function adjacent('),html.indexOf('function
 const dock=html.slice(html.indexOf('function limit()'),html.indexOf('}',html.indexOf('function limit()'))+1);
 const guard=html.slice(html.indexOf('function lastDockGuard'),html.indexOf('function renderQueue'));
 const doorsJs=read('doors.js'),specials=read('specials.js');
-const queueRules=doorsJs.slice(doorsJs.indexOf('function prepareQueue'),doorsJs.indexOf('function selectedVessel'));
+const queueRules=doorsJs.slice(doorsJs.indexOf('function prepareQueue'),doorsJs.indexOf('function drawDoors'));
 const blocked=specials.slice(specials.indexOf('function blockedSpool'),specials.indexOf('function spoolLabel'));
-const simulate=new Function('level','design','columns','height','seed','count','trial',rules+dock+guard+queueRules+blocked+`
-const keyReleased=true,obstacleTest='',heartExperiment=()=>false,enchantedLock=()=>false;
+const simulate=new Function('level','design','columns','height','seed','count','trial',rules+dock+guard+queueRules+blocked+read('finish.js')+`
+let keyReleased=true,cells,remaining;const keyRegion=[],obstacleTest='',heartExperiment=()=>false,enchantedLock=()=>false;
 let active,done,mode,reserved;
 let doors=[],queue=[[],[],[],[]];
 const adaptive=true;
@@ -24,10 +24,16 @@ return (${solve.toString()})(trial)
 `);
 function solve({st,plan,lanes}){
   const board=st?design.map(()=>false):design.slice(),hands=[],pending=[];
-  active=hands;done=board;reserved=new Set();mode=st?'weave':'unravel';
+  active=hands;cells=done=board;reserved=new Set();mode=st?'weave':'unravel';
   prepareQueue(plan.map(([c,cap])=>({c,cap,n:cap,ice:0})),st,null,lanes);
   for(let turn=0;turn<plan.length;turn++){
-    const vessel=queue[lanes?.[turn]??turn%4].shift();
+    let lane=lanes?.[turn]??turn%4;
+    if(level.relaxed&&plan.length-turn<=limit()-hands.length){
+      remaining=positions.filter(j=>st?!board[j]:board[j]!==null).length;
+      const auto=finishLane();
+      if(auto>=0)lane=auto;
+    }
+    const vessel=queue[lane].shift();
     if(!vessel||blockedSpool(vessel)||!safeLastSpool(vessel))return false;
     const {c,cap}=vessel;
     if(cap<10||hands.length>=limit())return false;
@@ -45,7 +51,7 @@ function solve({st,plan,lanes}){
   }
   return !hands.length&&positions.every(i=>st?board[i]:board[i]===null);
 }
-function replay(key,{bases,remap,plans,lanes},relaxed=false){
+function replay(key,{bases,remap,plans,lanes},relaxed=true){
   const p=patterns[key];
   const design=p.rows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:remap[+t[0]]));
   const width=design.length/p.rows.length;

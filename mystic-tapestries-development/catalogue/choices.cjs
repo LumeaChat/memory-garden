@@ -1,7 +1,7 @@
 const {read,simulate,patterns}=require('./runtime.cjs');
 const {evaluate}=require('./play.cjs');
 const {plans}=require('./batches.cjs');
-function assess(key,id,m,plan,lanes,policies,relaxed=false){
+function assess(key,id,m,plan,lanes,policies,relaxed=true,automatic=relaxed){
  const p=patterns[key],v=plans[key];
  const d=p.rows.flatMap(r=>r.split(' ').map(t=>t==='..'?null:v.remap[+t[0]]));
  const h=p.rows.length,w=d.length/h,seed=p.seed[1]*w+p.seed[0],cache=new Map();

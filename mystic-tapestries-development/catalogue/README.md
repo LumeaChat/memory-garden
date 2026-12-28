@@ -63,3 +63,33 @@ node catalogue/compare-relaxed.cjs
 ```
 
 Each strategy starts once in each lane. Rotate cycles lanes. Scan takes the least-used enabled lane, leftmost first. Small prefers an exposed or ready colour then small capacity (a simulation using engine readiness, no on-screen guide). Capacity simply picks the smallest enabled vessel and was excluded from tuning. W marks completion and - a stall. Counts include overlap across strategies. The sample measures queue sensitivity, not human success rates.
+
+## Relaxed campaign (supersedes the historical trial and capacity instructions)
+
+All campaign entries now use relaxed rules. The two old trial URLs remain isolated for save compatibility. Older reports and queue-generation recipes describe their original builds. The solver defaults to relaxed rules, with --strict available for historical comparisons. After the seed, Restore requires a placed neighbour until no connected target remains. Only then can one new component start. No blanks are filled.
+
+From the game directory run:
+
+```sh
+node catalogue/finish-check.cjs
+node catalogue/verify.cjs
+git show 476c2e4:mystic-tapestries-development/catalogue/manifest.js > previous.js
+node catalogue/sample.cjs previous.js
+```
+
+The sample compares strict and relaxed queues on six boards with each of four starting lanes. Columns after version are clockwise, least-used lane with leftmost ties, smallest capacity with clockwise ties, unique winning paths, and distinct winning starts. W means a complete replay and - a stall. New runs include the automatic finish planner. Existing saves always retain their queued vessels. Replay assumes ordered reservations and waits for settled moves. Replay measurements are not player success rates.
+
+To rebuild the promotion in a scratch copy, first restore manifest.js and quarantine.json from 476c2e4. Run:
+
+```sh
+g++ -std=c++17 -O3 catalogue/search.cpp -o search
+node catalogue/audit.cjs > repairs.in
+./search < repairs.in > repairs.out
+node catalogue/promote.cjs < repairs.out
+node catalogue/input.cjs > candidates.in
+./search < candidates.in > candidates.out
+node catalogue/admit.cjs < candidates.out
+node catalogue/verify.cjs
+```
+
+New candidates use their own logical colours without merges. Admission rejects sub-ten colour supplies and failed replays. The original catalogue keeps its exact existing maps.
