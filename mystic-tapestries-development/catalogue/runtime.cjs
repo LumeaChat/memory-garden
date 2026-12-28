@@ -9,9 +9,11 @@ const dock=html.slice(html.indexOf('function limit()'),html.indexOf('}',html.ind
 const guard=html.slice(html.indexOf('function lastDockGuard'),html.indexOf('function renderQueue'));
 const doorsJs=read('doors.js'),specials=read('specials.js');
 const queueRules=doorsJs.slice(doorsJs.indexOf('function prepareQueue'),doorsJs.indexOf('function drawDoors'));
-const blocked=specials.slice(specials.indexOf('function blockedSpool'),specials.indexOf('function spoolLabel'));
-const simulate=new Function('level','design','columns','height','seed','count','trial',rules+dock+guard+queueRules+blocked+read('finish.js')+`
-let keyReleased=true,cells,remaining;const keyRegion=[],obstacleTest='',heartExperiment=()=>false,enchantedLock=()=>false;
+const blocked=specials.slice(specials.indexOf('function enchantedLock'),specials.indexOf('function spoolLabel'));
+const simulate=new Function('level','design','columns','height','seed','count','trial',rules+dock+guard+queueRules+blocked+read('finish.js')+
+  specials.slice(specials.indexOf('function freeze('),specials.indexOf('function specialPlan'))+
+  read('stage.js')+html.slice(html.indexOf('function setupDockKey'),html.indexOf('const dockKeyArt'))+`
+let keyReleased=true,cells,remaining,keyRegion=[],keyAnchor;const obstacleTest='',heartExperiment=()=>false,keyTrial=()=>false;
 let active,done,mode,reserved;
 let doors=[],queue=[[],[],[],[]];
 const adaptive=true;

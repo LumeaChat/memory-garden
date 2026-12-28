@@ -18,6 +18,9 @@ function probe({n,used,locked,block,st}){
  if(block==='door')doors.push({type:'d',closed:true});
  if(block==='wrong')first.c='1';
  if(block==='capacity')first.n++;
+ if(block==='working')active.forEach((h,i)=>{
+   h.working=true;h.pending=i;reserved.add(i);
+ });
  if(block==='pending')reserved.add(0);
  if(block==='rainbow')first.picks=[0];
  if(block==='hidden')queue[0].push(queue[1].shift());
@@ -33,19 +36,21 @@ for(const st of [true,false]){
    if(block==='later')grid[1]='1';
    return simulate({id:53,relaxed:true},grid,grid.length,1,0,2,{n,used,locked,block,st,evaluate:probe.toString()});
  }
- for(let n=1;n<=4;n++)assert.equal(test(n),0);
- assert.equal(test(2,0,false,'later'),-1);
- assert.equal(test(2,0,false,'bothOpen'),-1);
+ for(let n=1;n<=4;n++)assert.equal(test(n),n===4?0:-1);
+ assert.equal(test(2,2,false,'later'),-1);
+ assert.equal(test(2,2,false,'bothOpen'),-1);
+ for(let used=1;used<=3;used++)assert.equal(test(4-used,used,false,'working'),0);
+ assert.equal(test(2,1,false,'working'),-1);
  assert.equal(test(3,1),0);
  assert.equal(test(4,1),-1);
  assert.equal(test(5),-1);
  assert.equal(test(4,0,true),-1);
  assert.equal(test(3,0,true),0);
  assert.equal(test(3,1,true),-1);
- assert.equal(test(2,0,false,'hidden'),0);
+ assert.equal(test(2,2,false,'hidden'),0);
  assert.equal(test(2,3,false,'hidden'),-1);
  for(const b of ['gate','door','ice','seal','wrong','capacity','pending','rainbow'])
-   assert.equal(test(1,0,false,b),-1,b);
- for(const b of ['gate','door','ice'])assert.equal(test(2,0,false,b),1,b);
+   assert.equal(test(1,3,false,b),-1,b);
+ for(const b of ['gate','door','ice'])assert.equal(test(2,2,false,b),1,b);
 }
 console.log('Finish guard tests passed in both phases');

@@ -14,6 +14,8 @@ function checkpoint(){
   // targets in reservation order, without serialising animation objects.
   const snapshot={
     revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
+    stage:{version:1,features:stageFeatures,region:stageFeatures.includes('key')?keyRegion:null,
+      released:keyReleased,pending:Boolean(keyFlight)},
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
     mosaic:mosaicTest,remaining,queue,
     active:active.map(({c,n,cap,slot,picks,kind})=>({c,n,cap,slot,picks,kind})),
@@ -45,6 +47,7 @@ function storeJourney(snapshot){
 }
 function beginPhase(entry,phase,snapshot=null){
   panel.close();
+  $('specialNotice').close();
   $('confirmRestart').close();
   retry.hidden=$('reset').hidden=false;
   $('home').hidden=true;
@@ -55,7 +58,7 @@ function beginPhase(entry,phase,snapshot=null){
   mode=phase;
   $('modeLabel').textContent=phase==='weave'?'Restore':'Shatter';
   startLevel(snapshot);
-  if(!snapshot){checkpoint();return}
+  if(!snapshot){checkpoint();if(!paused)teachStage();return}
   queue=snapshot.queue;
   active=snapshot.active;
   remaining=snapshot.remaining;
@@ -74,6 +77,7 @@ function beginPhase(entry,phase,snapshot=null){
   for(const [slot,i] of snapshot.pending){
     beginStitch(active.find(h=>h.slot===slot),i,epoch,mode==='weave');
   }
+  if(snapshot.stage?.pending&&stageFeatures.includes('key')&&!won)updateDockKey();
   render();
   if(won)showHome(snapshot);
   else pump();

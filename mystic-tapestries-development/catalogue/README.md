@@ -93,3 +93,29 @@ node catalogue/verify.cjs
 ```
 
 New candidates use their own logical colours without merges. Admission rejects sub-ten colour supplies and failed replays. The original catalogue keeps its exact existing maps.
+
+### Stage 1 campaign checks
+
+From mystic-tapestries-development, run:
+
+```sh
+node catalogue/finish-check.cjs
+node catalogue/verify.cjs
+node catalogue/stage-check.cjs
+```
+
+The base replay covers both phases of the 147 original campaign entries.
+The stage replay checks both phases of the 142 entries after the introduction,
+including the original Daisy moved to slot 18. It uses the shipped stage table,
+the runtime queue builder, lock checks, obstacle transitions, key region,
+schedulers and exact-fill planner. It settles manual selections and checks for
+a possible automatic finish after each reservation pass. Animation time is
+omitted. This demonstrates a winning route, not a guarantee for every choice.
+
+To rebuild the feature table after a queue change, use
+`node catalogue/stage-check.cjs --build` and rerun the checks. This tries
+deterministic alternatives before falling back to a verified plain queue.
+It does not regenerate puzzle solutions. First encounters use single
+mechanics on levels 6–19. Pairs begin at 20 and triples at 41.
+Version 1 saves carry the phase features, queue, barriers, key region and
+pending unlock. Legacy saves restore the original queue until a fresh phase.
