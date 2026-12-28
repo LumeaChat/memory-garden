@@ -2883,16 +2883,21 @@ function updateDockKey(animate=true){
   flight.style.setProperty('--spark-y',(dy-24)+'px');
   document.body.append(flight);
   const key=flight.querySelector('svg');
-  // Turn around the tip of the original key at (53,57) in its 64-unit viewBox.
-  const pose=(offset,a,b,angle,scale,opacity=1)=>({
-    offset,transform:`translate(${a}px,${b}px) rotate(${angle}deg) scale(${scale})`,opacity,easing:'ease-in-out'
+  // The shaft runs along (1,1) through the tip at (53,57). Slide six
+  // pixels along each axis, clipping the part beyond the opening. The
+  // clip edge x+y=94 meets the shaft at (45,49) in the 64-unit viewBox.
+  const pose=(offset,a,b,angle,scale,opacity=1,twist=0,edge=64)=>({
+    offset,opacity,easing:'ease-in-out',
+    transform:`translate(${a}px,${b}px) rotate(${angle}deg) scale(${scale}) rotate3d(1,1,0,${twist}deg)`,
+    clipPath:`polygon(-50% -50%,150% -50%,150% ${(edge-32)/64*100}%,${(edge-32)/64*100}% 150%,-50% 150%)`
   });
   const timing={duration:2050,fill:'both'};
   const turn=key.animate([
     pose(0,dx+8,dy+10,0,.45,0),pose(.18,dx+16,dy-10,-12,1.12),
-    pose(.43,dx*.5,dy*.5-38,12,1.08),pose(.62,-9,-12,0,1),
-    pose(.72,0,0,0,.82),pose(.79,0,0,0,.82),
-    pose(.92,0,0,90,.82),pose(1,0,0,90,.65,0)
+    pose(.43,dx*.5,dy*.5-38,12,1.08),pose(.59,-10,-10,0,1),
+    pose(.68,0,0,0,1,1,0,46),pose(.76,6,6,0,1,1,0,30),
+    pose(.79,6,6,0,1,1,0,30),pose(.93,6,6,0,1,1,78,30),
+    pose(1,6,6,0,1,0,78,30)
   ],timing);
   turn.finished.catch(()=>{}).then(()=>{
     if(token!==epoch||keyFlight!==flight)return;
