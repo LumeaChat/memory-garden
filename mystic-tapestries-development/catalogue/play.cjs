@@ -16,12 +16,12 @@ function evaluate({st,plan,lanes,policy,first,cache,automatic=false}){
    let options=[0,1,2,3].filter(i=>queue[i].length&&hands.length<limit()&&!blockedSpool(queue[i][0])&&memo("guard"+JSON.stringify(queue[i][0]),()=>safeLastSpool(queue[i][0])));
    if(!options.length)break;
    const offset=turn?(Number(path.at(-1))+1)%4:first;
-   let auto=-1;
+   let auto=[];
    if(automatic&&plan.length-turn<=limit()-hands.length){
      remaining=positions.filter(j=>st?!board[j]:board[j]!==null).length;
-     auto=finishLane();
+     auto=finishBatch();
    }
-   if(auto>=0)options=options.filter(i=>i===auto);
+   if(auto.length)options=auto;
    else if(policy==='known')options=[lanes?lanes[turn]:turn%4].filter(i=>options.includes(i));
    else if(!turn)options=[first];
    else{
@@ -43,13 +43,16 @@ function evaluate({st,plan,lanes,policy,first,cache,automatic=false}){
    const v=queue[i].shift();
    path.push(i);taken[i]++;
    const transition=state+v.c+"/"+v.cap;
-   if(cache.has(transition)){
+   if(!auto.length&&cache.has(transition)){
      const [b,hs]=cache.get(transition);
      board.splice(0,board.length,...b);
      hands.splice(0,hands.length,...hs.map(h=>({...h})));
      continue;
    }
    hands.push(v);
+   for(const lane of auto.slice(1)){
+     path.push(lane);taken[lane]++;hands.push(queue[lane].shift());
+   }
    for(;;){
      const moves=(st?scheduleStitch:scheduleUnravel)(board,hands,pending.map(m=>m[1]));
      for(const [h,j] of moves){h.working=true;pending.push([h,j])}
@@ -58,7 +61,7 @@ function evaluate({st,plan,lanes,policy,first,cache,automatic=false}){
      h.working=false;board[j]=st?true:null;
      if(!--h.n)hands.splice(hands.indexOf(h),1);
    }
-   cache.set(transition,[board.slice(),hands.map(h=>({...h}))]);
+   if(!auto.length)cache.set(transition,[board.slice(),hands.map(h=>({...h}))]);
  }
  return {win:!hands.length&&path.length===plan.length&&positions.every(i=>st?board[i]:board[i]===null),path:path.join('')};
 }

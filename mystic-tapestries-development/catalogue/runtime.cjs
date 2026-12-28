@@ -27,17 +27,20 @@ function solve({st,plan,lanes}){
   active=hands;cells=done=board;reserved=new Set();mode=st?'weave':'unravel';
   prepareQueue(plan.map(([c,cap])=>({c,cap,n:cap,ice:0})),st,null,lanes);
   for(let turn=0;turn<plan.length;turn++){
-    let lane=lanes?.[turn]??turn%4;
+    let order=[lanes?.[turn]??turn%4];
     if(level.relaxed&&plan.length-turn<=limit()-hands.length){
       remaining=positions.filter(j=>st?!board[j]:board[j]!==null).length;
-      const auto=finishLane();
-      if(auto>=0)lane=auto;
+      const auto=finishBatch();
+      if(auto.length)order=auto;
     }
-    const vessel=queue[lane].shift();
-    if(!vessel||blockedSpool(vessel)||!safeLastSpool(vessel))return false;
-    const {c,cap}=vessel;
-    if(cap<10||hands.length>=limit())return false;
-    hands.push({c,n:cap});
+    turn+=order.length-1;
+    for(const lane of order){
+      const vessel=queue[lane].shift();
+      if(!vessel||blockedSpool(vessel)||!safeLastSpool(vessel))return false;
+      const {c,cap}=vessel;
+      if(cap<10||hands.length>=limit())return false;
+      hands.push({c,n:cap});
+    }
     for(;;){
       const moves=(st?scheduleStitch:scheduleUnravel)(board,hands,pending.map(m=>m[1]));
       for(const [h,i] of moves){h.working=true;pending.push([h,i])}

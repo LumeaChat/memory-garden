@@ -10,8 +10,10 @@ function probe({n,used,locked,block,st}){
  for(let i=0;i<used;i++)active.push(vessel());
  for(let i=0;i<n;i++)queue[i%4].push(vessel());
  const first=queue[0][0];
+ if(block==='later')Object.assign(queue[1][0],{key:'0',c:'1'});
  if(block==='ice')first.ice=1;
  if(block==='seal')first.key='0';
+ if(block==='bothOpen')doors.push({type:'d',closed:false},{type:'g',closed:false});
  if(block==='gate')doors.push({type:'g',closed:true});
  if(block==='door')doors.push({type:'d',closed:true});
  if(block==='wrong')first.c='1';
@@ -20,16 +22,20 @@ function probe({n,used,locked,block,st}){
  if(block==='rainbow')first.picks=[0];
  if(block==='hidden')queue[0].push(queue[1].shift());
  const snapshot=()=>JSON.stringify([active,cells,done,doors,queue]);
- const before=snapshot(),result=finishLane();
+ const before=snapshot(),order=finishBatch();
+ if(order.length&&order.length!==n)throw Error("Partial finish");
  if(before!==snapshot())throw Error('Live state changed');
- return result;
+ return order[0]??-1;
 }
 for(const st of [true,false]){
  function test(n,used=0,locked=false,block){
    const grid=Array(n+used).fill('0');
+   if(block==='later')grid[1]='1';
    return simulate({id:53,relaxed:true},grid,grid.length,1,0,2,{n,used,locked,block,st,evaluate:probe.toString()});
  }
  for(let n=1;n<=4;n++)assert.equal(test(n),0);
+ assert.equal(test(2,0,false,'later'),-1);
+ assert.equal(test(2,0,false,'bothOpen'),-1);
  assert.equal(test(3,1),0);
  assert.equal(test(4,1),-1);
  assert.equal(test(5),-1);

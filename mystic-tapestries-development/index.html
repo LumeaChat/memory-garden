@@ -3086,6 +3086,16 @@ function placeHand(lane){
   active.push(hand);
   render();
   if (!source || !clone || motionPreference.matches) return;
+  flyHand(hand,source,clone);
+  Array.from($('queue').children[lane].querySelectorAll('.spool')).forEach((el,i)=>{
+    const from=oldRects[i+1];
+    const to=el.getBoundingClientRect();
+    if(from)el.animate([{transform:'translateY('+(from.top-to.top)+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+    else el.animate([{opacity:0},{opacity:1}],{duration:180});
+  });
+}
+
+function flyHand(hand,source,clone){
   const dock = workSlot(hand);
   const end = dock.querySelector('.spool').getBoundingClientRect();
   clone.classList.add('spool-flight');
@@ -3096,12 +3106,7 @@ function placeHand(lane){
   item.style.visibility='hidden';
   const flight=clone.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-36}px) rotate(-12deg)`},{transform:`translate(${dx}px,${dy}px) scale(${end.height/source.height})`}],{duration:230,easing:'ease-out'});
   hand.arrival=flight.finished.catch(()=>{}).finally(()=>{clone.remove();item.style.visibility=''});
-  Array.from($('queue').children[lane].querySelectorAll('.spool')).forEach((el,i)=>{
-    const from=oldRects[i+1];
-    const to=el.getBoundingClientRect();
-    if(from)el.animate([{transform:'translateY('+(from.top-to.top)+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
-    else el.animate([{opacity:0},{opacity:1}],{duration:180});
-  });
+  return hand.arrival;
 }
 
 function stitchPoint(i){
@@ -3151,7 +3156,7 @@ function choose(lane){
   checkpoint();
 }
 function pump(){
-  if(paused||won) return;
+  if(paused||won||landingEpoch===epoch) return;
   const stitching=mode==='weave';
   const token=epoch;
   const rainbow=active.find(hand=>hand.picks);
@@ -3315,5 +3320,5 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/catalogue/relaxed-plans.js?v=relax1"></script>
 <script src="../mystic-tapestries-development/catalogue/loader.js?v=finish1"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
-<script src="../mystic-tapestries-development/finish.js?v=finish1"></script>
+<script src="../mystic-tapestries-development/finish.js?v=jump1"></script>
 <script src="../mystic-tapestries-development/journey.js?v=finish1"></script></html>
