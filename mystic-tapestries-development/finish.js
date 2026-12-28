@@ -1,22 +1,24 @@
-// Plan at most four selections on copies. A settled state has no flights
-// in progress. Never speculate about booster effects or use their charges.
+// An in-flight gem still belongs to both the board and the hand's count.
+// Replay each reservation once, in the same order used by saved games.
 function finishBatch(){
   const queued=queue.flat();
-  if(!queued.length||queued.length+active.length>limit()||reserved.size||
-     active.some(h=>h.working)||[...queued,...active].some(h=>h.picks))return [];
+  if(!queued.length||queued.length+active.length!==limit()||
+     [...queued,...active].some(h=>h.picks))return [];
   const restoring=mode==='weave',source=restoring?done:cells;
   const open=(b,i)=>restoring?!b[i]:b[i]!==null;
   if(positions.filter(i=>open(source,i)).length!==remaining)return [];
   if([...queued,...active].reduce((n,h)=>n+h.n,0)!==remaining)return [];
+  const owners=[...reserved].map(i=>active.findIndex(h=>h.working&&h.pending===i));
+  if(owners.includes(-1)||owners.length!==active.filter(h=>h.working).length)return [];
   const copy=h=>({...h});
-  const hand=h=>({c:h.c,n:h.n});
+  const hand=h=>({c:h.c,n:h.n,working:h.working,pending:h.pending});
   // At most 4! leaves. Also bound scheduling work for malformed saves.
   let budget=64*(remaining+1);
   function search(hands,lanes,barriers,order){
     if(order.length===queued.length){
       const b=source.slice(),next=hands;
-      if(restoring&&level.id<=5&&next.length===limit()&&!freesDock(b,next))return [];
-      const pending=[];
+      // A full replay proves the last dock can be freed as well.
+      const pending=owners.map(index=>[next[index],next[index].pending]);
       for(;;){
         if(--budget<0)return [];
         const moves=(restoring?scheduleStitch:scheduleUnravel)(b,next,pending.map(x=>x[1]));
@@ -50,13 +52,15 @@ function finishBatch(){
 }
 
 let finishTicket,landingEpoch;
+const landingHands=new WeakSet();
 function requestFinish(){
-  if(finishTicket===epoch||landingEpoch===epoch||paused||won||reserved.size)return;
+  if(finishTicket===epoch||landingEpoch===epoch||paused||won)return;
+  if(active.length+queue.reduce((n,l)=>n+l.length,0)!==limit())return;
   const token=finishTicket=epoch;
-  Promise.all(active.map(h=>h.arrival)).then(()=>{
+  queueMicrotask(()=>{
     if(token!==finishTicket)return;
     finishTicket=undefined;
-    if(token!==epoch||paused||won||reserved.size)return;
+    if(token!==epoch||paused||won)return;
     const order=finishBatch();
     if(!order.length)return;
     const free=Array.from({length:limit()},(_,i)=>i).filter(i=>!active.some(h=>h.slot===i));
@@ -82,13 +86,16 @@ function requestFinish(){
       const h=queue[lane].shift();
       selectedVessel();
       h.slot=free[i];
+      landingHands.add(h);
       active.push(h);
       return h;
     });
     render();
     checkpoint();
+    if(token!==epoch||paused)return;
     Promise.all(flights.map((args,i)=>flyHand(batch[i],...args))).then(()=>{
       if(token!==epoch)return;
+      for(const h of batch)landingHands.delete(h);
       landingEpoch=undefined;
       pump();
     });

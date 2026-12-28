@@ -2484,6 +2484,7 @@ function start(snapshot){
   updateRemaining();
   render();
   reward();
+  if(!snapshot)requestFinish();
 }
 function blank(i){
   return '<span class="blankstitch'+(i===seed?' feather-seed':'')+'">·</span>';
@@ -3156,7 +3157,9 @@ function choose(lane){
   checkpoint();
 }
 function pump(){
-  if(paused||won||landingEpoch===epoch) return;
+  if(paused||won) return;
+  // Existing hands keep working while the automatic batch is travelling.
+  const availableHands=active.filter(h=>!landingHands.has(h));
   const stitching=mode==='weave';
   const token=epoch;
   const rainbow=active.find(hand=>hand.picks);
@@ -3168,13 +3171,14 @@ function pump(){
     return;
   }
   if(stitching){
-    for(const [hand,i] of scheduleStitch(done,active,reserved)) beginStitch(hand,i,token,true);
+    for(const [hand,i] of scheduleStitch(done,availableHands,reserved)) beginStitch(hand,i,token,true);
     if(lastDockGuard()) renderQueue();
   } else {
-    for(const [hand,i] of scheduleUnravel(cells,active,reserved)) beginStitch(hand,i,token,false);
+    for(const [hand,i] of scheduleUnravel(cells,availableHands,reserved)) beginStitch(hand,i,token,false);
   }
   if(reserved.size && $('status').textContent.startsWith('No active vessel')) $('status').textContent='';
-  if(!reserved.size && remaining)requestFinish();
+  if(landingEpoch===epoch)return;
+  if(remaining)requestFinish();
   if(!reserved.size && remaining && !$('queue').querySelector('button:enabled')){
     showPanel('failed');
     $('status').textContent='No active vessel can continue. Restart to try another order.';
@@ -3320,5 +3324,5 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/catalogue/relaxed-plans.js?v=relax1"></script>
 <script src="../mystic-tapestries-development/catalogue/loader.js?v=finish1"></script>
 <script src="../mystic-tapestries-development/catalogue/intro-plans.js?v=lanes2"></script>
-<script src="../mystic-tapestries-development/finish.js?v=jump1"></script>
+<script src="../mystic-tapestries-development/finish.js?v=full1"></script>
 <script src="../mystic-tapestries-development/journey.js?v=finish1"></script></html>
