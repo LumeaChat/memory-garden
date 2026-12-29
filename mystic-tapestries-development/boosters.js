@@ -76,6 +76,7 @@ function resetCharges(snapshot){
   let prior=snapshot;
   if(!prior)try{prior=readJourney()}catch{}
   highestLevel=Math.max(level.id||0,prior?.highestLevel||0,prior?.id||0);
+  if(!developerTest){magicCharges={...wallet.inventory};drawSpells();return}
   const same=prior?.id===level.id&&prior.catalogId===level.catalogId&&prior.mode===mode&&!prior.beginRestore;
   magicCharges=Object.fromEntries(Object.keys(magicKinds).map(k=>[k,same?(prior.charges?.[k]??2):2]));
   drawSpells();
@@ -167,6 +168,11 @@ function magicPage(kind){
   use.textContent=count?'Use booster':'Coin exchange coming soon';
   if(!count){
     hint.textContent='No charges left.';
+    if(!developerTest){
+      use.disabled=false;
+      use.textContent='Gem wallet';
+      use.onclick=()=>{magicMenu.close();openWallet()};
+    }
     return;
   }
   const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;

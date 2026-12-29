@@ -26,25 +26,42 @@ function checkpoint(){
   if(won&&mode==='unravel')Object.assign(snapshot,{
     mode:'weave',won:false,beginRestore:true,changed:[],active:[],pending:[],remaining:stitchCount
   });
+  if(!developerTest){
+    creditSnapshot(snapshot);
+  }
   savedRound=snapshot;
   return storeJourney(snapshot);
 }
 function storeJourney(snapshot){
   try{
-    if((readJourney()?.revision??0)!==revision){
+    if((!developerTest&&!writer)||(readJourney()?.revision??0)!==revision){
       paused=true;
       mosaicSound.leave();
       resetWorkspaces();
       showPanel('conflict');
       return false;
     }
+    if(!developerTest){
+      delete snapshot.charges;
+      snapshot.wallet??=wallet;
+    }
     localStorage.setItem(journeyKey,JSON.stringify(snapshot));
-    revision++;
-    return true;
   }catch{
     $('status').textContent='Saving unavailable. Keep this page open.';
     return false;
   }
+  revision++;
+  if(!developerTest){
+    const previous=wallet;
+    wallet=snapshot.wallet;
+    balances();
+    const gold=wallet.coins-previous.coins,rare=wallet.crystals-previous.crystals;
+    if(wallet.shattered.length>previous.shattered.length||wallet.completed.length>previous.completed.length||wallet.found.length>previous.found.length){
+      const note=[gold>0?'+'+gold+' Golden Gems':'',rare>0?'+'+rare+' Rare Gem'+(rare>1?'s':''):''].filter(Boolean).join(' · ');
+      if(note)notifyAward((wallet.found.length>previous.found.length?'Hidden treasure! ':'')+note);
+    }
+  }
+  return true;
 }
 function beginPhase(entry,phase,snapshot=null){
   panel.close();
@@ -111,6 +128,17 @@ function showPanel(kind,note=''){
   $('testLevels').hidden=!developerTest||kind==='conflict';
   if(!panel.open)panel.showModal();
 }
+// A phase can advance only after its receipt and inventory are durable.
+function saveCompletion(advance){
+  if(checkpoint()){advance();return}
+  if(paused)return;
+  showPanel('error','Your reward is not saved yet. Retry before continuing.');
+  $('continueGame').textContent='Retry save';
+  $('continueGame').onclick=()=>{
+    panel.close();
+    saveCompletion(advance);
+  };
+}
 function finishJourneyLevel(){
   const first=!developerTest&&!journeyClaims.includes(rewardSlot(level));
   if(first)journeyClaims.push(rewardSlot(level));
@@ -118,13 +146,12 @@ function finishJourneyLevel(){
   updateRemaining();
   render();
   if($('devFinishLevel'))$('devFinishLevel').disabled=true;
-  const stored=checkpoint();
-  if(paused)return;
-  const effect=restoreEndings[Math.floor(Math.random()*restoreEndings.length)];
-  finishWithMagic(effect,()=>{
-    resetWorkspaces();
-    showHome(savedRound,'',first);
-    if(!stored)showPanel('error');
+  saveCompletion(()=>{
+    const effect=restoreEndings[Math.floor(Math.random()*restoreEndings.length)];
+    finishWithMagic(effect,()=>{
+      resetWorkspaces();
+      showHome(savedRound,'',first);
+    });
   });
 }
 function saveExit(){
@@ -221,10 +248,8 @@ function showHome(snapshot,feedback='',earned=false){
   $('home').classList.toggle('completed',completed);
   $('homeLevel').textContent='Level '+entry.id+(completed?' Complete':'');
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
-  $('welcome').textContent=[message,earned?'+1 Golden Gem':feedback].filter(Boolean).join(' · ');
-  if(earned){
-    $('welcome').append($('gold').previousElementSibling.cloneNode(true));
-  }
+  $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
+  if(!developerTest)highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
   $('homePlay').hidden=Boolean(end);
   $('homePlay').textContent=!snapshot?'Begin Your Journey':completed?'Next Level':
     unstarted?'Start Shatter':!restoring?'Resume Shatter':
@@ -255,10 +280,13 @@ function showHome(snapshot,feedback='',earned=false){
   $('homeRestart').onclick=()=>confirmRestart(()=>proceed(true));
   $('homeHelp').onclick=()=>$('howDialog').showModal();
 }
-let initial;
-try{initial=readJourney()}catch{}
-if(initial&&inPreview(initial))revision=initial.revision;
-showHome(initial&&inPreview(initial)?initial:null);
+walletStartup(()=>{
+  let initial;
+  try{initial=readJourney()}catch(error){if(!developerTest)throw error}
+  if(initial&&inPreview(initial))revision=initial.revision;
+  if(!developerTest)wallet=migrateWallet(initial);
+  showHome(initial&&inPreview(initial)?initial:null);
+});
 
 // Mystic Games defaults to Memory Gardens. Its map has no view parameter.
 for(const button of $('menunav').querySelectorAll('button')){

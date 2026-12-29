@@ -1,0 +1,154 @@
+let wallet,writer=false;
+const purse=$('purse');
+function balances(){
+  if(!wallet)return;
+  $('gold').textContent=wallet.coins;
+  $('rareTotal').textContent=wallet.crystals;
+  $('purseTotals').textContent=wallet.coins+' Golden Gems · '+wallet.crystals+' Rare Gems';
+}
+let noticeTimer;
+function notifyAward(message){
+  const n=$('gemNotice');
+  n.textContent=message;
+  n.hidden=false;
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>n.hidden=true,3200);
+}
+function creditSnapshot(snapshot){
+  const id=String(rewardSlot(level));
+  const shatter=mode==='unravel';
+  const tile=MosaicEconomy.hiddenTile(id,positions);
+  const next=MosaicEconomy.settle(wallet,{id,number:level.id,difficulty:level.difficulty,
+    inventory:magicCharges,found:shatter&&tile>=0&&cells[tile]===null,
+    shatter:shatter&&won,restore:!shatter&&won});
+  snapshot.wallet=next;
+  return next;
+}
+function migrateWallet(snapshot){
+  if(snapshot?.wallet)return MosaicEconomy.verify(snapshot.wallet);
+  const claims=snapshot?.claims||[];
+  const legacy=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave)+claims.length;
+  const w=MosaicEconomy.welcome(claims,legacy);
+  if(snapshot){
+    const entry=levelForSave(snapshot);
+    const id=String(rewardSlot(entry));
+    // Legacy Restore saves prove the phase, but have no reliable usage history.
+    if(snapshot.mode==='weave'&&!w.shattered.includes(id)){
+      w.shattered.push(id);
+      w.coins+=MosaicEconomy.rates[entry.difficulty];
+    }
+    if(snapshot.mode==='weave'||Object.values(snapshot.charges||{}).some(n=>n<2))w.used.push(id);
+  }
+  return w;
+}
+function walletStartup(start){
+  if(developerTest)return start();
+  function boot(){
+    writer=true;
+    try{start()}catch{writer=false;showPanel('conflict','Cannot read the saved wallet. Reload to try again.')}
+  }
+  // Serialize all synchronous journey writes across same-origin tabs.
+  if(!navigator.locks)return showPanel('conflict','Open this preview in a browser with Web Locks support.');
+  navigator.locks.request(journeyKey,{ifAvailable:true},lock=>{
+    if(!lock)return showPanel('conflict','Close the other mosaic tab, then reload to continue.');
+    boot();
+    return new Promise(resolve=>addEventListener('pagehide',()=>{writer=false;resolve()},{once:true}));
+  }).catch(()=>showPanel('conflict','Wallet storage is unavailable. Reload to retry.'));
+  addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+function walletOffer(action,picks,description){
+  const approve=$('purseConfirm');
+  $('purseMessage').textContent=description;
+  purse.scrollTop=0;
+  $('purseChoices').hidden=true;
+  $('purseBack').hidden=approve.hidden=false;
+  let confirmed=false;
+  approve.onclick=()=>{
+    if(confirmed||!purse.open||approve.hidden)return;
+    confirmed=true;
+    approve.hidden=true;
+    try{
+      if(picks.some(k=>!magicUnlocked(k)))throw Error('Booster locked.');
+      const next=MosaicEconomy.trade(wallet,action,picks);
+      const old=readJourney()||{id:1,catalogId:journeyLevels[0].catalogId,unstarted:true,claims:[],mode:'unravel',changed:[],mosaic:true,won:false};
+      const saved={...old,wallet:next,routeVersion,revision:revision+1};
+      if(!storeJourney(saved)){
+        if(paused&&panel.open)purse.close();
+        throw Error('Could not save. No exchange made.');
+      }
+      savedRound=saved;
+      magicCharges={...wallet.inventory};
+      drawSpells();
+      if(!$('home').hidden)showHome(saved);
+      $('purseMessage').textContent='Exchange saved.';
+      $('purseBack').textContent='Back to wallet';
+    }catch(error){$('purseMessage').textContent=error.message}
+  };
+}
+function openWallet(){
+  if(!wallet||developerTest||!writer)return;
+  balances();
+  const choices=$('purseChoices');
+  choices.replaceChildren();
+  choices.hidden=false;
+  $('purseBack').hidden=$('purseConfirm').hidden=true;
+  $('purseBack').textContent='Cancel';
+  $('purseMessage').textContent='1 Golden Gem = 1 Mystic Coin · 1 Rare Gem = 1 Rare Crystal';
+  function offer(text,action,picks=[]){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=text;
+    b.onclick=()=>walletOffer(action,picks,text);
+    choices.append(b);
+    return b;
+  }
+  offer('200 Golden Gems → 1 Rare Gem','crystal');
+  offer('1 Rare Gem → 200 Golden Gems','coins');
+  const kinds=Object.keys(unlockAt).filter(magicUnlocked);
+  for(const k of kinds){
+    const button=offer('Buy 1 '+magicKinds[k][0]+' for '+MosaicEconomy.prices[k]+' Golden Gems?','buy',[k]);
+    button.textContent=magicKinds[k][0];
+    const owned=document.createElement('span');
+    owned.className='owned';
+    owned.textContent=MosaicEconomy.prices[k]+' gold · '+wallet.inventory[k]+' held';
+    button.append(owned);
+  }
+  if(kinds.length>=2){
+    const group=document.createElement('fieldset');
+    group.innerHTML='<legend>1 Rare Gem for 5 charges each of two boosters</legend>';
+    const pair=document.createElement('button');
+    pair.textContent='Review booster pair';
+    pair.disabled=true;
+    const selected=new Set();
+    for(const k of kinds){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox';
+      input.onchange=()=>{
+        if(input.checked)selected.add(k);else selected.delete(k);
+        pair.disabled=selected.size!==2;
+      };
+      label.append(input,' '+magicKinds[k][0]);group.append(label);
+    }
+    pair.onclick=()=>walletOffer('pair',[...selected],'1 Rare Gem → 5 charges each of '+[...selected].map(k=>magicKinds[k][0]).join(' and '));
+    group.append(pair);choices.append(group);
+  }else{
+    const note=document.createElement('p');
+    note.textContent='Booster pairs become available after two boosters unlock.';
+    choices.append(note);
+  }
+  if(!purse.open)purse.showModal();
+  purse.scrollTop=0;
+}
+$('purseBack').onclick=openWallet;
+$('purseClose').onclick=()=>purse.close();
+if(!developerTest){
+  for(const item of document.querySelectorAll('.currency-bar .currency')){
+    item.tabIndex=0;
+    item.setAttribute('role','button');
+    item.setAttribute('aria-label','Open wallet · '+item.title);
+    item.onclick=openWallet;
+    item.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();openWallet()}};
+  }
+  const b=document.createElement('button');
+  b.textContent='Gem wallet';b.onclick=openWallet;
+  $('reset').before(b);
+}
