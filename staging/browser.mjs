@@ -6,6 +6,8 @@ export function stage({enabled, game, token}) {
     throw Error('Disabled outside isolated rehearsal');
   }
 
+  return adapters(game, call);
+
   async function call(path, method = 'GET', body, proof = token) {
     const response = await fetch('/stage2-api/' + path, {
       method, credentials: 'omit', redirect: 'error', mode: 'same-origin', cache: 'no-store',
@@ -16,6 +18,24 @@ export function stage({enabled, game, token}) {
     return response.json();
   }
 
+}
+
+export function cookieStage({enabled, game}) {
+  if (enabled !== true || location.origin !== 'https://games.lumealuminaries.com' ||
+      location.pathname !== '/platform-preview/stage2/' || location.search || location.hash ||
+      !['memory', 'treasures', 'mosaics'].includes(game)) throw Error('Disabled');
+  return adapters(game, async (path, method = 'GET', body, proof) => {
+    const response = await fetch('/games-api/stage2/' + path, {
+      method, credentials: 'same-origin', redirect: 'error', mode: 'same-origin', cache: 'no-store',
+      headers: {'Content-Type': 'application/json', 'X-Mystic-Stage': '2',
+                ...(proof ? {'X-Mystic-Guest': proof} : {})}, body: JSON.stringify(body)
+    });
+    if (!response.ok) throw Object.assign(Error('Compare saves or check access'), {status: response.status});
+    return response.json();
+  });
+}
+
+function adapters(game, call) {
   async function snapshots() {
     const copies = [];
     function local(source) {
@@ -30,6 +50,16 @@ export function stage({enabled, game, token}) {
       local('memory-garden-v1');
       local('memory-free-preview-v1');
     }
+    // The pinned accounts preview keeps guests in this tab only.
+    const source = 'mystic-preview-500:guest';
+    const guest = {};
+    for (const key of Object.keys(sessionStorage)) {
+      if (key === source + ':ledger:' + game || key === source + ':mystic-free-tree-v1:' + game ||
+          key.startsWith(source + ':mystic-launch-round-v1:' + game + ':')) {
+        guest[key] = sessionStorage.getItem(key);
+      }
+    }
+    if (Object.keys(guest).length) copies.push({source, snapshot: guest});
     const names = (await indexedDB.databases()).map(x => x.name);
     for (const source of ['mystic-launch-candidate-v1', 'mystic-preview-500:player']) {
       const prefix = source.endsWith(':player') ? source + ':' : '';

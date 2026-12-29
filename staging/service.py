@@ -22,6 +22,7 @@ SOURCES = {
     "mystic-free-tree-v1": {"memory", "treasures"},
     "mystic-launch-candidate-v1": {"memory", "treasures"},
     "mystic-preview-500:player": {"memory", "treasures"},
+    "mystic-preview-500:guest": {"memory", "treasures"},
     "mtDevelopmentJourney1Player": {"mosaics"},
 }
 AUDIENCE = "mystic-games-staging"
@@ -211,6 +212,13 @@ def build_app(store, issuer, public_key):
             raise HTTPException(401, "Verified player required")
         return "player:" + digest(encode([issuer, claims["sub"]]))
 
+    def guest_key(credentials: Annotated[HTTPAuthorizationCredentials, Depends(auth)]):
+        return credentials.credentials
+
+    return install_routes(app, store, player, guest_key)
+
+
+def install_routes(app, store, player, guest_key):
     @app.post("/guest")
     def guest():
         proof = secrets.token_urlsafe(32)
@@ -219,10 +227,10 @@ def build_app(store, issuer, public_key):
         return {"proof": proof}
 
     @app.post("/guest/{game}")
-    def stage(game: Game, data: Evidence, credentials: Annotated[HTTPAuthorizationCredentials, Depends(auth)]):
+    def stage(game: Game, data: Evidence, key=Depends(guest_key)):
         if game not in SOURCES.get(data.source, ()):
             raise HTTPException(403, "Player sources only")
-        proof, body = digest(credentials.credentials), pack(data.snapshot)
+        proof, body = digest(key), pack(data.snapshot)
         with store.transaction() as db:
             if not db.execute("SELECT 1 FROM guests WHERE proof=? AND owner IS NULL AND expires>?",
                               (proof, time.time())).fetchone():

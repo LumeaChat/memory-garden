@@ -11,6 +11,7 @@ pg_ctl -D "$root/data" -l "$root/log" -o "-h '' -k $root -p 5432" start
 psql -X -v ON_ERROR_STOP=1 -q -d postgres -f staging/disposable.sql
 python -m unittest -v staging.test_service staging.pg_checks
 python -m staging.browser_check
+if [ "${STAGE2_COOKIE_CHECK:-}" = 1 ]; then python -m staging.cookie_check; fi
 echo "Checking PostgreSQL restore"
 pg_dump -Fc -f "$root/backup" mystic_stage2
 createdb restored

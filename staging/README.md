@@ -134,3 +134,63 @@ variables connect it. Before a separately authorised staging trial:
    receipts and saves before any cutover. No whole-instance rollback.
    No incremental rehearsal cost. Hosting reuse and email within quota remain
    conditional. Obtain approval before any paid alternative or live change.
+
+## Pinned account integration (supersedes the proposed separate cookie)
+
+Run from this branch with the sibling lumea-prototype repository available
+and the PostgreSQL 16 binaries on PATH. Use a clean Python 3.12 environment
+without service settings. Install staging/requirements-integration.txt, then
+run `CHROMIUM=/usr/bin/chromium sh staging/integration.sh`. The script exports
+the configured accounts pin and host dispatch into private scratch space.
+accounts.patch exposes the existing player dependency and caps its pool.
+Only the exported copy changes. Never use the fixture DDL or test address on
+a shared service. Chromium intercepts all requests. No staging page is served.
+
+The account validator checks a verified, unexpired, revocable ticket. Saves
+are keyed by a domain-separated digest of the immutable Mystic player ID.
+The integrated routes have no JWT or Lumea fallback. Keep the staging Basic
+gate, the existing __Host-mystic_session, exact HTTPS host and Origin on
+writes. Require X-Mystic-Stage: 2 for all stage calls, without cross-origin
+preflight permissions. X-Mystic-Guest carries the short-lived upload proof.
+Redact these headers, cookies and request bodies. Keep the adapter off except
+for explicit enabled=true on /platform-preview/stage2/. The guest ledger from
+mystic-preview-500:guest is read only in the same tab before guest cleanup.
+Uploads retain alternatives. No writes to original saves, account cloud saves,
+entitlements, gameplay or commerce. Never aggregate per-game snapshots.
+
+### Review before any separate deployment decision
+
+1. Confirm deployed revision and build manifest. Keep auto-deploy off.
+   Prepare a separately reviewed staging build with the exported account
+   change, host dispatcher and integrated mount. Never point the existing
+   builder at this branch alone. It expects different package paths.
+   Keep MYSTIC_HOSTING_MODE=staging, exact LUMEA_ROUTED_HOSTS and staging
+   gate. Do not enable MYSTIC_HOSTING_ENABLED until private controls pass.
+   No production, webhook or checkout configuration belongs in this candidate.
+2. With read-only administrator evidence check current_database(), current_user,
+   pg_database owners/ACLs, pg_roles flags, pg_auth_members inheritance,
+   has_database_privilege CONNECT, CREATE and TEMP across every DB in both
+   directions, schema USAGE/CREATE, table and sequence privileges and default
+   grants. Reject PUBLIC, inherited or ownership bypasses. Require dedicated
+   game DB and TLS verify-full. Separate identity_stage account DML, mystic
+   save role with ledger SELECT only, offline event writer and no-login owner.
+   Confirm no Lumea role access or game role access to Lumea. Existing
+   MYSTIC_DATABASE_URL alone does not establish these grants. A reviewed
+   remote connection adapter and role-specific bindings are still required.
+3. Check current provider backup schedule, retention, recovery window, restore
+   cost and latest successful private game-only restore. Confirm Resend sender
+   domain, restricted recipients, remaining daily/monthly quota and suppression
+   handling without sending mail. Validate registration, verification, logout
+   and revocation privately before enabling any mail transport.
+4. Confirm peak CPU, RSS, connections, disk growth, p95 latency and 429/503
+   counts under synthetic load. One account pool connection, two game sessions
+   per worker, one worker initially. Keep event imports offline. Check password
+   hashing concurrency, request limits, CSRF, cleanup and restoration before
+   any canary. Stop and revert routing/build on regressions. Freeze writes,
+   compare receipts and restore game-only data into a fresh DB if necessary.
+5. Existing economy logic is per game. Before enabling rewards, implement
+   server-validated completion events for each game, including stable Mosaic
+   catalogue slots, and atomically reserve unique first-clear IDs with shared
+   ledger postings. Test forged, replayed and concurrent submissions,
+   exclusions, previously spent amounts and legacy receipts. Require a reviewed
+   bridge for existing cloud revisions, account deletion and entitlements.
