@@ -49,4 +49,16 @@ for(const [k,cost] of Object.entries({lift:50,recall:50,carpet:100,blast:100})){
   assert.equal(after.coins,200-cost);
   assert.equal(after.inventory[k],3);
 }
+// Direct Restore is possible only through the developer selector.
+assert.throws(()=>stage(initial,5,'Normal',{restore:true}));
+const restoreFirst=stage(initial,5,'Normal',{restore:true,testStage:true});
+assert.equal(restoreFirst.coins,225);
+assert.equal(restoreFirst.crystals,0);
+assert.deepEqual(stage(restoreFirst,5,'Normal',{restore:true,testStage:true}),restoreFirst);
+const both=stage(restoreFirst,5,'Normal',{shatter:true,testStage:true});
+assert.equal(both.coins,260);
+assert.equal(both.crystals,1);
+for(const phase of ['shatter','restore']){
+  assert.deepEqual(stage(both,5,'Normal',{[phase]:true,testStage:true}),both);
+}
 console.log('Economy checks passed');

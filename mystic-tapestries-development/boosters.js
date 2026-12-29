@@ -1,4 +1,4 @@
-// Test supplies belong to the phase snapshot. No connection to the wallet.
+// Inventory belongs to the current journey, including isolated test journeys.
 const magicKinds={
   lift:['Magic Lift','Move a visible lower-row chalice to a free dock.'],
   carpet:['Magic Carpet','Give one front chalice a temporary fifth dock until it empties or is recalled.'],
@@ -76,9 +76,7 @@ function resetCharges(snapshot){
   let prior=snapshot;
   if(!prior)try{prior=readJourney()}catch{}
   highestLevel=Math.max(level.id||0,prior?.highestLevel||0,prior?.id||0);
-  if(!developerTest){magicCharges={...wallet.inventory};drawSpells();return}
-  const same=prior?.id===level.id&&prior.catalogId===level.catalogId&&prior.mode===mode&&!prior.beginRestore;
-  magicCharges=Object.fromEntries(Object.keys(magicKinds).map(k=>[k,same?(prior.charges?.[k]??2):2]));
+  magicCharges={...wallet.inventory};
   drawSpells();
 }
 function magicBlock(){
@@ -165,14 +163,11 @@ function magicPage(kind){
   const use=$('magicUse'),hint=$('magicHint');
   use.disabled=true;
   use.onclick=null;
-  use.textContent=count?'Use booster':'Coin exchange coming soon';
+  use.textContent=count?'Use booster':$('purseTitle').textContent;
   if(!count){
     hint.textContent='No charges left.';
-    if(!developerTest){
-      use.disabled=false;
-      use.textContent='Gem wallet';
-      use.onclick=()=>{magicMenu.close();openWallet()};
-    }
+    use.disabled=false;
+    use.onclick=()=>{magicMenu.close();openWallet()};
     return;
   }
   const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;

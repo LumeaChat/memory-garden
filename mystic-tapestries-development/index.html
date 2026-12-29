@@ -2078,6 +2078,7 @@ if(developerTest){const button=document.createElement('button');button.textConte
 }
 
 function readProgress(){
+  if(developerTest)return;
   try {
     const saved=JSON.parse(localStorage.getItem(progressKey)||'{}');
     for(const mode of Object.keys(progress)){
@@ -2495,8 +2496,7 @@ function blank(i){
   return '<span class="blankstitch'+(i===seed?' feather-seed':'')+'">·</span>';
 }
 const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtHand==='left')hand='left'}catch{}document.querySelector('main').dataset.hand=hand;$('handedness').value=hand;$('handedness').onchange=()=>{hand=$('handedness').value;document.querySelector('main').dataset.hand=hand;try{localStorage.mtHand=hand}catch{}};let fabric='dark';try{if(localStorage.mtFabric==='light')fabric='light'}catch{}function applyFabric(){document.querySelector('main').dataset.fabric=fabric;$('fabricToggle').textContent='Fabric: '+(fabric==='dark'?'Dark':'Light');$('fabricToggle').setAttribute('aria-label','Switch to '+(fabric==='dark'?'light':'dark')+' mosaic background')}applyFabric();$('fabricToggle').onclick=()=>{fabric=fabric==='dark'?'light':'dark';applyFabric();try{localStorage.mtFabric=fabric}catch{}};$('howTo').onclick=()=>{$('settingsDialog').close();$('howDialog').showModal()};$('settings').onclick=()=>$('settingsDialog').showModal();$('profile').onclick=()=>$('profileDialog').showModal();function reward(){
-  if(!developerTest){balances();return}
-  $('gold').textContent=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave)+journeyClaims.length;
+  balances();
 }
 function available(entry){
   return developerTest||entry.id==='feather'||(Number.isInteger(entry.id)&&entry.id<=progress[mode]+1&&roomAccessible(rooms[Math.floor((entry.id-1)/10)]));
@@ -2572,7 +2572,7 @@ function selectLevel(entry){
   if(!entry||!available(entry)) return;
   if(['Hard','Super Hard'].includes(entry.difficulty)){
     $('difficultyNotice').querySelector('p').textContent=entry.source
-      ? 'Level '+entry.id+(developerTest?' · Test only. No progress or rewards.':'')
+      ? 'Level '+entry.id+(developerTest?' · Test wallet only.':'')
       : 'This test is separate from the introductory sequence.';
     $('difficultyTitle').textContent=entry.difficulty+' · '+entry.name;
     $('confirmDifficulty').onclick=()=>{
@@ -3353,7 +3353,7 @@ $('backToModes').onclick=()=>{$('levelSelect').close();$('setup').showModal()};
 $('levelSelect').addEventListener('cancel',e=>{e.preventDefault();$('backToModes').click()});
 if(developerTest){
   $('levelSelectTitle').textContent='Choose a mosaic to test';
-  $('levelSelectHelp').textContent='Levels 1–5 · Test saves are separate. No player rewards.';
+  $('levelSelectHelp').textContent='Finish Level awards test rewards only. Both phases count toward completion.';
 }
 {
   $('setupTitle').textContent='Mystic Mosaics';
@@ -3516,7 +3516,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
 <script src="../mystic-tapestries-development/sound.js?v=tropical1"></script>
 <script src="../mystic-tapestries-development/blast.js?v=fx1"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=ledger1"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=testwallet1"></script>
 <style>
 #purse{width:min(94vw,390px);max-height:90dvh;overflow:auto;padding:16px}
 #purse h2{margin:0}
@@ -3547,6 +3547,6 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <button id="purseBack" hidden>Cancel</button>
 <button id="purseClose" autofocus>Close</button>
 </dialog>
-<script src="../mystic-tapestries-development/economy.js?v=ledger1"></script>
-<script src="../mystic-tapestries-development/wallet.js?v=ledger1"></script>
-<script src="../mystic-tapestries-development/journey.js?v=ledger1"></script></html>
+<script src="../mystic-tapestries-development/economy.js?v=testwallet1"></script>
+<script src="../mystic-tapestries-development/wallet.js?v=testwallet1"></script>
+<script src="../mystic-tapestries-development/journey.js?v=testwallet1"></script></html>

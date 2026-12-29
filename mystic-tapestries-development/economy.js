@@ -38,7 +38,7 @@ const MosaicEconomy=(()=>{
     for(const c of 'mosaic/'+id)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
     return hash%hiddenPeriod===0?positions[Math.floor(hash/hiddenPeriod)%positions.length]:-1;
   }
-  function settle(wallet,{id,number,difficulty,inventory,found,shatter,restore}){
+  function settle(wallet,{id,number,difficulty,inventory,found,shatter,restore,testStage=false}){
     const w=edit(wallet);
     const used=Object.keys(prices).filter(k=>inventory[k]!==w.inventory[k]);
     if(used.length){
@@ -57,10 +57,18 @@ const MosaicEconomy=(()=>{
       w.shattered=w.shattered.concat(id);
       w.coins+=rates[difficulty];
     }
-    if(restore&&!completed){
-      if(!w.shattered.includes(id))throw Error('Missing Shatter receipt.');
+    // The test selector can start Restore first. Pay that stage once and
+    // defer the completion bonus and milestones until both receipts exist.
+    const early=testStage&&w.restoreFirst?.includes(id);
+    if(restore&&!completed&&!w.shattered.includes(id)){
+      if(!testStage)throw Error('Missing Shatter receipt.');
+      if(!early){
+        w.restoreFirst=(w.restoreFirst||[]).concat(id);
+        w.coins+=rates[difficulty];
+      }
+    }else if(!completed&&(restore||early&&shatter)){
       w.completed=w.completed.concat(id);
-      w.coins+=rates[difficulty]+10;
+      w.coins+=(early?0:rates[difficulty])+10;
       if(number===5)w.crystals++;
       if(w.completed.length%10===0)w.crystals++;
       if(difficulty==='Super Hard'&&!w.used.includes(id)){

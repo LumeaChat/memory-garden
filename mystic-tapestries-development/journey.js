@@ -13,7 +13,7 @@ function checkpoint(){
   // A move commits only when consume updates both board and vessel. Keep pending
   // targets in reservation order, without serialising animation objects.
   const snapshot={
-    highestLevel,charges:{...magicCharges},routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
+    highestLevel,routeVersion,revision:revision+1,id:level.id,catalogId:level.catalogId,mode,won,claims:journeyClaims,
     stage:{version:1,features:stageFeatures,region:stageFeatures.includes('key')?keyRegion:null,
       released:keyReleased,pending:Boolean(keyFlight)},
     palette:adaptive?1:0,barriers:doors.map(d=>({...d})),
@@ -26,40 +26,34 @@ function checkpoint(){
   if(won&&mode==='unravel')Object.assign(snapshot,{
     mode:'weave',won:false,beginRestore:true,changed:[],active:[],pending:[],remaining:stitchCount
   });
-  if(!developerTest){
-    creditSnapshot(snapshot);
-  }
+  creditSnapshot(snapshot);
   savedRound=snapshot;
   return storeJourney(snapshot);
 }
 function storeJourney(snapshot){
   try{
-    if((!developerTest&&!writer)||(readJourney()?.revision??0)!==revision){
+    if(!writer||(readJourney()?.revision??0)!==revision){
       paused=true;
       mosaicSound.leave();
       resetWorkspaces();
       showPanel('conflict');
       return false;
     }
-    if(!developerTest){
-      delete snapshot.charges;
-      snapshot.wallet??=wallet;
-    }
+    delete snapshot.charges;
+    snapshot.wallet??=wallet;
     localStorage.setItem(journeyKey,JSON.stringify(snapshot));
   }catch{
     $('status').textContent='Saving unavailable. Keep this page open.';
     return false;
   }
   revision++;
-  if(!developerTest){
-    const previous=wallet;
-    wallet=snapshot.wallet;
-    balances();
-    const gold=wallet.coins-previous.coins,rare=wallet.crystals-previous.crystals;
-    if(wallet.shattered.length>previous.shattered.length||wallet.completed.length>previous.completed.length||wallet.found.length>previous.found.length){
-      const note=[gold>0?'+'+gold+' Golden Gems':'',rare>0?'+'+rare+' Rare Gem'+(rare>1?'s':''):''].filter(Boolean).join(' · ');
-      if(note)notifyAward((wallet.found.length>previous.found.length?'Hidden treasure! ':'')+note);
-    }
+  const previous=wallet;
+  wallet=snapshot.wallet;
+  balances();
+  const gold=wallet.coins-previous.coins,rare=wallet.crystals-previous.crystals;
+  if((wallet.restoreFirst?.length||0)>(previous.restoreFirst?.length||0)||wallet.shattered.length>previous.shattered.length||wallet.completed.length>previous.completed.length||wallet.found.length>previous.found.length){
+    const note=[gold>0?'+'+gold+' Golden Gems':'',rare>0?'+'+rare+' Rare Gem'+(rare>1?'s':''):''].filter(Boolean).join(' · ');
+    if(note)notifyAward((wallet.found.length>previous.found.length?'Hidden treasure! ':'')+note);
   }
   return true;
 }
@@ -249,7 +243,7 @@ function showHome(snapshot,feedback='',earned=false){
   $('homeLevel').textContent='Level '+entry.id+(completed?' Complete':'');
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
   $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
-  if(!developerTest)highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
+  highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
   $('homePlay').hidden=Boolean(end);
   $('homePlay').textContent=!snapshot?'Begin Your Journey':completed?'Next Level':
     unstarted?'Start Shatter':!restoring?'Resume Shatter':
@@ -281,10 +275,9 @@ function showHome(snapshot,feedback='',earned=false){
   $('homeHelp').onclick=()=>$('howDialog').showModal();
 }
 walletStartup(()=>{
-  let initial;
-  try{initial=readJourney()}catch(error){if(!developerTest)throw error}
+  const initial=readJourney();
   if(initial&&inPreview(initial))revision=initial.revision;
-  if(!developerTest)wallet=migrateWallet(initial);
+  wallet=migrateWallet(initial);
   showHome(initial&&inPreview(initial)?initial:null);
 });
 

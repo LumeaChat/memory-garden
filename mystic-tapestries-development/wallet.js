@@ -19,13 +19,15 @@ function creditSnapshot(snapshot){
   const shatter=mode==='unravel';
   const tile=MosaicEconomy.hiddenTile(id,positions);
   const next=MosaicEconomy.settle(wallet,{id,number:level.id,difficulty:level.difficulty,
-    inventory:magicCharges,found:shatter&&tile>=0&&cells[tile]===null,
+    testStage:developerTest,inventory:magicCharges,found:shatter&&tile>=0&&cells[tile]===null,
     shatter:shatter&&won,restore:!shatter&&won});
   snapshot.wallet=next;
   return next;
 }
 function migrateWallet(snapshot){
   if(snapshot?.wallet)return MosaicEconomy.verify(snapshot.wallet);
+  // Older developer saves have phase-local supplies, never player credit.
+  if(developerTest)return MosaicEconomy.welcome();
   const claims=snapshot?.claims||[];
   const legacy=progress.unravel+progress.weave+Number(featherCleared.unravel)+Number(featherCleared.weave)+claims.length;
   const w=MosaicEconomy.welcome(claims,legacy);
@@ -42,7 +44,8 @@ function migrateWallet(snapshot){
   return w;
 }
 function walletStartup(start){
-  if(developerTest)return start();
+  if(developerTest&&!journeyKey.startsWith('mtDevelopmentJourney1Test')&&!journeyKey.startsWith('mtRelaxed1:'))
+    throw Error('A separate test journey is required.');
   function boot(){
     writer=true;
     try{start()}catch{writer=false;showPanel('conflict','Cannot read the saved wallet. Reload to try again.')}
@@ -69,8 +72,11 @@ function walletOffer(action,picks,description){
     approve.hidden=true;
     try{
       if(picks.some(k=>!magicUnlocked(k)))throw Error('Booster locked.');
-      const next=MosaicEconomy.trade(wallet,action,picks);
-      const old=readJourney()||{id:1,catalogId:journeyLevels[0].catalogId,unstarted:true,claims:[],mode:'unravel',changed:[],mosaic:true,won:false};
+      const next=developerTest&&action==='fund'
+        ?MosaicEconomy.verify({...wallet,coins:wallet.coins+500,crystals:wallet.crystals+3})
+        :MosaicEconomy.trade(wallet,action,picks);
+      const entry=relaxedEntry||journeyLevels[0];
+      const old=readJourney()||{id:entry.id,catalogId:entry.catalogId,unstarted:true,claims:[],mode:'unravel',changed:[],mosaic:true,won:false};
       const saved={...old,wallet:next,routeVersion,revision:revision+1};
       if(!storeJourney(saved)){
         if(paused&&panel.open)purse.close();
@@ -86,7 +92,7 @@ function walletOffer(action,picks,description){
   };
 }
 function openWallet(){
-  if(!wallet||developerTest||!writer)return;
+  if(!wallet||!writer)return;
   balances();
   const choices=$('purseChoices');
   choices.replaceChildren();
@@ -135,12 +141,18 @@ function openWallet(){
     note.textContent='Booster pairs become available after two boosters unlock.';
     choices.append(note);
   }
+  if(developerTest){
+    const fund=offer('Add test funds · 500 Golden Gems + 3 Rare Gems','fund');
+    fund.id='testFunds';
+    fund.style.gridColumn='1/-1';
+  }
   if(!purse.open)purse.showModal();
   purse.scrollTop=0;
 }
 $('purseBack').onclick=openWallet;
 $('purseClose').onclick=()=>purse.close();
-if(!developerTest){
+{
+  if(developerTest)$('purseTitle').textContent='Test gem wallet';
   for(const item of document.querySelectorAll('.currency-bar .currency')){
     item.tabIndex=0;
     item.setAttribute('role','button');
@@ -149,6 +161,6 @@ if(!developerTest){
     item.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();openWallet()}};
   }
   const b=document.createElement('button');
-  b.textContent='Gem wallet';b.onclick=openWallet;
+  b.textContent=$('purseTitle').textContent;b.onclick=openWallet;
   $('reset').before(b);
 }
