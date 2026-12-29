@@ -154,6 +154,15 @@ function magicMoves(kind){
 
 const magicMenu=$('magicMenu');
 let magicSession=0;
+// Keep the board's glass, dye and fill. The picker always shows remaining
+// supply, even when the Shatter dock normally displays progress instead.
+function targetChalice(host,h,column,row){
+  host.style.gridColumn=column+1;
+  host.style.gridRow=row;
+  const prefix='picker-'+column+'-'+row+'-';
+  host.innerHTML=vessel(h,false).replace(/(plain|gem)-bowl-/g,prefix+'$&');
+  host.querySelector('.spool > text').textContent=h.n;
+}
 function magicPage(kind){
   const generation=++magicSession,token=epoch;
   const list=$('magicOptions');
@@ -182,19 +191,36 @@ function magicPage(kind){
   if(!moves.length){hint.textContent=empty[kind];return}
   const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;
   const cost='Uses 1 charge · '+count+' left';
+  const recall=kind==='recall';
+  list.style.gridTemplateColumns='repeat('+(recall?5:queue.length)+',minmax(0,1fr))';
+  list.style.gridTemplateRows=kind==='lift'?'repeat(2,var(--cup))':'auto';
   let selected=null;
   if(kind==='blast'){
     selected=moves[0];
-    hint.textContent=selected.label+' · '+cost;
+    hint.textContent=cost;
+    queue.forEach(([h],lane)=>{
+      const hits=selected.hits.filter(hit=>hit.h===h);
+      if(!hits.length)return;
+      const donor=document.createElement('div'),gems=document.createElement('span');
+      donor.setAttribute('role','img');
+      donor.setAttribute('aria-label','Lane '+(lane+1)+' · '+spoolLabel(h)+' · '+h.n+' gems · '+hits.length+' planned '+(hits.length===1?'hit':'hits'));
+      targetChalice(donor,h,lane,1);
+      gems.className='blast-gems';
+      gems.innerHTML=hits.map(({i})=>stitch(design[i],i,shapes[i],silkColors)).join('');
+      donor.append(gems);
+      list.append(donor);
+    });
     use.disabled=false;
   }else{
     hint.textContent='Choose a target. '+cost;
+    // Match keyboard order to the visual rows, including gaps.
+    moves.sort((a,b)=>recall?a.h.slot-b.h.slot:a.row-b.row||a.lane-b.lane);
     for(const move of moves){
-      const button=document.createElement('button'),dot=document.createElement('i');
+      const button=document.createElement('button');
       button.type='button';
       button.setAttribute('aria-pressed','false');
-      dot.style.background=silkColors[move.h.c];
-      button.append(dot,move.label);
+      button.setAttribute('aria-label',move.label);
+      targetChalice(button,move.h,recall?move.h.slot:move.lane,kind==='lift'?move.row:1);
       button.onclick=()=>{
         if(!current())return;
         selected=move;

@@ -3430,17 +3430,21 @@ body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
 #magicHeading{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;font-size:22px}
 #magicHeading svg{width:46px;height:46px;background:radial-gradient(#ac53ce,#390954);border:2px solid #e8ad40;border-radius:50%}
 #magicHint{font-weight:bold}
-#magicOptions{display:grid;gap:6px;max-height:30dvh;overflow:auto;overscroll-behavior:contain}
-#magicOptions button[aria-pressed=true]{background:#5b176f;color:white;box-shadow:inset 0 0 0 3px #fbc354}
-#magicOptions button::after{content:"✓";margin-left:auto;visibility:hidden}
-#magicOptions button[aria-pressed=true]::after{visibility:visible}
+#magicOptions{--cup:clamp(50px,16vw,66px);display:grid;gap:5px}
+#magicOptions:empty{display:none}
+#magicOptions:not(:empty){padding:8px 4px;background:linear-gradient(#30142c,#572d22);border-radius:16px}
+#magicOptions button,#magicOptions [role=img]{margin:0;padding:0;min-width:0;display:grid;justify-items:center;align-content:center}
+#magicOptions button{height:var(--cup);width:100%;border:0;border-radius:12px;background:#ffe6ae12;box-shadow:none}
+#magicOptions button[aria-pressed=true]{background:#ffcb392b;outline:3px solid #ffd45a;outline-offset:-2px;box-shadow:0 0 7px #ffae21}
+#magicOptions .spool{width:100%;height:var(--cup);margin:0;pointer-events:none}
+#magicOptions .spool > text{transform:translateY(-17px)}
+#magicOptions .blast-gems{display:flex;justify-content:center;gap:2px;margin:2px 0}
+#magicOptions .blast-gems svg{width:clamp(13px,4vw,16px);height:auto}
 #magicMenu .magic-actions{display:flex;gap:8px;margin-top:12px}
 #magicMenu .magic-actions button{margin:0;padding:9px;min-height:44px;font-size:15px;width:auto;flex:1}
 #magicMenu #magicUse{flex:1.6;background:#5b176f;color:white;font-weight:bold}
 #magicMenu #magicUse:disabled{background:#e5daca;color:#675363;opacity:1;cursor:default}
-#magicOptions button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;font-size:15px;min-height:44px}
 #magicMenu button{user-select:none}
-#magicOptions i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #f8d87c;box-shadow:0 1px 4px #201225}
 #slots .carpet::before{content:"";position:absolute;inset:29% 6% 8%;border:2px solid #ffda75;border-radius:40% 40% 14% 14%;background:linear-gradient(150deg,#542280,#ad2873);box-shadow:0 0 10px #ffbd41}
 #slots .carpet::after{content:"";position:absolute;bottom:1%;left:5%;right:5%;height:10%;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,#fcca64 0 3px,#a32975 3px 6px);border-top:2px solid gold}
 #slots .carpet .piece{position:relative;z-index:1}
@@ -3490,5 +3494,5 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
 <script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=confirm1"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=cups1"></script>
 <script src="../mystic-tapestries-development/journey.js?v=pace3"></script></html>
