@@ -6,17 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mystic Games · Developer test</title>
   <link rel="stylesheet" href="launch-candidate/developer-v1.css?v=2">
-</head>
+<style>.game-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.game-buttons a,.game-buttons button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;padding:12px;border:1px solid #d5bb82;border-radius:12px;background:#294b40;color:#fff0ce;font:600 15px system-ui;text-decoration:none;cursor:pointer}.game-buttons a:focus-visible,.game-buttons button:focus-visible{outline:3px solid gold}.extra-links{display:grid;gap:10px;margin:16px 0}.extra-links a{display:block;padding:10px;border:1px solid #bca77b;border-radius:9px;text-align:center}</style></head>
 <body class="developer-hub">
   <main>
     <h1>Mystic Games · Developer test area</h1>
     <p>These scenarios use the current game boards, rewards, and saved-round flow with separate test data. Preparing a scenario replaces only the selected sanctuary’s test progress and rounds and resets the test game’s wallet.</p>
-    <a class="dev-link" href="../purchase-review/">Preview purchases and sanctuary choices</a>
-    <a class="dev-link" href="../purchase-review/#owned">Preview ownership and upgrades</a>
-    <a class="dev-link" href="launch-candidate/index.html?game=memory&amp;avatar-review=1">Memory Garden · fictional avatar</a>
-    <a class="dev-link" href="launch-candidate/index.html?game=treasures&amp;avatar-review=1">Mystic Treasures · fictional avatar</a>
-    <a class="dev-link" href="../../mystic-tapestries-development/?dev=1&amp;boosters=all&amp;v=testwallet1">Mystic Mosaics · Shatter &amp; Restore · Test rewards</a>
-    <a class="dev-link" href="../../tidy-manor-development/">Tidy Manor · Play prototype</a>
+    <nav class="game-buttons" aria-label="Game testing">
+      <button type="button" data-game="memory">Memory Garden</button>
+      <button type="button" data-game="treasures">Mystic Treasures</button>
+      <a href="../../mystic-tapestries-development/index.html?dev=1&amp;boosters=all&amp;v=testwallet1">Mystic Mosaics</a>
+      <a href="../../tidy-manor-development/index.html">Tidy Manor</a>
+    </nav>
+    <details><summary>Additional purchase and avatar tests</summary><div class="extra-links">
+      <a href="../purchase-review/">Preview purchases and sanctuary choices</a>
+      <a href="../purchase-review/#owned">Preview ownership and upgrades</a>
+      <a href="launch-candidate/index.html?game=memory&amp;avatar-review=1">Memory Garden · fictional avatar</a>
+      <a href="launch-candidate/index.html?game=treasures&amp;avatar-review=1">Mystic Treasures · fictional avatar</a>
+    </div></details>
     <h2>Memory Garden &amp; Mystic Treasures</h2>
     <form id="scenario">
       <label>Game <select id="dev-game"><option value="memory">Memory Garden</option><option value="treasures">Mystic Treasures</option></select></label>
@@ -53,5 +59,5 @@
   <script src="launch-candidate/developer-tools-v1.js?v=developer-area-1"></script>
   <script src="launch-candidate/tree-sprites-v1.js"></script>
   <script src="launch-candidate/developer-entry-v1.js?v=all-access-1"></script>
-</body>
+<script>document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{const s=document.getElementById('dev-game');s.value=b.dataset.game;s.dispatchEvent(new Event('change'));document.getElementById('scenario').scrollIntoView({block:'start'});});</script></body>
 </html>
