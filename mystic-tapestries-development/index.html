@@ -3394,18 +3394,31 @@ if(developerTest){
 body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
   grid-template-rows:minmax(0,1fr) auto auto auto auto!important;
 }
-#spellRow{grid-row:5;align-self:start}
-.spell-row:not(:empty){display:flex;justify-content:center;gap:clamp(4px,1.6vw,9px);padding:4px 2px 5px;isolation:isolate}
+#spellRow{
+  grid-row:5;align-self:start;z-index:5;pointer-events:none;
+  margin-top:calc(-5px - clamp(12px,2.85dvh,25px));
+}
+.spell-row:not(:empty){
+  display:flex;justify-content:center;gap:clamp(9px,calc(20vw - 54px),25px);
+  padding:0 6px 6px;isolation:isolate;
+}
+#magicRescue:not(:empty){gap:clamp(7px,calc(19vw - 54px),20px);padding-inline:0 6px}
 .spell-row:empty,.spell-row[hidden]{display:none!important}
 .spell-row button[data-spell]{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  flex:0 1 76px;height:49px;min-height:44px;min-width:0;padding:1px 3px 3px;
-  color:#ffebaa;font:bold 12px/1 Georgia;border:1px solid #f4bc51;border-radius:16px 16px 11px 11px;
-  background:radial-gradient(ellipse at 48% 0,#854185,#461338 73%);
-  box-shadow:inset 0 0 0 2px #461529,inset 0 0 0 3px #b8752b,0 2px 4px #1d091c;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;
+  flex:0 0 54px;height:54px;min-height:54px;min-width:0;padding:0 0 3px;
+  pointer-events:auto;color:#fff4c6;font:bold 12px/13px Georgia;text-indent:-5px;text-shadow:0 1px 2px #190428;
+  border:2px solid transparent;border-radius:50%;
+  background:radial-gradient(circle at 44% 22%,#dc88ff,#8226b8 38%,#42086b 65%,#26033f 78%,#c554fa) padding-box,
+    linear-gradient(135deg,#fffbd4,#ffce46 22%,#b75706 42%,#fff394 64%,#e59613 88%) border-box;
+  box-shadow:inset 0 0 0 1px #662705,inset 0 2px 3px #fff9,0 2px 0 #873c05,0 3px 5px #1d091c;
 }
-.spell-row svg{width:28px;height:28px;filter:drop-shadow(0 1px 1px #3b1000)}
-.spell-row b{position:absolute;top:-3px;right:-2px;border:1px solid #ffe5a4;border-radius:50%;width:18px;background:#ffcf64;color:#46203b;font:bold 12px/16px system-ui}
+.spell-row svg{width:38px;height:38px;flex:none;margin-bottom:-2px;filter:drop-shadow(0 2px 1px #31002c)}
+.spell-row b{
+  position:absolute;bottom:0;right:-9px;border:1px solid #fff3ac;border-radius:50%;
+  width:19px;background:linear-gradient(#fff598,#ffa527);color:#441432;
+  font:bold 12px/17px system-ui;text-indent:0;text-shadow:none;box-shadow:0 1px 3px #250018;
+}
 .spell-row button:disabled{filter:grayscale(.85);opacity:.72}
 .spell-row button:active{transform:translateY(1px)}
 @media(orientation:landscape) and (max-height:550px) and (min-width:560px){
@@ -3464,5 +3477,5 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
 <script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=pace3"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=jewels1"></script>
 <script src="../mystic-tapestries-development/journey.js?v=pace3"></script></html>

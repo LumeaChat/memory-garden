@@ -11,12 +11,51 @@ let highestLevel=0;
 function magicUnlocked(kind){
   return Object.hasOwn(unlockAt,kind)&&(testAll||highestLevel>=unlockAt[kind]);
 }
-const spellArt={
-  lift:'<path d="M4 12h16c0 5-3 8-8 8s-8-3-8-8Zm8 8v4m-5 0h10M9 8l5-5 5 5m-5-5v12" transform="translate(2 0)"/><path d="M23 5v6m-3-3h6"/>',
-  recall:'<path d="M4 12a10 10 0 1 1 2 10M4 4v9h9" stroke-width="3"/><path d="m15 11 3 4-3 4-3-4Z" fill="#ffbc94"/>',
-  carpet:'<path d="M3 10q5-6 11-2t11-1l-1 13q-5 5-11 1T2 23Z" fill="#b73a8a"/><path d="m9 14 5-2 4 4-5 2Zm-6 8-1 3m5-4-1 3m14-2-1 3m5-5-1 3"/>',
-  blast:'<path d="m13 2 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fff4ac"/><path d="M22 2v6m-3-3h6M4 21v4m-2-2h4"/>'
-};
+// Each instance has its own paint servers, including when both rows are visible.
+function spellArt(kind,prefix){
+  const paints={
+    gold:['#fffdd1','#ffc545','#a84304','#fff58f'],
+    glass:['#fff','#95fff9','#08b5df','#193683'],
+    silk:['#ffbbff','#fc4ba7','#7621be','#330a80'],
+    orb:['white','#7fffff','#108fea','#9620cc','#ff82cb']
+  };
+  const paint=name=>'url(#'+prefix+'-'+name+')';
+  const gold=paint('gold'),glass=paint('glass'),silk=paint('silk');
+  const defs=Object.entries(paints).map(([name,colours])=>{
+    const radial=name==='orb',tag=radial?'radialGradient':'linearGradient';
+    return '<'+tag+' id="'+prefix+'-'+name+'" '+(radial?'cx=".36" cy=".29" r=".72"':'x2=".85" y2=".45"')+'>'+
+      colours.map((c,i)=>'<stop offset="'+i/(colours.length-1)+'" stop-color="'+c+'"/>').join('')+'</'+tag+'>';
+  }).join('');
+  const stars='<path fill="#fffeca" d="M9 10l2 6 5 2-5 1-2 6-2-6-5-1 5-2zm44 22 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>';
+  const objects={
+    lift:`
+      <path d="M52 11C82 44-5 27 9 50Q1 23 52 11" fill="#05e7ee"/>
+      <g fill="${gold}" stroke="#ffed86" stroke-width="2">
+        <path d="M15 13Q17 35 29 38V47L18 52Q32 58 46 52L35 47V38Q47 35 49 13Z"/>
+        <ellipse cx="32" cy="13" rx="18" ry="5"/>
+      </g>
+      <ellipse cx="32" cy="13" rx="14" ry="3" fill="#087fa2" stroke="#52fffe" stroke-width="2"/>
+      <path fill="${silk}" stroke="#fff390" d="M32 20l6 7-6 8-6-8Z"/>
+      <path fill="#52ffff" d="M6 30C4 57 62 30 55 24C73 44 2 56 6 30"/> ${stars}`,
+    recall:`
+      <path fill="${glass}" stroke="#fff3cd" stroke-width="2" d="M16 11Q16 24 29 31Q16 38 16 53H48Q48 38 35 31Q48 24 48 11Z"/>
+      <path fill="#ffb420" stroke="#fff084" stroke-width="2" d="M22 18H42L32 29ZM21 49L32 40L43 49ZM32 30V38"/>
+      <path stroke="${gold}" stroke-width="8" stroke-linecap="round" d="M14 9H50M14 54H50"/>
+      <path fill="#ffda46" d="M10 44C-11 20 74 40 51 15C85 38-4 24 10 44"/>
+      <g fill="#fff9a7"><circle cx="9" cy="48" r="2"/><circle cx="55" cy="12" r="3"/><circle cx="13" cy="27" r="2"/></g>${stars}`,
+    carpet:`
+      <path stroke="${gold}" stroke-width="3" stroke-linecap="round" d="M7 25l-4 6m5 1-4 7m7 0-5 8m8-1-4 8m40-20 1 7m4-10 2 6"/>
+      <path fill="${silk}" stroke="#ffda57" stroke-width="3" d="M6 24C27-2 35 27 59 9L54 34C39 52 29 25 14 48Z"/>
+      <path fill="none" stroke="#52ffed" stroke-width="4" d="M12 25C27 7 39 31 53 18L50 32C39 42 28 20 16 39Z"/>
+      <path fill="${gold}" d="M21 25l12-5 12 9-13 4Z"/>${stars}`,
+    blast:`
+      <path fill="${gold}" d="M30 3l7 14L54 6l-7 17 17 3-14 9 10 18-21-9-8 17-6-16-21 9 12-19L0 28l20-4L13 5l15 12Z"/>
+      <circle cx="32" cy="31" r="19" fill="${paint('orb')}" stroke="#fffade" stroke-width="2"/>
+      <path fill="#fc70fb" d="M14 29C-12 64 77 19 48 19C91 13-19 73 14 29"/>
+      <path fill="white" d="M26 13l2 8 9 2-9 2-2 10-3-10-9-2 9-2Z"/>${stars}`
+  };
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>'+defs+'</defs>'+objects[kind]+'</svg>';
+}
 function drawSpells(){
   for(const id of ['spellRow','magicRescue']){
     const row=$(id);
@@ -27,7 +66,7 @@ function drawSpells(){
       b.type='button';b.dataset.spell=kind;
       b.setAttribute('aria-label','Magic '+label+', '+count+' charges');
       b.disabled=!count;
-      b.innerHTML='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+spellArt[kind]+'</svg>'+label+'<b>'+count+'</b>';
+      b.innerHTML=spellArt(kind,id+'-'+kind)+label+'<b>'+count+'</b>';
       b.onclick=()=>openMagic(kind);
       row.append(b);
     }
