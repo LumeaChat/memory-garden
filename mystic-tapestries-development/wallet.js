@@ -61,10 +61,41 @@ function walletStartup(start){
 }
 function walletOffer(action,picks,description){
   const approve=$('purseConfirm');
-  $('purseMessage').textContent=description;
+  const message=$('purseMessage');
+  message.replaceChildren();
+  const summary=document.createElement('div');
+  summary.textContent=description;
+  message.append(summary);
+  let preview;
+  try{
+    preview=developerTest&&action==='fund'
+      ?MosaicEconomy.verify({...wallet,coins:wallet.coins+500,crystals:wallet.crystals+3})
+      :MosaicEconomy.trade(wallet,action,picks);
+    const table=document.createElement('table');
+    table.style.cssText='width:100%;margin:12px auto 0;border-collapse:collapse;font-size:.85em;text-align:right';
+    const rows=[['','Golden Gems','Rare Gems'],['Current',wallet.coins,wallet.crystals],
+      ['Cost',Math.max(0,wallet.coins-preview.coins),Math.max(0,wallet.crystals-preview.crystals)],
+      ['Receive',Math.max(0,preview.coins-wallet.coins),Math.max(0,preview.crystals-wallet.crystals)],
+      ['Remaining',preview.coins,preview.crystals]];
+    rows.forEach((values,i)=>{
+      const row=table.insertRow();
+      values.forEach((value,j)=>{
+        const cell=document.createElement(i===0||j===0?'th':'td');
+        cell.textContent=value;
+        cell.style.cssText='padding:5px 3px;'+(j===0?'text-align:left;':'')+(i===4?'font-weight:bold;border-top:1px solid currentColor;':'');
+        row.append(cell);
+      });
+    });
+    message.append(table);
+  }catch(error){
+    const note=document.createElement('div');
+    note.textContent=error.message;
+    message.append(note);
+  }
   purse.scrollTop=0;
   $('purseChoices').hidden=true;
   $('purseBack').hidden=approve.hidden=false;
+  approve.disabled=!preview;
   let confirmed=false;
   approve.onclick=()=>{
     if(confirmed||!purse.open||approve.hidden)return;
@@ -98,6 +129,7 @@ function openWallet(){
   choices.replaceChildren();
   choices.hidden=false;
   $('purseBack').hidden=$('purseConfirm').hidden=true;
+  $('purseConfirm').disabled=false;
   $('purseBack').textContent='Cancel';
   $('purseMessage').textContent='1 Golden Gem = 1 Mystic Coin · 1 Rare Gem = 1 Rare Crystal';
   function offer(text,action,picks=[]){
