@@ -3405,15 +3405,15 @@ body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
 #magicRescue:not(:empty){gap:clamp(7px,calc(19vw - 54px),20px);padding-inline:0 6px}
 .spell-row:empty,.spell-row[hidden]{display:none!important}
 .spell-row button[data-spell]{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;
-  flex:0 0 54px;height:54px;min-height:54px;min-width:0;padding:0 0 3px;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:0 0 54px;height:54px;min-height:54px;min-width:0;padding:0;
   pointer-events:auto;color:#fff4c6;font:bold 12px/13px Georgia;text-indent:-5px;text-shadow:0 1px 2px #190428;
   border:2px solid transparent;border-radius:50%;
   background:radial-gradient(circle at 44% 22%,#dc88ff,#8226b8 38%,#42086b 65%,#26033f 78%,#c554fa) padding-box,
     linear-gradient(135deg,#fffbd4,#ffce46 22%,#b75706 42%,#fff394 64%,#e59613 88%) border-box;
   box-shadow:inset 0 0 0 1px #662705,inset 0 2px 3px #fff9,0 2px 0 #873c05,0 3px 5px #1d091c;
 }
-.spell-row svg{width:38px;height:38px;flex:none;margin-bottom:-2px;filter:drop-shadow(0 2px 1px #31002c)}
+.spell-row svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 1px #31002c)}
 .spell-row b{
   position:absolute;bottom:0;right:-9px;border:1px solid #fff3ac;border-radius:50%;
   width:19px;background:linear-gradient(#fff598,#ffa527);color:#441432;
@@ -3427,10 +3427,20 @@ body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
 }
 #magicMenu{width:min(94vw,390px);max-height:88dvh;overflow:auto;padding:16px}
 #magicMenu p{margin:8px auto;font-size:14px;line-height:1.4}
-#magicOptions{display:grid;gap:7px;margin:12px 0}
+#magicHeading{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;font-size:22px}
+#magicHeading svg{width:46px;height:46px;background:radial-gradient(#ac53ce,#390954);border:2px solid #e8ad40;border-radius:50%}
+#magicHint{font-weight:bold}
+#magicOptions{display:grid;gap:6px;max-height:30dvh;overflow:auto;overscroll-behavior:contain}
+#magicOptions button[aria-pressed=true]{background:#5b176f;color:white;box-shadow:inset 0 0 0 3px #fbc354}
+#magicOptions button::after{content:"✓";margin-left:auto;visibility:hidden}
+#magicOptions button[aria-pressed=true]::after{visibility:visible}
+#magicMenu .magic-actions{display:flex;gap:8px;margin-top:12px}
+#magicMenu .magic-actions button{margin:0;padding:9px;min-height:44px;font-size:15px;width:auto;flex:1}
+#magicMenu #magicUse{flex:1.6;background:#5b176f;color:white;font-weight:bold}
+#magicMenu #magicUse:disabled{background:#e5daca;color:#675363;opacity:1;cursor:default}
 #magicOptions button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;font-size:15px;min-height:44px}
-#magicOptions b{margin-left:auto}
-#magicOptions i{width:18px;height:18px;border-radius:50%;border:2px solid #f8d87c;box-shadow:0 1px 4px #201225}
+#magicMenu button{user-select:none}
+#magicOptions i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #f8d87c;box-shadow:0 1px 4px #201225}
 #slots .carpet::before{content:"";position:absolute;inset:29% 6% 8%;border:2px solid #ffda75;border-radius:40% 40% 14% 14%;background:linear-gradient(150deg,#542280,#ad2873);box-shadow:0 0 10px #ffbd41}
 #slots .carpet::after{content:"";position:absolute;bottom:1%;left:5%;right:5%;height:10%;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,#fcca64 0 3px,#a32975 3px 6px);border-top:2px solid gold}
 #slots .carpet .piece{position:relative;z-index:1}
@@ -3438,9 +3448,12 @@ body:has(> main:not([hidden])) main.lower-docks:has(#spellRow:not(:empty)){
 <dialog id="magicMenu" class="setup-panel" aria-labelledby="magicHeading">
   <h2 id="magicHeading">Magic boosters</h2>
   <p id="magicInfo" role="status"></p>
+  <p id="magicHint" role="status"></p>
   <div id="magicOptions"></div>
-
-  <button id="magicCancel">Cancel</button>
+  <div class="magic-actions">
+    <button id="magicCancel" autofocus>Cancel</button>
+    <button id="magicUse" disabled>Use booster</button>
+  </div>
 </dialog>
 <dialog id="journey" class="setup-panel" aria-labelledby="journeyTitle">
   <h2 id="journeyTitle"></h2><p id="journeyNote"></p>
@@ -3477,5 +3490,5 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
 <script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=jewels1"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=confirm1"></script>
 <script src="../mystic-tapestries-development/journey.js?v=pace3"></script></html>

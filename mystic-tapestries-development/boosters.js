@@ -1,9 +1,9 @@
 // Test supplies belong to the phase snapshot. No connection to the wallet.
 const magicKinds={
-  lift:['↟ Magic Lift','Move a visible lower-row chalice to a free dock.'],
-  carpet:['◇ Magic Carpet','Give one front chalice a temporary fifth dock until it empties or is recalled.'],
-  recall:['↶ Magic Recall','Return a stalled chalice to the back of a queue with its remaining gems.'],
-  blast:['✹ Magic Blast','Work up to three reachable gems using matching front chalices. Each keeps its last gem.']
+  lift:['Magic Lift','Move a visible lower-row chalice to a free dock.'],
+  carpet:['Magic Carpet','Give one front chalice a temporary fifth dock until it empties or is recalled.'],
+  recall:['Magic Recall','Return a stalled chalice to the back of a queue with its remaining gems.'],
+  blast:['Magic Blast','Work up to three reachable gems using matching front chalices. Each keeps its last gem.']
 };
 const unlockAt={lift:10,recall:15,carpet:20,blast:30};
 const testAll=developerTest&&trialQuery.get('boosters')==='all';
@@ -65,8 +65,7 @@ function drawSpells(){
       const label=kind[0].toUpperCase()+kind.slice(1);
       b.type='button';b.dataset.spell=kind;
       b.setAttribute('aria-label','Magic '+label+', '+count+' charges');
-      b.disabled=!count;
-      b.innerHTML=spellArt(kind,id+'-'+kind)+label+'<b>'+count+'</b>';
+      b.innerHTML=spellArt(kind,id+'-'+kind)+'<b>'+count+'</b>';
       b.onclick=()=>openMagic(kind);
       row.append(b);
     }
@@ -160,28 +159,19 @@ function magicPage(kind){
   const list=$('magicOptions');
   list.replaceChildren();
   if(!magicUnlocked(kind))return;
-  $('magicHeading').textContent=magicKinds[kind][0];
-  function option(label,action,h){
-    const button=document.createElement('button');
-    button.type='button';
-    if(h){
-      const dot=document.createElement('i');dot.style.background=silkColors[h.c];button.append(dot);
-    }
-    button.append(label);
-    button.onclick=()=>{
-      if(magicMenu.open&&generation===magicSession&&token===epoch&&!button.disabled)action();
-    };
-    list.append(button);
+  const [name,description]=magicKinds[kind],count=magicCharges[kind];
+  $('magicHeading').innerHTML=spellArt(kind,'dialog-'+kind)+name;
+  $('magicInfo').textContent=description;
+  const use=$('magicUse'),hint=$('magicHint');
+  use.disabled=true;
+  use.onclick=null;
+  use.textContent=count?'Use booster':'Coin exchange coming soon';
+  if(!count){
+    hint.textContent='No charges left.';
+    return;
   }
   const reason=magicBlock();
-  if(reason){$('magicInfo').textContent=reason;return}
-  const helpKey=journeyKey+':spellHelp:'+kind;
-  let first=!explained.has(helpKey);
-  try{
-    first=first&&!localStorage.getItem(helpKey);
-    localStorage.setItem(helpKey,'1');
-  }catch{}
-  explained.add(helpKey);
+  if(reason){hint.textContent=reason;return}
   const moves=magicMoves(kind);
   const empty={
     lift:'You need a free dock and a reachable colour in row 2 or 3.',
@@ -189,21 +179,50 @@ function magicPage(kind){
     recall:doors.length&&doors.every(d=>d.type!=='-')?'Recall needs a lane without a door or gate.':'No stalled chalice can safely return to an unrestricted lane.',
     blast:'No reachable gem has spare matching supply in an open front chalice.'
   };
-  $('magicInfo').textContent=magicKinds[kind][1]+(first?' Choose a target to spend one test charge. Cancel is free. ':' ')+(moves.length?'':' '+empty[kind]+' ')+
-    'Closed lanes, ice and ribbons stay locked. Moves must leave enough open turns.';
-  for(const move of moves)option(move.label,()=>useMagic(kind,move),move.h);
+  if(!moves.length){hint.textContent=empty[kind];return}
+  const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;
+  const cost='Uses 1 charge · '+count+' left';
+  let selected=null;
+  if(kind==='blast'){
+    selected=moves[0];
+    hint.textContent=selected.label+' · '+cost;
+    use.disabled=false;
+  }else{
+    hint.textContent='Choose a target. '+cost;
+    for(const move of moves){
+      const button=document.createElement('button'),dot=document.createElement('i');
+      button.type='button';
+      button.setAttribute('aria-pressed','false');
+      dot.style.background=silkColors[move.h.c];
+      button.append(dot,move.label);
+      button.onclick=()=>{
+        if(!current())return;
+        selected=move;
+        for(const item of list.children)item.setAttribute('aria-pressed',String(item===button));
+        use.disabled=false;
+      };
+      list.append(button);
+    }
+  }
+  use.onclick=()=>{
+    if(!current()||!selected||use.disabled)return;
+    use.disabled=true;
+    useMagic(kind,selected);
+  };
 }
 function openMagic(kind){
-  if(!magicUnlocked(kind)||!magicCharges[kind]||magicMenu.open||paused||won)return;
+  if(!magicUnlocked(kind)||magicMenu.open||paused||won)return;
   magicPage(kind);
   magicMenu.showModal();
+  $('magicMenu').scrollTop=0;
 }
 $('magicCancel').onclick=()=>magicMenu.close();
 
 // Recheck object identities immediately before the synchronous save. While
 // reservations exist the menu is read-only, so no pending work is discarded.
 function useMagic(kind,target){
-  if(!magicUnlocked(kind)||!magicMenu.open||magicBlock()||!magicCharges[kind])return;
+  if(!magicUnlocked(kind)||!magicMenu.open)return;
+  if(magicBlock()||!(magicCharges[kind]>0))return magicPage(kind);
   const move=magicMoves(kind).find(m=>m.h===target.h&&m.lane===target.lane&&m.row===target.row&&m.slot===target.slot&&
     (!m.hits||m.hits.length===target.hits.length&&m.hits.every(({h,i},k)=>h===target.hits[k].h&&i===target.hits[k].i)));
   if(!move)return magicPage(kind);
