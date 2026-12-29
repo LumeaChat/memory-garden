@@ -69,3 +69,68 @@ For rollback stop service, retain failed state, copy the backup into a fresh
 private directory as mystic-staging.sqlite3, check PRAGMA integrity_check,
 verify balances and versions, and reconcile any intervening transactions
 before reopening. Never overwrite the original. No live migration is enabled.
+
+## Stage 2 continuation — disposable PostgreSQL candidate
+
+From the repository root install staging/requirements-pg.txt in a clean Python
+3.12 environment. Put PostgreSQL 16 binaries on PATH, run as a non-root user,
+and run `CHROMIUM=/usr/bin/chromium sh staging/check_pg.sh` (or install
+Playwright Chromium and omit CHROMIUM). Use a clean offline test environment
+without service credentials. This creates a fresh local cluster with trust
+limited to a private Unix socket, TCP disabled. Never run disposable.sql on a
+shared database. The suite compares a logical dump with a fresh restore.
+
+The injected factory uses PostgreSQL exclusively. A transaction advisory lock
+serializes foundation operations across processes at READ COMMITTED. This
+conservative low-volume design trades throughput for consistency. HTTP has
+read-only wallet access. Only the separate offline event role may insert
+verified postings. No verifier is connected. Never give its credentials to
+the app. Player sessions use short-lived synthetic game bearer tokens in
+memory and a separate one-use linking capability, without Lumea cookies.
+Chromium intercepts /stage2-api/ into TestClient. No listener or shipped
+page loads browser.mjs. Only explicit enabled=true at http://127.0.0.1:8765/stage2/
+works. Adapters preserve raw local strings and player IndexedDB copies as
+untrusted alternatives. A different origin cannot read a player's old storage.
+Any eventual cross-origin transfer requires separately reviewed opt-in export
+and import. No background sync or local writeback.
+
+### Hosting decision and proposed gates
+
+The inspected hosting branch uses an exact games host, Basic staging gate,
+strips Authorization and selects __Host-mystic_session. Its release archives
+games-api and static files from a different revision. It cannot consume this
+candidate directly. Never replace that pin implicitly or forward Lumea
+Authorization. Keep this candidate absent from deployment. No environment
+variables connect it. Before a separately authorised staging trial:
+
+1. Verify the actual deployed release and establish isolated test routing.
+   Review a separate build manifest and dependency compatibility. Retain the
+   wrapper's exact-host and Basic gates. Use a distinct staging host and
+   host-only Secure HttpOnly SameSite=Strict __Host-mystic_stage2 cookie,
+   CSRF tokens and Origin checks with a reviewed game-only session exchange.
+   Reject all Lumea credentials. Require independent verified issuer, revocation,
+   short expiry and rotation. No current email sends. Confirm sender/domain,
+   restricted recipient list, delivery quota and separate scoped key before
+   adapting the wrapper's Resend transport. Do not initialize checkout.
+2. Require independent database mystic_stage2, schema mystic, NOLOGIN owner,
+   runtime mystic_api and offline mystic_events per disposable.sql with TLS
+   verify-full and separate managed credentials. Confirm effective denial of
+   CONNECT to every non-game DB and denial of game access to Lumea roles.
+   PostgreSQL PUBLIC grants can defeat isolation. Do not change shared grants.
+   If isolation fails stop and seek approval for a separate database instance.
+3. Starter and basic_256mb capacity are unverified. Measure idle and peak
+   memory, CPU, connection and disk headroom, backup retention and Lumea latency
+   before sharing. Budget one worker, two API sessions, offline imports only
+   during maintenance. Three-second statement timeout. Require load checks,
+   pagination, bounded history, cleanup of expired guests and edge controls
+   before exposure. Proposed limits: 2 MiB request, 5 guest creations/IP/hour,
+   5 sign-in attempts/IP and subject/15 min, 3 mails/address/hour,
+   30 writes/player/min and 60 reads/player/min, with 429 and Retry-After.
+   These edge limits are not active in the local harness.
+4. Require encrypted game-only backup and tested restore, then independently
+   approve a private synthetic canary. Stop on cross-host access, unexpected
+   writes or Lumea latency regressions. Disable candidate routing, revert the
+   reviewed build, freeze writers, restore to a fresh game database and compare
+   receipts and saves before any cutover. No whole-instance rollback.
+   No incremental rehearsal cost. Hosting reuse and email within quota remain
+   conditional. Obtain approval before any paid alternative or live change.

@@ -184,9 +184,12 @@ def head(db, owner, game, version=None):
 
 
 def create_app(directory, issuer, public_key):
+    return build_app(Store(directory), issuer, public_key)
+
+
+def build_app(store, issuer, public_key):
     if not issuer.startswith("https://") or not isinstance(public_key, RSAPublicKey) or public_key.key_size < 2048:
         raise ValueError("A dedicated staging issuer and RSA public key are required")
-    store = Store(directory)
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     auth = HTTPBearer()
 
@@ -224,7 +227,7 @@ def create_app(directory, issuer, public_key):
             if not db.execute("SELECT 1 FROM guests WHERE proof=? AND owner IS NULL AND expires>?",
                               (proof, time.time())).fetchone():
                 raise HTTPException(403, "Invalid guest")
-            added = db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?,?)",
+            added = db.execute("INSERT INTO evidence VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING",
                                (proof, game, data.source, digest(body), body)).rowcount
         return {"added": bool(added), "status": "unverified"}
 
