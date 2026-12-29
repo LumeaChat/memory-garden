@@ -33,6 +33,7 @@ function storeJourney(snapshot){
   try{
     if((readJourney()?.revision??0)!==revision){
       paused=true;
+      mosaicSound.leave();
       resetWorkspaces();
       showPanel('conflict');
       return false;
@@ -54,6 +55,7 @@ function beginPhase(entry,phase,snapshot=null){
   document.querySelector('main').hidden=false;
   hoop.append($('picture'));
   paused=false;
+  mosaicSound.enter();
   level=entry;
   mode=phase;
   resetCharges(snapshot);
@@ -78,10 +80,10 @@ function beginPhase(entry,phase,snapshot=null){
   for(const [slot,i] of snapshot.pending){
     beginStitch(active.find(h=>h.slot===slot),i,epoch,mode==='weave');
   }
-  if(snapshot.stage?.pending&&stageFeatures.includes('key')&&!won)updateDockKey();
+  if(snapshot.stage?.pending&&stageFeatures.includes('key')&&!won)updateDockKey(true,false);
   render();
   if(won)showHome(snapshot);
-  else if(!remaining)finishRound(mode==='weave');
+  else if(!remaining)finishRound(mode==='weave',false);
   else pump();
 }
 function resumeJourney(snapshot){
@@ -130,6 +132,7 @@ function saveExit(){
   const stored=checkpoint();
   if(paused)return;
   paused=true;
+  mosaicSound.leave();
   resetWorkspaces();
   reserved.clear();
   if(stored)showHome(savedRound);
@@ -159,6 +162,7 @@ if(developerTest){
       checkpoint();
       if(paused)return;
       paused=true;
+      mosaicSound.leave();
       resetWorkspaces();
       reserved.clear();
     }
@@ -187,6 +191,7 @@ window.addEventListener('pageshow',event=>{
 function showHome(snapshot,feedback='',earned=false){
   for(const id of ['settingsDialog','howDialog','profileDialog','confirmRestart'])$(id)?.close();
   paused=true;
+  mosaicSound.leave(earned||!!snapshot?.won);
   panel.close();
   document.querySelector('main').hidden=true;
   retry.hidden=$('reset').hidden=true;

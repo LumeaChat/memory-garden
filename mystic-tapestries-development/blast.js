@@ -170,6 +170,7 @@ function commitBlast(type,center,hits){
     return;
   }
   clearBlast();
+  mosaicSound.effect('shimmer');
   magicMenu.close();
   panel.close();
   drawSpells();

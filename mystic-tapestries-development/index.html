@@ -2500,8 +2500,9 @@ const $=id=>document.getElementById(id);let hand='right';try{if(localStorage.mtH
 function available(entry){
   return developerTest||entry.id==='feather'||(Number.isInteger(entry.id)&&entry.id<=progress[mode]+1&&roomAccessible(rooms[Math.floor((entry.id-1)/10)]));
 }
-function finishRound(stitching){
+function finishRound(stitching,audible=true){
   if(won)return;
+  if(audible)mosaicSound.effect('complete');
   won=true;
   if(!stitching){
     if($('devFinishLevel'))$('devFinishLevel').disabled=true;
@@ -2882,18 +2883,20 @@ function cancelKeyFlight(){
   keyFlight.remove();
   keyFlight=null;
 }
-function updateDockKey(animate=true){
+function updateDockKey(animate=true,audible=animate){
   if(keyAnchor<0||keyReleased||keyFlight)return;
   const tile=$('picture').children[keyAnchor];
   if(!keyRegion.every(i=>mode==='weave'?done[i]:cells[i]===null)){
     tile.classList.add('dock-key-anchor');
     return;
   }
+  if(audible)mosaicSound.effect('key');
   const from=tile.getBoundingClientRect(),dock=$('slots').children[3];
   tile.classList.remove('dock-key-anchor');
   // A restored board already contains the committed gems. Skip replaying the flourish.
   if(!animate||motionPreference.matches||!dock){
     keyReleased=true;
+    if(audible)mosaicSound.effect('dock');
     return;
   }
   const token=epoch,to=dock.getBoundingClientRect();
@@ -2937,6 +2940,7 @@ function updateDockKey(animate=true){
     if(token!==epoch||keyFlight!==flight)return;
     cancelKeyFlight();
     keyReleased=true;
+    if(audible)mosaicSound.effect('dock');
     render();
     pump();
     checkpoint();
@@ -3246,6 +3250,7 @@ function choose(lane){
   if(paused || won || ordinaryCount()>=limit() || !queue[lane]?.[0] || blockedSpool(queue[lane][0]) || !safeLastSpool(queue[lane][0])) return;
   if(doors[lane]?.closed)return;
   placeHand(lane);
+  mosaicSound.effect('coin');
   pump();
   checkpoint();
 }
@@ -3300,6 +3305,7 @@ async function consume(hand,i,token,stitching){
     $('picture').children[i].classList.add('gone');
   }
   stitchEffect(i,false,silkColors[hand.c]);
+  mosaicSound.effect(stitching?'twinkle':'crack');
   hand.n--;
   if(!hand.n){vanish(hand);active.splice(active.indexOf(hand),1)}
   remaining--;
@@ -3508,6 +3514,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="../mystic-tapestries-development/finish.js?v=magic2"></script>
 <script src="../mystic-tapestries-development/catalogue/stages.js?v=stage1"></script>
 <script src="../mystic-tapestries-development/stage.js?v=pace3"></script>
-<script src="../mystic-tapestries-development/blast.js?v=aim1"></script>
-<script src="../mystic-tapestries-development/boosters.js?v=aim1"></script>
-<script src="../mystic-tapestries-development/journey.js?v=aim1"></script></html>
+<script src="../mystic-tapestries-development/sound.js?v=fx1"></script>
+<script src="../mystic-tapestries-development/blast.js?v=fx1"></script>
+<script src="../mystic-tapestries-development/boosters.js?v=fx1"></script>
+<script src="../mystic-tapestries-development/journey.js?v=fx1"></script></html>

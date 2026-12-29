@@ -247,6 +247,7 @@ function useMagic(kind,target){
     if(!paused)$('magicInfo').textContent='Cannot save. No charge spent. Close and try again.';
     return;
   }
+  mosaicSound.effect('shimmer');
   magicMenu.close();
   drawSpells();
   panel.close();
