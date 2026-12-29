@@ -1,7 +1,8 @@
-// Adapted from preview-500/launch-candidate/audio-v1.js. Use the Moon
-// breeze alone, with the same envelopes and launch preference keys.
+// Adapted from preview-500/launch-candidate/audio-v1.js. Use the Tropical
+// soundscape, with the same envelopes and launch preference keys.
 const mosaicSound=(()=>{
-  let context,bed,effects,playing=false,inactive=false,wind;
+  let context,bed,effects,playing=false,inactive=false,waves;
+  let interval,nextTone,lastRoot;
   let nextGem=0,nextClink=0,accentUntil=0;
   const keys={ambient:'mystic-launch-ambient:mosaics',gameplay:'mystic-launch-sound:mosaics'};
   const controls={},local=new Map();
@@ -57,35 +58,66 @@ const mosaicSound=(()=>{
     oscillator.stop(t+d+.02);
   }
 
-  function breeze(){
-    if(!wind){
-      wind=context.createBuffer(1,context.sampleRate*3,context.sampleRate);
-      const samples=wind.getChannelData(0);
+  const tropical={roots:[349.23,392,440,523.25,587.33], ratios:[1,1.5,2,3], vol:.04};
+  function schedule() {
+    if (!bed || context.state !== 'running') return;
+    const now = context.currentTime, horizon = now+.65;
+    const {roots, ratios, vol} = tropical;
+    nextTone = Math.max(now,nextTone);
+    while (nextTone < horizon) {
+      const t = nextTone;
+      let i = Math.floor(Math.random()*roots.length);
+      if (i === lastRoot) i = (i+1)%roots.length;
+      lastRoot = i;
+      const f = roots[i], d = 4.5+Math.random()*1.5;
+      note(bed,f,t,d,vol*(.65+Math.random()*.15));
+      note(bed,f*ratios[1],t+.25+Math.random()*.35,d*.8,vol*.4);
+      if (Math.random()<.78) note(bed,f*ratios[2],t+.7+Math.random()*.6,1.4+Math.random(),vol*.38);
+      if (Math.random()<.43) note(bed,f*ratios[3],t+1.6+Math.random()*.5,1.6,vol*.22);
+      nextTone += 1.8+Math.random()*.65;
+    }
+  }
+
+  function startTropical(){
+    if(!waves){
+      waves=context.createBuffer(1,context.sampleRate*8,context.sampleRate);
+      const samples=waves.getChannelData(0);
       let smooth=0;
       for(let i=0;i<samples.length;i++){
-        smooth=(smooth+.025*(Math.random()*2-1))/1.025;
-        samples[i]=5*smooth;
+        smooth=.96*smooth+.04*(Math.random()*2-1);
+        samples[i]=3*smooth;
+      }
+      for(let i=0;i<256;i++){
+        samples[i]*=i/256;
+        samples[samples.length-1-i]*=i/256;
       }
     }
     const source=context.createBufferSource(),low=context.createBiquadFilter(),gain=context.createGain();
-    source.buffer=wind;
+    source.buffer=waves;
     source.loop=true;
+    const high=context.createBiquadFilter();
+    high.type='highpass';
+    high.frequency.value=180;
     low.type='lowpass';
-    low.frequency.value=330;
-    low.Q.value=.2;
-    gain.gain.value=.030;
-    source.connect(low).connect(gain).connect(bed.output);
+    low.frequency.value=650;
+    low.Q.value=.4;
+    gain.gain.value=.011;
+    source.connect(high).connect(low).connect(gain).connect(bed.output);
     const swell=context.createOscillator(),depth=context.createGain();
     swell.frequency.value=.10;
-    depth.gain.value=.008;
+    depth.gain.value=gain.gain.value*.45;
     swell.connect(depth).connect(gain.gain);
-    own(bed,source,[low,gain]);
+    own(bed,source,[low,gain,high]);
     own(bed,swell,[depth]);
     const now=context.currentTime;
     bed.output.gain.setValueAtTime(.0001,now);
     bed.output.gain.linearRampToValueAtTime(.55,now+.5);
     source.start();
     swell.start();
+    nextTone=now;
+    lastRoot=-1;
+    schedule();
+    interval=setInterval(schedule,200);
   }
   function renderControls(){
     for(const k of Object.keys(controls))controls[k].checked=enabled(k);
@@ -97,11 +129,12 @@ const mosaicSound=(()=>{
       nextGem=nextClink=accentUntil=0;
     }
     if(!playing||!visible()||!enabled('ambient')){
+      clearInterval(interval);
       release(bed);
       bed=null;
     }else if(!bed&&context?.state==='running'){
       bed=bus(.0001);
-      breeze();
+      startTropical();
     }
   }
   function wake(event){
