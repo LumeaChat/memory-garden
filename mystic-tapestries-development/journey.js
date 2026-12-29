@@ -81,6 +81,7 @@ function beginPhase(entry,phase,snapshot=null){
   if(snapshot.stage?.pending&&stageFeatures.includes('key')&&!won)updateDockKey();
   render();
   if(won)showHome(snapshot);
+  else if(!remaining)finishRound(mode==='weave');
   else pump();
 }
 function resumeJourney(snapshot){

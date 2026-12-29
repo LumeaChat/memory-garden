@@ -18,9 +18,9 @@ function check({st}){
   queue=[[make(),make()],[make(),make()],[],[]];
   doors=[{type:'d',closed:false},{type:'g',closed:true}];
   const before=JSON.stringify([queue,doors,done,cells]);
-  const lift=magicMoves('lift'),carpet=magicMoves('carpet'),hits=magicMoves('blast')[0].hits;
+  const lift=magicMoves('lift'),carpet=magicMoves('carpet');
   if(lift.length!==1||lift[0].row!==1||lift[0].lane!==0||carpet.length!==1||carpet[0].slot!==4)return false;
-  if(new Set(hits.map(x=>x.i)).size!==3||hits.some(x=>x.h!==queue[0][0]))return false;
+  if(magicMoves('blast').length)return false;
   if(before!==JSON.stringify([queue,doors,done,cells]))return false;
   keyReleased=false;
   if(magicMoves('carpet').length)return false;
@@ -37,5 +37,37 @@ function check({st}){
 for(const st of [false,true]){
   const evaluate=check.toString().replace('  mode=',rules+'  mode=');
   assert(simulate({id:6,relaxed:true},Array(16).fill('0'),4,4,5,1,{st,evaluate}));
+}
+
+
+// Exercise the actual planner independently of animation and the modal.
+const vm=require('node:vm');
+for(const mode of ['unravel','weave']){
+  const positions=Array.from({length:100},(_,i)=>i);
+  const design=positions.map(i=>String(i%2));
+  const cup=(c,n)=>({c,n,cap:n});
+  const hand=cup('0',2),deep=cup('1',50);
+  const state={mode,positions,design,columns:10,remaining:100,done:positions.map(()=>false),
+    cells:design.slice(),active:[hand],queue:[[cup('0',48),deep],[],[],[]],doors:[],
+    epoch:1,paused:false,won:false,keyFlight:null,landingEpoch:null,finishTicket:null,
+    reserved:new Set(),enchantedLock:h=>!!h.key,gemShades:positions.map(i=>String(i%4)),importedShades:null};
+  vm.runInNewContext(read('blast.js'),state);
+  const area=()=>state.blastPlan('area',44);
+  assert.equal(area().length,30);
+  assert.equal(new Set(area().map(t=>t.i)).size,30);
+  assert.equal(area().filter(t=>t.h===hand).length,2);
+  assert(area().some(t=>t.h===deep));
+  const colour=state.blastPlan('colour',44);
+  assert.equal(colour.length,25);
+  assert(colour.every(t=>t.i%4===0));
+  state.reserved.add(4);
+  assert.equal(area().length,0);
+  state.reserved.clear();
+  state.queue[2].push({picks:[44],n:1,cap:1});
+  assert.equal(area().length,0);
+  state.queue[0][0].n--;
+  assert(!area().some(t=>t.i===44));
+  state.doors=[{type:'s'}];
+  assert(area().every(t=>t.h===hand));
 }
 console.log('Booster rules passed in both phases');

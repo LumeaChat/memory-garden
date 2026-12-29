@@ -3,7 +3,7 @@ const magicKinds={
   lift:['Magic Lift','Move a visible lower-row chalice to a free dock.'],
   carpet:['Magic Carpet','Give one front chalice a temporary fifth dock until it empties or is recalled.'],
   recall:['Magic Recall','Return a stalled chalice to the back of a queue with its remaining gems.'],
-  blast:['Magic Blast','Work up to three reachable gems using matching front chalices. Each keeps its last gem.']
+  blast:['Magic Blast','Choose a nearby cluster or one colour across the mosaic. Up to 30 gems per charge.']
 };
 const unlockAt={lift:10,recall:15,carpet:20,blast:30};
 const testAll=developerTest&&trialQuery.get('boosters')==='all';
@@ -102,7 +102,7 @@ function barrierTurnsFit(lanes,barriers){
   return even<=Math.ceil(total/2)&&odd<=Math.floor(total/2);
 }
 function magicMoves(kind){
-  if(!magicUnlocked(kind))return [];
+  if(!magicUnlocked(kind)||kind==='blast')return [];
   const moves=[],st=mode==='weave',board=st?done:cells,schedule=st?scheduleStitch:scheduleUnravel;
   const open=i=>!doors[i]?.closed;
   const free=Array.from({length:limit()},(_,i)=>i).find(i=>!active.some(h=>h.slot===i));
@@ -119,18 +119,6 @@ function magicMoves(kind){
       if(h.slot===4&&free===undefined)continue;
       moves.push({label:'Dock '+(h.slot+1)+' → lane '+(lane+1)+' · '+label(h),h,lane});
     }
-  }else if(kind==='blast'){
-    const copy=board.slice(),hits=[];
-    const donors=queue.flatMap((q,i)=>open(i)&&q[0]&&!blockedSpool(q[0])?[q[0]]:[]);
-    for(let k=0;k<3;k++){
-      const usable=donors.filter(h=>h.n>1+hits.filter(hit=>hit.h===h).length);
-      const move=schedule(copy,usable,[])[0];
-      if(!move)break;
-      const [h,i]=move;
-      copy[i]=st?true:null;
-      hits.push({h,i});
-    }
-    if(hits.length)moves.push({label:'Blast '+hits.length+' · '+hits.map(x=>spoolLabel(x.h)).join(', '),hits});
   }else{
     const lift=kind==='lift';
     if(lift&&free===undefined||!lift&&(!keyReleased||active.some(h=>h.slot===4)))return [];
@@ -153,6 +141,7 @@ function magicMoves(kind){
 }
 
 const magicMenu=$('magicMenu');
+magicMenu.addEventListener('close',()=>{if(!magicMenu.open)clearBlast()});
 let magicSession=0;
 // Keep the board's glass, dye and fill. The picker always shows remaining
 // supply, even when the Shatter dock normally displays progress instead.
@@ -164,6 +153,7 @@ function targetChalice(host,h,column,row){
   host.querySelector('.spool > text').textContent=h.n;
 }
 function magicPage(kind){
+  clearBlast();
   const generation=++magicSession,token=epoch;
   const list=$('magicOptions');
   list.replaceChildren();
@@ -179,6 +169,8 @@ function magicPage(kind){
     hint.textContent='No charges left.';
     return;
   }
+  const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;
+  if(kind==='blast')return blastPicker(current);
   const reason=magicBlock();
   if(reason){hint.textContent=reason;return}
   const moves=magicMoves(kind);
@@ -186,49 +178,29 @@ function magicPage(kind){
     lift:'You need a free dock and a reachable colour in row 2 or 3.',
     carpet:!keyReleased?'Unlock the fourth dock first.':active.some(h=>h.slot===4)?'The carpet is in use.':'No front chalice can work now.',
     recall:doors.length&&doors.every(d=>d.type!=='-')?'Recall needs a lane without a door or gate.':'No stalled chalice can safely return to an unrestricted lane.',
-    blast:'No reachable gem has spare matching supply in an open front chalice.'
   };
   if(!moves.length){hint.textContent=empty[kind];return}
-  const current=()=>magicMenu.open&&generation===magicSession&&token===epoch;
   const cost='Uses 1 charge · '+count+' left';
   const recall=kind==='recall';
   list.style.gridTemplateColumns='repeat('+(recall?5:queue.length)+',minmax(0,1fr))';
   list.style.gridTemplateRows=kind==='lift'?'repeat(2,var(--cup))':'auto';
   let selected=null;
-  if(kind==='blast'){
-    selected=moves[0];
-    hint.textContent=cost;
-    queue.forEach(([h],lane)=>{
-      const hits=selected.hits.filter(hit=>hit.h===h);
-      if(!hits.length)return;
-      const donor=document.createElement('div'),gems=document.createElement('span');
-      donor.setAttribute('role','img');
-      donor.setAttribute('aria-label','Lane '+(lane+1)+' · '+spoolLabel(h)+' · '+h.n+' gems · '+hits.length+' planned '+(hits.length===1?'hit':'hits'));
-      targetChalice(donor,h,lane,1);
-      gems.className='blast-gems';
-      gems.innerHTML=hits.map(({i})=>stitch(design[i],i,shapes[i],silkColors)).join('');
-      donor.append(gems);
-      list.append(donor);
-    });
-    use.disabled=false;
-  }else{
-    hint.textContent='Choose a target. '+cost;
-    // Match keyboard order to the visual rows, including gaps.
-    moves.sort((a,b)=>recall?a.h.slot-b.h.slot:a.row-b.row||a.lane-b.lane);
-    for(const move of moves){
-      const button=document.createElement('button');
-      button.type='button';
-      button.setAttribute('aria-pressed','false');
-      button.setAttribute('aria-label',move.label);
-      targetChalice(button,move.h,recall?move.h.slot:move.lane,kind==='lift'?move.row:1);
-      button.onclick=()=>{
-        if(!current())return;
-        selected=move;
-        for(const item of list.children)item.setAttribute('aria-pressed',String(item===button));
-        use.disabled=false;
-      };
-      list.append(button);
-    }
+  hint.textContent='Choose a target. '+cost;
+  // Match keyboard order to the visual rows, including gaps.
+  moves.sort((a,b)=>recall?a.h.slot-b.h.slot:a.row-b.row||a.lane-b.lane);
+  for(const move of moves){
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-pressed','false');
+    button.setAttribute('aria-label',move.label);
+    targetChalice(button,move.h,recall?move.h.slot:move.lane,kind==='lift'?move.row:1);
+    button.onclick=()=>{
+      if(!current())return;
+      selected=move;
+      for(const item of list.children)item.setAttribute('aria-pressed',String(item===button));
+      use.disabled=false;
+    };
+    list.append(button);
   }
   use.onclick=()=>{
     if(!current()||!selected||use.disabled)return;
@@ -247,28 +219,18 @@ $('magicCancel').onclick=()=>magicMenu.close();
 // Recheck object identities immediately before the synchronous save. While
 // reservations exist the menu is read-only, so no pending work is discarded.
 function useMagic(kind,target){
-  if(!magicUnlocked(kind)||!magicMenu.open)return;
+  if(kind==='blast'||!magicUnlocked(kind)||!magicMenu.open)return;
   if(magicBlock()||!(magicCharges[kind]>0))return magicPage(kind);
-  const move=magicMoves(kind).find(m=>m.h===target.h&&m.lane===target.lane&&m.row===target.row&&m.slot===target.slot&&
-    (!m.hits||m.hits.length===target.hits.length&&m.hits.every(({h,i},k)=>h===target.hits[k].h&&i===target.hits[k].i)));
+  const move=magicMoves(kind).find(m=>m.h===target.h&&m.lane===target.lane&&m.row===target.row&&m.slot===target.slot);
   if(!move)return magicPage(kind);
   ++magicSession;
   const old={queue,doors,active,cells,done,remaining,savedRound};
   queue=queue.map(l=>l.map(h=>({...h})));
   doors=doors.map(d=>({...d}));
   active=active.slice();
-  const {lane,row,h,slot,hits}=move;
-  const st=mode==='weave';
+  const {lane,row,h,slot}=move;
   let hand,source;
-  if(hits){
-    if(st)done=done.slice();else cells=cells.slice();
-    for(const hit of hits){
-      const donor=queue[old.queue.findIndex(l=>l[0]===hit.h)][0];
-      donor.n--;donor.cap--;
-      if(st)done[hit.i]=true;else cells[hit.i]=null;
-      remaining--;
-    }
-  }else if(kind==='recall'){
+  if(kind==='recall'){
     active.splice(active.indexOf(h),1);
     queue[lane].push({c:h.c,n:h.n,cap:h.n,ice:0});
   }else{
@@ -289,16 +251,6 @@ function useMagic(kind,target){
   drawSpells();
   panel.close();
   $('status').textContent='';
-  if(hits){
-    for(const {i} of hits){
-      const tile=$('picture').children[i];
-      if(st)tile.innerHTML=stitch(design[i],i,shapes[i],silkColors);
-      else tile.classList.add('gone');
-      stitchEffect(i,false,silkColors[design[i]]);
-    }
-    updateDockKey();
-    updateRemaining();
-  }
   const rect=source?.getBoundingClientRect();
   render();
   if(hand&&rect&&!motionPreference.matches)flyHand(hand,rect,source.cloneNode(true));
