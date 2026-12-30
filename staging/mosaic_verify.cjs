@@ -3,9 +3,9 @@ const {simulate,read,patterns}=require('../mystic-tapestries-development/catalog
 const load=(file,name)=>new Function(read(file)+';return '+name)();
 const economy=load('economy.js','MosaicEconomy');
 const intro=require('./intro.json');
-const {level:id,stage,actions,route=3,assisted=false}=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const {level:id,stage,actions,route=3,assisted=false,charge=false}=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const st=stage==='restore', m=Number(st);
-let board=intro[id-1], features=[];
+let shades, board=intro[id-1], features=[];
 if(!board){
   const routeData=[null,['manifest','catalogueRoute'],['variety','balancedRoute'],['pace','pacedRoute']][route];
   const key=load('catalogue/'+routeData[0]+'.js',routeData[1])[id-6];
@@ -21,17 +21,21 @@ if(!board){
   }else{
     const design=p.rows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:data.remap[+t[0]]));
     const columns=design.length/p.rows.length;
+    const source=p.artworkRows?p.artworkRows.flatMap(row=>row.split(' ').map(t=>t==='..'?null:p.artworkColors[parseInt(t,10)])):
+      p.rows.flatMap(row=>row.split(' ').map(t=>p.colors[t[0]]));
+    const sample=Function('design',read('mosaic.js').slice(read('mosaic.js').indexOf('function sampleGlass'))+';return sampleGlass')(design);
+    shades=sample({names:data.bases},source);
     board={id,catalogId,difficulty:p.difficulty,columns,height:p.rows.length,design,
       count:data.bases.length,seed:p.seed[1]*columns+p.seed[0],
       phases:data.plans.map((plan,i)=>({plan,lanes:data.lanes?.[i]}))};
   }
 }
 // Adapted from catalogue/stage-check.cjs. Only manual selections consume input.
-function play({plan,lanes,st,features,actions,costs}){
+function play({plan,lanes,st,features,actions,costs,shades,charge,proof}){
   const board=st?design.map(()=>false):design.slice();
   done=cells=board;active=[];mode=st?'weave':'unravel';remaining=positions.length;reserved=new Set();
-  const keyFlight=null, epoch=1, paused=false, won=false, spoolLabel=h=>h.c;
-  const gemShades=null,importedShades=null,silkColors=pigment.map((_,i)=>i);
+  let keyFlight=null; const epoch=1, paused=false, won=false, spoolLabel=h=>h.c;
+  const gemShades=null,importedShades=null,silkColors=shades||pigment.map((_,i)=>i);
   const magicUnlocked=k=>level.id>=({lift:10,recall:15,carpet:20,blast:30})[k];
   // BOOSTER_RULES
   const stock=plan.map(([c,cap])=>({c,n:cap,cap,ice:0}));
@@ -52,7 +56,7 @@ function play({plan,lanes,st,features,actions,costs}){
   if(Array.isArray(actions[0])){
     for(const action of actions){
       const [op,n,slot]=action;
-      if(!remaining || (op===1||op>=4)!==(action.length===3))return false;
+      if(!remaining || (op===1||op>=4&&op<=7)!==(action.length===3))return false;
       if(op===0){
         if(!queue[n]?.[0]||!safeLastSpool(queue[n][0])||!take(n))return false;
       }else if(op===1){
@@ -70,8 +74,12 @@ function play({plan,lanes,st,features,actions,costs}){
         reserved.delete(n);delete h.pending;h.working=false;
         board[n]=st?true:null;remaining--;
         if(!--h.n)active.splice(active.indexOf(h),1);
-        if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyReleased=true;
+        if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyFlight=true;
+      }else if(op===8){
+        if(!keyFlight||n!==1)return false;
+        keyFlight=null;keyReleased=true;
       }else if(op===3){
+        if(keyFlight)return false;
         if(auto||queue.flat().length+ordinaryCount()!==limit())return false;
         const batch=finishBatch();
         if(!batch.length||!batch.every(take))return false;
@@ -89,7 +97,7 @@ function play({plan,lanes,st,features,actions,costs}){
           }
           queue=queue.map(q=>q.filter(h=>h.n));active=active.filter(h=>h.n);
           if(!blastSupplyOK())return false;
-          if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyReleased=true;
+          if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyFlight=true;
         }else{
           const move=magicMoves(kind).find(t=>t.lane===n&&(op===5?active.indexOf(t.h):t.row)===slot);
           if(!move)return false;
@@ -104,7 +112,12 @@ function play({plan,lanes,st,features,actions,costs}){
         costs[kind]=(costs[kind]||0)-1;
       }else return false;
     }
-    return !remaining&&!queue.flat().length&&!active.length&&keyReleased&&!reserved.size;
+    if(charge){
+      proof.changed=positions.filter(i=>st?board[i]:board[i]===null);
+      proof.remaining=remaining;
+      return reserved.size===0 && actions.at(-1)[0]>=4 && actions.at(-1)[0]<=7;
+    }
+    return !remaining&&!queue.flat().length&&!active.length&&(keyReleased||keyFlight)&&!reserved.size;
   }
   while(remaining){
     const rainbow=active.find(h=>h.picks);
@@ -139,12 +152,13 @@ function play({plan,lanes,st,features,actions,costs}){
   return click===actions.length&&turn===path.length&&!active.length&&keyReleased&&!reserved.size;
 }
 const {columns,height,seed,count,design,phases,difficulty,catalogId}=board;
-const costs={}, boosts=read('boosters.js'),blast=read('blast.js');
+const proof={},costs={}, boosts=read('boosters.js'),blast=read('blast.js');
 const rules=boosts.slice(boosts.indexOf('function magicBlock'),boosts.indexOf('const magicMenu'))+
             blast.slice(0,blast.indexOf('function clearBlast'));
 const valid=simulate({id,catalogId,relaxed:true},design,columns,height,seed,count,
-  {...phases[m],st,features,actions,costs,evaluate:play.toString().replace('// BOOSTER_RULES',()=>rules)});
+  {...phases[m],st,features,actions,costs,shades,charge,proof,evaluate:play.toString().replace('// BOOSTER_RULES',()=>rules)});
 if(!valid)console.log('null');
+else if(charge)console.log(JSON.stringify({catalogId:catalogId||null,costs,proof}));
 else {
   // Fresh, sequential, unassisted journey only. Never include welcome balances.
   const slot=String(id===1?1:catalogId==='daisy-original'?'daisy-5':catalogId||id);

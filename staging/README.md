@@ -287,26 +287,46 @@ files or TestClient. Never serve the scratch directory as a public site.
   checkpoints are untrusted and coalesced during animation. Reload uses the
   last acknowledged checkpoint. A conflict stops sync for review.
 * Trades use server prices and verified level gates. The verifier derives
-  costs from replayed moves and rejects negative inventory. Spell charges
-  settle with phase completion. A partial checkpoint does not reserve them.
+  costs from replayed moves and rejects negative inventory. A confirmed spell
+  posts one debit together with its checkpoint before animation resumes.
+  Preview and cancellation cost nothing. Restarting keeps confirmed spending.
   No live or test grants are inferred from guest balances or welcome amounts.
 * Offline archive() accepts only trusted operator snapshots. Revisions are
   append-only per owner/game/source. Divergent or stale input conflicts.
   Archived games and ledger openings block fresh verified play until reviewed.
   This is a preservation gate, not a live reader or migration of existing rows.
 
-### Remaining release blockers
+### Later-board verification and recovery
 
-Do not publish this candidate. Confirm actual paid ownership and sanctuary
-grants through reviewed server records. Resolve the complimentary-first and
-cash exceptions before adding a spending path for the 10-crystal unlock.
-Define a durable reservation/refund policy for booster use across interrupted
-and restarted phases. Verify all unlocked spells on real late boards, including
-Blast shade grouping and key-flight timing. The current Blast replay groups by
-canonical pigment, which may differ from rendered glass. Hidden crystals are
-credited at verified phase completion. Validate legacy route checkpoints and
-historical board versions before admitting imported accounts. Existing guest
-linking retains alternatives only. No deletion until retention approval.
-Bound retained history and test network interruption, background timing and
-multi-device recovery before a private canary. Keep existing provider,
-resource, isolation, email and backup checks outstanding.
+Run the same integration command. later_checks.py provisions disposable
+players with synthetic prior progress and stock directly in the private
+test cluster. It installs no fixture endpoints. Routes 1 and 2 use their
+original catalogues. The verifier derives the glass palette from the tracked
+sampleGlass implementation and uses the game's Blast planner. Key eligibility
+and dock release are separate events. Magic is blocked during flight.
+
+A confirmed spell sends its action prefix, ticket, board snapshot and
+expected revision. Server replay checks the legal move, remaining count and
+changed positions. PostgreSQL commits the inventory debit, new revision and
+prefix digest together. Concurrent changes conflict. An identical retry of
+the latest confirmed charge returns its existing version. Later replay must
+retain that prefix and deducts prior costs from the settlement calculation.
+A new attempt gets a separate ticket and keeps previous ledger entries.
+The player waits for confirmation. If the connection breaks, reload the
+latest acknowledged server checkpoint. A committed request includes both
+the move and the debit even if its response was lost. Uncommitted work
+does not consume inventory. No speculative refund on a timeout.
+
+### Separate release gates
+
+Do not publish this candidate. The pinned staging ownership reader uses
+verified player identity. An upgrade alone does not grant another world.
+Independent sanctuary grants remain valid. Production refund and payment
+handling belongs to Stage 3. Preserve the existing ten-crystal mechanism
+and clarify complimentary/cash exceptions before authorising purchase changes.
+Historical browser claims remain evidence only. No deletion until retention
+approval. No live migration. Hidden crystals still settle at verified phase
+completion. The tests sample later boards and earlier catalogue routes.
+They do not certify every historical save format or every animation sequence.
+Before a private canary, verify actual roles, retention, capacity, backups,
+email quota, multi-device recovery and deployment isolation.

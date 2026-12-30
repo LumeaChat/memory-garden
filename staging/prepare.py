@@ -69,9 +69,20 @@ patch("blast.js", "  const spent=new Map();", "  stageSync.record(7,center,type=
 shutil.copyfile(source/"catalogue/loader.js",dest/"catalogue/loader.js")
 patch("catalogue/loader.js","const routeVersion=savedRoute();",
       "const routeVersion=Number(trialQuery.get('route')||3);")
+for file,fn in [("boosters.js","useMagic"),("blast.js","commitBlast")]:
+    patch(file,"function "+fn+"(", "async function "+fn+"(")
+    patch(file,"  mosaicSound.effect('shimmer');","  if(!await stageSync.commit())return;\n  mosaicSound.effect('shimmer');")
 for file in ("catalogue/loader.js","boosters.js","blast.js","wallet.js","journey.js","finish.js"):
     directory, _, name=file.rpartition("/")
     (dest/file).rename(dest/directory/("account-"+name))
     patch("index.html","../mystic-tapestries-development/"+file+"?",
           "../mystic-tapestries-development/"+(directory+"/" if directory else "")+"account-"+name+"?")
 (dest/"index.html").rename(dest/"account.html")
+
+# Distinguish the moment the key becomes eligible from the end of its flight.
+for suffix in ("return;", "render();"):
+    initial = "    keyReleased=true;\n    if(audible)mosaicSound.effect('dock');\n    "+suffix
+    patch("account.html",initial,initial.replace("keyReleased=true;", "keyReleased=true;stageSync.record(8,1);"))
+patch("account-journey.js", "pending:Boolean(keyFlight)",
+      """pending:Boolean(keyFlight)||(!keyReleased&&keyRegion.length>0&&
+        keyRegion.every(i=>mode==='weave'?done[i]:cells[i]===null))""")

@@ -41,6 +41,8 @@ def guard(db, owner, game):
 
 def install(stage, owner, player, socket):
     import economy
+    from commerce import owned
+    from sqlalchemy.orm import object_session
     store = Postgres(socket, "mystic_verifier")
 
     def exchange(request, account, subject, game, world, payload=None):
@@ -51,6 +53,9 @@ def install(stage, owner, player, socket):
                 conflict("Resolve prior replay history before switching engines")
             grants = {r[0] for r in db.execute(
                 "SELECT world FROM sanctuary_rights WHERE owner=? AND game=?", (account, game))}
+            ownership = owned(object_session(subject), subject.id)
+            if (game, "life") in ownership:
+                grants.update(w for g,w in ownership if g==game)
             if world not in economy.WORLDS or world != "life" and world not in grants:
                 raise HTTPException(403, "Sanctuary locked")
             previous = db.execute("""SELECT revision,mutation,fingerprint,body FROM cloud_history

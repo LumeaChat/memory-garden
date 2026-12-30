@@ -12,7 +12,7 @@ from pydantic import Field
 from .cloud import guard
 from .migration import clear_id, mosaic_slot
 from .postgres import Postgres
-from .service import Game, Input, conflict, encode
+from .service import Game, Input, conflict, digest, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 MOSAIC_WORKERS = BoundedSemaphore(1)
@@ -29,6 +29,7 @@ class PhaseSave(Input):
 
 
 class Replay(Input):
+    charge: bool = False
     checkpoint: PhaseSave | None = None
     ticket: str = Field(min_length=36, max_length=36)
     actions: list[int | Annotated[list[int], Field(min_length=1, max_length=3)]] = Field(
@@ -39,7 +40,7 @@ def invalid():
     raise HTTPException(422, "Unsupported or incomplete replay")
 
 
-def mosaic(level, mode, actions, route=3, assisted=False):
+def mosaic(level, mode, actions, route=3, assisted=False, charge=False):
     trace = all(type(a) is list and len(a) in (2, 3) for a in actions)
     if not trace and (len(actions) > 256 or any(type(n) is not int or not 0 <= n < 4 for n in actions)):
         invalid()
@@ -47,7 +48,7 @@ def mosaic(level, mode, actions, route=3, assisted=False):
         result = subprocess.run(
             ["node", "--max-old-space-size=128", str(ROOT / "staging/mosaic_verify.cjs")],
             cwd=ROOT / "mystic-tapestries-development",
-            input=encode(dict(level=level, stage=mode, actions=actions, route=route, assisted=assisted)),
+            input=encode(dict(level=level, stage=mode, actions=actions, route=route, assisted=assisted, charge=charge)),
             text=True, capture_output=True, check=True, timeout=5)
         award = json.loads(result.stdout)
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -90,11 +91,16 @@ def install(stage, owner, socket):
                 if prior and state.get("routeVersion", 3) != route:
                     conflict("Resolve route history before changing journey")
                 state["routeVersion"] = route
-                if data.level != state["completed"]+1 or data.mode != state.get("phase", "shatter"):
+                if data.mode=="shatter" and state.get("phase")=="restore":
+                    state["repeatShatter"]=True
+                elif data.mode != state.get("phase", "shatter"):
+                    invalid()
+                if data.level != state["completed"]+1:
                     invalid()
             elif data.level > state["completed"]+1 or data.mode not in economy.MODES[game]:
                 invalid()
             ticket = str(uuid4())
+            state.pop("charged", None)
             state.update(level=data.level, mode=data.mode)
             db.execute("""INSERT INTO verified_runs VALUES(?,?,?,?)
                 ON CONFLICT(owner,game) DO UPDATE SET ticket=excluded.ticket,state=excluded.state""",
@@ -113,18 +119,52 @@ def install(stage, owner, socket):
         # No DB connection or global write lock held during expensive verification.
         state = json.loads(prior[1])
         level, mode = state["level"], state["mode"]
+        if data.charge and (game!="mosaics" or not data.checkpoint):
+            invalid()
         if game == "mosaics":
+            paid = state.get("charged", {})
+            offset = paid.get("length", 0)
+            if offset and digest(encode(data.actions[:offset])) != paid["prefix"]:
+                conflict("Cannot replace a committed spell")
+            if data.charge and offset == len(data.actions):
+                if paid["request"] != digest(data.model_dump_json()):
+                    conflict("Different checkpoint")
+                return {"version":paid["version"], "duplicate":True}
             if not MOSAIC_WORKERS.acquire(timeout=1):
                 raise HTTPException(503, "Mosaic verifier busy")
             try:
                 key, delta = mosaic(level, mode, data.actions, state.get("routeVersion", 3),
-                                    state.get("usedMagic", False))
-                state["usedMagic"] = mode == "shatter" and any(n < 0 for n in delta.values())
+                                    state.get("usedMagic", False), data.charge)
             finally:
                 MOSAIC_WORKERS.release()
-            state["phase"] = "restore" if mode == "shatter" else "shatter"
-            if mode == "restore":
-                state["completed"] = level
+            if data.charge:
+                snapshot = data.checkpoint.snapshot
+                proof = delta["proof"]
+                if (snapshot.get("routeVersion") != state["routeVersion"] or
+                    snapshot.get("mode") != ("weave" if mode=="restore" else "unravel") or
+                    snapshot.get("remaining") != proof["remaining"] or
+                    snapshot.get("changed") != proof["changed"]):
+                    invalid()
+                charges = delta["costs"]
+                delta = dict(charges)
+            for item, amount in paid.get("costs", {}).items():
+                delta[item] = delta.get(item, 0) - amount
+            if data.charge:
+                if [v for v in delta.values() if v] != [-1]:
+                    invalid()
+                key = encode(["spell",data.ticket,len(data.actions)])
+                state["charged"] = dict(length=len(data.actions), prefix=digest(encode(data.actions)),
+                    costs=charges, version=data.checkpoint.expected+1, request=digest(data.model_dump_json()))
+                state["usedMagic"] = True
+            else:
+                if any(n<0 for n in delta.values()):
+                    conflict("Confirm spell use before finishing")
+                if mode=="shatter" and state.pop("repeatShatter",False):
+                    delta={}
+                state["phase"] = "restore" if mode == "shatter" else "shatter"
+                if mode == "restore":
+                    state["completed"] = level
+                    state["usedMagic"] = False
         else:
             if len(data.actions) > 1200 or any(type(a) is not list for a in data.actions):
                 invalid()
@@ -160,9 +200,10 @@ def install(stage, owner, socket):
                     conflict("Cloud checkpoint changed")
                 version = current[0]+1
                 body = pack(dict(format="stage2-trace-v1", snapshot=snapshot,
-                                 trace=[], phase=None, ticket=None))
+                                 trace=data.actions if data.charge else [], phase=mode if data.charge else None,
+                                 ticket=data.ticket if data.charge else None))
                 db.execute("INSERT INTO saves VALUES(?,?,?,?,?)",
                            (account, game, version, body, max(level,current[1])))
-            db.execute("UPDATE verified_runs SET ticket='',state=? WHERE owner=? AND game=?",
-                       (encode(state), account, game))
+            db.execute("UPDATE verified_runs SET ticket=?,state=? WHERE owner=? AND game=?",
+                       (data.ticket if data.charge else "", encode(state), account, game))
         return {"completed": state["completed"], "awarded": delta, "version": version}

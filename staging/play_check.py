@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PIN = Path(economy.__file__).resolve().parents[1]
 
 
-def play(client, cookie, secret):
+def play(client, cookie, secret, scenario=None):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         page = browser.new_page(service_workers="block", reduced_motion="reduce",
@@ -44,6 +44,10 @@ def play(client, cookie, secret):
             return handler.abort()
 
         page.route("**/*", route)
+        if scenario:
+            scenario(page)
+            browser.close()
+            return
         base = ORIGIN+"/preview-500/launch-candidate/"
         def start(game, mode, level=1):
             page.goto(base+game+".html?game="+game+"&account=1&action=play&mode="+mode+"&level="+str(level))

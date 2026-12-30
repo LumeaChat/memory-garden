@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
+import commerce  # register the pinned ownership table before fixture setup
 from app import Base, COOKIE, create_app
 from legal import TERMS_VERSION
 from mystic_hosting import dispatch
@@ -32,6 +33,7 @@ def setup(socket):
             "GRANT USAGE ON SCHEMA identity_stage TO mystic_identity"):
             db.execute(text(statement))
         Base.metadata.create_all(db)
+        db.execute(text("GRANT SELECT ON mystic_ownership TO mystic_identity"))
         db.execute(text("""GRANT SELECT, INSERT, UPDATE, DELETE ON mystic_players,
             mystic_tickets, mystic_rate_limits, mystic_player_profiles,
             mystic_terms_acceptances TO mystic_identity"""))
@@ -53,6 +55,8 @@ def run():
     routed = dispatch(lumea, games, {"lumea.invalid"}, token=gate)
     headers = {"origin": ORIGIN, "authorization": "Basic " + gate.decode(), "x-mystic-stage": "2"}
     prefix = "/games-api/stage2/"
+    from . import later_checks
+    later_checks.run(routed, headers, COOKIE)
     with TestClient(routed, base_url=ORIGIN) as client:
         assert client.get("/games-api/me").status_code == 401
         client.headers.update(headers)
@@ -110,6 +114,12 @@ def run():
         with Postgres(socket, OPERATOR).transaction() as db:
             db.execute("INSERT INTO sanctuary_rights VALUES(?,?,?)",
                        ("player:"+digest("mystic-stage2/"+identity), "treasures", "moon"))
+        import psycopg
+        with psycopg.connect(host=socket,user="postgres",dbname=DATABASE) as db:
+            db.execute("INSERT INTO identity_stage.mystic_ownership VALUES (%s,'memory','life','synthetic',NULL),(%s,'memory','forest','synthetic',NULL)", (identity,identity))
+        assert client.get(prefix+"economy/memory?world=forest").status_code==200
+        assert client.get(prefix+"economy/memory?world=moon").status_code==403
+        assert client.get(prefix+"economy/treasures?world=forest").status_code==403
         play(client, COOKIE, client.cookies.get(COOKIE))
         from .reward_checks import cloud_conflicts
         cloud_conflicts(client, prefix)

@@ -1,6 +1,6 @@
 // Loaded only by the disposable account build. Guest and developer pages bypass it.
 const stageSync = (() => {
-  let debounce;
+  let debounce, charging=false, pendingSpell=false;
   let version=0, trace=[], ticket, phase, busy=false, latest, failed=false;
   async function api(path, body, method='POST'){
     const response=await fetch('/games-api/stage2/'+path+'/mosaics',{
@@ -44,11 +44,38 @@ const stageSync = (() => {
     }catch(error){stop(error)}finally{busy=false}
   }
   return {boot,stop, api,
-    record(...args){trace.push(args)},
-    reset(){trace=[]},
+    record(...args){trace.push(args);if(args[0]>=4&&args[0]<=7)pendingSpell=true},
+    reset(){trace=[];phase=null;pendingSpell=false},
+    async commit(){
+      if(charging||failed)return false;
+      charging=true;
+      const preventClose=e=>e.preventDefault();
+      magicMenu.addEventListener('cancel',preventClose);
+      $('magicCancel').disabled=true;
+      clearTimeout(debounce);
+      const before=epoch;
+      try{
+        while(busy)await new Promise(r=>setTimeout(r,20));
+        if(failed||before!==epoch||!ticket)throw Error('Stale spell');
+        const result=await api('replay',{ticket,actions:trace,charge:true,
+          checkpoint:{expected:version,snapshot:stageCopy}});
+        version=result.version;
+        if(before!==epoch)throw Error('Reload the confirmed spell');
+        return true;
+      }catch(error){
+        magicMenu.close();
+        stop(error);
+        return false;
+      }finally{
+        magicMenu.removeEventListener('cancel',preventClose);
+        $('magicCancel').disabled=false;
+        charging=false;pendingSpell=false;
+      }
+    },
     queue(snapshot){
       clearTimeout(debounce);
-      if(won)return;
+      if(won||charging)return;
+      if(pendingSpell)return;
       latest={snapshot:structuredClone(snapshot),trace:trace.slice(),phase:mode==='weave'?'restore':'shatter'};
       if(!reserved.size || !ticket || snapshot.changed.length%50===0)void flush();
       else debounce=setTimeout(flush,250);
@@ -64,7 +91,7 @@ const stageSync = (() => {
         advance();
       }catch(error){stop(error)}
     },
-    get idle(){return !busy&&!failed},get revision(){return version}
+    get idle(){return !busy&&!failed&&!charging},get revision(){return version}
   };
 })();
 let stageCopy=null;
