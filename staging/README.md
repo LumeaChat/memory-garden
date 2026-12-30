@@ -194,3 +194,67 @@ entitlements, gameplay or commerce. Never aggregate per-game snapshots.
    ledger postings. Test forged, replayed and concurrent submissions,
    exclusions, previously spent amounts and legacy receipts. Require a reviewed
    bridge for existing cloud revisions, account deletion and entitlements.
+
+## Stage 2 authoritative replay candidate
+
+This supersedes the earlier missing-verifier note for the paths below. Only
+the cookie rehearsal mounts these routes. Run staging/integration.sh as above
+with Node 24 on PATH. The ordinary save role cannot post ledger entries.
+The isolated mystic_verifier role can append ledger entries and maintain
+verified_runs, with no access to account data, browser evidence or cloud saves.
+Never distribute its credentials to clients.
+
+POST /games-api/stage2/rounds/{game} with level and mode issues a single
+random ticket per player and game. Starting again replaces that ticket only.
+POST /games-api/stage2/replay/{game} with ticket and actions. Use the same
+verified cookie, Origin and custom header as the other staging writes.
+A stale or spent ticket returns 409. Invalid evidence returns 422. Replay
+runs outside the transaction. Recheck the issued state under the database
+lock and commit progress, ticket consumption and unique reward together.
+On failure no partial award survives. Verified progression is independent of
+uploaded save cursors. The ledger alone is spendable. The replay engine's
+internal counters never replace balances, debits, purchases or inventories.
+
+* Fresh synthetic accounts, sequential levels 1–50, Tree of Life. Memory
+  classic/memory and Treasures easy/medium/hard use the pinned economy
+  engine's canonical boards and action arrays. One first clear across modes,
+  existing milestone rules and separate bounded personal-best awards.
+* Mosaics uses player route 3 and separate shatter/restore receipts. Manual
+  actions are zero-based front lane indices taken after each hand settles.
+  The tracked scheduler checks visible lanes, locks, dock capacity, colours,
+  remaining gems and automatic final vessels. No client code enters the
+  evaluator. Rebuild opening inputs after any board change with
+  CHROMIUM=/usr/bin/chromium python staging/intro_export.py. Later levels
+  use the tracked catalogue directly. Crystal and coin deltas use settle,
+  excluding welcome funds. Hidden-gem settlement occurs at verified Shatter
+  completion only. One bounded Node replay at a time per worker.
+* No direct credit, score, developer flag or Finish Level command. Evidence
+  proves a legal solution, not human play. A legal transcript can be reproduced
+  by automation. No production anti-bot guarantee. Browser gameplay is
+  unchanged and does not send these transcripts. Timed rounds, paid actions,
+  additional worlds, old routes, in-flight selections, standalone partial
+  rewards and booster commands have no verified issuance path. Do not enable
+  them until corresponding timing, unlock, inventory and action proofs exist.
+
+### Legacy migration and deletion decision (design only)
+
+Keep the migration gate closed. Freeze per-account writes and archive source
+revision, mutation ID, stable route, raw snapshot and digest under an encrypted
+backup policy. Map only verified account IDs. Compare each source revision
+with the last accepted revision and destination head in one lock. Identical
+retries are no-ops. Divergence, changed source, unknown receipts or differing
+financial evidence require explicit conflict resolution. Preserve both copies,
+highest progress, spent funds, entitlements, boosters, sanctuary unlocks and
+receipt tombstones. Import verified net once and seed replay state and canonical
+receipts atomically before reopening. Never merge balances by addition. The
+current verifier refuses games with legacy openings. No cloud migration ran.
+
+Before permitting deletion, require reauthentication, freeze issuance and
+settlement, revoke tickets and persist an idempotent deletion job keyed by
+immutable account ID. Under the same player lock reject in-flight writes,
+purge runs, evidence, linked proofs, adoptions, save history and identifying
+links. Separate legally required accounting records under restricted retention
+with no playable identity. Delete the identity last, retry partial failures
+while frozen, and reapply deletion tombstones on backup restoration before
+reopening access. Never relink by email. Agree retention/expiry and test
+restore and revocation before enabling either operation.

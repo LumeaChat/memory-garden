@@ -12,6 +12,7 @@ from app import Base, COOKIE, create_app
 from legal import TERMS_VERSION
 from mystic_hosting import dispatch
 
+from .reward_checks import check_rewards
 from .cookie_browser import check
 from .integrated import ORIGIN, candidate
 from .postgres import DATABASE
@@ -94,6 +95,7 @@ def run():
             assert client.get(prefix+"wallet/"+game).json()["coins"] == 0
         old = client.cookies.get(COOKIE)
         check(client, COOKIE, old)
+        check_rewards(client, prefix)
         client.post("/games-api/logout").raise_for_status()
         assert client.get(path, headers={"cookie": COOKIE+"="+old}).status_code == 401
     print("Pinned cookie, captured mail, routing, CSRF, guest consent, saves and ledger checks passed")

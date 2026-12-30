@@ -27,7 +27,7 @@ class Postgres(Store):
     slots = BoundedSemaphore(2)
 
     def __init__(self, socket, role=RUNTIME):
-        if role not in (RUNTIME, OPERATOR):
+        if role not in (RUNTIME, OPERATOR, "mystic_verifier"):
             raise ValueError("Unexpected game role")
         self.socket = Path(socket).resolve(strict=True)
         if not self.socket.is_dir() or self.socket.stat().st_mode & 0o077:

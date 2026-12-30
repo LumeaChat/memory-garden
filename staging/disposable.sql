@@ -33,3 +33,15 @@ GRANT UPDATE(owner) ON guests TO mystic_api;
 GRANT SELECT ON ledger TO mystic_api;
 GRANT SELECT ON guests, evidence TO mystic_events;
 GRANT SELECT, INSERT ON openings, ledger TO mystic_events;
+
+-- No ledger writes for the ordinary save role. Verifier has no save privileges.
+RESET ROLE;
+CREATE ROLE mystic_verifier LOGIN CONNECTION LIMIT 2;
+GRANT CONNECT ON DATABASE mystic_stage2 TO mystic_verifier;
+SET ROLE mystic_owner;
+CREATE TABLE verified_runs(
+ owner text, game text, ticket text NOT NULL, state text NOT NULL,
+ PRIMARY KEY(owner,game));
+GRANT USAGE ON SCHEMA mystic TO mystic_verifier;
+GRANT SELECT, INSERT, UPDATE ON verified_runs TO mystic_verifier;
+GRANT SELECT, INSERT ON ledger TO mystic_verifier;
