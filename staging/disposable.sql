@@ -45,3 +45,18 @@ CREATE TABLE verified_runs(
 GRANT USAGE ON SCHEMA mystic TO mystic_verifier;
 GRANT SELECT, INSERT, UPDATE ON verified_runs TO mystic_verifier;
 GRANT SELECT, INSERT ON ledger TO mystic_verifier;
+
+CREATE TABLE cloud_history(
+ owner text, game text, revision bigint, mutation text, fingerprint text,
+ body text NOT NULL, PRIMARY KEY(owner,game,revision), UNIQUE(owner,game,mutation));
+CREATE TABLE sanctuary_rights(owner text, game text, world text, PRIMARY KEY(owner,game,world));
+CREATE TABLE legacy_versions(owner text, game text, source text, revision bigint,
+ body text NOT NULL, PRIMARY KEY(owner,game,source,revision));
+GRANT SELECT, INSERT ON cloud_history TO mystic_verifier;
+GRANT SELECT ON sanctuary_rights, legacy_versions TO mystic_verifier;
+GRANT SELECT, INSERT ON legacy_versions, sanctuary_rights TO mystic_events;
+-- Append a verified phase checkpoint in the same transaction as settlement.
+GRANT SELECT(owner,game,version,highest), INSERT ON saves TO mystic_verifier;
+CREATE TABLE trusted_routes(owner text PRIMARY KEY, version int NOT NULL CHECK(version BETWEEN 1 AND 3));
+GRANT SELECT ON trusted_routes TO mystic_verifier;
+GRANT SELECT, INSERT ON trusted_routes TO mystic_events;

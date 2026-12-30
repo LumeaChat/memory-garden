@@ -4,8 +4,9 @@ game=6c3f886a51f99391285a036683d811e60ce94dba
 host=1e351d268f9861a89a130921d5eb36b13f83640c
 scratch=$(mktemp -d)
 trap 'python -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$scratch"' EXIT
-git archive "$game" games-api > "$scratch/source.tar"
+git archive "$game" games-api preview-500/launch-candidate preview-500/free-tree-progression.js platform-preview/guest-policy-v1.js platform-preview/checkout-consent-v1.js platform-preview/avatar-picker-v1.js > "$scratch/source.tar"
 tar xf "$scratch/source.tar" -C "$scratch"
+python staging/prepare.py "$scratch"
 git -C "$scratch" apply --unidiff-zero "$PWD/staging/accounts.patch"
 git -C ../lumea-prototype show "$host:backend/app/mystic_hosting.py" > "$scratch/mystic_hosting.py"
 export PYTHONPATH="$scratch:$scratch/games-api:${PYTHONPATH:-}"

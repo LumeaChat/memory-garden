@@ -258,3 +258,55 @@ with no playable identity. Delete the identity last, retry partial failures
 while frozen, and reapply deletion tombstones on backup restoration before
 reopening access. Never relink by email. Agree retention/expiry and test
 restore and revocation before enabling either operation.
+
+## Stage 2 player integration (current rehearsal)
+
+This section supersedes earlier notes on disconnected clients. Run
+`CHROMIUM=/usr/bin/chromium sh staging/integration.sh` as described above.
+The build overlays the tracked assets with temporary files produced by
+prepare.py. It requires the pinned git objects, a sibling Lumea checkout,
+Node 24, PostgreSQL 16 binaries and staging/requirements-integration.txt.
+No hosting configuration changes. Chromium routes all requests into local
+files or TestClient. Never serve the scratch directory as a public site.
+
+* The pinned accounts clients use their existing journal, round IDs, action
+  arrays, server clock and revision protocol at /games-api/stage2/economy.
+  The server replays the pinned engine and commits the immutable new revision
+  and shared ledger event under one lock. A retry of the latest identical
+  mutation returns the current view. An earlier revision or reused mutation
+  with different content conflicts. Rehearsal accounts can play through 50.
+  Additional worlds require server-side sanctuary_rights. No browser save,
+  query parameter or client purchase can create a grant. The older standalone
+  replay endpoint and this cloud protocol cannot both own a game history.
+* The separate /mystic-tapestries-development/account.html?account=1 entry
+  records front selections, reservations, arrivals, automatic batches and
+  spell choices. The guest index and developer pages keep their original code.
+  An optional &route=1 or &route=2 must match an operator-assigned trusted_routes
+  row. The default is 3. Never change journeys based on a client cursor.
+  Confirmed phase saves and ledger changes share a transaction. Partial
+  checkpoints are untrusted and coalesced during animation. Reload uses the
+  last acknowledged checkpoint. A conflict stops sync for review.
+* Trades use server prices and verified level gates. The verifier derives
+  costs from replayed moves and rejects negative inventory. Spell charges
+  settle with phase completion. A partial checkpoint does not reserve them.
+  No live or test grants are inferred from guest balances or welcome amounts.
+* Offline archive() accepts only trusted operator snapshots. Revisions are
+  append-only per owner/game/source. Divergent or stale input conflicts.
+  Archived games and ledger openings block fresh verified play until reviewed.
+  This is a preservation gate, not a live reader or migration of existing rows.
+
+### Remaining release blockers
+
+Do not publish this candidate. Confirm actual paid ownership and sanctuary
+grants through reviewed server records. Resolve the complimentary-first and
+cash exceptions before adding a spending path for the 10-crystal unlock.
+Define a durable reservation/refund policy for booster use across interrupted
+and restarted phases. Verify all unlocked spells on real late boards, including
+Blast shade grouping and key-flight timing. The current Blast replay groups by
+canonical pigment, which may differ from rendered glass. Hidden crystals are
+credited at verified phase completion. Validate legacy route checkpoints and
+historical board versions before admitting imported accounts. Existing guest
+linking retains alternatives only. No deletion until retention approval.
+Bound retained history and test network interruption, background timing and
+multi-device recovery before a private canary. Keep existing provider,
+resource, isolation, email and backup checks outstanding.

@@ -3,14 +3,15 @@ const {simulate,read,patterns}=require('../mystic-tapestries-development/catalog
 const load=(file,name)=>new Function(read(file)+';return '+name)();
 const economy=load('economy.js','MosaicEconomy');
 const intro=require('./intro.json');
-const {level:id,stage,actions}=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const {level:id,stage,actions,route=3,assisted=false}=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const st=stage==='restore', m=Number(st);
 let board=intro[id-1], features=[];
 if(!board){
-  const key=load('catalogue/pace.js','pacedRoute')[id-6];
+  const routeData=[null,['manifest','catalogueRoute'],['variety','balancedRoute'],['pace','pacedRoute']][route];
+  const key=load('catalogue/'+routeData[0]+'.js',routeData[1])[id-6];
   const original=key==='daisy-5', catalogId=original?'daisy-original':key;
   const p=patterns[key], data=load('catalogue/manifest.js','cataloguePlans')[key];
-  const single=load('catalogue/variety-stages.js','varietyStages')[catalogId];
+  const single=route>=2&&load('catalogue/variety-stages.js','varietyStages')[catalogId];
   features=single?[single]:load('catalogue/stages.js','stagePlans')[catalogId][m];
   if(original){
     const opening=load('palettes.js','mosaicPalettes[0]');
@@ -26,9 +27,13 @@ if(!board){
   }
 }
 // Adapted from catalogue/stage-check.cjs. Only manual selections consume input.
-function play({plan,lanes,st,features,actions}){
+function play({plan,lanes,st,features,actions,costs}){
   const board=st?design.map(()=>false):design.slice();
   done=cells=board;active=[];mode=st?'weave':'unravel';remaining=positions.length;reserved=new Set();
+  const keyFlight=null, epoch=1, paused=false, won=false, spoolLabel=h=>h.c;
+  const gemShades=null,importedShades=null,silkColors=pigment.map((_,i)=>i);
+  const magicUnlocked=k=>level.id>=({lift:10,recall:15,carpet:20,blast:30})[k];
+  // BOOSTER_RULES
   const stock=plan.map(([c,cap])=>({c,n:cap,cap,ice:0}));
   setupDockKey(stock,st,features.includes('key'));
   if(features.includes('key')&&!keyRegion.length)return false;
@@ -37,9 +42,69 @@ function play({plan,lanes,st,features,actions}){
   let turn=0,auto=false,click=0;
   function take(lane){
     const h=queue[lane][0];
-    if(!h||doors[lane].closed||blockedSpool(h)||active.length>=limit()||(!h.picks&&h.cap<10))return false;
+    if(!h||doors[lane].closed||blockedSpool(h)||ordinaryCount()>=limit())return false;
+    h.slot=Array.from({length:limit()},(_,i)=>i).find(i=>!active.some(v=>v.slot===i));
     active.push(queue[lane].shift());selectedVessel();turn++;
     return true;
+  }
+  // The actual client records selections, reservations and arrivals separately.
+  // Concurrent animations can land in a different order from their reservation.
+  if(Array.isArray(actions[0])){
+    for(const action of actions){
+      const [op,n,slot]=action;
+      if(!remaining || (op===1||op>=4)!==(action.length===3))return false;
+      if(op===0){
+        if(!queue[n]?.[0]||!safeLastSpool(queue[n][0])||!take(n))return false;
+      }else if(op===1){
+        const h=active[slot];
+        if(!h||h.working||reserved.has(n))return false;
+        if(h.picks){
+          if(h.picks[h.cap-h.n]!==n||reserved.size)return false;
+          h.c=design[n];
+        }
+        if(schedule(board,[h],reserved)[0]?.[1]!==n)return false;
+        h.pending=n;h.working=true;reserved.add(n);
+      }else if(op===2){
+        const h=active.find(v=>v.pending===n);
+        if(!h||!reserved.has(n)||design[n]!==h.c||(st?board[n]:board[n]===null))return false;
+        reserved.delete(n);delete h.pending;h.working=false;
+        board[n]=st?true:null;remaining--;
+        if(!--h.n)active.splice(active.indexOf(h),1);
+        if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyReleased=true;
+      }else if(op===3){
+        if(auto||queue.flat().length+ordinaryCount()!==limit())return false;
+        const batch=finishBatch();
+        if(!batch.length||!batch.every(take))return false;
+        auto=true;
+      }else if(op>=4&&op<=7){
+        const kind=['lift','recall','carpet','blast'][op-4];
+        if(!magicUnlocked(kind)||magicBlock())return false;
+        if(op===7){
+          if(slot!==0&&slot!==1)return false;
+          const hits=blastPlan(slot?'colour':'area',n);
+          if(!hits.length)return false;
+          for(const {h,i} of hits){
+            if(!active.includes(h))h.cap--;
+            h.n--;board[i]=st?true:null;remaining--;
+          }
+          queue=queue.map(q=>q.filter(h=>h.n));active=active.filter(h=>h.n);
+          if(!blastSupplyOK())return false;
+          if(!keyReleased&&keyRegion.every(j=>st?board[j]:board[j]===null))keyReleased=true;
+        }else{
+          const move=magicMoves(kind).find(t=>t.lane===n&&(op===5?active.indexOf(t.h):t.row)===slot);
+          if(!move)return false;
+          if(op===5){
+            const [h]=active.splice(slot,1);
+            queue[n].push({c:h.c,n:h.n,cap:h.n,ice:0});
+          }else{
+            const [h]=queue[n].splice(slot,1);
+            h.slot=move.slot;active.push(h);selectedVessel();
+          }
+        }
+        costs[kind]=(costs[kind]||0)-1;
+      }else return false;
+    }
+    return !remaining&&!queue.flat().length&&!active.length&&keyReleased&&!reserved.size;
   }
   while(remaining){
     const rainbow=active.find(h=>h.picks);
@@ -74,15 +139,19 @@ function play({plan,lanes,st,features,actions}){
   return click===actions.length&&turn===path.length&&!active.length&&keyReleased&&!reserved.size;
 }
 const {columns,height,seed,count,design,phases,difficulty,catalogId}=board;
+const costs={}, boosts=read('boosters.js'),blast=read('blast.js');
+const rules=boosts.slice(boosts.indexOf('function magicBlock'),boosts.indexOf('const magicMenu'))+
+            blast.slice(0,blast.indexOf('function clearBlast'));
 const valid=simulate({id,catalogId,relaxed:true},design,columns,height,seed,count,
-  {...phases[m],st,features,actions,evaluate:play.toString()});
+  {...phases[m],st,features,actions,costs,evaluate:play.toString().replace('// BOOSTER_RULES',()=>rules)});
 if(!valid)console.log('null');
 else {
   // Fresh, sequential, unassisted journey only. Never include welcome balances.
   const slot=String(id===1?1:catalogId==='daisy-original'?'daisy-5':catalogId||id);
   const w=economy.welcome(Array.from({length:id-1},(_,i)=>'prior-'+i));
   if(st)w.shattered.push(slot);
+  if(assisted||Object.keys(costs).length)w.used.push(slot);
   const next=economy.settle(w,{id:slot,number:id,difficulty,inventory:w.inventory,
     shatter:!st,restore:st,found:!st&&economy.hiddenTile(slot,design.map((_,i)=>i))>=0});
-  console.log(JSON.stringify({catalogId:catalogId||null,coins:next.coins-w.coins,crystals:next.crystals-w.crystals}));
+  console.log(JSON.stringify({...costs,catalogId:catalogId||null,coins:next.coins-w.coins,crystals:next.crystals-w.crystals}));
 }

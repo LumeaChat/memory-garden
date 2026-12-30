@@ -2,7 +2,7 @@
 from fastapi import Depends, FastAPI, Header, Request, Response
 from sqlalchemy.engine import URL
 
-from . import rewards
+from . import rewards, cloud
 from .postgres import DATABASE, Postgres
 from .service import digest, install_routes
 
@@ -30,6 +30,8 @@ def candidate(socket, account_factory, capture_mail):
                     dependencies=[Depends(player)])
     install_routes(stage, store, owner, proof)
     rewards.install(stage, owner, socket)
+    cloud.install(stage, owner, player, socket)
+    cloud.install_trades(stage, owner, socket)
     accounts.mount("/stage2", stage)
     games = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     games.mount("/games-api", accounts)

@@ -63,3 +63,21 @@ class Database(base.Staging):
             self.assertEqual(sum(pool.map(spend, ["first", "second"])), 1)
         wallet = self.client.get("/wallet/mosaics", headers=self.alice).json()
         self.assertEqual((wallet["coins"], wallet["blast"]), (3, 1))
+
+    def test_revision_archive(self):
+        from .cloud import archive, guard
+        with self.store.transaction() as db:
+            args = (db, self.owner, "memory", "cloud-v1")
+            original = {"highest": 84, "spent": 10, "wallet": {"coins": 45}}
+            self.assertTrue(archive(*args, 7, original))
+            self.assertFalse(archive(*args, 7, original))
+            with self.assertRaises(HTTPException):
+                archive(*args, 7, {"highest": 2})
+            self.assertTrue(archive(*args, 8, {"highest": 85}))
+            with self.assertRaises(HTTPException):
+                archive(*args, 6, original)
+            self.assertEqual(db.execute("SELECT body FROM legacy_versions WHERE owner=? AND revision=7",
+                                        (self.owner,)).fetchone()[0], encode(original))
+        with Postgres(os.environ["PGHOST"], "mystic_verifier").transaction() as db:
+            with self.assertRaises(HTTPException):
+                guard(db, self.owner, "memory")

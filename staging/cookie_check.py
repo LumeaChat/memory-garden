@@ -98,6 +98,21 @@ def run():
         check_rewards(client, prefix)
         client.post("/games-api/logout").raise_for_status()
         assert client.get(path, headers={"cookie": COOKIE+"="+old}).status_code == 401
+        from .play_check import play
+        login["email"] = "player@example.com"
+        client.post("/games-api/register", json=dict(**login, terms_accepted=True, terms_version=TERMS_VERSION)).raise_for_status()
+        client.post("/games-api/verify", json={"token": mail[-1][2].split("#verify=")[1]}).raise_for_status()
+        client.post("/games-api/login", json=login).raise_for_status()
+        assert client.get(prefix+"economy/treasures?world=moon").status_code == 403
+        from .postgres import Postgres, OPERATOR
+        from .service import digest
+        identity = client.get(prefix+"economy/memory").json()["player"]
+        with Postgres(socket, OPERATOR).transaction() as db:
+            db.execute("INSERT INTO sanctuary_rights VALUES(?,?,?)",
+                       ("player:"+digest("mystic-stage2/"+identity), "treasures", "moon"))
+        play(client, COOKIE, client.cookies.get(COOKIE))
+        from .reward_checks import cloud_conflicts
+        cloud_conflicts(client, prefix)
     print("Pinned cookie, captured mail, routing, CSRF, guest consent, saves and ledger checks passed")
 
 

@@ -70,4 +70,35 @@ def check_rewards(client, prefix):
         "mosaics", mosaic_slot(32, "daisy-original"), "restore")
     key, changes = mosaic(6, "shatter", [0, 1, 2, 3, 0])
     assert key == clear_id("mosaics", "sea-turtle-1", "shatter") and changes["coins"] == 15
+    for route in [1, 2]:
+        assert mosaic(6, "shatter", [0, 1, 2, 3, 0], route=route) == (key, changes)
     print("Three replay verifiers, forgeries, stale tickets, concurrent settlement and wallet passed")
+
+    from uuid import uuid4
+    mutation = str(uuid4())
+    trade = prefix+"trade/mosaics"
+    assert client.post(trade, json=dict(action="buy", picks=["lift"], mutation=mutation)).status_code == 422
+    for _ in range(2):
+        result = client.post(trade, json=dict(action="coins", picks=[], mutation=mutation))
+        assert result.json()["coins"] == 263
+    assert client.post(trade, json=dict(action="crystal", picks=[], mutation=mutation)).status_code == 409
+    assert client.post(trade, json=dict(action="coins", picks=[], mutation=str(uuid4()))).status_code == 409
+    assert balance("memory") == 263
+
+
+def cloud_conflicts(client, prefix):
+    from uuid import uuid4
+    path = prefix+"economy/treasures"
+    original = client.get(path).json()
+    payload = dict(player=original["player"], revision=original["revision"],
+                   mutation=str(uuid4()), data={"version":1,"completedThrough":1,"rounds":[]},
+                   command={"type":"start","level":2,"mode":"easy","replaces":None})
+    forged = dict(payload, data=dict(payload["data"], completedThrough=49))
+    assert client.post(path, json=forged).status_code == 422
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(lambda _: client.post(path,json=payload), range(2)))
+    assert all(r.status_code==200 for r in results)
+    assert results[0].json()["revision"] == results[1].json()["revision"] == payload["revision"]+1
+    assert client.post(path, json=dict(payload, mutation=str(uuid4()))).status_code == 409
+    assert client.get(path).json()["ledger"]["coins"] == 58
+    print("Cloud retry, forged progress and stale revision checks passed")
