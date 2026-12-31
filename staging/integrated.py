@@ -44,6 +44,10 @@ def candidate(socket, account_factory, capture_mail, *, fixture=None):
     accounts.mount("/stage2", stage)
     games = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     games.mount("/games-api", accounts)
+    from pathlib import Path
+    import economy
+    from . import release
+    release.install(games, Path(economy.__file__).resolve().parents[1])
 
     @games.middleware("http")
     async def restrict(request: Request, call_next):
@@ -53,12 +57,14 @@ def candidate(socket, account_factory, capture_mail, *, fixture=None):
         if path.startswith("/games-api/stage2/"):
             if request.headers.getlist("x-mystic-stage") != ["2"]:
                 return Response(status_code=403)
+        elif path == "/games-api/profile" and request.method=="GET":
+            pass
         elif fixture is not None and path in {
             "/games-api/commerce"+suffix for suffix in
             ("", "/checkout", "/cancel", "/claim", "/webhook")
         }:
             pass
-        elif path not in ACCOUNT_PATHS:
+        elif path not in ACCOUNT_PATHS and (path.startswith("/games-api") or request.method != "GET"):
             return Response(status_code=404)
         if request.method != "GET":
             if path != "/games-api/commerce/webhook" and request.headers.getlist("origin") != [ORIGIN]:

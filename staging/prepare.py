@@ -155,3 +155,61 @@ ui = (launch/"interface-v1.js").read_text()
 checkout = ui[ui.index("  async function commerce("):ui.index("  async function waitForRoundArt(")]
 (dest/"checkout.js").write_text("window.MysticInterface=(()=>{\n"+checkout+"return {checkout};})();")
 patch("account.html","/preview-500/launch-candidate/interface-v1.js","/mystic-tapestries-development/checkout.js")
+
+# Stage 4 private entry. Never modify a source or developer page in place.
+import re
+for name in ("index","memory","treasures"):
+    page=launch/(name+".html")
+    html=re.sub(r'<script src="launch-candidate/developer-tools-v1.js[^"]*"></script>', '',page.read_text())
+    html=html.replace('<script src="free-tree-progression.js','<script src="/library.js?v=mg4"></script><script src="free-tree-progression.js')
+    if '/library.js?' not in html:
+        html=html.replace('<script','<script src="/library.js?v=mg4"></script><script',1)
+    page.write_text(html)
+edit(launch/"cloud-saves-v1.js", {"'../../platform-preview/my-games.html'":"'/'"})
+map_file=launch/"map-v1.js"
+map_code=map_file.read_text()
+map_file.write_text(map_code[:map_code.index("function home() {")]+
+                    "function home() { location.assign('/'); }\n"+
+                    map_code[map_code.index("function cloudDivider"):])
+edit(map_file, {
+    "  renderMap();\n}\n\nfunction setup":"""  renderMap();
+  if(query.get('replay')==='6' && state.cap>50 && state.rewards.completed.includes(state.cap)){
+    segment=0;renderMap();setup(6);return;
+  }
+  if(!state.next && state.cap>50 && state.rewards.completed.includes(state.cap))
+    void MysticLibrary.finish(game,!!launch.cloud,()=>{segment=0;renderMap();setup(6)});
+}
+
+function setup""",
+    "else if (view === 'explore') exploreGames(selected)":"else if (view === 'explore') home()"})
+edit(launch/"victory-nav-v1.js", {"  addVictoryPurchaseReminder(game, state);":"""
+  if(state.cap>50 && from===state.cap && state.rewards.completed.includes(state.cap)){
+    void MysticLibrary.finish(game,!!MysticLaunch.cloud,()=>location.assign(MysticLaunch.candidateUrl('index',{game,replay:6})));
+  }else addVictoryPurchaseReminder(game, state);"""})
+for prefix,page in (("", "index.html"),("account-","account.html")):
+    html=(dest/page).read_text().replace('<title>','<script src="/library.js?v=mg4"></script><title>',1)
+    html=html.replace("const developerTest=new URLSearchParams(location.search).get('dev')==='1';","const developerTest=false;")
+    (dest/page).write_text(html)
+    file=prefix+"journey.js"
+    patch(file,"  const message=end?'End of preview'", """  const message=end?'Journey complete'""")
+    patch(file,"  $('homePlay').hidden=Boolean(end);","""  $('homePlay').hidden=false;
+  if(end){
+    $('homePlay').textContent='Journey complete';
+    $('homePlay').onclick=()=>MysticLibrary.finish('mosaics',typeof stageSync!=='undefined',()=>{
+      beginPhase(journeyLevels[5],'unravel');
+    });
+    $('homeSave').hidden=$('homeRestart').hidden=true;
+    $('homePlay').click();
+    return;
+  }""")
+    journey=dest/file
+    code=journey.read_text()
+    start=code.index("    const route=new URL('../launch-candidate/index.html'")
+    end=code.index("    location.assign(route);",start)+len("    location.assign(route);")
+    journey.write_text(code[:start]+"""    const action=button.dataset.action;
+    if(action==='home')return location.assign('/');
+    const route=new URL('/preview-500/launch-candidate/index.html',location.href);
+    route.searchParams.set('game','memory');
+    route.searchParams.set(typeof stageSync==='undefined'?'guest':'account','1');
+    route.searchParams.set('view',action);
+    location.assign(route);"""+code[end:])

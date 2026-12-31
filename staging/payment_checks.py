@@ -54,6 +54,8 @@ def run(socket, headers, routed, fake):
             return c.get(API+"access/"+game).json()["owned"]
 
         assert checkout("memory").status_code == 401
+        from . import launch_checks
+        launch_checks.check(socket,db,c)
         from .boundary_checks import check
         check(socket, db, c)
         for game, mode, price in (("memory","classic",299), ("treasures","easy",299), ("mosaics","shatter",249)):

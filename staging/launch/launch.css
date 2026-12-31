@@ -28,3 +28,6 @@ dialog input:not([type=checkbox]){width:100%;margin-bottom:10px;border-radius:10
 dialog button{margin:4px}
 @media(max-width:940px){#games{grid-template-columns:repeat(2,1fr)}main{max-width:660px}}
 @media(max-width:580px){header{gap:6px}header a{font-size:19px;gap:6px}#wallet{order:3;width:100%;text-align:center;font-size:14px}#games{grid-template-columns:1fr;margin-top:18px}article img{aspect-ratio:2}main{width:89%;margin-top:22px}}
+#mosaics .art{display:grid;place-items:center;aspect-ratio:1.13;width:100%;background:linear-gradient(#210f2b40,#210f2b88),url(/art/chamber) center 18%/cover;border-bottom:1px solid #caac74}
+#mosaics img{width:77%;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 15px #1a0b20b0}
+@media(max-width:580px){#mosaics .art{aspect-ratio:2}#mosaics img{width:47%}}

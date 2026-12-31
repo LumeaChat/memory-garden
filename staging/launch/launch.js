@@ -56,6 +56,7 @@
       $('games').append(card);
       if(!price){card.insertAdjacentHTML('beforeend','<strong class="soon">Coming soon</strong>');continue}
       const mosaic=id==='mosaics';
+      if(mosaic){const art=document.createElement('div');art.className='art';art.append(card.querySelector('img'));card.prepend(art)}
       const base='/preview-500/launch-candidate/';
       let url=mosaic?'/mystic-tapestries-development/index.html':base+'index.html?game='+id+'&guest=1';
       let label='Play free';

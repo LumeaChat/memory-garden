@@ -97,7 +97,11 @@ def install(stage, owner, player, socket):
                     state["repeatShatter"]=True
                 elif data.mode != state.get("phase", "shatter"):
                     invalid()
-                if data.level != state["completed"]+1:
+                # All three pinned routes have five introductions and 142 designs.
+                # A replay cursor never replaces the high-water mark.
+                if state["completed"] == 147 and data.level == 6 and not state.get("replayNext"):
+                    state["replayNext"] = 6
+                if data.level != state.get("replayNext",state["completed"]+1) or data.level > 147:
                     invalid()
             elif data.level > state["completed"]+1 or data.mode not in economy.MODES[game]:
                 invalid()
@@ -162,11 +166,18 @@ def install(stage, owner, player, socket):
             else:
                 if any(n<0 for n in delta.values()):
                     conflict("Confirm spell use before finishing")
+                if state.get("replayNext"):
+                    delta = {}
                 if mode=="shatter" and state.pop("repeatShatter",False):
                     delta={}
                 state["phase"] = "restore" if mode == "shatter" else "shatter"
                 if mode == "restore":
-                    state["completed"] = level
+                    if state.get("replayNext"):
+                        if level == state["completed"]:
+                            del state["replayNext"]
+                        else:
+                            state["replayNext"] = level+1
+                    state["completed"] = max(level,state["completed"])
                     state["usedMagic"] = False
         else:
             if len(data.actions) > 1200 or any(type(a) is not list for a in data.actions):
