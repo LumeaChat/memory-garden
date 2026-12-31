@@ -216,7 +216,7 @@ for prefix,page in (("", "index.html"),("account-","account.html")):
 
 # Use the same game offers inside the map while retaining the sanctuary
 # controls and the original rare-crystal exchange.
-edit(launch/"index.html",{'<script src="/library.js':'<script src="/shop.js?v=1"></script><script src="/library.js'})
+edit(launch/"index.html",{'<script src="/library.js':'<script src="/shop.js?v=2"></script><script src="/library.js'})
 code=map_file.read_text()
 start=code.index('function shop() {')
 end=code.index('async function exploreGames(',start)

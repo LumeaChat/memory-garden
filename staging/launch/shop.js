@@ -1,60 +1,84 @@
-// The same catalogue drives the gateway and in-game shop. The server rechecks
-// the selection under the account lock before creating or reopening an order.
+// Shared by the gateway and the in-game shop. The server quotes and verifies checkout.
 window.MysticShop = async function(host, linked, signIn) {
   const root=host.shadowRoot || host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="/shop.css?v=1"><div role="status">Checking your library…</div>';
+  root.innerHTML='<link rel="stylesheet" href="/shop.css?v=2"><div role="status">Checking your library…</div>';
   const message=root.querySelector('[role=status]');
   const names=MysticLibrary.games;
   const money=pence=>'£'+(pence/100).toFixed(2);
+  const key=games=>[...games].sort().join(' ');
   try{
     const response=await fetch('/shop.json',{cache:'no-store'});
     if(!response.ok)throw Error('Shop unavailable');
     const catalogue=await response.json();
+    const prices=new Map(catalogue.map(o=>[key(o.games),o.pence]));
     const owned=linked?await MysticLibrary.owned():new Set();
-    const available=catalogue.filter(o=>o.games.every(id=>!owned.has(id)));
-    const prices=new Map(catalogue.filter(o=>o.games.length===1).map(o=>[o.games[0],o.pence]));
-    message.textContent=!available.length?'You own all three games. Enjoy your adventures!':
+    if(!message.isConnected)return;
+    const ids=Object.keys(names);
+    const complete=ids.every(id=>owned.has(id));
+    message.textContent=complete?'You own all three games. Enjoy your adventures!':
       linked?'One-time upgrades · Future levels included · Sanctuary locks still apply':
       'Sign in to purchase or restore your games. Sanctuary locks still apply.';
-    const error=document.createElement('p');
-    error.setAttribute('role','alert');
-    root.append(error);
-    function group(title,offers,bundle){
-      if(!offers.length)return;
-      const heading=document.createElement('h2');
-      heading.textContent=title;
-      const list=document.createElement('div');
-      list.className=bundle?'bundles':'singles';
-      root.append(heading,list);
-      for(const {games,pence} of offers){
-        const label=games.map(id=>names[id][0]).join(' + ');
-        const item=document.createElement('article');
-        const saving=games.reduce((sum,id)=>sum+prices.get(id),0)-pence;
-        const id=games[0];
-        item.innerHTML=bundle?
-          '<div><small>Save '+money(saving)+'</small><h3>'+label+'</h3></div>':
-          '<div class="art '+id+'"></div><h3>'+label+'</h3>';
-        const button=document.createElement('button');
-        button.dataset.games=games.join(' ');
-        button.textContent=(bundle?'Get bundle':'Upgrade')+' · '+money(pence);
-        button.setAttribute('aria-label',label+' for '+money(pence));
-        button.onclick=async()=>{
-          if(!linked)return signIn();
-          button.disabled=true;
-          try{
-            const current=await MysticLibrary.owned();
-            if(games.some(id=>current.has(id))){
-              await MysticShop(host,linked,signIn);
-              return;
-            }
-            await MysticInterface.checkout({type:'games',games});
-          }catch(e){error.textContent=e.message;error.scrollIntoView({block:'nearest'})}
-          finally{button.disabled=false}
-        };
-        item.append(button);list.append(item);
-      }
+    const box=document.createElement('section');
+    box.className='bundle';
+    box.innerHTML=`
+      <div class="bundlehead"><span aria-hidden="true">✧</span>
+      <div><h2 id="title">Mystic Bundles</h2><small>Choose the games you would like to unlock.</small></div></div>
+      <div class="bundlechoices" role="group" aria-labelledby="title"></div>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="bundletotal"><span id="bundlecount"></span><strong id="bundleprice"></strong></div>
+        <small id="bundlesaving"></small>
+      </div>
+      <button type="button" class="buybtn" id="bundlecheckout" disabled></button>
+      <div role="alert"></div>`;
+    const find=selector=>box.querySelector(selector);
+    const button=find('button');
+    const error=find('[role=alert]');
+    const inputs=ids.map(id=>{
+      const row=document.createElement('label');
+      const purchased=owned.has(id);
+      row.className='bundlechoice'+(purchased?' owned':'');
+      row.innerHTML=`<img src="/art/${id}" alt=""><span>${names[id][0]}
+        <small>${purchased?'✓ Owned':money(prices.get(id))}</small></span>
+        <input type="checkbox" data-bundle-game="${id}" value="${id}">`;
+      const input=row.querySelector('input');
+      input.disabled=purchased;
+      find('.bundlechoices').append(row);
+      return input;
+    });
+    const picked=()=>inputs.filter(i=>i.checked&&!owned.has(i.value)).map(i=>i.value);
+    function refresh(){
+      const games=picked(), n=games.length;
+      const price=n?prices.get(key(games)):0;
+      const saving=games.reduce((sum,id)=>sum+prices.get(id),0)-price;
+      find('#bundlecount').textContent=n+(n===1?' game':' games')+' selected';
+      find('#bundleprice').textContent=money(price);
+      find('#bundlesaving').textContent=saving>0?'You save '+money(saving)+' compared with buying separately.':
+        ids.length-owned.size>=2?'Choose at least two games for a bundle saving.':'';
+      button.disabled=!n||!Number.isInteger(price);
+      button.textContent=complete?'All games owned':(linked?'Continue':'Sign in to buy')+' · '+money(price);
     }
-    group('Individual games',available.filter(o=>o.games.length===1),false);
-    group('Game bundles',available.filter(o=>o.games.length>1),true);
+    box.onchange=refresh;
+    button.onclick=async()=>{
+      if(!linked)return signIn();
+      const games=picked();
+      if(!games.length)return;
+      button.disabled=true;
+      error.textContent='';
+      for(const input of inputs)input.disabled=true;
+      try{
+        const current=await MysticLibrary.owned();
+        if(ids.some(id=>owned.has(id)!==current.has(id))){
+          await MysticShop(host,linked,signIn);
+          return;
+        }
+        await MysticInterface.checkout({type:'games',games});
+      }catch(e){error.textContent=e.message}
+      finally{
+        for(const input of inputs)input.disabled=owned.has(input.value);
+        refresh();
+      }
+    };
+    refresh();
+    root.append(box);
   }catch{message.textContent='Unable to check your library. Reload to try again.'}
 };

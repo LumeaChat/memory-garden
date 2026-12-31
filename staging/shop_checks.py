@@ -1,4 +1,5 @@
 """Focused private shop checks. All payments and accounts are synthetic."""
+import os
 from unittest.mock import patch
 from itertools import combinations
 
@@ -27,6 +28,9 @@ def run(socket, headers, routed, fake):
             client.cookies.set(COOKIE,secret)
             return db.execute("SELECT player_id FROM identity_stage.mystic_tickets WHERE token_hash=%s",
                               (digest(secret),)).fetchone()[0]
+
+        if os.getenv("STAGE4_SHOP_UI_ONLY")=="1":
+            return browser_checks(client,db,player())
 
         def buy(ids, **extra):
             return client.post(API+"/checkout",json=dict(consent=CONSENT,
@@ -88,7 +92,6 @@ def run(socket, headers, routed, fake):
 
 
 def browser_checks(client, db, account):
-    import os
     from playwright.sync_api import sync_playwright
     from pathlib import Path
     with sync_playwright() as pw:
@@ -102,36 +105,58 @@ def browser_checks(client, db, account):
             if not r.url.startswith(ORIGIN+"/"):
                 return route.abort()
             reply=client.request(r.method,r.url,headers=r.all_headers(),content=r.post_data_buffer)
-            if reply.status_code>=400:
+            if reply.status_code>=400 and not (reply.status_code==401 and r.url.endswith("/me")):
                 errors.append((r.url,reply.status_code))
             route.fulfill(status=reply.status_code,content_type=reply.headers.get("content-type","text/plain"),
                           body=reply.content)
         page.route("**/*",serve)
-        def offers(expected):
-            buttons=page.locator("button[data-games]")
-            if expected:
-                buttons.first.wait_for()
-            else:
-                page.get_by_text("You own all three games.",exact=False).wait_for()
-            actual=buttons.evaluate_all("bs=>bs.map(b=>[b.dataset.games,b.textContent])")
-            assert {k for k,_ in actual}==set(expected),actual
-            assert all(f"£{EXPECTED[k]/100:.2f}" in text for k,text in actual)
+        ids=("memory","treasures","mosaics")
+        button=page.locator("#bundlecheckout")
+        def offers(owned=()):
+            button.wait_for()
+            checks=page.locator("input[data-bundle-game]")
+            assert checks.count()==3 and button.count()==1
+            assert page.locator(".bundlechoice.owned").count()==len(owned)
+            for game in ids:
+                check=page.locator(f'[data-bundle-game="{game}"]')
+                assert check.is_disabled()==(game in owned)
+                if game in owned:
+                    assert "Owned" in check.locator("..").inner_text()
+            assert button.is_disabled()
+            available=[g for g in ids if g not in owned]
+            for count in range(len(available)+1):
+                for games in combinations(available,count):
+                    for game in available:
+                        page.locator(f'[data-bundle-game="{game}"]').set_checked(game in games)
+                    price=EXPECTED[" ".join(sorted(games))] if games else 0
+                    saving=sum(EXPECTED[g] for g in games)-price
+                    assert page.locator("#bundleprice").inner_text()==f"£{price/100:.2f}"
+                    assert button.is_disabled()==(not games)
+                    assert page.locator("#bundlecount").inner_text().startswith(str(count)+" game")
+                    if saving:
+                        assert f"£{saving/100:.2f}" in page.locator("#bundlesaving").inner_text()
+                    else:
+                        assert "You save" not in page.locator("#bundlesaving").text_content()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         for size,w,h in [("desktop",1280,920),("mobile",390,844)]:
             page.set_viewport_size(dict(width=w,height=h))
             page.goto(ORIGIN+"/")
             page.locator("#manor").wait_for()
             page.locator(".shopLink").click()
-            offers(EXPECTED)
+            offers()
             page.wait_for_load_state("networkidle")
             page.screenshot(path=Path("staging/screenshots")/f"shop-{size}.png",full_page=True)
-        page.locator('[data-games="memory mosaics treasures"]').click()
+        button.click()
         page.locator("dialog.digital-supply-consent").wait_for()
         page.keyboard.press("Escape")
         page.goto(ORIGIN+"/preview-500/launch-candidate/index.html?game=memory&account=1&view=shop")
-        offers(EXPECTED)
+        offers()
         page.locator("#exchange").wait_for()
         page.locator("#shop-worlds").wait_for()
+        db.execute("INSERT INTO identity_stage.mystic_ownership VALUES (%s,'memory','life','synthetic',NULL)",(account,))
+        button.click()
+        page.locator('[data-bundle-game="memory"]:disabled').wait_for()
+        assert not page.locator("dialog.digital-supply-consent").count()
         for number in range(1,4):
             for owned in combinations(("memory","treasures","mosaics"),number):
                 # Reset only this disposable visual fixture before each permutation.
@@ -139,7 +164,13 @@ def browser_checks(client, db, account):
                 for game in owned:
                     db.execute("INSERT INTO identity_stage.mystic_ownership VALUES (%s,%s,'life','synthetic',NULL)",(account,game))
                 page.goto(ORIGIN+"/?shop=1")
-                offers([key for key in EXPECTED if not set(key.split()).intersection(owned)])
+                offers(owned)
+        client.cookies.clear()
+        page.goto(ORIGIN+"/preview-500/launch-candidate/index.html?game=memory&guest=1&view=shop")
+        offers()
+        assert "Sign in" in button.inner_text()
+        button.click()
+        page.locator("#login").wait_for()
         assert not errors,errors[:5]
         print("Desktop/mobile shop, in-game shop, consent and owned exclusions passed")
         browser.close()
