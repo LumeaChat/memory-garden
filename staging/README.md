@@ -363,3 +363,41 @@ webhooks preserve evidence. The pinned operator procedure requires matching
 full-order GBP refund evidence to issue a revoke decision. Partial refunds,
 dispute disposition, repurchase after revocation and unresolved legacy ownership
 require policy review. No automatic clawback of currency, inventory or progress.
+
+## Stage 4 private launch candidate
+
+The private release starts at the games host root. It uses the existing gated
+ASGI dispatcher with a separate asset map in staging/release.py. The project
+root index, service worker, developer routes and production host are untouched.
+Serving the repository root would bypass the candidate. Do not serve the
+repository or the scratch tree as static sites.
+
+From the game checkout, run `sh staging/integration.sh` with the Stage 3
+dependencies and the Lumea checkout alongside it. The game repository needs
+the pinned accounts commit and 7fc1481ecc03dc24a0ea3f4934ad2776d9caaf81 for
+the existing kitchen illustration. The script exports only that artwork from
+Tidy Manor. Its card has no link, price or date. The mosaic illustration is
+an unmodified Chromium capture of the existing opening daisy board. The other
+two illustrations are the Tree of Life collection art.
+
+The integration script runs intercepted Chromium against temporary ASGI
+clients with a disposable PostgreSQL cluster, local signed payment fixtures
+and captured mail. It opens no public listener. Guest screenshots are in
+[desktop](screenshots/mystic-desktop.png) and [mobile](screenshots/mystic-mobile.png).
+To refresh them, inspect /tmp/mystic-desktop.png and /tmp/mystic-mobile.png
+after the run. The signed-in UI requires an existing verified game account
+in the isolated fixture. It reads the shared wallet and reloads purchases
+from the server. Guest storage remains separate.
+
+The map games use their existing completed-level replay and reward logic.
+Mosaics accepts a replay cursor at 6 only after the verified route is complete.
+The cursor advances on Restore while highest progress stays intact. During a
+replay, phase rewards are suppressed and confirmed spell debits still apply.
+The catalogue check enforces the current end boundary for all three routes.
+When extending the catalogue, review completed replay cursors and adjust
+the server boundary and test together. No fixed content total is advertised.
+
+A synthetic worker check exercises retirement of old Memory Garden caches.
+Real service worker updates, physical devices, mail and payment operations,
+privacy retention, backup recovery at scale and the private canary still need
+Stage 5 verification. No real payment provider is accepted here.
