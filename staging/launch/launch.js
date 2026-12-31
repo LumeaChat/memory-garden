@@ -58,7 +58,10 @@
       const gateway=document.createElement('article');
       gateway.id=id;
       gateway.className='gateway';
-      gateway.innerHTML=covers[id]||'<img class="portrait" alt="" src="/art/'+id+'?v=mg4b">';
+      gateway.innerHTML=covers[id]||`<picture>
+        <source media="(min-width:880px)" srcset="/art/${id}-landscape?v=mg4c">
+        <img alt="" src="/art/${id}?v=mg4b">
+      </picture>`;
       const card=document.createElement('div');
       card.className='details';
       card.innerHTML='<h2>'+name+'</h2><p>'+tag+'</p>';

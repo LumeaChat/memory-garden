@@ -14,7 +14,8 @@ def assets(build):
     files = {"/"+p.name:p for p in HOME.iterdir() if p.is_file()}
     files["/"] = HOME/"index.html"
     files["/icon.svg"] = ROOT/MOSAIC/"lotus.svg"
-    for name in ("memory.png","treasures.png","mosaics.webp","manor.webp"):
+    for name in ("memory.png","treasures.png","mosaics.webp","manor.webp",
+                 "mosaics-landscape.webp","manor-landscape.webp"):
         files["/art/"+name.partition(".")[0]]=ROOT/"staging/gateways"/name
     files["/mystic-tapestries-preview/sewing-stations.css"]=ROOT/"mystic-tapestries-preview/sewing-stations.css"
     for path in (build/"platform-preview/avatars").glob("*.jpg"):
