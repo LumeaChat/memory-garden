@@ -373,12 +373,11 @@ Serving the repository root would bypass the candidate. Do not serve the
 repository or the scratch tree as static sites.
 
 From the game checkout, run `sh staging/integration.sh` with the Stage 3
-dependencies and the Lumea checkout alongside it. The game repository needs
-the pinned accounts commit and 7fc1481ecc03dc24a0ea3f4934ad2776d9caaf81 for
-the existing kitchen illustration. The script exports only that artwork from
-Tidy Manor. Its card has no link, price or date. The mosaic illustration is
-an unmodified Chromium capture of the existing opening daisy board. The other
-two illustrations are the Tree of Life collection art.
+dependencies and the Lumea checkout alongside it. The four approved gateway originals are stored in
+`staging/gateways/`. Memory Garden and Mystic Treasures use the framing
+and animated accents from main's platform-preview/index.html. The two
+portrait WebPs display at their native proportions. Tidy Manor has no
+link, price or date.
 
 The integration script runs intercepted Chromium against temporary ASGI
 clients with a disposable PostgreSQL cluster, local signed payment fixtures

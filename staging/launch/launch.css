@@ -4,16 +4,15 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 14%,#24
 header,header a{display:flex;align-items:center;gap:14px}
 header{padding:16px 5%;border-bottom:1px solid #efcd8640;background:#071b20a8;flex-wrap:wrap}
 header a{font: bold 23px Georgia;color:#ffdea0;text-decoration:none;margin-right:auto}
-main{width:min(1200px,93%);margin:4vh auto;text-align:center;padding-bottom:24px}
+main{width:min(1030px,93%);margin:4vh auto;text-align:center;padding-bottom:24px}
 .crest{color:#ffd480;font:28px Georgia;display:flex;align-items:center;justify-content:center;gap:12px}
 .crest:before,.crest:after{content:'';width:92px;height:1px;background:#d7ac62}
 h1,h2{font:normal clamp(36px,5vw,68px)/1.1 Georgia;margin:12px 0;color:#ffe4ae;text-shadow:0 2px 6px #0006}
 h2{font-size:clamp(23px,2.1vw,30px)}
 p{margin:10px 0 20px;color:#c6deda}
-#games{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:32px auto}
+#games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:32px auto}
 article,dialog{background:linear-gradient(#1b4142,#0e242c);border:1px solid #caa264;border-radius:22px;box-shadow:0 12px 28px #0004}
 article{overflow:hidden;padding-bottom:12px;display:flex;flex-direction:column;align-items:center}
-article img{width:100%;aspect-ratio:1.13;object-fit:cover;object-position:center 39%;border-bottom:1px solid #caac74}
 article p{font-size:14px;padding:0 16px;margin:0 0 17px}
 button,input,.primary{font:inherit;border:1px solid #c9ab72;border-radius:24px;padding:10px 17px;background:#123438;color:#ffe6ae;cursor:pointer}
 .primary{display:block;width:87%;margin:auto auto 6px;background:linear-gradient(#ffe1a0,#e6ab55);color:#322412;font-weight:bold;text-decoration:none}
@@ -26,8 +25,46 @@ dialog::backdrop{background:#04151bcc}
 .close{float:right}
 dialog input:not([type=checkbox]){width:100%;margin-bottom:10px;border-radius:10px}
 dialog button{margin:4px}
-@media(max-width:940px){#games{grid-template-columns:repeat(2,1fr)}main{max-width:660px}}
-@media(max-width:580px){header{gap:6px}header a{font-size:19px;gap:6px}#wallet{order:3;width:100%;text-align:center;font-size:14px}#games{grid-template-columns:1fr;margin-top:18px}article img{aspect-ratio:2}main{width:89%;margin-top:22px}}
-#mosaics .art{display:grid;place-items:center;aspect-ratio:1.13;width:100%;background:linear-gradient(#210f2b40,#210f2b88),url(/art/chamber) center 18%/cover;border-bottom:1px solid #caac74}
-#mosaics img{width:77%;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 15px #1a0b20b0}
-@media(max-width:580px){#mosaics .art{aspect-ratio:2}#mosaics img{width:47%}}
+header{min-height:68px}
+.gateway{min-width:0;padding:0;align-items:stretch}
+.details{display:flex;flex-direction:column;align-items:center;flex:1;padding:8px 10px 14px}
+.gateway .treasure-cover{width:100%;flex-shrink:0}
+.portrait{width:100%;height:auto;object-fit:contain;align-self:center}
+@media(min-width:880px){
+  .gateway:has(.portrait){flex-direction:row}
+  .portrait{width:48%}
+  .gateway:has(.portrait) .details{justify-content:center}
+  .gateway:has(.portrait) :is(.primary,.soon){margin-top:5px;margin-bottom:5px}
+}
+@media(max-width:879px){main{max-width:680px}}
+@media(max-width:600px){
+  header{gap:6px}header a{font-size:19px;gap:6px}#wallet{order:3;width:100%;text-align:center;font-size:14px}
+  main{width:calc(100% - 24px);margin-top:22px}
+  #games{gap:10px;margin-top:18px}
+  .gateway{border-radius:14px}
+  .details{padding:10px 6px}
+  article h2{font-size:clamp(17px,4.7vw,23px);line-height:1.2;min-height:2.4em;margin:0 0 6px}
+  article p{padding:0 3px;font-size:13px}
+  .primary,.minor{width:100%;padding:10px 2px;font-size:13px;min-height:44px}
+  .soon{font-size:12px}
+}
+.treasure-cover{position:relative;aspect-ratio:1.75;overflow:hidden;background:#345a4b}
+.treasure-cover img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.treasure-cover:before{content:"";position:absolute;inset:0;background:url('/art/treasures?v=mg4b') center top/auto 129% no-repeat}
+/* Match the approved in-game Memory cover crop, then lower the board to align with Treasures. */
+.memory-cover{position:relative;overflow:hidden;aspect-ratio:1.75;width:100%;flex-shrink:0;background:#345a4b}
+.gateway .memory-cover img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:104%;max-width:none;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 36%}
+
+/* Small animated accents on the gateway artwork, independent of the hero. */
+.cover-motion{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cover-motion i{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen}
+.memory-motion i{clip-path:polygon(91% 25%,98% 23%,99% 48%,96% 55%,99% 58%,99% 72%,92% 74%,87% 67%,89% 57%,94% 53%,92% 43%)}
+.treasure-motion i{clip-path:polygon(43% 0,58% 0,56% 13%,52% 18%,46% 13%)}
+.cover-motion i:after{content:"";position:absolute;inset:-25% 0;background:repeating-linear-gradient(176deg,transparent 0 7px,#ddfaffb0 10px,#e6ffff30 13px,transparent 17px 26px);animation:gateway-water-flow 3.2s linear infinite;opacity:.72}
+@keyframes gateway-water-flow{from{transform:translateY(-13px)}to{transform:translateY(13px)}}
+.magic-dust{position:absolute;inset:0;pointer-events:none}
+.magic-dust span{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff8ce;box-shadow:0 0 3px 1px #ffdf9a,0 0 8px #f7dd8799;opacity:0;animation:gateway-dust var(--duration) linear infinite;animation-delay:var(--delay)}
+.magic-dust span.star{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);background:#fff5cb}
+@keyframes gateway-dust{0%{opacity:0;transform:translate(0,0) scale(.45)}22%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}42%{opacity:var(--alpha);transform:translate(calc(var(--dx) * .4),-4px) scale(.9)}72%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}100%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}}
+.cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) i:after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.cover-motion{display:none}}

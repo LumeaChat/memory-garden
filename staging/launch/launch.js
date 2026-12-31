@@ -1,6 +1,10 @@
 (async()=>{
   const {games,api,owned}=MysticLibrary;
   const $=id=>document.getElementById(id);
+  const covers={
+    memory:'<div class="memory-cover"><img src="/art/memory?v=mg4b" alt="Memory Garden matching game artwork" loading="lazy"><div class="cover-motion memory-motion" aria-hidden="true"><i></i><div class="magic-dust"></div></div></div>',
+    treasures:'<div class="treasure-cover" role="img" aria-label="Mystic Treasures matching game artwork"><div class="cover-motion treasure-motion" aria-hidden="true"><i></i><div class="magic-dust"></div></div></div>'
+  };
   const panel=$('panel'),status=$('status');
   let me,rights;
   function show(title,description){
@@ -51,12 +55,17 @@
       'Your verified library · '+rights.size+' of 3 games upgraded':
       'Guest play · Sign in to save across devices and restore purchases.';
     for(const [id,[name,price,tag,help]] of Object.entries({...games,manor:['Tidy Manor',null,'Bring order to an enchanted home.']})){
-      const card=document.createElement('article');card.id=id;
-      card.innerHTML='<img alt="" src="/art/'+id+'?v=mg4"><h2>'+name+'</h2><p>'+tag+'</p>';
-      $('games').append(card);
+      const gateway=document.createElement('article');
+      gateway.id=id;
+      gateway.className='gateway';
+      gateway.innerHTML=covers[id]||'<img class="portrait" alt="" src="/art/'+id+'?v=mg4b">';
+      const card=document.createElement('div');
+      card.className='details';
+      card.innerHTML='<h2>'+name+'</h2><p>'+tag+'</p>';
+      gateway.append(card);
+      $('games').append(gateway);
       if(!price){card.insertAdjacentHTML('beforeend','<strong class="soon">Coming soon</strong>');continue}
       const mosaic=id==='mosaics';
-      if(mosaic){const art=document.createElement('div');art.className='art';art.append(card.querySelector('img'));card.prepend(art)}
       const base='/preview-500/launch-candidate/';
       let url=mosaic?'/mystic-tapestries-development/index.html':base+'index.html?game='+id+'&guest=1';
       let label='Play free';
@@ -82,6 +91,14 @@
       if(!rights.has(id))button(card,'Upgrade · '+price+' once',()=>buy([id]),'minor');
       else card.insertAdjacentHTML('beforeend','<small>Full game owned</small>');
     }
+    (()=>{const random=(a,b)=>a+Math.random()*(b-a);
+    for(const layer of document.querySelectorAll('.cover-motion')){
+    const dust=layer.querySelector('.magic-dust');
+    function vary(p,initial){p.style.setProperty('--x',random(5,94)+'%');p.style.setProperty('--y',random(8,94)+'%');p.style.setProperty('--size',random(p.classList.contains('star')?4:1.5,p.classList.contains('star')?8:3.8)+'px');p.style.setProperty('--alpha',random(.5,.95));p.style.setProperty('--duration',random(10,17)+'s');p.style.setProperty('--dx',random(-4,4)+'px');if(initial)p.style.setProperty('--delay',-random(0,17)+'s');}
+    for(let n=0;n<12;n++){const p=document.createElement('span');if(n%5===0)p.className='star';vary(p,true);p.addEventListener('animationiteration',()=>vary(p,false));dust.append(p)}
+    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>layer.classList.toggle('in-view',entry.isIntersecting)).observe(layer);else layer.classList.add('in-view');
+    }
+    })();
     if(!rights.has('memory')&&!rights.has('treasures')){
       $('bundle').hidden=false;
       $('bundle').onclick=()=>buy(['memory','treasures']).catch(e=>status.textContent=e.message);

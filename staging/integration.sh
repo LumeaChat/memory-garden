@@ -7,7 +7,6 @@ scratch=$(mktemp -d)
 trap 'python -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$scratch"' EXIT
 git archive "$game" games-api preview-500/launch-candidate preview-500/free-tree-progression.js platform-preview/guest-policy-v1.js platform-preview/checkout-consent-v1.js platform-preview/avatar-picker-v1.js platform-preview/avatars platform-preview/privacy.html platform-preview/upgrade-message.css platform-preview/welcome.css > "$scratch/source.tar"
 tar xf "$scratch/source.tar" -C "$scratch"
-git show 7fc1481ecc03dc24a0ea3f4934ad2776d9caaf81:tidy-manor-development/enchanted-kitchen.png > "$scratch/kitchen.png"
 git show "$game:platform-preview/terms.html" > "$scratch/platform-preview/terms.html"
 python staging/prepare.py "$scratch"
 git -C "$scratch" apply --unidiff-zero "$PWD/staging/accounts.patch"
