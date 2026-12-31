@@ -86,3 +86,72 @@ for suffix in ("return;", "render();"):
 patch("account-journey.js", "pending:Boolean(keyFlight)",
       """pending:Boolean(keyFlight)||(!keyReleased&&keyRegion.length>0&&
         keyRegion.every(i=>mode==='weave'?done[i]:cells[i]===null))""")
+
+# Stage 3. Build into the disposable launch copy only.
+def edit(path, changes):
+    code = path.read_text()
+    for old, new in changes.items():
+        assert old in code, (path, old)
+        code = code.replace(old, new)
+    path.write_text(code)
+
+
+launch = cloud.parent
+edit(launch.parent/"free-tree-progression.js", {
+    "cap=100": "cap=50", "if(limit!==100": "if(limit!==50&&limit!==100"})
+edit(launch/"state-v1.js", {
+    "return paid ? 500 : 100": "return paid ? 500 : 50",
+    "const dev = !guest &&": "const dev = false &&"})
+edit(launch/"index.html", {"500-LEVEL PREVIEW": "GAME PREVIEW"})
+edit(root/"platform-preview/guest-policy-v1.js", {
+    "Save your progress,": "Sign in to buy or restore purchases. Save your progress,"})
+for file in ("map-v1.js","victory-nav-v1.js"):
+    page = launch/file
+    edit(page, {"=== 100":"=== 50",
+                "through level 500":"with future levels included"})
+edit(launch/"map-v1.js", {
+    "===100":"===50", "First 100 levels free":"First 50 levels free",
+    "all 500 levels":"all levels",
+    "(limit===50?'Free · ':'')+limit+' levels": "(limit===50?'First 50 free':'Unlocked')+'",
+    "Keep your rewards":"Sign in with the same account to restore purchases. Keep your rewards"})
+edit(launch/"victory-nav-v1.js", {
+    "> 100":"> 50", "500 levels and more sanctuaries.":"Future levels included. Sanctuary locks apply.",
+    " with 500 levels":"", "Payments are not enabled in this preview.":
+    "Sign in to purchase or restore your upgrade."})
+edit(launch/"purchase-view-v1.js", {
+    "Tree of Life levels 1–500":"Tree of Life including future levels",
+    "all 500 levels":"all levels", "'500 levels'":"'Full access'"})
+
+# Guest storage stays separate from account snapshots. Guard before loading
+# a saved design or advancing the cursor, including the restart button.
+for account in (False, True):
+    prefix = "account-" if account else ""
+    if not account:
+        for file in ("index.html","journey.js"):
+            shutil.copyfile(source/file,dest/file)
+        patch("index.html","const developerTest=new URLSearchParams(location.search).get('dev')==='1';",
+              "const developerTest=false;")
+    else:
+        patch("account.html","<title>",'''<script src="/platform-preview/checkout-consent-v1.js"></script>
+<script src="/preview-500/launch-candidate/interface-v1.js"></script><title>''')
+    journey = prefix+"journey.js"
+    patch(journey,"function showHome(snapshot,feedback='',earned=false){",
+          Path("staging/mosaic_access.js").read_text()+"\nfunction showHome(snapshot,feedback='',earned=false){")
+    patch(journey,"  const entry=levelForSave(snapshot);",'''  const entry=levelForSave(snapshot);
+  if(entry.id>50&&!fullJourney)return upgradeMosaics(true);''')
+    patch(journey,"  function proceed(restart){",'''  function proceed(restart){
+    if(!restart&&completed&&entry.id>=50&&!fullJourney)return upgradeMosaics(false);''')
+    patch(journey,"function beginPhase(entry,phase,snapshot=null){", """function beginPhase(entry,phase,snapshot=null){
+  if(entry.id>50&&!fullJourney)return upgradeMosaics(true);""")
+
+edit(launch/"memory.html", {
+    "through level 500":"with future levels included",
+    " with 500 levels":"", "100 free levels":"50 free levels",
+    "launchState.cap === 100 && progress.snapshot().completed.length === 100 && level === 100":
+    "launchState.cap === 50 && progress.snapshot().completed.length === 50 && level === 50"})
+# Reuse just the pinned consent and checkout path. The map's motion and
+# settings hooks are specific to Memory and Treasures.
+ui = (launch/"interface-v1.js").read_text()
+checkout = ui[ui.index("  async function commerce("):ui.index("  async function waitForRoundArt(")]
+(dest/"checkout.js").write_text("window.MysticInterface=(()=>{\n"+checkout+"return {checkout};})();")
+patch("account.html","/preview-500/launch-candidate/interface-v1.js","/mystic-tapestries-development/checkout.js")

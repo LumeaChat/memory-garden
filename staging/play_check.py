@@ -26,9 +26,9 @@ def play(client, cookie, secret, scenario=None):
             if not req.url.startswith(ORIGIN+"/"):
                 return handler.abort()
             path = urlsplit(req.url).path[1:]
-            if path.startswith("games-api/stage2/"):
+            if path.startswith(("games-api/stage2/", "games-api/commerce")):
                 headers = req.all_headers()
-                if headers.get("cookie") != cookie+"="+secret or headers.get("x-mystic-stage") != "2":
+                if headers.get("cookie") != cookie+"="+secret or ("/stage2/" in path and headers.get("x-mystic-stage") != "2"):
                     return handler.abort()
                 if req.method != "GET" and headers.get("origin") != ORIGIN:
                     return handler.abort()

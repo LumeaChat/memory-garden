@@ -17,6 +17,7 @@ const stageSync = (() => {
   }
   async function boot(){
     if(!/^\?account=1(&route=[123])?$/.test(location.search) || developerTest || relaxedEntry)throw Error("Account preview only");
+    fullJourney=(await api('access')).owned;
     if(routeVersion!==await api('route'))throw Error('Use assigned journey');
     const saved=await api('saves'), balance=await api('wallet');
     version=saved.version;

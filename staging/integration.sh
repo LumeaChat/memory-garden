@@ -8,6 +8,7 @@ git archive "$game" games-api preview-500/launch-candidate preview-500/free-tree
 tar xf "$scratch/source.tar" -C "$scratch"
 python staging/prepare.py "$scratch"
 git -C "$scratch" apply --unidiff-zero "$PWD/staging/accounts.patch"
+git -C "$scratch" apply --unidiff-zero "$PWD/staging/commerce.patch"
 git -C ../lumea-prototype show "$host:backend/app/mystic_hosting.py" > "$scratch/mystic_hosting.py"
 export PYTHONPATH="$scratch:$scratch/games-api:${PYTHONPATH:-}"
 mkdir -p "$scratch/hosting/app"

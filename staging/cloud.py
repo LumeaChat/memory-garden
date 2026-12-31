@@ -54,7 +54,8 @@ def install(stage, owner, player, socket):
             grants = {r[0] for r in db.execute(
                 "SELECT world FROM sanctuary_rights WHERE owner=? AND game=?", (account, game))}
             ownership = owned(object_session(subject), subject.id)
-            if (game, "life") in ownership:
+            cap = 500 if (game, "life") in ownership else 50
+            if cap > 50:
                 grants.update(w for g,w in ownership if g==game)
             if world not in economy.WORLDS or world != "life" and world not in grants:
                 raise HTTPException(403, "Sanctuary locked")
@@ -63,8 +64,14 @@ def install(stage, owner, player, socket):
             rev, mutation, fingerprint, raw = previous or (0, None, None, "{}")
             worlds = json.loads(raw)
             state = worlds.setdefault(world, economy.blank())
+            # Keep inaccessible rounds in the immutable history and out of the client.
+            held = {k:r for k,r in state["rounds"].items() if r["level"] > cap}
+            for key in held:
+                del state["rounds"][key]
             wallet = store.balances(db, account)
             if payload:
+                if isinstance(payload.command, economy.Start) and payload.command.level > cap:
+                    raise HTTPException(403, "Upgrade required")
                 if payload.player != subject.id:
                     raise HTTPException(403, "Session changed")
                 key = digest(world+"|"+payload.model_dump_json())
@@ -75,7 +82,7 @@ def install(stage, owner, player, socket):
                         conflict("Reload newer cloud revision")
                     state.update(coins=wallet["coins"], crystals=wallet["crystals"])
                     rounds = {k: (v["level"], v["mode"]) for k,v in state["rounds"].items()}
-                    economy.apply(game, state, payload, 50, timed_enabled=True,
+                    economy.apply(game, state, payload, cap, timed_enabled=True,
                                   received=received, now=clock())
                     if world == "life" and isinstance(payload.command, economy.Start):
                         for item in state["rounds"].values():
@@ -97,6 +104,7 @@ def install(stage, owner, player, socket):
                                 (account, event, game, encode(delta))).rowcount:
                             conflict("Insufficient funds or duplicate receipt")
                         wallet = store.balances(db, account)
+                    state["rounds"].update(held)
                     body = encode(worlds)
                     if len(body.encode()) > 2097152:
                         raise HTTPException(413, "Finish outstanding rounds")
@@ -107,14 +115,16 @@ def install(stage, owner, player, socket):
             now = clock()
             return dict(player=subject.id, sessionExpires=request.state.session_expires,
                 world=world, timedAvailable=game=="memory", revision=rev, mutation=mutation,
-                limits=[50 if w=="life" or w in grants else 0 for w in economy.WORLDS],
+                entitlementReview=bool(held or state["completed"] > cap),
+                limits=[cap if w=="life" or w in grants else 0 for w in economy.WORLDS],
                 data=dict(version=1, completedThrough=state["completed"],
-                          rounds=[economy.visible_round(r, now) for r in state["rounds"].values()]),
+                          rounds=[economy.visible_round(r, now) for r in state["rounds"].values() if r["level"] <= cap]),
                 collections=[worlds.get(w, {}).get("cards", []) for w in economy.WORLDS],
                 cardOrders=[economy.CARD_ORDERS[w][game] for w in economy.WORLDS],
                 crystalCollections=[worlds.get(w, {}).get("earnedCrystals", 0) for w in economy.WORLDS],
                 ledger=dict(coins=wallet["coins"], crystals=wallet["crystals"],
-                            **{k:state[k] for k in ("cards","purchases","receipt")}))
+                            **{k:state[k] for k in ("cards","purchases")},
+                            receipt=None if held else state["receipt"]))
 
     @stage.get("/economy/{game}")
     def load(game: Game, request: Request, world: str="life", account=Depends(owner), subject=Depends(player)):

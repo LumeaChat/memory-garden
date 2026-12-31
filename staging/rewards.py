@@ -9,6 +9,7 @@ from uuid import uuid4
 from fastapi import Depends, HTTPException
 from pydantic import Field
 
+from .access import require_level
 from .cloud import guard
 from .migration import clear_id, mosaic_slot
 from .postgres import Postgres
@@ -19,7 +20,7 @@ MOSAIC_WORKERS = BoundedSemaphore(1)
 
 
 class Start(Input):
-    level: int = Field(ge=1, le=50)
+    level: int = Field(ge=1, le=500)
     mode: Literal["classic", "memory", "easy", "medium", "hard", "shatter", "restore"]
 
 
@@ -64,7 +65,7 @@ def read(db, owner, game):
                       (owner, game)).fetchone()
 
 
-def install(stage, owner, socket):
+def install(stage, owner, player, socket):
     import economy  # exported from the pinned Mystic accounts revision
     store = Postgres(socket, "mystic_verifier")
 
@@ -79,7 +80,8 @@ def install(stage, owner, socket):
             return route_version(db, account)
 
     @stage.post("/rounds/{game}")
-    def issue(game: Game, data: Start, account=Depends(owner)):
+    def issue(game: Game, data: Start, account=Depends(owner), subject=Depends(player)):
+        require_level(subject, game, data.level)
         with store.transaction() as db:
             guard(db, account, game)
             if db.execute("SELECT 1 FROM cloud_history WHERE owner=? AND game=?", (account, game)).fetchone():
@@ -108,7 +110,7 @@ def install(stage, owner, socket):
         return {"ticket": ticket, "level": data.level, "mode": data.mode}
 
     @stage.post("/replay/{game}")
-    def replay(game: Game, data: Replay, account=Depends(owner)):
+    def replay(game: Game, data: Replay, account=Depends(owner), subject=Depends(player)):
         with store.transaction() as db:
             guard(db, account, game)
             if db.execute("SELECT 1 FROM cloud_history WHERE owner=? AND game=?", (account, game)).fetchone():
@@ -119,6 +121,7 @@ def install(stage, owner, socket):
         # No DB connection or global write lock held during expensive verification.
         state = json.loads(prior[1])
         level, mode = state["level"], state["mode"]
+        require_level(subject, game, level)
         if data.charge and (game!="mosaics" or not data.checkpoint):
             invalid()
         if game == "mosaics":

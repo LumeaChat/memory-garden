@@ -330,3 +330,36 @@ completion. The tests sample later boards and earlier catalogue routes.
 They do not certify every historical save format or every animation sequence.
 Before a private canary, verify actual roles, retention, capacity, backups,
 email quota, multi-device recovery and deployment isolation.
+
+## Stage 3 private payment and access rehearsal
+
+Run `sh staging/integration.sh` with the existing disposable dependencies and
+pinned repositories. This builds an isolated copy and applies commerce.patch to
+the account pin there. Only the synthetic FakeCheckout is accepted. No Stripe
+network, production account, product creation, listener or migration is needed.
+The rehearsal uses two identity connections because the account rate limiter
+opens its own transaction. Production capacity remains untested.
+
+The verified cookie selects the account. The authoritative game/life ownership
+row and the operator decision determine paid access. Old prices remain on
+existing orders. Single-game prices in GBP are £2.99 for Memory Garden and
+Mystic Treasures and £2.49 for Mystic Mosaics. The existing two-game
+Memory/Treasures bundle remains £4.99. Mosaics is sold separately.
+The free boundary is 50. Engine limits describe available content internally.
+Future levels are included subject to sanctuary locks.
+
+The existing Moonlight, Tropical Paradise and Enchanted Forest choices apply to
+Memory and Treasures. Choose one complimentary sanctuary per upgraded game
+before spending 10 crystals per additional sanctuary or paying £0.99 for one.
+The catalogue quotes £1.49 for two and £1.99 for three. After the free choice
+only two remain. Higher tiers are unreachable. Mosaics gains no sanctuary SKU.
+The disposable claim function spends from the verified shared ledger under the
+same transaction and lock as the claim. Existing independent grants remain.
+
+Review flagged legacy progress against original receipts. Keep inaccessible
+rounds in immutable history and restore them on verified ownership. Never
+derive ownership from client saves or checkout redirects. Refund/dispute
+webhooks preserve evidence. The pinned operator procedure requires matching
+full-order GBP refund evidence to issue a revoke decision. Partial refunds,
+dispute disposition, repurchase after revocation and unresolved legacy ownership
+require policy review. No automatic clawback of currency, inventory or progress.

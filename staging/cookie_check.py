@@ -1,4 +1,5 @@
 """Only invoked inside the disposable integration cluster."""
+from pathlib import Path
 import base64
 import os
 import secrets
@@ -25,7 +26,7 @@ def setup(socket):
                            database=DATABASE, query={"host": socket, "port": "5432"}))
     with engine.begin() as db:
         for statement in (
-            "CREATE ROLE mystic_identity LOGIN CONNECTION LIMIT 1",
+            "CREATE ROLE mystic_identity LOGIN CONNECTION LIMIT 2",
             "GRANT CONNECT ON DATABASE mystic_stage2 TO mystic_identity",
             "ALTER ROLE mystic_identity SET search_path = identity_stage",
             "SET ROLE mystic_owner", "CREATE SCHEMA identity_stage",
@@ -33,7 +34,13 @@ def setup(socket):
             "GRANT USAGE ON SCHEMA identity_stage TO mystic_identity"):
             db.execute(text(statement))
         Base.metadata.create_all(db)
-        db.execute(text("GRANT SELECT ON mystic_ownership TO mystic_identity"))
+        db.exec_driver_sql(Path("staging/claim.sql").read_text())
+        db.exec_driver_sql("REVOKE ALL ON FUNCTION spend_crystals(text,text,text) FROM PUBLIC")
+        db.exec_driver_sql("GRANT EXECUTE ON FUNCTION spend_crystals(text,text,text) TO mystic_identity")
+        db.exec_driver_sql("""GRANT SELECT ON mystic_refund_decisions, mystic_retained_purchases TO mystic_identity""")
+        db.exec_driver_sql("""GRANT SELECT, INSERT ON mystic_ownership, mystic_library,
+            mystic_payment_events, mystic_refund_evidence, mystic_crystal_claims TO mystic_identity""")
+        db.exec_driver_sql("""GRANT SELECT, INSERT, UPDATE ON mystic_orders, mystic_supply_consents TO mystic_identity""")
         db.execute(text("""GRANT SELECT, INSERT, UPDATE, DELETE ON mystic_players,
             mystic_tickets, mystic_rate_limits, mystic_player_profiles,
             mystic_terms_acceptances TO mystic_identity"""))
@@ -44,7 +51,9 @@ def run():
     socket = os.environ["PGHOST"]
     setup(socket)
     mail = []
-    games = candidate(socket, create_app, lambda *args: mail.append(args))
+    from test_commerce import FakeCheckout
+    fake = FakeCheckout()
+    games = candidate(socket, create_app, lambda *args: mail.append(args), fixture=fake)
     lumea = FastAPI()
 
     @lumea.get("/me")
@@ -55,13 +64,16 @@ def run():
     routed = dispatch(lumea, games, {"lumea.invalid"}, token=gate)
     headers = {"origin": ORIGIN, "authorization": "Basic " + gate.decode(), "x-mystic-stage": "2"}
     prefix = "/games-api/stage2/"
+    from . import payment_checks
+    payment_checks.run(socket, headers, routed, fake)
+    mail.clear()
     from . import later_checks
     later_checks.run(routed, headers, COOKIE)
     with TestClient(routed, base_url=ORIGIN) as client:
         assert client.get("/games-api/me").status_code == 401
         client.headers.update(headers)
         assert client.get(prefix+"wallet/memory").status_code == 401
-        assert client.post("/games-api/commerce/webhook").status_code == 404
+        assert client.post("/games-api/commerce/webhook").status_code == 400
         assert client.get("https://unknown.invalid/me").status_code == 421
         assert client.get("https://lumea.invalid/games-api/me").status_code == 404
         probe = client.get("https://lumea.invalid/me", headers={
