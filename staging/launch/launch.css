@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.5 system-ui;color:#f8eed5;background:#0a1c24}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 14%,#24534b,transparent 71%),linear-gradient(150deg,#102c30,#091720)}
+header,header a{display:flex;align-items:center;gap:14px}
+header{padding:16px 5%;border-bottom:1px solid #efcd8640;background:#071b20a8;flex-wrap:wrap}
+header a{font: bold 23px Georgia;color:#ffdea0;text-decoration:none;margin-right:auto}
+main{width:min(1200px,93%);margin:4vh auto;text-align:center;padding-bottom:24px}
+.crest{color:#ffd480;font:28px Georgia;display:flex;align-items:center;justify-content:center;gap:12px}
+.crest:before,.crest:after{content:'';width:92px;height:1px;background:#d7ac62}
+h1,h2{font:normal clamp(36px,5vw,68px)/1.1 Georgia;margin:12px 0;color:#ffe4ae;text-shadow:0 2px 6px #0006}
+h2{font-size:clamp(23px,2.1vw,30px)}
+p{margin:10px 0 20px;color:#c6deda}
+#games{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:32px auto}
+article,dialog{background:linear-gradient(#1b4142,#0e242c);border:1px solid #caa264;border-radius:22px;box-shadow:0 12px 28px #0004}
+article{overflow:hidden;padding-bottom:12px;display:flex;flex-direction:column;align-items:center}
+article img{width:100%;aspect-ratio:1.13;object-fit:cover;object-position:center 39%;border-bottom:1px solid #caac74}
+article p{font-size:14px;padding:0 16px;margin:0 0 17px}
+button,input,.primary{font:inherit;border:1px solid #c9ab72;border-radius:24px;padding:10px 17px;background:#123438;color:#ffe6ae;cursor:pointer}
+.primary{display:block;width:87%;margin:auto auto 6px;background:linear-gradient(#ffe1a0,#e6ab55);color:#322412;font-weight:bold;text-decoration:none}
+button:hover,a:hover{filter:brightness(1.15)}
+.minor{border:0;background:transparent;font-size:14px}
+.soon{margin:auto;color:#f2d89e;letter-spacing:.14em;text-transform:uppercase}
+.fine,#status{font-size:14px}
+dialog{width:min(430px,93%);padding:26px}
+dialog::backdrop{background:#04151bcc}
+.close{float:right}
+dialog input:not([type=checkbox]){width:100%;margin-bottom:10px;border-radius:10px}
+dialog button{margin:4px}
+@media(max-width:940px){#games{grid-template-columns:repeat(2,1fr)}main{max-width:660px}}
+@media(max-width:580px){header{gap:6px}header a{font-size:19px;gap:6px}#wallet{order:3;width:100%;text-align:center;font-size:14px}#games{grid-template-columns:1fr;margin-top:18px}article img{aspect-ratio:2}main{width:89%;margin-top:22px}}
