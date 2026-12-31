@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-node staging/cache_check.cjs
+if [ "${STAGE4_SHOP_ONLY:-}" != 1 ]; then node staging/cache_check.cjs; fi
 game=6c3f886a51f99391285a036683d811e60ce94dba
 host=1e351d268f9861a89a130921d5eb36b13f83640c
 scratch=$(mktemp -d)
@@ -18,6 +18,8 @@ cp "$scratch/mystic_hosting.py" "$scratch/hosting/app/"
 touch "$scratch/hosting/app/__init__.py"
 git -C ../lumea-prototype show "$host:backend/app/mystic_stage.py" > "$scratch/hosting/app/mystic_stage.py"
 git -C ../lumea-prototype show "$host:backend/tests/test_mystic_hosting.py" > "$scratch/hosting/test_hosts.py"
+if [ "${STAGE4_SHOP_ONLY:-}" != 1 ]; then
 PYTHONPATH="$scratch/hosting:$PYTHONPATH" python -m pytest -q "$scratch/hosting/test_hosts.py" -k "exact_hosts or disabled_and_incomplete or invalid_gate or dedicated_mail_allowlist"
+fi
 export STAGE2_COOKIE_CHECK=1
 sh staging/check_pg.sh

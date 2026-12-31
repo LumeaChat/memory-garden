@@ -9,6 +9,7 @@ initdb -U postgres --no-locale -E UTF8 -A trust -D "$root/data" >/dev/null
 trap 'pg_ctl -D "$root/data" -m fast stop >/dev/null; python -c "import shutil,sys; shutil.rmtree(sys.argv[1])" "$root"' EXIT
 pg_ctl -D "$root/data" -l "$root/log" -o "-h '' -k $root -p 5432" start
 psql -X -v ON_ERROR_STOP=1 -q -d postgres -f staging/disposable.sql
+if [ "${STAGE4_SHOP_ONLY:-}" = 1 ]; then python -m staging.cookie_check; exit 0; fi
 python -m unittest -v staging.test_service staging.pg_checks
 python -m staging.browser_check
 if [ "${STAGE2_COOKIE_CHECK:-}" = 1 ]; then python -m staging.cookie_check; fi

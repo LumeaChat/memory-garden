@@ -5,37 +5,50 @@
 +GAMES = {"mosaics":"Mystic Mosaics", "memory": "Memory Garden", "treasures": "Mystic Treasures"}
 @@ -128 +128 @@
 -    games: list[Game] = Field(min_length=1, max_length=2)
-+    games: list[Literal["memory","treasures","mosaics"]] = Field(min_length=1, max_length=2)
++    games: list[Literal["memory","treasures","mosaics"]] = Field(min_length=1, max_length=3)
 @@ -166,2 +165,0 @@
 -    if not production:
 -        return {(row.game, row.world): row.source for row in rows}
-@@ -179 +177,4 @@
+@@ -179,2 +177,6 @@
 -        amount = GAME_UPGRADE if len(items) == 1 else GAME_BUNDLES[len(items)]
-+        if ("mosaics", "life") in items and len(items) != 1:
-+            raise HTTPException(422, "Mosaics is sold separately.")
-+        amount = 249 if items == [("mosaics", "life")] else (
-+            GAME_UPGRADE if len(items) == 1 else GAME_BUNDLES[len(items)])
-@@ -372 +373 @@
+-        label = GAMES[items[0][0]] + " upgrade" if len(items) == 1 else "Mystic Games bundle"
++        from staging.catalogue import PRICES
++        games = tuple(sorted(selection.games))
++        if games not in PRICES:
++            raise HTTPException(409, "Choose a listed game or bundle.")
++        amount = PRICES[games]
++        label = " + ".join(GAMES[game] for game in games) + " upgrade"
+@@ -372 +374 @@
 -                    decision.action == "revoke"} if live else set()
 +                    decision.action == "revoke"}
-@@ -405,0 +407,2 @@
+@@ -392,0 +395,2 @@
++        if order and any(db.get(Ownership, (player_id, *item)) for item in order.items):
++            raise HTTPException(409, "Your library changed. Review this checkout before continuing.")
+@@ -405,0 +410,2 @@
 +            if any(db.get(Ownership, (player_id, *item)) for item in items):
 +                raise HTTPException(409, "Previous purchase requires review.")
-@@ -483,2 +486,4 @@
+@@ -422,0 +429,2 @@
++        if order.status in PENDING and any(db.get(Ownership, (player_id, *item)) for item in order.items):
++            raise HTTPException(409, "This checkout now overlaps a previous purchase.")
+@@ -483,2 +491,4 @@
 -            wallet = db.get(EconomySave, (player_id, game, "life"))
 -            if not wallet or wallet.state["crystals"] < cost:
 +            from sqlalchemy import text
 +            db.execute(text("SELECT pg_advisory_xact_lock(128019, 2)"))
 +            if not db.scalar(text("SELECT spend_crystals(:player,:game,:world)"),
 +                             dict(player=player_id, game=game, world=world)):
-@@ -486,4 +490,0 @@
+@@ -486,4 +495,0 @@
 -            wallet.state = {**wallet.state, "crystals":wallet.state["crystals"]-cost}
 -            wallet.revision += 1
 -            wallet.mutation = secrets.token_hex(18)
 -            wallet.request_hash = "ownership-claim"
-@@ -493 +494 @@
+@@ -493 +499 @@
 -                         order_id=upgrade.order_id if live and not claimed else None))
 +                         order_id=upgrade.order_id if not claimed else None))
-@@ -545 +546 @@
+@@ -545 +551 @@
 -            if live or managed or db.scalar(select(Order.catalogue).where(Order.intent == intent)) in MANAGED_CATALOGUES:
 +            if payer_id or live or managed:
+@@ -620,2 +626 @@
+-                ownership = owned(db, player_id)
+-                if consent is None or risk or any(tuple(item) in ownership for item in order.items):
++                if consent is None or risk or any(db.get(Ownership, (player_id, *item)) for item in order.items):

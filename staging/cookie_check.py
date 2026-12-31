@@ -64,6 +64,9 @@ def run():
     routed = dispatch(lumea, games, {"lumea.invalid"}, token=gate)
     headers = {"origin": ORIGIN, "authorization": "Basic " + gate.decode(), "x-mystic-stage": "2"}
     prefix = "/games-api/stage2/"
+    if os.getenv("STAGE4_SHOP_ONLY")=="1":
+        from . import shop_checks
+        return shop_checks.run(socket,headers,routed,fake)
     from . import payment_checks
     payment_checks.run(socket, headers, routed, fake)
     mail.clear()

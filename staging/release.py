@@ -39,7 +39,13 @@ def assets(build):
 
 
 def install(app,build):
+    from .catalogue import PRICES
     files=assets(build)
+
+    @app.get("/shop.json")
+    def catalogue():
+        return [{"games": games, "pence": price} for games,price in PRICES.items()]
+
     @app.get("/{path:path}")
     def release(path:str,request:Request):
         if path in ("platform-preview/account.html","platform-preview/profile.html","platform-preview/my-games.html","platform-preview/","home.html"):
