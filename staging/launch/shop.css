@@ -1,0 +1,36 @@
+:host{display:block;color:#ffedc8;font:16px/1.45 system-ui;text-align:center;container-type:inline-size}
+*{box-sizing:border-box}
+h2,h3{font:normal 28px Georgia;color:#ffe4ae;margin:24px 0 14px}
+h3{font-size:21px;margin:6px 0}
+[role=status]{color:#e0ede5;font-size:15px}
+[role=alert]:empty{display:none}
+.singles,.bundles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bundles{grid-template-columns:repeat(2,minmax(0,1fr))}
+article{border:1px solid #ac925f;background:linear-gradient(130deg,#204841,#102932);border-radius:18px;overflow:hidden;padding-bottom:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.art{width:100%;aspect-ratio:3;background:no-repeat center/cover;border-bottom:1px solid #947346}
+.memory{background-image:url(/art/memory);background-position:50% 40%}
+.treasures{background-image:url(/art/treasures);background-position:50% 20%}
+.mosaics{background-image:url(/art/mosaics-landscape);background-size:contain;background-color:#25192a}
+button{color:#322412;background:linear-gradient(#ffe1a0,#e6ab55);cursor:pointer;padding:11px 20px;min-height:44px;font:600 15px system-ui;border-radius:26px;border:1px solid #ffd78b;margin-top:auto}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.6}
+.bundles article{flex-direction:row;justify-content:space-between;text-align:left;padding:16px;gap:15px}
+.bundles button{margin:0;flex-shrink:0}
+small{color:#a7e6c6;font-weight:bold}
+@container(max-width:850px){
+  .bundles{grid-template-columns:1fr}
+  .bundles article{padding:12px}
+  h3{font-size:18px}
+}
+@container(max-width:620px){
+  .singles{grid-template-columns:1fr}
+  .singles article{display:grid;grid-template-columns:39% 1fr;padding:0 10px 0 0;gap:6px 10px}
+  .art{grid-row:span 2;aspect-ratio:auto;height:100%;border:0}
+  .mosaics{background-image:url(/art/mosaics);background-size:auto 100%}
+  h2{font-size:24px;margin:18px 0 10px}
+  h3{margin:9px 0 0}
+  button{font-size:14px;padding:8px 10px}
+  .singles button{margin:0 0 10px}
+  .bundles article{gap:6px}
+  .bundles h3{margin:3px 0;font-size:16px}
+}

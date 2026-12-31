@@ -62,3 +62,6 @@ header{min-height:68px}
 @keyframes gateway-dust{0%{opacity:0;transform:translate(0,0) scale(.45)}22%{opacity:var(--alpha);transform:translate(0,-2px) scale(1)}42%{opacity:var(--alpha);transform:translate(calc(var(--dx) * .4),-4px) scale(.9)}72%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}100%{opacity:0;transform:translate(var(--dx),-8px) scale(.55)}}
 .cover-motion:not(.in-view) .magic-dust span,.cover-motion:not(.in-view) i:after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.cover-motion{display:none}}
+header .shopLink,.offers{font:16px system-ui;text-decoration:none;color:#ffe4ae;padding:10px 14px;border:1px solid #c9ab72;border-radius:24px;margin:0}
+.offers{display:inline-block;margin-bottom:8px}
+@media(max-width:580px){header .shopLink,header button{font-size:14px;padding:10px}header{padding:10px 3%}header a img{width:28px}}

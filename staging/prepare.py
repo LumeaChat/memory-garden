@@ -213,3 +213,21 @@ for prefix,page in (("", "index.html"),("account-","account.html")):
     route.searchParams.set(typeof stageSync==='undefined'?'guest':'account','1');
     route.searchParams.set('view',action);
     location.assign(route);"""+code[end:])
+
+# Use the same game offers inside the map while retaining the sanctuary
+# controls and the original rare-crystal exchange.
+edit(launch/"index.html",{'<script src="/library.js':'<script src="/shop.js?v=1"></script><script src="/library.js'})
+code=map_file.read_text()
+start=code.index('function shop() {')
+end=code.index('async function exploreGames(',start)
+map_file.write_text(code[:start]+"""function shop() {
+  selectScreen('shop');
+  screen.innerHTML=pageHeading('shop','Mystic Shop')+
+    '<div id="game-offers"></div><button class="previewbtn" id="shop-worlds">Sanctuaries</button>'+
+    '<section class="bundle shop-exchange" id="shop-exchange-area"></section>';
+  screen.querySelector('#shop-worlds').onclick=()=>openSanctuaries();
+  addShopExchange();
+  void MysticShop(screen.querySelector('#game-offers'),!!launch.cloud,
+    ()=>location.assign('/?account=1'));
+}
+"""+code[end:])

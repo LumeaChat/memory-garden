@@ -344,7 +344,7 @@ The verified cookie selects the account. The authoritative game/life ownership
 row and the operator decision determine paid access. Old prices remain on
 existing orders. Single-game prices in GBP are £2.99 for Memory Garden and
 Mystic Treasures and £2.49 for Mystic Mosaics. The existing two-game
-Memory/Treasures bundle remains £4.99. Mosaics is sold separately.
+Memory/Treasures bundle remains £4.99. Stage 4 adds the other bundles below.
 The free boundary is 50. Engine limits describe available content internally.
 Future levels are included subject to sanctuary locks.
 
@@ -400,3 +400,19 @@ A synthetic worker check exercises retirement of old Memory Garden caches.
 Real service worker updates, physical devices, mail and payment operations,
 privacy retention, backup recovery at scale and the private canary still need
 Stage 5 verification. No real payment provider is accepted here.
+
+## Stage 4 shop and bundles
+
+The Shop link opens `/?shop=1` inside the private candidate. The same shop
+appears in the game map beside the existing exchange and sanctuary controls.
+The server uses staging/catalogue.py for the display catalogue and for new
+game quotes. Memory Garden with Mystic Treasures costs £4.99. Either game with
+Mystic Mosaics costs £4.49. All three cost £6.99. Only complete game sets
+with no owned games are eligible. No automatic prorating applies.
+
+Run `STAGE4_SHOP_ONLY=1 sh staging/integration.sh` with the existing isolated
+dependencies. This limits testing to synthetic orders, signed fixture events
+and intercepted shop browser journeys. It refreshes the [desktop](screenshots/shop-desktop.png)
+and [mobile](screenshots/shop-mobile.png) shop screenshots. A pending order
+retains its original amount and item list. If an overlapping entitlement is
+found when a paid event arrives, the whole order goes to review.

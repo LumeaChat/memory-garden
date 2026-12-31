@@ -26,14 +26,14 @@
       button($('body'),'Restore purchases',async()=>{
         await owned(); location.replace('/?restored=1');
       });
-      button($('body'),'Sign out',async()=>{await api('logout',{});location.replace('/')});
+      button($('body'),'Sign out',async()=>{await api('logout',{});location.replace(location.search.includes('shop=1')?'/?shop=1':'/')});
       return;
     }
     show('Sign in','Use your verified Mystic Games account to save across devices and restore purchases. Guest progress stays separate.');
     $('body').insertAdjacentHTML('beforeend','<form id="login"><input type="email" required autocomplete="email" aria-label="Email" placeholder="Email"><input type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password"><button>Sign in</button></form>');
     $('login').onsubmit=async e=>{
       e.preventDefault();const [email,password]=e.target.elements;
-      try{await api('login',{email:email.value,password:password.value});location.replace('/')}
+      try{await api('login',{email:email.value,password:password.value});location.replace(location.search.includes('shop=1')?'/?shop=1':'/')}
       catch(error){$('notice').textContent=error.message}
     };
   }
@@ -51,6 +51,14 @@
       $('wallet').textContent=w.coins+' coins · '+w.crystals+' rare crystals';
     }
     const query=new URLSearchParams(location.search);
+    if(query.has('shop')){
+      document.title='Shop · Mystic Games';
+      const back=document.querySelector('.shopLink');
+      back.href='/';back.textContent='Home';
+      document.querySelector('main').innerHTML='<h1>Mystic Shop</h1><div id="offers"></div>';
+      await MysticShop($('offers'),!!me,account);
+      return;
+    }
     status.textContent=me?(query.has('restored')?'Purchases checked. ':'')+
       'Your verified library · '+rights.size+' of 3 games upgraded':
       'Guest play · Sign in to save across devices and restore purchases.';
@@ -102,10 +110,6 @@
     if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>layer.classList.toggle('in-view',entry.isIntersecting)).observe(layer);else layer.classList.add('in-view');
     }
     })();
-    if(!rights.has('memory')&&!rights.has('treasures')){
-      $('bundle').hidden=false;
-      $('bundle').onclick=()=>buy(['memory','treasures']).catch(e=>status.textContent=e.message);
-    }
     if(query.has('account'))account();
     if(Object.hasOwn(games,query.get('play')))$(query.get('play')).querySelector('a').click();
   }catch{status.textContent='Library unavailable. Reload to reconnect safely.'}

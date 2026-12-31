@@ -3,16 +3,16 @@
 <title>Mystic Games</title>
 <link rel="manifest" href="/manifest.webmanifest?v=mg4">
 <meta name="theme-color" content="#122e30">
-<link rel="stylesheet" href="/launch.css?v=mg4c">
+<link rel="stylesheet" href="/launch.css?v=mg4d">
 <header><a href="/"><img src="/icon.svg" width="38" alt=""> Mystic Games</a>
-<span id="wallet" aria-live="polite"></span><button id="account">Sign in</button></header>
+<span id="wallet" aria-live="polite"></span><a class="shopLink" href="/?shop=1">Shop</a><button id="account">Sign in</button></header>
 <main>
 <div class="crest">✦</div>
 <h1>Choose your world</h1>
 <p>Play the first 50 levels of each game free.</p>
 <section id="games" aria-label="Games"></section>
 <p id="status" role="status">Checking your library…</p>
-<button id="bundle" hidden>Memory Garden + Mystic Treasures · £4.99 once</button>
+<a class="offers" href="/?shop=1">Explore games and bundles</a>
 <p class="fine">One-time upgrades include future levels. Sanctuary locks still apply.</p>
 </main>
 <dialog id="panel"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
@@ -20,4 +20,5 @@
 <script src="/platform-preview/checkout-consent-v1.js?v=mg4"></script>
 <script src="/mystic-tapestries-development/checkout.js?v=mg4"></script>
 <script src="/library.js?v=mg4"></script>
-<script src="/launch.js?v=mg4c"></script></html>
+<script src="/shop.js?v=1"></script>
+<script src="/launch.js?v=mg4d"></script></html>
