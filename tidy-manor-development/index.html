@@ -84,7 +84,7 @@ render();progress(60);try{await readyImages();if(token!==epoch)return;progress(7
   if(!validateLayout(board.path))throw Error('Room replay failed');
   board.ms=Math.round(performance.now()-began);
 if(token!==epoch)return;progress(100);await new Promise(resolve=>setTimeout(resolve,220));if(token!==epoch)return;loading.remove();{document.getElementById('layout-debug')?.remove();const d=document.createElement('div');d.id='layout-debug';d.style.cssText='position:fixed;max-width:95vw;top:4px;left:4px;z-index:99999;background:#171717e8;color:white;font:11px monospace;padding:5px;pointer-events:none';d.textContent='DEBUG D03 | '+generatorUsed+' | types '+types.length+' | close matching pairs '+board.close+' (<12px) min '+board.nearest+'px | nearby '+board.pairs+' max '+board.max+' | '+board.ms+'ms';document.body.append(d)}busy=false;requestAnimationFrame(()=>{if(token===epoch)intro()})}catch(err){if(token!==epoch)return;console.error(err);loading.textContent="Room preparation failed. Tap to retry.";loading.onclick=()=>{loading.onclick=null;start()}}}
-function render(keepObjects=false){ $('baskets').innerHTML=Array.from({length:4},(_,i)=>{const b=active[i];if(i>=basketCapacity)return '<button class="basket locked" data-unlock="basket" data-slot="'+i+'" aria-label="Unlock basket '+(i+1)+'"><span class="lock-mark">🔒</span><span class="object-name">Unlock</span></button>';return b?'<div class="basket" data-t="'+b.t+'" aria-label="'+names[b.t]+', '+b.left+' remaining"><strong>'+b.left+'</strong><span class="object-name">'+names[b.t]+'</span></div>':'<div class="basket empty" aria-label="Empty basket"><span class="object-name">Empty</span></div>'}).join('');$('docks').innerHTML=Array.from({length:6},(_,i)=>i>=dockCapacity?'<button class="dock locked" data-unlock="dock" data-slot="'+i+'" aria-label="Unlock dock '+(i+1)+'">🔒</button>':'<div class="dock" data-i="'+i+'">'+(docks[i]===undefined?'':atlasArt(docks[i])+(dockLabels[i]>Date.now()?'<span class="object-name" data-until="'+dockLabels[i]+'">'+names[docks[i]]+'</span>':''))+'</div>').join('');if(!keepObjects)$('objects').innerHTML=items.map(o=>'<button class="item" data-id="'+o.id+'" aria-label="'+names[o.t]+'" style="left:'+o.x+'%;top:'+o.y+'%;--s:'+o.s+';--r:'+o.r+'deg" data-type="'+o.t+'">'+sprite(o.t,o.v)+'</button>').join('')}
+function render(keepObjects=false){ $('baskets').innerHTML=Array.from({length:4},(_,i)=>{const b=active[i];if(i>=basketCapacity)return '<button class="basket locked" data-unlock="basket" data-slot="'+i+'" aria-label="Unlock basket '+(i+1)+'"><span class="lock-mark">🔒</span><span class="object-name">Unlock</span></button>';return b?'<div class="basket" data-t="'+b.t+'" aria-label="'+names[b.t]+', '+b.left+' remaining"><strong>'+b.left+'</strong><span class="object-name">'+names[b.t]+'</span></div>':'<div class="basket empty" aria-label="Empty basket"><span class="object-name">Empty</span></div>'}).join('');$('docks').innerHTML=Array.from({length:6},(_,i)=>i>=dockCapacity?'<button class="dock locked" data-unlock="dock" data-slot="'+i+'" aria-label="Unlock dock '+(i+1)+'">🔒</button>':'<div class="dock" data-i="'+i+'">'+(docks[i]===undefined?'':atlasArt(docks[i])+(dockLabels[i]>Date.now()?'<span class="object-name" data-until="'+dockLabels[i]+'">'+names[docks[i]]+'</span>':''))+'</div>').join('');if(!keepObjects)$('objects').innerHTML=items.map((o,i)=>'<button class="item" data-id="'+o.id+'" aria-label="'+names[o.t]+'" style="z-index:'+(surfaceDepth(o)*10000+i)+';left:'+o.x+'%;top:'+o.y+'%;--s:'+o.s+';--r:'+o.r+'deg" data-type="'+o.t+'">'+sprite(o.t,o.v)+'</button>').join('')}
 // Allocate the existing surface quotas before determining draw order.
 async function improveSpacing(list,radius,minimum,distance,needsFrame,resume){
   // Only exchanges between different types change the proximity graph.
@@ -296,32 +296,21 @@ async function constructBoard(random,token){
   throw Error('Room spacing exhausted');
 }
 function validateLayout(preferred=[]){
-  const els=$('objects').children;
-  const shapes=items.map((o,i)=>shapeInfo(els[i],o));
-  if(shapes.some(g=>!g))return null;
-  const indices=new Map(items.map((o,i)=>[o.id,i]));
-  const a=active.map(b=>({...b})),q=queue.map(b=>({...b})),d=[],gone=new Set();
-  // Check only blockers still present at this move. D03 normally removes
-  // the topmost item, so testing every original pair wastes most of the work.
-  let top=items.length-1;
-  for(const id of preferred){
-    const i=indices.get(id);
-    if(i===undefined||gone.has(i))return null;
-    const g=shapes[i];
-    for(let j=i+1;j<=top;j++){
-      if(gone.has(j)||(!groundedPlacement&&items[j].surface!==items[i].surface))continue;
-      const h=shapes[j];
-      if(h.b.right>g.b.left&&h.b.left<g.b.right&&h.b.bottom>g.b.top&&h.b.top<g.b.bottom&&alphaOverlap(g,h))return null;
-    }
-    if(i===top){do{top--}while(gone.has(top))}
-    const t=items[i].t,b=a.find(c=>c.t===t);
-    if(b)b.left--;
-    else if(d.length<dockCapacity)d.push(t);
-    else return null;
-    gone.add(i);
-    settleState(a,q,d,[]);
-  }
-  return gone.size===items.length&&!a.length&&!q.length&&!d.length?preferred:null;
+ const els=$('objects').children,shapes=items.map((o,i)=>shapeInfo(els[i],o));
+ if(shapes.some(g=>!g))return null;
+ const blockers=items.map((o,i)=>items.flatMap((p,j)=>{if(!above(j,i))return [];const g=shapes[i],h=shapes[j];return h.b.right>g.b.left&&h.b.left<g.b.right&&h.b.bottom>g.b.top&&h.b.top<g.b.bottom&&alphaOverlap(g,h)?[j]:[]}));
+ const rank=new Map(preferred.map((id,i)=>[id,i]));
+ const order=items.map((_,i)=>i).sort((i,j)=>(rank.get(items[i].id)??i)-(rank.get(items[j].id)??j));
+ const a=active.map(b=>({...b})),q=queue.map(b=>({...b})),d=[],gone=new Set(),path=[];
+ while(gone.size<items.length){
+ const available=order.filter(i=>!gone.has(i)&&blockers[i].every(j=>gone.has(j)));
+ let i=available.find(i=>a.some(b=>b.t===items[i].t));
+ if(i===undefined&&d.length<dockCapacity)i=available[0];
+ if(i===undefined)return null;
+ const t=items[i].t,b=a.find(c=>c.t===t);if(b)b.left--;else d.push(t);
+ gone.add(i);path.push(items[i].id);settleState(a,q,d,[]);
+ }
+ return !a.length&&!q.length&&!d.length?path:null;
 }
 function settle(){settleState(active,queue,docks,dockLabels)}
 function settleState(active,queue,docks,dockLabels){let changed=true;while(changed){changed=false;for(let i=0;i<active.length;i++){let b=active[i];if(b.left===0){active.splice(i,1);let next=queue.findIndex(q=>!active.some(a=>a.t===q.t));if(next>=0)active.splice(i,0,...queue.splice(next,1));changed=true;break}let d=docks.indexOf(b.t);if(d>=0){docks.splice(d,1);dockLabels.splice(d,1);b.left--;changed=true;break}}}}
@@ -329,8 +318,10 @@ function fly(el,target,t){if(!magic()||!target)return Promise.resolve();let a=el
 const alphaMasks=new Map();
 function shapeInfo(el,o){const img=el.querySelector('img');if(!img||!img.complete||!img.naturalWidth)return null;let mask=alphaMasks.get(img.src);if(!mask){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,64,64);mask=ctx.getImageData(0,0,64,64).data;releaseCanvas(c);alphaMasks.set(img.src,mask)}const b=img.getBoundingClientRect(),a=o.r*Math.PI/180;return {mask,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2,w:img.offsetWidth*zoom,h:img.offsetHeight*zoom,c:Math.cos(a),s:Math.sin(a),b}}
 function opaqueAt(g,x,y){const dx=x-g.cx,dy=y-g.cy,u=Math.floor(((dx*g.c+dy*g.s)/g.w+.5)*64),v=Math.floor(((-dx*g.s+dy*g.c)/g.h+.5)*64);return u>=0&&u<64&&v>=0&&v<64&&g.mask[(v*64+u)*4+3]>100}
-function pickShape(x,y){const els=$('objects').children;for(let j=items.length-1;j>=0;j--){const b=els[j].getBoundingClientRect();if(x<b.left||x>b.right||y<b.top||y>b.bottom)continue;const g=shapeInfo(els[j],items[j]);if(g&&opaqueAt(g,x,y))return els[j]}return null}
-function shapeBlocked(i){const els=$('objects').children,g=shapeInfo(els[i],items[i]);if(!g)return true;for(let j=i+1;j<items.length;j++){if(!groundedPlacement&&items[j].surface!==items[i].surface)continue;const rect=els[j].getBoundingClientRect();if(rect.right<=g.b.left||rect.left>=g.b.right||rect.bottom<=g.b.top||rect.top>=g.b.bottom)continue;const h=shapeInfo(els[j],items[j]);if(!h){const b=els[j].getBoundingClientRect();if(b.right>g.b.left&&b.left<g.b.right&&b.bottom>g.b.top&&b.top<g.b.bottom)return true;continue}if(h.b.right<=g.b.left||h.b.left>=g.b.right||h.b.bottom<=g.b.top||h.b.top>=g.b.bottom)continue;if(alphaOverlap(g,h))return true}return false}
+function surfaceDepth(o){if(o.surface==='front-table'||(room[0]==='Enchanted Library'&&o.zoneIndex<4))return 2;if(o.surface==='floor'||o.surface==='books')return 1;return 0}
+function above(i,j){const a=surfaceDepth(items[i]),b=surfaceDepth(items[j]);return a>b||(a===b&&i>j)}
+function pickShape(x,y){const els=$('objects').children;for(const j of items.map((_,i)=>i).sort((a,b)=>surfaceDepth(items[b])-surfaceDepth(items[a])||b-a)){const b=els[j].getBoundingClientRect();if(x<b.left||x>b.right||y<b.top||y>b.bottom)continue;const g=shapeInfo(els[j],items[j]);if(g&&opaqueAt(g,x,y))return els[j]}return null}
+function shapeBlocked(i){const els=$('objects').children,g=shapeInfo(els[i],items[i]);if(!g)return true;for(let j=0;j<items.length;j++){if(!above(j,i))continue;const rect=els[j].getBoundingClientRect();if(rect.right<=g.b.left||rect.left>=g.b.right||rect.bottom<=g.b.top||rect.top>=g.b.bottom)continue;const h=shapeInfo(els[j],items[j]);if(!h){const b=els[j].getBoundingClientRect();if(b.right>g.b.left&&b.left<g.b.right&&b.bottom>g.b.top&&b.top<g.b.bottom)return true;continue}if(h.b.right<=g.b.left||h.b.left>=g.b.right||h.b.bottom<=g.b.top||h.b.top>=g.b.bottom)continue;if(alphaOverlap(g,h))return true}return false}
 const opaqueSampleCounts=new WeakMap();
 function alphaOverlap(g,h){const small=g.w*g.h<h.w*h.h?g:h,other=small===g?h:g;let count=opaqueSampleCounts.get(small.mask);if(count===undefined){count=0;for(let i=3;i<small.mask.length;i+=4)if(small.mask[i]>100)count++;opaqueSampleCounts.set(small.mask,count)}const tolerance=Math.floor(count*.03);let overlap=0;for(let v=0;v<64;v++)for(let u=0;u<64;u++){if(small.mask[(v*64+u)*4+3]<=100)continue;const dx=((u+.5)/64-.5)*small.w,dy=((v+.5)/64-.5)*small.h;if(opaqueAt(other,small.cx+dx*small.c-dy*small.s,small.cy+dx*small.s+dy*small.c)&&++overlap>tolerance)return true}return false}
 async function collect(el){if(busy||won)return;let i=items.findIndex(o=>o.id===Number(el.dataset.id)),o=items[i];if(!o)return;if(shapeBlocked(i)){el.classList.remove('blocked-flash');void el.offsetWidth;el.classList.add('blocked-flash');setTimeout(()=>el.classList.remove('blocked-flash'),650);return}let basket=active.find(b=>b.t===o.t);if(!basket&&docks.length>=dockCapacity){$('status').textContent='Docks full · find a matching object or restart';return}busy=true;let token=epoch;let target=basket?$('baskets').querySelector('[data-t="'+o.t+'"]'):$('docks').children[docks.length];el.style.visibility='hidden';try{await Promise.race([fly(el,target,o.t),new Promise(resolve=>setTimeout(resolve,750))])}catch(err){console.warn('Collection animation failed',err)}if(token!==epoch)return;items.splice(i,1);if(basket)basket.left--;else {docks.push(o.t);dockLabels.push(Date.now()+3000)}try{
