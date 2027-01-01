@@ -182,90 +182,7 @@ async function constructBoard(random,token){
   const radius=Math.max(42,Math.min(74,innerWidth*.11))*1.15;
   const distance=(a,b)=>Math.sqrt(((a.x-b.x)*W/100)**2+((a.y-b.y)*H/100)**2);
 
-  const pools=new Map();
-  for(const o of items){
-    if(!pools.has(o.t))pools.set(o.t,[]);
-    pools.get(o.t).push(o);
-  }
-  // Deal one copy per type each round, keeping scarce space for large sets.
-  const deal=Array.from(pools.values()).sort((a,b)=>b.length-a.length);
-  const order=[];
-  for(let i=0;i<deal[0].length;i++)for(const group of deal)if(group[i])order.push(group[i]);
-  for(let trial=0;trial<3;trial++){
-    const minimum=botanicalPreview?Math.max(12,Math.min(radius*.55,W*[.028,.022,.016][trial])):Math.max(14,Math.min(radius*.72,W*[.041,.039,.028][trial]));
-    const remaining=new Map(),placed=[],near=new Set();
-    for(const o of items){
-      // Preserve D03's per-anchor sampling and RNG stream for Botanical.
-      const key=o.zoneIndex;
-      if(!remaining.has(key))remaining.set(key,[]);
-      remaining.get(key).push(o);
-    }
-    for(const source of order){
-      if(needsFrame())await resume();
-      const matches=placed.filter(p=>p.t===source.t);
-      let best,score=-Infinity,partner,swap;
-      for(const slots of remaining.values()){
-        if(!slots.length)continue;
-        const z=slots[0].zone;
-        for(let k=0;k<4;k++){
-          const p=sampleZone(z,random);
-          if(!supportFits({...slots[0],t:source.t,v:source.v},p,W,H))continue;
-          let closest=Infinity,pair=null,valid=true,penalty=0;
-          for(const m of matches){
-            const d=distance(m,p);
-            if(d<minimum){valid=false;break}
-            if(d<radius&&(pair||near.has(m))){
-              if(trial===0){valid=false;break}
-              penalty+=1000;
-            }
-            if(d<radius)pair=m;
-            closest=Math.min(closest,d);
-          }
-          if(!valid)continue;
-          let gap=radius*.5;
-          for(const other of placed)gap=Math.min(gap,distance(other,p));
-          const value=Math.min(closest,2.4*radius)+gap*2+random()*radius*.4+slots.length*1.5-penalty;
-          if(value>score){
-            const anchor=slots[slots.length-1];
-            best={...anchor,...p,t:source.t,v:source.v};
-            score=value;
-            partner=pair;
-          }
-        }
-      }
-      // A late quota can leave only one small surface. Exchange a
-      // previously isolated object with the stranded copy before retrying.
-      if(!best){
-        for(const slots of remaining.values()){
-          if(!slots.length)continue;
-          const z=slots[0].zone;
-          for(let k=0;k<6;k++){
-            const p=sampleZone(z,random);
-            for(const other of placed){
-              if(!supportFits({...slots[0],t:other.t,v:other.v},p,W,H)||!supportFits({...other,t:source.t,v:source.v},other,W,H))continue;
-              if(other.t===source.t||matches.some(m=>distance(m,other)<(trial?minimum:radius)))continue;
-              const peers=placed.filter(m=>m!==other&&m.t===other.t&&distance(m,p)<radius);
-              if(peers.some(m=>distance(m,p)<minimum))continue;
-              if(!trial&&(peers.length>1||near.has(peers[0])))continue;
-              const value=-peers.length*1000+Math.min(radius,...placed.map(m=>distance(m,p)));
-              if(value>score){
-                score=value;
-                swap=other;
-                partner=peers[0];
-                best={...slots.at(-1),...p,t:other.t,v:other.v};
-              }
-            }
-          }
-        }
-      }
-      if(!best)break;
-      if(swap)Object.assign(swap,{t:source.t,v:source.v});
-      remaining.get(best.zoneIndex).pop();
-      placed.push(best);
-      if(partner){near.add(partner);near.add(best)}
-    }
-    if(placed.length!==items.length)continue;
-    if(trial&&!libraryPlacement&&!botanicalPreview)await improveSpacing(placed,radius,minimum,distance,needsFrame,resume);
+  function planPath(placed){
     // Run the real replacement and dock logic on copies. Reverse the proof
     // for painting so even complete concealment has a legal removal order.
     const a=active.map(b=>({...b})),q=queue.map(b=>({...b})),d=[],path=[];
@@ -293,6 +210,107 @@ async function constructBoard(random,token){
       else b.left--;
       settleState(a,q,d,[]);
     }
+    return path;
+  }
+
+  const pools=new Map();
+  for(const o of items){
+    if(!pools.has(o.t))pools.set(o.t,[]);
+    pools.get(o.t).push(o);
+  }
+  // Deal one copy per type each round, keeping scarce space for large sets.
+  const deal=Array.from(pools.values()).sort((a,b)=>b.length-a.length);
+  const order=[];
+  for(let i=0;i<deal[0].length;i++)for(const group of deal)if(group[i])order.push(group[i]);
+  // At maximum density, deal the simulated moves into foreground slots
+  // first. Within each depth, reverse paint order exposes the next move.
+  const stress=previewParams.get('objects')==='350';
+  const depths=stress?items.map(surfaceDepth).sort((a,b)=>b-a):null;
+  for(let trial=0;trial<3;trial++){
+    const minimum=botanicalPreview?Math.max(12,Math.min(radius*.55,W*[.028,.022,.016][trial])):Math.max(14,Math.min(radius*.72,W*[.041,.039,.028][trial]));
+    const remaining=new Map(),placed=[],near=new Set();
+    for(const o of items){
+      // Preserve D03's per-anchor sampling and RNG stream for Botanical.
+      const key=o.zoneIndex;
+      if(!remaining.has(key))remaining.set(key,[]);
+      remaining.get(key).push(o);
+    }
+    for(const source of stress?planPath(items.slice()):order){
+      const turn=placed.length;
+      if(needsFrame())await resume();
+      const matches=placed.filter(p=>p.t===source.t);
+      let best,score=-Infinity,partner,swap;
+      for(const slots of remaining.values()){
+        if(!slots.length||(stress&&surfaceDepth(slots[0])!==depths[turn]))continue;
+        const z=slots[0].zone;
+        for(let k=0;k<4;k++){
+          const p=sampleZone(z,random);
+          if(!supportFits({...slots[0],t:source.t,v:source.v},p,W,H))continue;
+          let closest=Infinity,pair=null,valid=true,penalty=0;
+          for(const m of matches){
+            const d=distance(m,p);
+            if(d<minimum){valid=false;break}
+            if(d<radius&&(pair||near.has(m))){
+              if(trial===0){valid=false;break}
+              penalty+=1000;
+            }
+            if(d<radius)pair=m;
+            closest=Math.min(closest,d);
+          }
+          if(!valid)continue;
+          let gap=radius*.5;
+          for(const other of placed)gap=Math.min(gap,distance(other,p));
+          if(stress&&gap===0)continue;
+          const value=Math.min(closest,2.4*radius)+gap*2+random()*radius*.4+slots.length*1.5-penalty;
+          if(value>score){
+            const anchor=slots[slots.length-1];
+            best={...anchor,...p,t:source.t,v:source.v};
+            score=value;
+            partner=pair;
+          }
+        }
+      }
+      // A late quota can leave only one small surface. Exchange a
+      // previously isolated object with the stranded copy before retrying.
+      if(!best){
+        for(const slots of remaining.values()){
+          if(!slots.length||(stress&&surfaceDepth(slots[0])!==depths[turn]))continue;
+          const z=slots[0].zone;
+          for(let k=0;k<6;k++){
+            const p=sampleZone(z,random);
+            if(stress&&placed.some(o=>distance(o,p)===0))continue;
+            for(const other of placed){
+              if(stress&&surfaceDepth(other)!==depths[turn])continue;
+              if(!supportFits({...slots[0],t:other.t,v:other.v},p,W,H)||!supportFits({...other,t:source.t,v:source.v},other,W,H))continue;
+              if(other.t===source.t||matches.some(m=>distance(m,other)<(trial?minimum:radius)))continue;
+              const peers=placed.filter(m=>m!==other&&m.t===other.t&&distance(m,p)<radius);
+              if(peers.some(m=>distance(m,p)<minimum))continue;
+              if(!trial&&(peers.length>1||near.has(peers[0])))continue;
+              const value=-peers.length*1000+Math.min(radius,...placed.map(m=>distance(m,p)));
+              if(value>score){
+                score=value;
+                swap=other;
+                partner=peers[0];
+                best={...slots.at(-1),...p,t:other.t,v:other.v};
+              }
+            }
+          }
+        }
+      }
+      if(!best)break;
+      // An exchange moves the proof turn with its type and variant.
+      if(stress)best.turn=swap?swap.turn:turn;
+      if(swap){
+        Object.assign(swap,{t:source.t,v:source.v});
+        if(stress)swap.turn=turn;
+      }
+      remaining.get(best.zoneIndex).pop();
+      placed.push(best);
+      if(partner){near.add(partner);near.add(best)}
+    }
+    if(placed.length!==items.length)continue;
+    if(trial&&!libraryPlacement&&!botanicalPreview)await improveSpacing(placed,radius,minimum,distance,needsFrame,resume);
+    const path=stress?placed.sort((a,b)=>a.turn-b.turn):planPath(placed);
     items=path.reverse();
     for(const o of items)o.s=roomScale(o);
     let close=0,nearest=Infinity;
