@@ -155,7 +155,7 @@ const sewingSizes=[
 const kitchenSizes=[.65,.78,1.15,1.05,.82,1.05,1.18,.66,.65,.85,.85,.95,.95,1.18,.38,1.22,1.10,.85,1.02,1.08];
 function roomScale(o){
   // Use one depth cue. The sill-sized zones need a gentler falloff than raw zone.s.
-  if(botanicalPreview)return botanicalScale(o.t,o.zone.s)*([1,1,1,1,.62,.66,.55,.48,.48,.40][o.zoneIndex]??1);
+  if(botanicalPreview)return botanicalScale(o.t,o.zone.s)*([1,1,1,1,.78,.80,.78,.76,.76,.65][o.zoneIndex]??1);
   if(libraryPlacement)return 1.65*libraryObjectScale(o.t,o.v)*(.78+.22*Math.max(0,Math.min(1,(o.y-60)/36)))*(o.zone.s);
   if(sewingPreview){
     const sill=o.surface==='windowsill';
