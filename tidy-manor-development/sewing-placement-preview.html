@@ -146,7 +146,7 @@ async function improveSpacing(list,radius,minimum,distance,needsFrame,resume){
 }
 // Atlas order, five columns per row. The second scissors and tilted spool
 // share the proportions of the upright pair, with a smaller bobbin.
-const sewingSizes=[.42,.85,1.05,.48,1.2,.60,.19,.48,.45,.65,1.35,.65,.55,.27,.95,.58,1.05,1,.25,.38];
+const sewingSizes=[.48,.88,1.05,.55,1.2,.68,.23,.55,.52,.70,1.35,.70,.58,.32,.95,.65,1.05,1,.30,.43];
 const kitchenSizes=[.65,.78,1.15,1.05,.82,1.05,1.18,.66,.65,.85,.85,.95,.95,1.18,.38,1.22,1.10,.85,1.02,1.08];
 function roomScale(o){
   // Use one depth cue. The sill-sized zones need a gentler falloff than raw zone.s.
@@ -155,7 +155,7 @@ function roomScale(o){
   if(sewingPreview){
     const sill=o.surface==='windowsill';
     const variation=1+(o.variation-1)*.4;
-    return 1.65*o.zone.s*sewingSizes[o.t-16]*variation*([.85,.85,.85,1,1,1,.75,.70,.85,.70,.65][o.zoneIndex]??1);
+    return 1.65*sewingSizes[o.t-16]*variation*([.79,.77,.74,1.02,1.08,1.08,.72,.57,.76,.62,.56][o.zoneIndex]??.75);
   }
   const size=o.zone.s*1.65*kitchenSizes[o.t-16]*o.variation*1.23;
   // Only the distant counters produced lemons as small as 10px.
