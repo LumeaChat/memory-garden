@@ -22,6 +22,7 @@ Approved by MiMi, 31 December 2026. Applies to Theo and Rowan for every new Myst
 ## Mandatory working rules
 
 - Check what has already been completed. Do not confuse an unverified item with missing infrastructure.
+- Preserve existing accounts and purchases in both test and live environments. Keep test entitlements out of production.
 - Preserve all approved designs, behaviour, pricing, wording, assets and workflows.
 - Complete only explicitly approved scope. Obtain MiMi's permission before changing existing functionality, incurring costs or deploying live. Report proposed changes, reasons and impact before proceeding.
 - Avoid unnecessary spending, regeneration, repeated development and broad regression testing.
