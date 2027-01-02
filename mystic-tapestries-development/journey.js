@@ -193,6 +193,10 @@ if(developerTest){
     else $('setup').showModal();
   }
   $('homeTests').hidden=false;
+  const testHub=document.createElement('button');
+  testHub.type='button';testHub.textContent='Back to developer test area';
+  testHub.onclick=()=>location.assign(new URL('../preview-500/launch-candidate/developer.html',location.href).href);
+  $('homeTests').after(testHub);
   $('homeTests').onclick=$('testLevels').onclick=$('changeMode').onclick=()=>openTests(false);
   $('chooseLevels').onclick=()=>openTests(true);
   $('changeMode').textContent='Developer tests';
