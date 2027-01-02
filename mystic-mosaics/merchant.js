@@ -95,8 +95,8 @@ function mosaicsShop(){
           purse.showModal();
         }});
         return [
-          [game('Memory Garden','../preview-500/assets/cards/tree-of-life/memory-garden/seed-of-life.png','Full game · £2.99. Checkout unavailable in this preview.'),game('Mystic Treasures','https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png','Full game · £2.99. Checkout unavailable in this preview.')],
-          [game('Mystic Mosaics','mosaic/purple-hammer.png','Coming soon · £2.49','Coming soon'),game('Tidy Manor','../tidy-manor-development/ground-floor-manor-corridor.png','Coming soon','Coming soon')],
+          [game('Memory Garden','https://games.lumealuminaries.com/art/memory?v=mg4b','Full game · £2.99. Checkout unavailable in this preview.'),game('Mystic Treasures','https://games.lumealuminaries.com/art/treasures?v=mg4b','Full game · £2.99. Checkout unavailable in this preview.')],
+          [game('Mystic Mosaics','https://games.lumealuminaries.com/art/mosaics?v=mg4b','Coming soon · £2.49','Coming soon'),game('Tidy Manor','https://games.lumealuminaries.com/art/manor?v=mg4b','Coming soon','Coming soon')],
           [{title:'Bundle prices ›',detail:'',onChoose:showBundles}]
         ];
       }
