@@ -57,7 +57,7 @@ function mosaicsShop(){
     $('purseBack').textContent='Back to shop';
     purse.showModal();
   }
-  const offer=(action,title,detail,id)=>({title,detail,art:gem(id),priceIcon:gem(action==='crystal'?'gold':'rareTotal'),priceAmount:action==='crystal'?200:1,priceLabel:detail,
+  const offer=(action,title,detail,id)=>({title,detail,hideTitle:true,receiveIcon:gem(id),receiveAmount:action==='crystal'?1:200,art:gem(id),priceIcon:gem(action==='crystal'?'gold':'rareTotal'),priceAmount:action==='crystal'?200:1,priceLabel:title+' · '+detail,
     onChoose:()=>review(action,[],title+' · '+detail)});
   const label=(title,detail)=>({title,detail});
   return createIllustratedShop({
