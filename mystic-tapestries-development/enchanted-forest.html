@@ -34,7 +34,7 @@ main .workbench,main .crate{width:100%;max-width:400px}
 #queue .queue-piece{height:var(--row-height)}
 </style>
 <style>
-/* Only the hoop and its fabric rotate. The stand and controls are siblings. */
+/* Mosaic stage and controls are siblings. */
 .board-stage .embroidery-hoop{aspect-ratio:1;display:grid;place-items:center;pointer-events:none}
 #picture .tile{position:relative}
 #picture .tile:has(> .stitch-effect){z-index:3}
@@ -142,7 +142,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
   <div class="workbench" aria-label="Four working docks and one locked dock"><div class="slots" id="slots"></div></div>
   <div class="board-stage"><div class="side-controls"><button id="exit" type="button" aria-label="Save and exit"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5v22h8M11 16h16m-7-7 7 7-7 7"/></svg></button></div><button id="fabricToggle" type="button" aria-label="Switch to light mosaic background"></button><div class="hoop-stand">
     <div class="wood-post" aria-hidden="true"></div><div class="wood-base" aria-hidden="true"></div>
-    <div class="embroidery-hoop"><div id="picture" aria-label="Woven butterfly"></div></div>
+    <div class="embroidery-hoop"><div id="picture" aria-label="Mosaic artwork"></div></div>
     <div class="wood-clamp" aria-hidden="true"></div>
   </div></div>
   <div class="instructions">
@@ -1825,7 +1825,7 @@ if(developerTest){for(const entry of campaign){if(entry.source==='nature-13'||en
   document.head.append(layout);
 }
 
-if(developerTest){const button=document.createElement('button');button.textContent='Tapestry Converter';button.style.marginTop='12px';button.onclick=()=>location.href=new URL('converter.html',location.href).href;document.getElementById('setup').append(button);}
+if(developerTest){const button=document.createElement('button');button.textContent='Mosaic Converter';button.style.marginTop='12px';button.onclick=()=>location.href=new URL('converter.html',location.href).href;document.getElementById('setup').append(button);}
 
 
 {
