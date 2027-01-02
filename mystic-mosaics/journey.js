@@ -286,7 +286,7 @@ function showHome(snapshot,feedback='',earned=false){
   $('homePlay').textContent=!snapshot?'Shatter Mosaic':completed?'Next Mosaic':
     unstarted?'Shatter Mosaic':!restoring?'Resume Shatter':
     changed.size||snapshot.active.length?'Resume Restore':'Restore Mosaic';
-  $('homeSkip').hidden=!themedPreview||completed||Boolean(snapshot?.parked);
+  $('homeSkip').hidden=!themedPreview||completed;
   $('homeSkip').onclick=()=>offerSkip(snapshot,entry);
   if(snapshot?.parked)$('homePlay').textContent='Return to '+(restoring?'Restore':'Shatter');
   if(advance?.reviewing)$('homePlay').textContent='Return to skipped mosaic';
