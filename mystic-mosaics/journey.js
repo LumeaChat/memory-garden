@@ -22,7 +22,7 @@ function checkpoint(){
     pending:[...reserved].map(i=>[active.find(h=>h.pending===i).slot,i]),
     changed:positions.filter(i=>mode==='weave'?done[i]:cells[i]===null)
   };
-  // During the empty-hoop flourish Shatter is finished, not the level.
+  // During the empty-board flourish Shatter is finished, not the level.
   if(won&&mode==='unravel')Object.assign(snapshot,{
     mode:'weave',won:false,beginRestore:true,changed:[],active:[],pending:[],remaining:stitchCount
   });
@@ -64,7 +64,7 @@ function beginPhase(entry,phase,snapshot=null){
   retry.hidden=$('reset').hidden=false;
   $('home').hidden=true;
   document.querySelector('main').hidden=false;
-  hoop.append($('picture'));
+  mosaicBoard.append($('picture'));
   paused=false;
   mosaicSound.enter();
   level=entry;

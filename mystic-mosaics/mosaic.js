@@ -12,8 +12,8 @@ function glass(c){
     h<254?'blue':h<314?'purple':h<348&&r>190?'pink':'ruby';
 }
 function sprite(c,type){
-  if(adaptive)return "../mystic-tapestries-development/mosaic/blue-"+type+".png";
-  return '../mystic-tapestries-development/mosaic/'+(glass(c)==='charcoal'?'blue':glass(c))+'-'+type+'.png';
+  if(adaptive)return "mosaic/blue-"+type+".png";
+  return 'mosaic/'+(glass(c)==='charcoal'?'blue':glass(c))+'-'+type+'.png';
 }
 function glassFilter(c){
   if(adaptive)return ' filter="'+paint("glass-"+c)+'"';
@@ -157,7 +157,7 @@ function sampleGlass(group,source){
     for(let k=0;k<3;k++)sums[c][k]+=parseInt(hex.slice(1+2*k,3+2*k),16);
     sums[c][3]++;
   });
-  // Lift deep shadows for legibility against the dark hoop and wooden shelf.
+  // Lift deep shadows for legibility against the dark board and wooden shelf.
   return sums.map(sum=>{
     const rgb=sum.slice(0,3).map(v=>v/sum[3]);
     const peak=Math.max(...rgb);

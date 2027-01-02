@@ -29,8 +29,8 @@ function finishWithMagic(effect,advance){
 
 function playEnding(entry,effect,preview,complete=()=>{}){
   stopAwakening();
-  const shatter=effect==='shatter',stage=preview?$('previewStage'):hoop;
-  const frame=preview?stage:hoop.closest('.hoop-stand');
+  const shatter=effect==='shatter',stage=preview?$('previewStage'):mosaicBoard;
+  const frame=preview?stage:mosaicBoard.closest('.mosaic-frame');
   const picture=preview?null:$('picture'),skip=$(preview?'skipPreview':'skipMagic');
   const host=preview?$('magicPreview'):document.body;
   const canvas=document.createElement('canvas');
@@ -42,14 +42,14 @@ function playEnding(entry,effect,preview,complete=()=>{}){
   const ctx=canvas.getContext('2d');
   ctx.scale(ratio,ratio);
   const rect=stage.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
-  const radius=stage.offsetWidth/2,angle=preview?0:hoopAngle*Math.PI/180;
+  const radius=stage.offsetWidth/2,angle=preview?0:boardAngle*Math.PI/180;
   const gems=[];
   let size=0;
   if(!shatter){
     const rows=designRows(entry),art=entry.artworkRows?.map(row=>row.split(' '));
     const cols=rows[0].length;
     // Preview fits the occupied cells inside the circle. Live play samples
-    // transformed cell centres once, including any manual hoop rotation.
+    // transformed cell centres once, including any manual board rotation.
     let extent=1;
     rows.forEach((row,y)=>row.forEach((token,x)=>{
       if(token[0]==='.')return;
