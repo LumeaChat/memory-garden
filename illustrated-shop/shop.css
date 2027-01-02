@@ -41,17 +41,17 @@ dialog.illustrated-shop {
 }
 .shop-totals svg{width:5cqw;height:5cqw}
 .shop-shelf{
-  position:absolute;left:16%;width:68%;display:flex;gap:2.4cqw;align-items:flex-end;
+  position:absolute;left:29%;width:42%;display:flex;gap:2cqw;align-items:flex-end;
   transform:translateY(-100%);text-align:center;
 }
-.shop-shelf:nth-child(1){top:44.2%}
-.shop-shelf:nth-child(2){top:59.7%}
-.shop-shelf:nth-child(3){top:75.5%}
-.shop-room .shop-item{flex:1;min-width:0;position:relative;display:grid;justify-items:center;align-content:end;min-height:23cqw;padding:0 0 1.2cqw}
-.shop-art{position:relative;display:flex;justify-content:center;height:13cqw}
-.shop-art svg{height:100%;width:13cqw;filter:drop-shadow(0 2px 3px #241017)}
+.shop-shelf:nth-child(1){top:39.6%}
+.shop-shelf:nth-child(2){top:55.1%}
+.shop-shelf:nth-child(3){top:70.3%}
+.shop-room .shop-item{flex:1;min-width:0;position:relative;display:grid;justify-items:center;align-content:end;min-height:0;padding:0 0 .4cqw}
+.shop-art{position:relative;display:flex;justify-content:center;height:10cqw}
+.shop-art svg{height:100%;width:10cqw;filter:drop-shadow(0 2px 3px #241017)}
 .shop-art span{
-  position:absolute;left:88%;bottom:1%;font:bold 3.2cqw/1.4 system-ui;
+  position:absolute;left:78%;bottom:4%;font:bold 2.5cqw/1.4 system-ui;
   color:#fff6cd;background:#291831;border:1px solid #dfb360;border-radius:5cqw;padding:0 1.1cqw;
 }
 .shop-plaque{
@@ -59,13 +59,13 @@ dialog.illustrated-shop {
   padding:.6cqw 0;color:#fff0c8;background:none;border:0;box-shadow:none;
   text-shadow:0 1px 2px #100b13,0 0 5px #100b13,0 0 9px #100b13;
 }
-.shop-plaque strong{font:bold 3.65cqw/1.1 Georgia,serif}
-.shop-plaque span{font:650 3.05cqw/1.2 system-ui}
-.shop-item:has(.shop-art):first-child .shop-plaque{transform:translateX(-1.5cqw)}
-.shop-item:has(.shop-art):last-child:not(:only-child) .shop-plaque{transform:translateX(1.5cqw)}
-.shop-item:only-child:has(.shop-art){display:flex;align-items:flex-end;justify-content:center;gap:2cqw;padding-bottom:1.2cqw}
-.shop-item:only-child:has(.shop-art) .shop-plaque{order:-1;align-self:center;max-width:32cqw;text-align:right;transform:translateY(-3cqw)}
-.shop-shelf:nth-child(even) .shop-item:only-child:has(.shop-art) .shop-plaque{order:1;text-align:left}
+.shop-plaque strong{font:bold 3.05cqw/1.1 Georgia,serif}
+.shop-plaque span{font:650 2.65cqw/1.2 system-ui}
+.shop-item:has(.shop-art):first-child .shop-plaque{transform:translateX(-2cqw)}
+.shop-item:has(.shop-art):last-child:not(:only-child) .shop-plaque{transform:translateX(2cqw)}
+.shop-item:only-child:has(.shop-art){display:grid;align-items:end;justify-content:center;gap:.5cqw;padding-bottom:.4cqw}
+.shop-item:only-child:has(.shop-art) .shop-plaque{grid-row:1;align-self:end;max-width:100%;text-align:center;transform:none}
+.shop-shelf:nth-child(even) .shop-item:only-child:has(.shop-art) .shop-plaque{text-align:center}
 .shop-item:only-child .shop-art svg+svg{margin-left:-2cqw}
 .shop-item:not(:has(.shop-art)){align-content:center;min-height:20cqw}
 .shop-room button:disabled{opacity:1;cursor:not-allowed}
@@ -87,6 +87,10 @@ dialog.illustrated-shop {
 .shop-room footer button{font:inherit;padding:2cqw 1cqw;text-decoration:underline;text-underline-offset:.2em}
 @media (hover:hover){.shop-room button:enabled:hover{filter:brightness(1.16)}}
 @media (max-width:360px) {
-  .shop-plaque span{font-size:3.4cqw}
+  .shop-plaque span{font-size:2.8cqw}
   .shop-room nav button{font-size:3.9cqw}
 }
+
+/* Shelf anchors measured from merchant.png: 396, 551 and 703 of 1000 scaled pixels. */
+.shop-shelf:has(.shop-item:not(:has(.shop-art))){left:19%;width:62%}
+.shop-item:only-child:has(.shop-art) .shop-plaque{transform:none}
