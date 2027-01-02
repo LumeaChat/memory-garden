@@ -3331,7 +3331,7 @@ if(developerTest){
 <link rel="stylesheet" href="manor.css?v=window1">
 <style id="floating-realm-home">
 #home .windows{bottom:0;background:#123d35}
-#home .windows::before{background:url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg") center/cover no-repeat;filter:blur(4px) brightness(.88) saturate(.9)}
+#home .windows::before{background:var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat;filter:blur(4px) brightness(.88) saturate(.9)}
 #home .windows::after{background:linear-gradient(to bottom,#102b3433,transparent 35%,#102b3455 65%,#102b34bb)}
 #home .tabletop,#home .upright,#home .foot{display:none}
 #home .easel{height:84em;isolation:isolate;margin-top:3em;grid-template-rows:auto 1fr;align-items:center}
@@ -3534,8 +3534,8 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 </dialog>
 <script src="economy.js?v=testwallet1"></script>
 <script src="wallet.js?v=balancepreview1"></script>
-<script src="journey.js?v=realm-selector-1"></script><style>
-body:has(> main:not([hidden])){background:#123d35 url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg") center/cover no-repeat fixed!important}
+<script src="journey.js?v=realm-art-1"></script><style>
+body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
 body:has(> main:not([hidden])) main.lower-docks{background:transparent!important;width:100%!important;max-width:920px!important}
 body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks .board-stage::before,body main.lower-docks .board-stage::after,body main.lower-docks .mosaic-frame::after{display:none!important}
 body main.lower-docks .board-stage{--glass:min(98cqw,98cqh)!important;overflow:visible!important}
