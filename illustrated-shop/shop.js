@@ -36,15 +36,23 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
     }
     for(const button of nav.children)button.setAttribute('aria-pressed',String(button.dataset.tab===current));
     stock.replaceChildren();
+    stock.classList.toggle('shop-gallery',current==='Unlocks');
     for(const row of departments[current]()){
       const shelf=document.createElement('div');
       shelf.className='shop-shelf';
-      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle,receiveIcon,receiveAmount} of row){
+      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle,receiveIcon,receiveAmount,image} of row){
         const item=document.createElement(onChoose?'button':'div');
         item.className='shop-item';
         if(onChoose){
           item.onclick=onChoose;
           item.disabled=!!locked;
+        }
+        if(image){
+          const picture=document.createElement('img');
+          picture.className='shop-gallery-image';picture.src=image;picture.alt='';picture.decoding='async';
+          item.append(picture);
+          const caption=document.createElement('strong');caption.textContent=title;item.append(caption);
+          shelf.append(item);continue;
         }
         if(art){
           const display=document.createElement('div');
