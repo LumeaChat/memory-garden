@@ -286,6 +286,15 @@ walletStartup(()=>{
   showHome(initial&&inPreview(initial)?initial:null);
 });
 
+// Realm navigation stays within Mystic Mosaics.
+const realmMenu=document.createElement('dialog');
+realmMenu.id='realmMenu';
+realmMenu.className='setup-panel';
+realmMenu.setAttribute('aria-labelledby','realmMenuTitle');
+realmMenu.innerHTML='<h2 id="realmMenuTitle">Mystic Realms</h2><button id="enterForest" style="min-height:110px;width:100%;background:linear-gradient(0deg,#102b23d9,#102b2340),url(https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg) center/cover;color:#fff0ce">Enchanted Forest Realm</button><form method="dialog"><button>Back</button></form>';
+document.body.append(realmMenu);
+$('enterForest').onclick=()=>realmMenu.close();
+
 // Mystic Games defaults to Memory Gardens. Its map has no view parameter.
 for(const button of $('menunav').querySelectorAll('button')){
   button.onclick=()=>{
@@ -295,6 +304,8 @@ for(const button of $('menunav').querySelectorAll('button')){
     }
     const route=new URL('../preview-500/launch-candidate/index.html',location.href);
     const action=button.dataset.action;
+    if(action==='home'){realmMenu.close();return;}
+    if(action==='garden'){realmMenu.showModal();return;}
     route.searchParams.set('v','developer-area-1');
     route.searchParams.set('game','memory');
     if(action!=='garden')route.searchParams.set('view',action);
