@@ -250,9 +250,9 @@ function showHome(snapshot,feedback='',earned=false){
   $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
   highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
   $('homePlay').hidden=Boolean(end);
-  $('homePlay').textContent=!snapshot?'Begin Your Journey':completed?'Next Level':
-    unstarted?'Start Shatter':!restoring?'Resume Shatter':
-    changed.size||snapshot.active.length?'Resume Restore':'Begin Restore';
+  $('homePlay').textContent=!snapshot?'Shatter Mosaic':completed?'Next Mosaic':
+    unstarted?'Shatter Mosaic':!restoring?'Resume Shatter':
+    changed.size||snapshot.active.length?'Resume Restore':'Restore Mosaic';
   $('homeSave').hidden=!completed&&!unstarted;
   $('homeSave').onclick=()=>{
     const saved={...snapshot,routeVersion,revision:revision+1};
@@ -293,7 +293,7 @@ for(const button of $('menunav').querySelectorAll('button')){
       saveExit();
       if($('home').hidden || panel.open)return;
     }
-    const route=new URL('../launch-candidate/index.html',location.href);
+    const route=new URL('../preview-500/launch-candidate/index.html',location.href);
     const action=button.dataset.action;
     route.searchParams.set('v','developer-area-1');
     route.searchParams.set('game','memory');
