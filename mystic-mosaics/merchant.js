@@ -85,11 +85,21 @@ function mosaicsShop(){
         }}));
         return [realms.slice(0,2),realms.slice(2)];
       },
-      Games:()=>[
-        [label('Mystic Mosaics','£2.49 · Full game')],
-        [label('Memory Garden','£2.99'),label('Mystic Treasures','£2.99')],
-        [{title:'Bundle prices ›',detail:'Paid bonus · 100 Golden Gems + 5 Rare Gems per game. Checkout off.',onChoose:showBundles}]
-      ]
+      Games:()=>{
+        const game=(title,image,detail,status)=>({title,image,status,onChoose:()=>{
+          $('purseTitle').textContent=title;
+          $('purseChoices').hidden=$('purseConfirm').hidden=true;
+          $('purseMessage').textContent=detail;
+          $('purseBack').hidden=false;
+          $('purseBack').textContent='Back to shop';
+          purse.showModal();
+        }});
+        return [
+          [game('Memory Garden','../preview-500/assets/cards/tree-of-life/memory-garden/seed-of-life.png','Full game · £2.99. Checkout unavailable in this preview.'),game('Mystic Treasures','https://gcdn.picsart.com/picsart-mcp/ea69dea3-a665-4a37-ba60-906864a60028.png','Full game · £2.99. Checkout unavailable in this preview.')],
+          [game('Mystic Mosaics','mosaic/purple-hammer.png','Coming soon · £2.49','Coming soon'),game('Tidy Manor','../tidy-manor-development/ground-floor-manor-corridor.png','Coming soon','Coming soon')],
+          [{title:'Bundle prices ›',detail:'',onChoose:showBundles}]
+        ];
+      }
     }
   });
 }
