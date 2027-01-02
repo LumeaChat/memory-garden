@@ -28,12 +28,9 @@ function offerSkip(snapshot,entry){
   const family=skipFamily(entry);
   const free=wallet.skippedFamilies?.includes(family);
   const current=snapshot??freshBoard(activeRealm);
-  const last=!current.later?.length&&(current.reviewing||!playableRoute().some(e=>e.id>entry.id));
-  $('skipPolicy').textContent=last
-    ? 'This is the last mosaic here. It will stay paused until you choose to return.'
-    : 'Your progress stays saved. This mosaic will return after the regular mosaics in this realm.';
-  $('skipCost').textContent=free?'You already paid for this design. Skip again for free.'
-    :'Pay once for this design. All variants, phases and realms are included.';
+  $('skipPolicy').textContent='Skip completing this mosaic for now. Your progress will be saved.';
+  $('skipCost').textContent=free?"You've already paid to skip this design."
+    :'Pay once to skip this design. Future skips of this design are free.';
   $('skipBalance').textContent=free?'':'Available · '+wallet.coins+' Golden Gems · '+wallet.crystals+' Rare Gems';
   $('skipError').textContent=!free&&wallet.coins<100&&wallet.crystals<1?'Not enough gems to skip.':'';
   const expected=revision;
