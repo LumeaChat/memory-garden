@@ -38,3 +38,20 @@ The realm's `later` queue stores board snapshots without copies of the shared wa
 Regular mosaics come first. After the last one, `reviewing` keeps the realm in first-in, first-out order. A repeat skip moves that board to the back. When only one unfinished board remains, skipping parks it on the homepage with a Return button. Switching realms or reloading preserves it. Play resumes only on request. The original board, including its phase and pending moves, remains intact.
 
 Run `node catalogue/skip-check.cjs` from this directory for focused payment, receipt and queue checks.
+
+## Treasure collections
+
+The themed developer campaign uses 24 local RGBA sprites. Each original 2448 × 1632 sheet was split into six 816 × 816 cells in row order. See [treasures.js](treasures.js) for the name, file and permanent reward slot of each item. A variant's reward slot stays distinct from a skip family or a position in a realm route.
+
+| Sheet | Reward slots in reading order |
+| --- | --- |
+| enchanted-forest.png | 1, woodland-leaf-3, tree-of-life-4, 5, tropical-parrot-4, owl-3 |
+| celestial.png | 2, unicorn-5, phoenix-3, celestial-hourglass-5, sun-and-moon-4, celestial-lion-5 |
+| crystal.png | crystal-geode-4, enchanted-heart-3, royal-crown-2, enchanted-key-5, magical-harp-3, crystal-castle-4 |
+| mystic-waters.png | sea-turtle-1, enchanted-seahorse-3, seashell-5, royal-swan-4, mermaid-5, sea-turtle-9 |
+
+All six prior hash hits keep their tile and receipt. The other 18 slots use the same tile calculation without the one-in-twenty filter. A Shatter checkpoint that sees the target removed settles the existing one Rare Gem award through the locked journey write. A successful write triggers the reveal. Skip only stores the unfinished board. When an older unfinished Shatter has already removed a new target, the next gameplay checkpoint recognizes it.
+
+The gallery reads the shared wallet directly. A matching found receipt, Shatter win or completion counts as collected, including past wins before this gallery existed. There is no save rewrite, retroactive currency or additional completion award. Other receipts remain untouched. Player and isolated trial routes keep the original hash filter.
+
+Run `node catalogue/treasures-check.cjs` to check all three route versions, legacy hits, sprite metadata, prior wins and repeat settlement.

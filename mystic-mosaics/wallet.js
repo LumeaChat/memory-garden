@@ -17,9 +17,11 @@ function notifyAward(message){
 function creditSnapshot(snapshot){
   const id=String(rewardSlot(level));
   const shatter=mode==='unravel';
-  const tile=MosaicEconomy.hiddenTile(id,positions);
+  const tile=themedPreview?-1:MosaicEconomy.hiddenTile(id,positions);
+  const found=shatter&&(themedPreview?MosaicTreasures.discovery(wallet,id,positions,cells):
+    tile>=0&&cells[tile]===null);
   const next=MosaicEconomy.settle(wallet,{id,number:level.id,difficulty:level.difficulty,
-    testStage:developerTest,inventory:magicCharges,found:shatter&&tile>=0&&cells[tile]===null,
+    testStage:developerTest,inventory:magicCharges,found,
     shatter:shatter&&won,restore:!shatter&&won});
   snapshot.wallet=next;
   return next;

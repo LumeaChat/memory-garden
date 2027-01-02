@@ -46,10 +46,10 @@ const MosaicEconomy=(()=>{
     w.skippedFamilies=owned.concat(family);
     return verify(w);
   }
-  function hiddenTile(id,positions){
+  function hiddenTile(id,positions,collection=false){
     let hash=2166136261;
     for(const c of 'mosaic/'+id)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
-    return hash%hiddenPeriod===0?positions[Math.floor(hash/hiddenPeriod)%positions.length]:-1;
+    return collection||hash%hiddenPeriod===0?positions[Math.floor(hash/hiddenPeriod)%positions.length]:-1;
   }
   function settle(wallet,{id,number,difficulty,inventory,found,shatter,restore,testStage=false}){
     const w=edit(wallet);

@@ -80,7 +80,9 @@ function storeJourney(snapshot,selectedRealm=activeRealm){
   const gold=wallet.coins-previous.coins,rare=wallet.crystals-previous.crystals;
   if((wallet.restoreFirst?.length||0)>(previous.restoreFirst?.length||0)||wallet.shattered.length>previous.shattered.length||wallet.completed.length>previous.completed.length||wallet.found.length>previous.found.length){
     const note=[gold>0?'+'+gold+' Golden Gems':'',rare>0?'+'+rare+' Rare Gem'+(rare>1?'s':''):''].filter(Boolean).join(' · ');
-    if(note)notifyAward((wallet.found.length>previous.found.length?'Hidden treasure! ':'')+note);
+    const item=themedPreview&&wallet.found.length>previous.found.length&&MosaicTreasures.bySlot.get(wallet.found.at(-1));
+    if(item)revealTreasure(item,note);
+    else if(note)notifyAward((wallet.found.length>previous.found.length?'Hidden treasure! ':'')+note);
   }
   return true;
 }
@@ -404,6 +406,7 @@ if(developerTest){
   }
 }
 
+if(themedPreview)installTreasures();
 walletStartup(()=>{
   const record=readRecord();
   if(themedPreview&&Object.hasOwn(realmRoutes,record?.selectedRealm)){

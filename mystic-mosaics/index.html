@@ -3375,11 +3375,20 @@ if(developerTest){
       <button id="homeSave" hidden>Save &amp; Exit</button>
       <button id="homeHelp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 3 2 6V26Q10 23 16 28Q22 23 30 26V6Q22 3 16 8V28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg>How to Play</button>
     </div>
-    <button id="homeSkip" type="button" hidden>Skip for now</button>
+    <div class="homeLinks">
+      <button id="homeSkip" type="button" hidden>Skip for now</button>
+      <button id="homeTreasures" type="button" hidden>✧ Treasures</button>
+    </div>
     <p id="welcome" role="status"></p>
   </div>
   <button id="homeTests" hidden>Developer tests</button>
 </section>
+<dialog id="treasureGallery" aria-labelledby="treasureTitle">
+  <header><button id="treasureBack" type="button" autofocus>‹ Back</button>
+    <h2 id="treasureTitle">My Treasures</h2><span id="treasureTotal"></span></header>
+  <div id="treasureShelves"></div>
+</dialog>
+<div id="treasureReveal" role="status" hidden></div>
 <dialog id="skipDialog" class="setup-panel" aria-labelledby="skipTitle">
   <h2 id="skipTitle">Skip for now?</h2>
   <p id="skipPolicy"></p>
@@ -3548,10 +3557,12 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <button id="purseBack" hidden>Cancel</button>
 <button id="purseClose" autofocus>Close</button>
 </dialog>
-<script src="economy.js?v=skip1"></script>
-<script src="wallet.js?v=balancepreview1"></script>
+<script src="economy.js?v=treasures1"></script>
+<link rel="stylesheet" href="treasures.css?v=1">
+<script src="treasures.js?v=1"></script>
+<script src="wallet.js?v=treasures1"></script>
 <script src="skip.js?v=skip1"></script>
-<script src="journey.js?v=skip1"></script><style>
+<script src="journey.js?v=treasures1"></script><style>
 body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
 body:has(> main:not([hidden])) main.lower-docks{background:transparent!important;width:100%!important;max-width:920px!important}
 body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks .board-stage::before,body main.lower-docks .board-stage::after,body main.lower-docks .mosaic-frame::after{display:none!important}
