@@ -193,9 +193,10 @@ if(developerTest){
     else $('setup').showModal();
   }
   $('homeTests').hidden=false;
-  const testHub=document.createElement('button');
-  testHub.type='button';testHub.textContent='Back to developer test area';
-  testHub.onclick=()=>location.assign(new URL('../preview-500/launch-candidate/developer.html',location.href).href);
+  const testHub=document.createElement('a');
+  testHub.id='developerHubReturn';testHub.textContent='‹ Test area';
+  testHub.href=new URL('../preview-500/launch-candidate/developer.html',location.href).href;
+  testHub.style.cssText='position:absolute;top:4px;left:8px;z-index:20;display:inline-flex;align-items:center;min-height:28px;padding:3px 8px;font:normal 12px/1.2 system-ui;color:#fff0ce;background:#39271c;border:1px solid #bca77b;border-radius:8px;text-decoration:none;white-space:nowrap;';
   $('homeTests').after(testHub);
   $('homeTests').onclick=$('testLevels').onclick=$('changeMode').onclick=()=>openTests(false);
   $('chooseLevels').onclick=()=>openTests(true);
