@@ -3380,11 +3380,16 @@ if(developerTest){
 #home .windows::before{background:url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg") center/cover no-repeat;filter:blur(4px) brightness(.88) saturate(.9)}
 #home .windows::after{background:linear-gradient(to bottom,#102b3433,transparent 35%,#102b3455 65%,#102b34bb)}
 #home .tabletop,#home .upright,#home .foot{display:none}
-#home .easel{height:84em;isolation:isolate}
-#home #homeBoard{width:84em;height:72em;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;display:grid;place-items:center}
+#home .easel{height:84em;isolation:isolate;margin-top:3em;grid-template-rows:auto 1fr;align-items:center}
+#home #homeBoard{grid-row:2;width:84em;height:68em;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;display:grid;place-items:center}
 #home #homeBoard::before{content:"";position:absolute;inset:-5%;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse,#163b46aa 0%,#264a4b77 35%,#e9d79b22 56%,transparent 73%);opacity:1;pointer-events:none;z-index:-1}
 #home #homeBoard #picture{width:calc(76% * var(--chart-scale,1));max-width:none;background:none;border:0;box-shadow:none;filter:drop-shadow(0 2px 3px #102e36) drop-shadow(0 0 8px #fff0b544)}
-#home #homeLevel{font-size:4.7em;padding:0 .8em;white-space:nowrap;bottom:1.15em}
+#home #homeLevel{position:relative;grid-row:1;align-self:center;font-size:4.7em;padding:0 .8em;white-space:nowrap;bottom:auto;margin:0}
+#home #welcome{display:none!important}
+#home .homeActions{margin-top:5em;gap:4em}
+#home .homeActions button{height:3.25em}
+#home #homePlay{margin-top:1em}
+#home .workshop{padding-bottom:4em}
 #home .easel::after{inset:5% 5% 15%;height:auto;background:radial-gradient(circle at 12% 25%,#ffe8a8 0 1px,transparent 3px),radial-gradient(circle at 83% 18%,#fff4cc 0 1px,transparent 3px),radial-gradient(circle at 90% 65%,#ffda88 0 1px,transparent 3px),radial-gradient(circle at 20% 77%,#fff1c1 0 1px,transparent 3px);animation:realmHomeDrift 7s ease-in-out infinite alternate;pointer-events:none;z-index:1}
 #home .easel::before{animation:realmHomeDrift 5s ease-in-out infinite alternate;pointer-events:none}
 @keyframes realmHomeDrift{from{transform:translateY(4px);opacity:.35}to{transform:translateY(-7px);opacity:.85}}
