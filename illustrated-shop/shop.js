@@ -36,11 +36,12 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
     }
     for(const button of nav.children)button.setAttribute('aria-pressed',String(button.dataset.tab===current));
     stock.replaceChildren();
-    stock.classList.toggle('shop-gallery',current==='Unlocks');
+    stock.classList.toggle('shop-gallery',current==='Unlocks'||current==='Games');
+    stock.classList.toggle('shop-games',current==='Games');
     for(const row of departments[current]()){
       const shelf=document.createElement('div');
       shelf.className='shop-shelf';
-      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle,receiveIcon,receiveAmount,image} of row){
+      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle,receiveIcon,receiveAmount,image,status} of row){
         const item=document.createElement(onChoose?'button':'div');
         item.className='shop-item';
         if(onChoose){
@@ -52,6 +53,7 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
           picture.className='shop-gallery-image';picture.src=image;picture.alt='';picture.decoding='async';
           item.append(picture);
           const caption=document.createElement('strong');caption.textContent=title;item.append(caption);
+          if(status){const note=document.createElement('small');note.textContent=status;item.append(note);}
           shelf.append(item);continue;
         }
         if(art){
