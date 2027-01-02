@@ -21,7 +21,7 @@ function mosaicsShop(){
   }
   function booster(k){
     const title=magicKinds[k][0],detail=MosaicEconomy.prices[k]+' Golden Gems';
-    return {title,detail,priceIcon:gem('gold'),priceAmount:MosaicEconomy.prices[k],priceLabel:detail,art:artwork(k),held:wallet.inventory[k],
+    return {title,detail,hideTitle:true,priceIcon:gem('gold'),priceAmount:MosaicEconomy.prices[k],priceLabel:detail,art:artwork(k),held:wallet.inventory[k],
       locked:magicUnlocked(k)?null:'Locked · Level '+unlockAt[k],
       onChoose:()=>review('buy',[k],'Buy 1 '+title+' for '+detail+'?')};
   }
