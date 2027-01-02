@@ -4,7 +4,7 @@ function upgradeMosaics(review){
   $('home').hidden=false;
   $('homeLevel').textContent=review?'Save preserved':'First 50 levels complete';
   $('welcome').textContent=(review?'Check your purchasing account or request a review. ':'')+
-    'Sign in to buy or restore. Future levels included. Sanctuary locks apply.';
+    'Sign in to buy or restore. Paid full game includes 100 Golden Gems and 5 Rare Gems once. Future levels included. Sanctuary locks apply.';
   $('homeSave').hidden=$('homeRestart').hidden=true;
   const button=$('homePlay');
   button.hidden=false;

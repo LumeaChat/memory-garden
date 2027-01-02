@@ -118,7 +118,12 @@ edit(launch/"victory-nav-v1.js", {
     "> 100":"> 50", "500 levels and more sanctuaries.":"Future levels included. Sanctuary locks apply.",
     " with 500 levels":"", "Payments are not enabled in this preview.":
     "Sign in to purchase or restore your upgrade."})
+# Only full-game offers. Sanctuary checkout and crystal exchange stay separate.
+bonus = "Paid full-game bonus · 100 coins + 5 rare crystals once per game."
+edit(launch/"victory-nav-v1.js", {
+    "NO ADS - NO SUBSCRIPTIONS": "NO ADS - NO SUBSCRIPTIONS · " + bonus})
 edit(launch/"purchase-view-v1.js", {
+    "NO ADS - NO SUBSCRIPTIONS": "NO ADS - NO SUBSCRIPTIONS · " + bonus,
     "Tree of Life levels 1–500":"Tree of Life including future levels",
     "all 500 levels":"all levels", "'500 levels'":"'Full access'"})
 
@@ -216,7 +221,7 @@ for prefix,page in (("", "index.html"),("account-","account.html")):
 
 # Use the same game offers inside the map while retaining the sanctuary
 # controls and the original rare-crystal exchange.
-edit(launch/"index.html",{'<script src="/library.js':'<script src="/shop.js?v=2"></script><script src="/library.js'})
+edit(launch/"index.html",{'<script src="/library.js':'<script src="/shop.js?v=bonus1"></script><script src="/library.js'})
 code=map_file.read_text()
 start=code.index('function shop() {')
 end=code.index('async function exploreGames(',start)

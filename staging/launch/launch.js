@@ -99,7 +99,13 @@
         sessionStorage.getItem('mystic-preview-500:guest:ledger:'+id))label='Continue';
       const link=document.createElement('a');link.textContent=label;link.href=url;link.className='primary';card.append(link);
       button(card,'How to play',()=>show(name,help),'minor');
-      if(!rights.has(id))button(card,'Upgrade · '+price+' once',()=>buy([id]),'minor');
+      if(!rights.has(id)){
+        const bonus=document.createElement('small');
+        bonus.textContent=mosaic?'Paid upgrade bonus · 100 Golden Gems + 5 Rare Gems once':
+          'Paid upgrade bonus · 100 coins + 5 rare crystals once';
+        card.append(bonus);
+        button(card,'Upgrade · '+price+' once',()=>buy([id]),'minor');
+      }
       else card.insertAdjacentHTML('beforeend','<small>Full game owned</small>');
     }
     (()=>{const random=(a,b)=>a+Math.random()*(b-a);

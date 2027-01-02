@@ -22,7 +22,7 @@ window.MysticShop = async function(host, linked, signIn) {
     box.className='bundle';
     box.innerHTML=`
       <div class="bundlehead"><span aria-hidden="true">✧</span>
-      <div><h2 id="title">Mystic Bundles</h2><small>Choose the games you would like to unlock.</small></div></div>
+      <div><h2 id="title">Mystic Bundles</h2><small>Each paid full game includes a one-time bonus of 100 coins and 5 rare crystals, even in a bundle.</small></div></div>
       <div class="bundlechoices" role="group" aria-labelledby="title"></div>
       <div aria-live="polite" aria-atomic="true">
         <div class="bundletotal"><span id="bundlecount"></span><strong id="bundleprice"></strong></div>
