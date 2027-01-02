@@ -72,7 +72,7 @@ function mosaicsShop(){
       Exchange:()=>[
         [offer('crystal','Receive 1 Rare Gem','Pay 200 Golden Gems','rareTotal')],
         [offer('coins','Receive 200 Golden Gems','Pay 1 Rare Gem','gold')],
-        [label('Mosaics preview','Only this test wallet will change.')]
+        []
       ],
       Unlocks:()=>{
         const realms=realmArt.map(([,name])=>label(name.replace(/ Realm$/,''),'Available'));
