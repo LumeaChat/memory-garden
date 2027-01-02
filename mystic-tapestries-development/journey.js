@@ -240,7 +240,7 @@ function showHome(snapshot,feedback='',earned=false){
   const completed=Boolean(snapshot?.won);
   const unstarted=Boolean(snapshot?.unstarted);
   $('home').classList.toggle('completed',completed);
-  $('homeLevel').textContent='Level '+entry.id+(completed?' Complete':'');
+  $('homeLevel').textContent=$('homeLevel').getAttribute('aria-label')||('Level '+entry.id+(completed?' Complete':''));
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
   $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
   highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
