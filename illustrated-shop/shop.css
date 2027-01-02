@@ -104,3 +104,7 @@ dialog.illustrated-shop {
 .shop-plaque .shop-icon-price{display:flex;align-items:center;justify-content:center;gap:.8cqw;white-space:nowrap}
 .shop-icon-price svg{width:3.7cqw;height:3.7cqw;flex:none}
 .shop-item:has(.shop-art):not(:only-child) .shop-plaque{width:24cqw}
+
+.shop-plaque strong[hidden]{display:none}
+.shop-item:has(.shop-plaque strong[hidden]) .shop-art{height:13cqw}
+.shop-item:has(.shop-plaque strong[hidden]) .shop-art svg{width:13cqw}
