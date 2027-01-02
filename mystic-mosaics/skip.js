@@ -8,7 +8,7 @@ function skipFamily(entry){
 // Drain the original route first, then rotate deferred boards FIFO. Never
 // archive the shared ledger, the revision, or the queue inside its own items.
 function nextBoard(current,entry,defer){
-  const {wallet,claims,revision,highestLevel,routeVersion,later=[],reviewing,parked,...board}=current;
+  const {wallet:boardWallet,claims,revision,highestLevel,routeVersion,later=[],reviewing,parked,...board}=current;
   const waiting=later.slice();
   const following=!reviewing&&playableRoute().find(e=>e.id>entry.id);
   if(defer&&!following&&!waiting.length){
