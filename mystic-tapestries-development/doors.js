@@ -96,5 +96,10 @@ function addObstacleTests(){
     location.assign(url);
   };
   label.append(select);
-  $('setup').prepend(label);
+  const options=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent='Daisy obstacle tests';
+  summary.setAttribute('autofocus','');
+  options.append(summary,label);
+  $('setup').prepend(options);
 }
