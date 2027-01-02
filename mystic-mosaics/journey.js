@@ -386,6 +386,7 @@ for(const button of $('menunav').querySelectorAll('button')){
     }
     const route=new URL('../preview-500/launch-candidate/index.html',location.href);
     const action=button.dataset.action;
+    if(developerTest&&action==='shop')return openWallet();
     if(action==='home'){realmMenu.close();return;}
     if(action==='garden'){realmMenu.showModal();return;}
     route.searchParams.set('v','developer-area-1');

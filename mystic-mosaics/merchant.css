@@ -1,0 +1,8 @@
+#purse.merchant-review{box-sizing:border-box;max-width:94vw;overscroll-behavior:contain}
+#purse.merchant-review button{color:#fff3cb;background:#392337;border:1px solid #dcb477}
+#purse.merchant-review #purseConfirm{background:linear-gradient(#ffdf94,#d29845);color:#281007;font-weight:bold}
+#purse.merchant-review #purseConfirm:disabled,#purse.merchant-review button:disabled{background:#342d34;color:#e3d6c6;border-color:#947d6c;opacity:1;cursor:not-allowed}
+#purse.merchant-review button:focus-visible{outline:2px solid #fff9b7;outline-offset:2px}
+#purse.merchant-review #purseChoices label{box-sizing:border-box;padding:4px 1px}
+#purse.merchant-review table{font-size:14px!important}
+#purse.merchant-review #purseMessage{line-height:1.45}

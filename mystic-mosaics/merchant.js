@@ -1,0 +1,88 @@
+// Adapt Mosaics' current test wallet. The shared shop never writes to storage.
+let merchant;
+function mosaicsShop(){
+  purse.classList.add('merchant-review');
+  $('purseClose').hidden=true;
+  const kinds=Object.keys(unlockAt);
+  const gem=id=>$(id).parentElement.querySelector('svg').cloneNode(true);
+  function artwork(...keys){
+    const art=document.createElement('template');
+    art.innerHTML=keys.map(k=>spellArt(k,'merchant-'+keys.length+'-'+k)).join('');
+    return art.content;
+  }
+  function review(action,picks,text){
+    $('purseTitle').textContent=action==='fund'?'Test funds':
+      action==='buy'||action==='pair'?'Review purchase':'Review exchange';
+    $('purseConfirm').textContent=action==='buy'||action==='pair'?'Confirm purchase':'Confirm exchange';
+    $('purseBack').textContent='Cancel';
+    walletOffer(action,picks,text);
+    if(!purse.open)purse.showModal();
+    $('purseBack').focus();
+  }
+  function booster(k){
+    const title=magicKinds[k][0],detail=MosaicEconomy.prices[k]+' Golden Gems';
+    return {title,detail,art:artwork(k),held:wallet.inventory[k],
+      locked:magicUnlocked(k)?null:'Locked · Level '+unlockAt[k],
+      onChoose:()=>review('buy',[k],'Buy 1 '+title+' for '+detail+'?')};
+  }
+  function bundle(){
+    const available=kinds.filter(magicUnlocked);
+    return {title:'Choose two boosters',detail:'5 charges each · 1 Rare Gem',
+      locked:available.length<2?'Unlock two boosters to buy':null,
+      art:artwork('carpet','blast'),
+      onChoose:()=>{
+        const choices=$('purseChoices');
+        choices.replaceChildren();
+        choices.hidden=false;
+        $('purseTitle').textContent='Booster bundle';
+        $('purseMessage').textContent='Choose two different boosters.';
+        $('purseConfirm').hidden=true;
+        $('purseBack').hidden=false;
+        $('purseBack').textContent='Cancel';
+        appendBoosterPair(choices,available,review);
+        purse.showModal();
+      }};
+  }
+  // Informational only. Stage 4 catalogue prices, with no checkout binding.
+  function showBundles(){
+    $('purseTitle').textContent='Game bundles';
+    $('purseChoices').hidden=$('purseConfirm').hidden=true;
+    $('purseMessage').innerHTML=`
+      <p>Memory Garden + Mystic Treasures · £4.99</p>
+      <p>Memory Garden + Mystic Mosaics · £4.49</p>
+      <p>Mystic Mosaics + Mystic Treasures · £4.49</p>
+      <p>All three games · £6.99</p>
+      <p>Each paid full game includes 100 Golden Gems and 5 Rare Gems once. Checkout is unavailable in this preview.</p>`;
+    $('purseBack').hidden=false;
+    $('purseBack').textContent='Back to shop';
+    purse.showModal();
+  }
+  const offer=(action,title,detail,id)=>({title,detail,art:gem(id),
+    onChoose:()=>review(action,[],title+' · '+detail)});
+  const label=(title,detail)=>({title,detail});
+  return createIllustratedShop({
+    subtitle:'Mosaics · Test wallet only',
+    balances:()=>[
+      {icon:gem('gold'),value:wallet.coins,label:'Golden Gems'},
+      {icon:gem('rareTotal'),value:wallet.crystals,label:'Rare Gems'}
+    ],
+    funding:()=>review('fund',[],'Add test funds · 500 Golden Gems + 3 Rare Gems'),
+    departments:{
+      Boosters:()=>[[booster('lift'),booster('recall')],[booster('carpet'),booster('blast')],[bundle()]],
+      Exchange:()=>[
+        [offer('crystal','Receive 1 Rare Gem','Pay 200 Golden Gems','rareTotal')],
+        [offer('coins','Receive 200 Golden Gems','Pay 1 Rare Gem','gold')],
+        [label('Mosaics preview','Only this test wallet will change.')]
+      ],
+      Unlocks:()=>{
+        const realms=realmArt.map(([,name])=>label(name.replace(/ Realm$/,''),'Available'));
+        return [realms.slice(0,2),realms.slice(2),[label('All four realms open','Live unlocks unavailable here')]];
+      },
+      Games:()=>[
+        [label('Mystic Mosaics','£2.49 · Full game')],
+        [label('Memory Garden','£2.99'),label('Mystic Treasures','£2.99')],
+        [{title:'Bundle prices ›',detail:'Paid bonus · 100 Golden Gems + 5 Rare Gems per game. Checkout off.',onChoose:showBundles}]
+      ]
+    }
+  });
+}

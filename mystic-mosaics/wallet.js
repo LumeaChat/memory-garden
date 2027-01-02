@@ -119,15 +119,47 @@ function walletOffer(action,picks,description){
       magicCharges={...wallet.inventory};
       drawSpells();
       if(!$('home').hidden)showHome(saved);
-      $('purseMessage').textContent='Exchange saved.';
-      $('purseBack').textContent='Back to wallet';
+      const purchase=developerTest&&(action==='buy'||action==='pair');
+      $('purseMessage').textContent=purchase?'Purchase saved.':action==='fund'?'Test funds added.':'Exchange saved.';
+      $('purseBack').textContent=merchant?.visible?'Back to shop':'Back to wallet';
+      if(merchant?.visible)$('purseBack').focus();
     }catch(error){$('purseMessage').textContent=error.message}
   };
+}
+function appendBoosterPair(choices,kinds,review){
+  if(kinds.length>=2){
+    const group=document.createElement('fieldset');group.dataset.shopSection='boosters';
+    group.innerHTML='<legend>1 Rare Gem for 5 charges each of two boosters</legend>';
+    const pair=document.createElement('button');
+    pair.textContent='Review booster pair';
+    pair.disabled=true;
+    const selected=new Set();
+    for(const k of kinds){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox';
+      input.onchange=()=>{
+        if(input.checked)selected.add(k);else selected.delete(k);
+        pair.disabled=selected.size!==2;
+      };
+      label.append(input,' '+magicKinds[k][0]);group.append(label);
+    }
+    pair.onclick=()=>review('pair',[...selected],'1 Rare Gem → 5 charges each of '+[...selected].map(k=>magicKinds[k][0]).join(' and '));
+    group.append(pair);choices.append(group);
+  }else{
+    const note=document.createElement('p');note.dataset.shopSection='boosters';
+    note.textContent='Booster pairs become available after two boosters unlock.';
+    choices.append(note);
+  }
 }
 let shopTab='boosters';
 function openWallet(){
   if(!wallet||!writer)return;
   balances();
+  if(developerTest){
+    merchant??=mosaicsShop();
+    merchant.open();
+    return;
+  }
   const choices=$('purseChoices');
   choices.replaceChildren();
   choices.hidden=false;
@@ -153,34 +185,7 @@ function openWallet(){
     owned.textContent=MosaicEconomy.prices[k]+' gold · '+wallet.inventory[k]+' held';
     button.append(owned);
   }
-  if(kinds.length>=2){
-    const group=document.createElement('fieldset');group.dataset.shopSection='boosters';
-    group.innerHTML='<legend>1 Rare Gem for 5 charges each of two boosters</legend>';
-    const pair=document.createElement('button');
-    pair.textContent='Review booster pair';
-    pair.disabled=true;
-    const selected=new Set();
-    for(const k of kinds){
-      const label=document.createElement('label'),input=document.createElement('input');
-      input.type='checkbox';
-      input.onchange=()=>{
-        if(input.checked)selected.add(k);else selected.delete(k);
-        pair.disabled=selected.size!==2;
-      };
-      label.append(input,' '+magicKinds[k][0]);group.append(label);
-    }
-    pair.onclick=()=>walletOffer('pair',[...selected],'1 Rare Gem → 5 charges each of '+[...selected].map(k=>magicKinds[k][0]).join(' and '));
-    group.append(pair);choices.append(group);
-  }else{
-    const note=document.createElement('p');note.dataset.shopSection='boosters';
-    note.textContent='Booster pairs become available after two boosters unlock.';
-    choices.append(note);
-  }
-  if(developerTest){
-    const fund=offer('Add test funds · 500 Golden Gems + 3 Rare Gems','fund');
-    fund.id='testFunds';
-    fund.style.gridColumn='1/-1';
-  }
+  appendBoosterPair(choices,kinds,walletOffer);
   const tabs=document.createElement('nav');tabs.className='merchant-tabs';tabs.setAttribute('aria-label','Shop sections');
   const sections=[['boosters','Boosters'],['exchange','Exchange'],['unlocks','Unlocks'],['games','Games']];
   const info=document.createElement('p');info.className='merchant-info';choices.append(info);
@@ -196,7 +201,13 @@ function openWallet(){
   if(!purse.open)purse.showModal();
   purse.scrollTop=0;
 }
-$('purseBack').onclick=openWallet;
+$('purseBack').onclick=()=>merchant?.visible?purse.close():openWallet();
+purse.addEventListener('close',()=>{
+  if(merchant?.visible){
+    $('purseTitle').textContent='Mystic Shop · Preview';
+    merchant.refresh();
+  }
+});
 $('purseClose').onclick=()=>purse.close();
 {
   $('purseTitle').textContent=developerTest?'Mystic Shop · Preview':'Mystic Shop';
