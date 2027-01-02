@@ -148,7 +148,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
   <div class="instructions">
     <div id="weinfo" hidden><span id="remaining"></span><span id="peekSeparator"> · </span><button id="peek" type="button">Quick Peek</button></div>
     <div class="status" id="status" role="status"></div>
-    <button id="nextLevel" type="button" hidden>Next Level</button>
+    <button id="nextLevel" type="button" hidden>Next Mosaic</button>
   </div>
   <div class="crate" aria-label="Vessel rack with four columns">
     <div class="basket-trim" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
@@ -156,7 +156,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
   </div>
   <div class="spell-row" id="spellRow" role="group" aria-label="Boosters"></div>
   <small class="hint" id="hint" hidden></small>
-</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current level</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break gems to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p>Discover a magical mosaic, shatter it and bring it back to life. Complete both stages to unlock the next level.</p><p><b>Shatter</b> — Select a chalice from the top row. Its hammer shatters matching gems accessible from the outside of the mosaic. When the chalice is full, its dock becomes free.</p><p><b>Restore</b> — Select a chalice and watch its magic wand return matching gems to the design, beginning at the marked starting point and building outwards. Separate parts of the design can be restored as you progress. Empty chalices free their docks. Use Quick Peek as often as you need to see the completed design.</p><p><b>Choose your chalices</b> — Only available top-row chalices can be selected. Lower chalices move up as space opens. A chalice waits in its dock if matching gems are not yet accessible, and automatically resumes when they become available. Choose carefully to keep a dock free.</p><p><b>A little magic</b> — As you progress, doors and gates switch with each selection, frozen chalices thaw as you choose others, and ribbons unwrap when their matching gem colour is completed. Rainbow chalices work three reachable gems of any colour. Colour-changing chalices swap with their reserve when their marked door opens. Release a hidden golden key to unlock the fourth dock.</p><p><b>Boosters and rewards</b> — Unlock magical boosters as you progress. Tap a booster to see what it does before confirming. Earn Golden Gems for each completed stage and a bonus for restoring the whole mosaic. Rare Gems can be discovered or earned through special achievements. Tap your gem balances to exchange gems or buy boosters.</p><p><b>Play at your own pace</b> — Save and exit whenever you wish. Retry Phase keeps a completed Shatter; Restart Mosaic returns you to the beginning of Shatter. Previously claimed rewards cannot be earned again.</p><form method="dialog"><button>Close</button></form></dialog>
+</main><dialog id="setup" class="setup-panel"><h2 id="setupTitle">Choose your adventure</h2><button id="resume" hidden>Resume current mosaic</button><button class="mode-card" id="unmode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#ef368e"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Shatter</b><small>Break gems to collect gems.</small></span></button><button class="mode-card" id="wemode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="26" height="30" rx="5" fill="#009fdf"/><path d="M12 14l24 5M12 20l24 5M12 26l24 5M12 32l24 5" stroke="#fff" opacity=".55" stroke-width="2"/><path d="M7 8h34M7 40h34" stroke="#eac67b" stroke-width="6" stroke-linecap="round"/></svg><span><b>Restore</b><small>Restore the mosaic.</small></span></button></dialog><dialog id="settingsDialog" class="setup-panel"><h2>Settings</h2><div class="settings-actions"><label>Preferred control position <select id="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label><button id="reset">Restart level</button><button id="chooseLevels">Choose level</button><button id="changeMode">Choose game mode</button><button id="howTo">How to play</button><form method="dialog"><button>Close</button></form></div></dialog><dialog id="profileDialog" class="setup-panel"><h2>Guest profile</h2><p>Prototype progress is saved in this browser only.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="howDialog" aria-labelledby="howTitle"><h2 id="howTitle">How to play</h2><p>Discover a magical mosaic, shatter it and bring it back to life. Complete both stages to unlock the next mosaic.</p><p><b>Shatter</b> — Select a chalice from the top row. Its hammer shatters matching gems accessible from the outside of the mosaic. When the chalice is full, its dock becomes free.</p><p><b>Restore</b> — Select a chalice and watch its magic wand return matching gems to the design, beginning at the marked starting point and building outwards. Separate parts of the design can be restored as you progress. Empty chalices free their docks. Use Quick Peek as often as you need to see the completed design.</p><p><b>Choose your chalices</b> — Only available top-row chalices can be selected. Lower chalices move up as space opens. A chalice waits in its dock if matching gems are not yet accessible, and automatically resumes when they become available. Choose carefully to keep a dock free.</p><p><b>A little magic</b> — As you progress, doors and gates switch with each selection, frozen chalices thaw as you choose others, and ribbons unwrap when their matching gem colour is completed. Rainbow chalices work three reachable gems of any colour. Colour-changing chalices swap with their reserve when their marked door opens. Release a hidden golden key to unlock the fourth dock.</p><p><b>Boosters and rewards</b> — Unlock magical boosters as you progress. Tap a booster to see what it does before confirming. Earn Golden Gems for each completed stage and a bonus for restoring the whole mosaic. Rare Gems can be discovered or earned through special achievements. Tap your gem balances to exchange gems or buy boosters.</p><p><b>Play at your own pace</b> — Save and exit whenever you wish. Retry Phase keeps a completed Shatter; Restart Mosaic returns you to the beginning of Shatter. Previously claimed rewards cannot be earned again.</p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="levelSelect" class="setup-panel"><h2 id="levelSelectTitle" tabindex="-1" autofocus>Choose a level</h2><p id="levelSelectHelp">Five introductory levels and one separate Hard test. Progress is saved in this browser.</p><div id="levelChoices" class="settings-actions"></div><button id="backToModes">Back to modes</button></dialog>
 <style>
 
@@ -215,7 +215,7 @@ body:has(> main:not([hidden])) main.lower-docks .crate{grid-row:4}
 </style>
 <script src="palettes.js?v=slots1"></script>
 <script src="doors.js?v=obstacle-focus2"></script>
-<script src="mosaic.js?v=chalice-counts3"></script>
+<script src="mosaic.js?v=tool-speed1"></script>
 <script src="specials.js?v=slots1"></script>
 <dialog id="difficultyNotice" class="setup-panel"><h2 id="difficultyTitle"></h2><p>This test is separate from the introductory sequence.</p><button id="confirmDifficulty">Start level</button><form method="dialog"><button>Back</button></form></dialog>
 
@@ -2571,8 +2571,8 @@ function designDisplayName(entry){
 }
 function startLevel(snapshot){
   loadDesign(level,snapshot);
-  $('designTitle').textContent='Level';
-  $('levelNumber').textContent=Number.isInteger(level.id)?level.id:(level.id==='nature-16'?17:level.number??'Test');
+  $('designTitle').textContent=level.name;
+  $('levelNumber').textContent='';
   $('picture').setAttribute('aria-label',level.name+' mosaic');
   fitArtwork();
   $('nextLevel').hidden=true;
@@ -3290,7 +3290,7 @@ let mode='unravel',target=[],done=[],peekToken=0;
 function updateRemaining(){
   document.getElementById("gamebarCount").textContent=remaining;
   document.getElementById("gamebarCaption").textContent=mode==="unravel"?"Gems left":"Gems needed";
-  document.getElementById("gamebarTitle").textContent="Level "+$("levelNumber").textContent+" – "+$("modeLabel").textContent;
+  document.getElementById("gamebarTitle").textContent=$("modeLabel").textContent;
   $('remaining').textContent=remaining+(mode==='unravel'?' gems remaining':' gems needed');
 }
 $('peek').onclick=()=>{if(mode!=='weave')return;let t=++peekToken;let e=epoch;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=stitch(c,i,shapes[i],silkColors)});clearTimeout(peekTimer);peekTimer=setTimeout(()=>{if(t!==peekToken||e!==epoch)return;target.forEach((c,i)=>{if(c&&!done[i])$('picture').children[i].innerHTML=blank(i)})},1800)};
@@ -3402,7 +3402,7 @@ if(developerTest){
 </dialog>
 <dialog id="confirmRestart" class="setup-panel">
   <h2>Restart this mosaic?</h2>
-  <p>Start again from Shatter. Your current progress on this level will be lost. Claimed rewards stay saved.</p>
+  <p>Start again from Shatter. Your current progress on this mosaic will be lost. Claimed rewards stay saved.</p>
   <button id="cancelRestart" autofocus>Cancel</button>
   <button id="approveRestart">Restart Mosaic</button>
 </dialog>
@@ -3562,7 +3562,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="treasures.js?v=1"></script>
 <script src="wallet.js?v=treasures1"></script>
 <script src="skip.js?v=skip1"></script>
-<script src="journey.js?v=treasures1"></script><style>
+<script src="journey.js?v=tool-speed1"></script><style>
 body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
 body:has(> main:not([hidden])) main.lower-docks{background:transparent!important;width:100%!important;max-width:920px!important}
 body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks .board-stage::before,body main.lower-docks .board-stage::after,body main.lower-docks .mosaic-frame::after{display:none!important}
