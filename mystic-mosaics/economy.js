@@ -33,6 +33,19 @@ const MosaicEconomy=(()=>{
     }else throw Error('Unknown exchange.');
     return verify(w);
   }
+  function skip(wallet,family,payment){
+    const owned=wallet.skippedFamilies||[];
+    if(owned.includes(family)){
+      if(payment!=='free')throw Error('This design is already covered.');
+      return verify(wallet);
+    }
+    const w=edit(wallet);
+    if(payment==='coins')w.coins-=100;
+    else if(payment==='crystals')w.crystals--;
+    else throw Error('Choose a payment.');
+    w.skippedFamilies=owned.concat(family);
+    return verify(w);
+  }
   function hiddenTile(id,positions){
     let hash=2166136261;
     for(const c of 'mosaic/'+id)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
@@ -78,5 +91,5 @@ const MosaicEconomy=(()=>{
     }
     return verify(w);
   }
-  return {prices,rates,verify,welcome,trade,hiddenTile,settle};
+  return {prices,rates,verify,welcome,trade,skip,hiddenTile,settle};
 })();

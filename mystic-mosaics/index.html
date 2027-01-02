@@ -3340,6 +3340,10 @@ if(developerTest){
 #home #homeBoard #picture{width:calc(76% * var(--chart-scale,1));max-width:none;background:none;border:0;box-shadow:none;filter:drop-shadow(0 2px 3px #102e36) drop-shadow(0 0 8px #fff0b544)}
 #home #homeLevel{position:relative;grid-row:1;align-self:center;font-size:4.7em;padding:0 .8em;white-space:nowrap;bottom:auto;margin:0}
 #home #welcome{display:none!important}
+#home button#homeSkip{background:#10252499;border:0;box-shadow:none;font:normal 3.9em Georgia,serif;text-decoration:underline;text-underline-offset:.2em;color:#fff4d8;margin-top:.35em;min-height:36px}
+#homeSkip[hidden],#skipDialog button[hidden]{display:none!important}
+#skipDialog button:disabled{opacity:.55}
+#skipDialog p:empty{display:none}
 #home .homeActions{margin-top:5em;gap:4em}
 #home .homeActions button{height:3.25em}
 #home #homePlay{margin-top:1em}
@@ -3371,10 +3375,22 @@ if(developerTest){
       <button id="homeSave" hidden>Save &amp; Exit</button>
       <button id="homeHelp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 3 2 6V26Q10 23 16 28Q22 23 30 26V6Q22 3 16 8V28" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/></svg>How to Play</button>
     </div>
+    <button id="homeSkip" type="button" hidden>Skip for now</button>
     <p id="welcome" role="status"></p>
   </div>
   <button id="homeTests" hidden>Developer tests</button>
 </section>
+<dialog id="skipDialog" class="setup-panel" aria-labelledby="skipTitle">
+  <h2 id="skipTitle">Skip for now?</h2>
+  <p id="skipPolicy"></p>
+  <p id="skipCost"></p>
+  <p id="skipBalance"></p>
+  <p id="skipError" role="alert"></p>
+  <button id="skipGold">Skip for 100 Golden Gems</button>
+  <button id="skipRare">Skip for 1 Rare Gem</button>
+  <button id="skipFree">Skip for free</button>
+  <button id="skipCancel" autofocus>Cancel</button>
+</dialog>
 <dialog id="confirmRestart" class="setup-panel">
   <h2>Restart this mosaic?</h2>
   <p>Start again from Shatter. Your current progress on this level will be lost. Claimed rewards stay saved.</p>
@@ -3532,9 +3548,10 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <button id="purseBack" hidden>Cancel</button>
 <button id="purseClose" autofocus>Close</button>
 </dialog>
-<script src="economy.js?v=testwallet1"></script>
+<script src="economy.js?v=skip1"></script>
 <script src="wallet.js?v=balancepreview1"></script>
-<script src="journey.js?v=realms1"></script><style>
+<script src="skip.js?v=skip1"></script>
+<script src="journey.js?v=skip1"></script><style>
 body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
 body:has(> main:not([hidden])) main.lower-docks{background:transparent!important;width:100%!important;max-width:920px!important}
 body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks .board-stage::before,body main.lower-docks .board-stage::after,body main.lower-docks .mosaic-frame::after{display:none!important}

@@ -28,3 +28,13 @@ The original campaign snapshot stays at the root as Forest, even for an unfinish
 The other three boards live under `realmBoards`. A single write commits the board, `selectedRealm`, shared wallet (including inventory and receipts), claims, highest level and revision under the existing journey key and Web Lock. Keep using the updated client after switching realms. An older build cannot preserve fields it does not know when rewriting the save.
 
 Run `node catalogue/realms-check.cjs` here to check all three route versions and replay a sample from each theme.
+
+## Skip for now
+
+The themed developer campaign offers Skip for now on unfinished homepage boards. Confirming costs 100 Golden Gems or 1 Rare Gem the first time per design family. Later skips still require confirmation and cost nothing. The wallet stores family keys in `skippedFamilies`. The numbered opening designs map to their catalogue families, both daisies share one key, and other variants drop only their final numeric suffix. Rights apply across phases and realms within the same test wallet.
+
+The realm's `later` queue stores board snapshots without copies of the shared wallet, claims, revision or other queued boards. The existing locked, revision-checked journey write commits the new active board, queue, debit and entitlement together. Skipping never invokes reward settlement. Older saves start with no queue or entitlements.
+
+Regular mosaics come first. After the last one, `reviewing` keeps the realm in first-in, first-out order. A repeat skip moves that board to the back. When only one unfinished board remains, skipping parks it on the homepage with a Return button. Switching realms or reloading preserves it. Play resumes only on request. The original board, including its phase and pending moves, remains intact.
+
+Run `node catalogue/skip-check.cjs` from this directory for focused payment, receipt and queue checks.

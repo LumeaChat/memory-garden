@@ -23,6 +23,10 @@ function readJourney(record=readRecord(),realm=activeRealm){
 }
 function packJourney(record,snapshot,selectedRealm){
   if(!themedPreview)return snapshot;
+  // Gameplay checkpoints replace the board but retain this realm’s route.
+  const prior=readJourney(record);
+  snapshot.later??=prior?.later??[];
+  snapshot.reviewing??=prior?.reviewing??false;
   const {wallet,revision,highestLevel,claims,routeVersion,...board}=snapshot;
   const realmBoards={...record?.realmBoards};
   if(activeRealm!=='forest')realmBoards[activeRealm]=board;
@@ -265,7 +269,8 @@ function showHome(snapshot,feedback='',earned=false){
       (visible?stitch(c,i,shapes[i],silkColors):placeholder?blank(i):'')+'</div>';
   }).join('');
   // Even a legacy board outside this theme finishes in place.
-  const following=playableRoute().find(candidate=>candidate.id>entry.id);
+  const advance=themedPreview&&snapshot?.won?nextBoard(snapshot,entry,false):null;
+  const following=themedPreview?advance:playableRoute().find(candidate=>candidate.id>entry.id);
   const end=snapshot?.won&&(relaxedEntry||!following);
   const completed=Boolean(snapshot?.won);
   const unstarted=Boolean(snapshot?.unstarted);
@@ -279,6 +284,10 @@ function showHome(snapshot,feedback='',earned=false){
   $('homePlay').textContent=!snapshot?'Shatter Mosaic':completed?'Next Mosaic':
     unstarted?'Shatter Mosaic':!restoring?'Resume Shatter':
     changed.size||snapshot.active.length?'Resume Restore':'Restore Mosaic';
+  $('homeSkip').hidden=!themedPreview||completed||Boolean(snapshot?.parked);
+  $('homeSkip').onclick=()=>offerSkip(snapshot,entry);
+  if(snapshot?.parked)$('homePlay').textContent='Return to '+(restoring?'Restore':'Shatter');
+  if(advance?.reviewing)$('homePlay').textContent='Return to skipped mosaic';
   $('homeSave').hidden=!completed&&!unstarted;
   $('homeSave').onclick=()=>{
     const saved={...snapshot,routeVersion,revision:revision+1};
@@ -293,8 +302,9 @@ function showHome(snapshot,feedback='',earned=false){
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.
-      const next={highestLevel,routeVersion,revision:revision+1,id:following.id,catalogId:following.catalogId,mode:'unravel',unstarted:true,
-        won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
+      const board=advance??{id:following.id,catalogId:following.catalogId,mode:'unravel',
+        unstarted:true,won:false,mosaic:mosaicTest,changed:[]};
+      const next={...board,highestLevel,routeVersion,revision:revision+1,claims:journeyClaims.slice()};
       if(storeJourney(next))showHome(next);
       else if(!panel.open)showPanel('error');
     }
