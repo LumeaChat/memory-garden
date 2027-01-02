@@ -47,7 +47,7 @@ dialog.illustrated-shop {
 .shop-shelf:nth-child(1){top:44.2%}
 .shop-shelf:nth-child(2){top:59.7%}
 .shop-shelf:nth-child(3){top:75.5%}
-.shop-room .shop-item{flex:1;min-width:0;display:grid;justify-items:center;gap:.45cqw}
+.shop-room .shop-item{flex:1;min-width:0;position:relative;display:grid;justify-items:center;align-content:end;min-height:23cqw;padding:0 0 1.2cqw}
 .shop-art{position:relative;display:flex;justify-content:center;height:13cqw}
 .shop-art svg{height:100%;width:13cqw;filter:drop-shadow(0 2px 3px #241017)}
 .shop-art span{
@@ -55,19 +55,22 @@ dialog.illustrated-shop {
   color:#fff6cd;background:#291831;border:1px solid #dfb360;border-radius:5cqw;padding:0 1.1cqw;
 }
 .shop-plaque{
-  box-sizing:border-box;width:100%;display:grid;align-content:center;gap:.4cqw;
-  min-height:11.5cqw;padding:1cqw .45cqw;border-radius:2cqw;border:1px solid #ffe4a3;
-  color:#331808;background:linear-gradient(#d09a49,#ffe8a6 18%,#edbb6b 82%,#ae672d);
-  box-shadow:inset 0 0 0 1px #7f441e,0 2px 5px #090408;
+  grid-row:1;align-self:end;box-sizing:border-box;max-width:100%;display:grid;gap:.45cqw;
+  padding:.6cqw 0;color:#fff0c8;background:none;border:0;box-shadow:none;
+  text-shadow:0 1px 2px #100b13,0 0 5px #100b13,0 0 9px #100b13;
 }
-.shop-plaque strong{font:bold 3.95cqw/1 Georgia,serif}
+.shop-plaque strong{font:bold 3.65cqw/1.1 Georgia,serif}
 .shop-plaque span{font:650 3.05cqw/1.2 system-ui}
-.shop-item:only-child .shop-plaque{padding:1.45cqw;min-height:13cqw}
-.shop-item:only-child:not(:has(.shop-art)) .shop-plaque{margin-bottom:3cqw}
+.shop-item:has(.shop-art):first-child .shop-plaque{transform:translateX(-1.5cqw)}
+.shop-item:has(.shop-art):last-child:not(:only-child) .shop-plaque{transform:translateX(1.5cqw)}
+.shop-item:only-child:has(.shop-art){display:flex;align-items:flex-end;justify-content:center;gap:2cqw;padding-bottom:1.2cqw}
+.shop-item:only-child:has(.shop-art) .shop-plaque{order:-1;align-self:center;max-width:32cqw;text-align:right;transform:translateY(-3cqw)}
+.shop-shelf:nth-child(even) .shop-item:only-child:has(.shop-art) .shop-plaque{order:1;text-align:left}
 .shop-item:only-child .shop-art svg+svg{margin-left:-2cqw}
+.shop-item:not(:has(.shop-art)){align-content:center;min-height:20cqw}
 .shop-room button:disabled{opacity:1;cursor:not-allowed}
 .shop-item:disabled .shop-art svg{filter:grayscale(1)}
-.shop-item:disabled .shop-plaque{background:#332637;color:#ffebbe}
+.shop-item:disabled .shop-plaque{color:#e3d5c6}
 .shop-room nav{
   position:absolute;inset:81% 3% auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw;
 }
