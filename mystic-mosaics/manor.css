@@ -1,0 +1,35 @@
+body:has(> main:not([hidden])) main.lower-docks {
+  width:min(100%,max(420px,74dvh));max-width:none;
+  height:calc(100dvh - var(--top) - env(safe-area-inset-bottom));
+  background:#25121c; padding-block:0;row-gap:0;
+}
+body main.lower-docks .crate,body main.lower-docks .instructions {
+  background:none;box-shadow:none;border:0;color:#ffe9bc;text-shadow:0 1px 3px black;
+}
+body main.lower-docks .instructions {padding:2px 0}
+body main.lower-docks .board-stage {
+  --glass:min(94cqw,79cqh);
+  position:relative;isolation:isolate;overflow:visible;
+  margin-inline:-9px;
+}
+body main.lower-docks .board-stage .mosaic-frame {
+  width:var(--glass)!important;aspect-ratio:1;margin:0;padding:0;
+}
+body main.lower-docks .board-stage .mosaic-board {
+  width:100%;height:100%;max-width:none;margin:0;padding:0;
+  box-shadow:none;border:0;
+}
+body main.lower-docks .board-stage #picture {width:calc(100% * var(--chart-scale))}
+@media(orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body:has(> main:not([hidden])) main.lower-docks{
+    width:min(100%,920px);grid-template-rows:1fr auto auto auto 1fr!important;
+  }
+  body:has(> main:not([hidden])) main.lower-docks .board-stage {grid-row:1/-1;margin-right:0}
+}
+main.lower-docks .instructions button {color:#45213a;text-shadow:none}
+@media (max-height:650px) {
+  body main.lower-docks .board-stage {--glass:min(94cqw,82cqh)}
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:560px){
+  body main.lower-docks .board-stage {overflow:hidden;--glass:min(90cqw,78cqh)}
+}

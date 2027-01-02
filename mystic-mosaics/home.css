@@ -164,7 +164,7 @@ body main {height:var(--room-height);padding-block:3px}
   #home .workshop{padding-top:6em}
   #home.completed .homeActions button:not(#homeTests){min-height:38px}
 }
-/* Give the hoop its own column on short landscape screens. */
+/* Give the board its own column on short landscape screens. */
 @media(orientation:landscape) and (max-height:550px) and (min-width:560px){
   body main.lower-docks{
     width:min(100%,840px);max-width:none;

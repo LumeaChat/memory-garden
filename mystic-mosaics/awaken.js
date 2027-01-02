@@ -3,7 +3,7 @@
 const awakenings=new Map([[1,'Heart'],[5,'Butterfly'],[17,'Enchanted Lantern']]);
 let stopAwakening=()=>{};
 
-function embroidery(entry){
+function panelArtwork(entry){
   const rows=designRows(entry);
   const w=rows[0].length,h=rows.length;
   const parts=['','',''];
@@ -14,7 +14,7 @@ function embroidery(entry){
       .replace('<svg ',`<svg x="${x}" y="${y}" width="1" height="1" overflow="visible" `);
   }));
   const art=document.createElement('div');
-  art.className='thread-art';
+  art.className='panel-art';
   art.style.aspectRatio=w+'/'+h;
   art.innerHTML=parts.map((part,i)=>part?`<svg class="panel panel-${i}" viewBox="0 0 ${w} ${h}">${part}</svg>`:'').join('');
   return art;
@@ -22,7 +22,7 @@ function embroidery(entry){
 
 function previewAwakening(entry){
   const stage=$('previewStage');
-  stage.replaceChildren(embroidery(entry));
+  stage.replaceChildren(panelArtwork(entry));
   $('previewName').textContent=entry.name;
   $('magicPreview').showModal();
   awaken(entry,stage,true);
@@ -108,7 +108,7 @@ function awaken(entry,source,preview=false){
   stopAwakening();
   if(!awakenings.has(entry.id)||motionPreference.matches||mode!=='weave') return;
   const box=source.getBoundingClientRect();
-  const layer=embroidery(entry);
+  const layer=panelArtwork(entry);
   layer.classList.add('awakening');
   Object.assign(layer.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
   const host=preview?$('magicPreview'):document.body;
@@ -195,8 +195,8 @@ function awaken(entry,source,preview=false){
 function celebrate(){
   const entry=level.id==='nature-16'?campaign[16]:level;
   if(mode!=='weave'||!awakenings.has(entry.id)||motionPreference.matches) return;
-  const turn=hoopAngle%360;
-  resetHoop();
+  const turn=boardAngle%360;
+  resetBoardAngle();
   awaken(entry,$('picture'));
   const layer=document.querySelector('body > .awakening');
   if(layer) layer.animate([{rotate:(turn>180?turn-360:turn)+'deg'},{rotate:'0deg'}],{duration:420,easing:'ease-out'});

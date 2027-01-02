@@ -10,7 +10,7 @@ From the development directory run `python3 catalogue/import.py /path/to/MysticG
 
 ## Opening queues and recovery
 
-Run commands from mystic-tapestries-development. The original palettes.js queues are the benchmark and remain available for obstacle trials. intro-plans.js stores the new ordinary queues and lane indices. Some lanes end earlier to reduce the number of competing fronts. All four docks remain available. Existing active saves supply their own queues.
+Run commands from mystic-mosaics. The original palettes.js queues are the benchmark and remain available for obstacle trials. intro-plans.js stores the new ordinary queues and lane indices. Some lanes end earlier to reduce the number of competing fronts. All four docks remain available. Existing active saves supply their own queues.
 
 * `node catalogue/report.cjs` prints the playability table in PLAYABILITY.md. `node catalogue/intro.cjs` regenerates opening queues by scoring deterministic splits and lane layouts. The latter overwrites intro-plans.js.
 * To reproduce the 75-pattern search, use a scratch copy of this directory and restore **only** catalogue/manifest.js and catalogue/quarantine.json from commit 72874b9 in that copy. The input reads the current quarantine, so running against the published version instead targets the remaining 21 connected records.
@@ -26,7 +26,7 @@ Search prioritizes exposed colours, retries with a scarcity bias, memoizes settl
 
 ## Variable capacities and Daisy swap
 
-From mystic-tapestries-development, the following rebuilds the capacity changes in a scratch checkout. Use the specified baseline for the comparisons. The assembly step writes manifest.js. The batch covers 126 catalogue records. All 10 existing introductory phase plans also pass through the repetition audit and remain unchanged. The loader exchanges the two Daisy slots, and keeps the original board for isolated obstacle trials and compatible saves. Earlier opening reports above describe the pre-swap route.
+From mystic-mosaics, the following rebuilds the capacity changes in a scratch checkout. Use the specified baseline for the comparisons. The assembly step writes manifest.js. The batch covers 126 catalogue records. All 10 existing introductory phase plans also pass through the repetition audit and remain unchanged. The loader exchanges the two Daisy slots, and keeps the original board for isolated obstacle trials and compatible saves. Earlier opening reports above describe the pre-swap route.
 
 ```sh
 git show 5ad271e:mystic-tapestries-development/catalogue/manifest.js > before.js
@@ -96,7 +96,7 @@ New candidates use their own logical colours without merges. Admission rejects s
 
 ### Stage 1 campaign checks
 
-From mystic-tapestries-development, run:
+From mystic-mosaics, run:
 
 ```sh
 node catalogue/finish-check.cjs

@@ -1,18 +1,18 @@
-// Unravel uses an empty hoop throughout, including in the developer dialog.
+// Unravel uses an empty board throughout, including in the developer dialog.
 function previewRelease(entry){
-  const ring=hoop.cloneNode(false);
+  const ring=mosaicBoard.cloneNode(false);
   ring.style.cssText='aspect-ratio:1;max-width:none;margin:24px auto 0';
-  const fabric=getComputedStyle(hoop);
+  const fabric=getComputedStyle(mosaicBoard);
   ring.style.background=fabric.background;
   ring.style.boxShadow=fabric.boxShadow;
-  ring.setAttribute('aria-label','Empty embroidery hoop');
+  ring.setAttribute('aria-label','Empty mosaic stage');
   $('previewStage').replaceChildren(ring);
   $('previewName').textContent=entry.name;
   $('magicPreview').showModal();
   releaseMagic(entry,ring,true);
 }
 
-function releaseMagic(entry,ring=hoop,preview=false){
+function releaseMagic(entry,ring=mosaicBoard,preview=false){
   stopAwakening();
   if(!awakenings.has(entry.id)||motionPreference.matches||document.hidden) return;
   const skip=preview?$('skipPreview'):$('skipMagic');
