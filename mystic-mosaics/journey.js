@@ -263,7 +263,7 @@ function showHome(snapshot,feedback='',earned=false){
   const picture=$('picture');
   $('homeBoard').append(picture);
   fitArtwork();
-  picture.setAttribute('aria-label','Level '+entry.id+' mosaic');
+  picture.setAttribute('aria-label',entry.name+' mosaic');
   picture.innerHTML=design.map((c,i)=>{
     const visible=c!==null && (restoring===changed.has(i));
     const placeholder=restoring&&c!==null&&!visible;
@@ -277,7 +277,7 @@ function showHome(snapshot,feedback='',earned=false){
   const completed=Boolean(snapshot?.won);
   const unstarted=Boolean(snapshot?.unstarted);
   $('home').classList.toggle('completed',completed);
-  $('homeLevel').textContent=$('homeLevel').getAttribute('aria-label')||('Level '+entry.id+(completed?' Complete':''));
+  $('homeLevel').textContent=$('homeLevel').getAttribute('aria-label')||(entry.name+(completed?' Complete':''));
   if(document.getElementById('realmMenu'))labelRealm($('homeLevel').getAttribute('aria-label')||$('homeLevel').textContent);
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
   $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
