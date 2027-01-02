@@ -94,3 +94,9 @@ dialog.illustrated-shop {
 /* Shelf anchors measured from merchant.png: 396, 551 and 703 of 1000 scaled pixels. */
 .shop-shelf:has(.shop-item:not(:has(.shop-art))){left:19%;width:62%}
 .shop-item:only-child:has(.shop-art) .shop-plaque{transform:none}
+
+/* Larger readable labels without moving the merchandise shelf anchors. */
+.shop-plaque strong{font-size:3.55cqw;line-height:1.08}
+.shop-plaque span{font-size:3.1cqw;line-height:1.12}
+.shop-item:has(.shop-art):not(:only-child) .shop-plaque{width:30cqw;max-width:none}
+.shop-item:has(.shop-art):only-child .shop-plaque{width:52cqw;max-width:none}
