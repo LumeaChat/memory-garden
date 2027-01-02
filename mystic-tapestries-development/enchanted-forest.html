@@ -3115,7 +3115,8 @@ function readyToStitch(c){
   return scheduleStitch(done,[{c}],reserved).length>0;
 }
 function lastDockGuard(){
-  return !heartExperiment()&&mode==='weave'&&Number.isInteger(level.id)&&level.id<=5&&ordinaryCount()===limit()-1;
+  // All unlocked docks are available; players may restart if a choice causes a deadlock.
+  return false;
 }
 function ordinaryCount(){return active.filter(h=>h.slot!==4).length}
 function safeLastSpool(spool){
