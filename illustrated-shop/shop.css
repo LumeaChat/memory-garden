@@ -122,3 +122,9 @@ dialog.illustrated-shop {
 .shop-room .shop-gallery .shop-item{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;padding:0;gap:1cqw}
 .shop-gallery-image{display:block;width:100%;min-height:0;flex:1;object-fit:cover;border:1px solid #d5a154;border-radius:1.6cqw;box-sizing:border-box}
 .shop-gallery .shop-item strong{font:bold 3.6cqw/1.1 Georgia,serif;color:#ffedc0;text-shadow:0 1px 3px #100b13,0 0 6px #100b13;text-align:center}
+
+.shop-games{grid-template-rows:repeat(2,minmax(0,1fr)) auto}
+.shop-games .shop-shelf:last-child{grid-template-columns:1fr}
+.shop-room .shop-games .shop-shelf:last-child .shop-item{min-height:0;padding:0}
+.shop-games .shop-item small{font:600 2.8cqw/1.1 system-ui;color:#ffe4a0;text-shadow:0 1px 3px #100b13}
+.shop-games .shop-shelf:last-child .shop-plaque{padding:0}
