@@ -75,8 +75,15 @@ function mosaicsShop(){
         []
       ],
       Unlocks:()=>{
-        const realms=realmArt.map(([,name])=>label(name.replace(/ Realm$/,''),'Available'));
-        return [realms.slice(0,2),realms.slice(2),[label('All four realms open','Live unlocks unavailable here')]];
+        const realms=realmArt.map(([,name,image])=>({title:name.replace(/ Realm$/,''),image,onChoose:()=>{
+          $('purseTitle').textContent=name;
+          $('purseChoices').hidden=$('purseConfirm').hidden=true;
+          $('purseMessage').textContent='This realm is already available in the developer preview. No unlock purchase is needed.';
+          $('purseBack').hidden=false;
+          $('purseBack').textContent='Back to shop';
+          purse.showModal();
+        }}));
+        return [realms.slice(0,2),realms.slice(2)];
       },
       Games:()=>[
         [label('Mystic Mosaics','£2.49 · Full game')],
