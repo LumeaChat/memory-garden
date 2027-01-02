@@ -39,7 +39,7 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
     for(const row of departments[current]()){
       const shelf=document.createElement('div');
       shelf.className='shop-shelf';
-      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle} of row){
+      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle,receiveIcon,receiveAmount} of row){
         const item=document.createElement(onChoose?'button':'div');
         item.className='shop-item';
         if(onChoose){
@@ -64,7 +64,7 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
         name.textContent=title;
         if(hideTitle){name.hidden=true;item.setAttribute('aria-label',title+' · '+(locked||priceLabel||detail));}
         const price=document.createElement('span');
-        if(!locked&&priceIcon){price.className='shop-icon-price';price.setAttribute('aria-label',priceLabel||detail);price.append(priceIcon,document.createTextNode(String(priceAmount)));}else price.textContent=locked||detail;
+        if(!locked&&priceIcon){price.className='shop-icon-price';price.setAttribute('aria-label',priceLabel||detail);if(receiveIcon){price.append(receiveIcon,document.createTextNode(String(receiveAmount)+' = '),priceIcon,document.createTextNode(String(priceAmount)));}else price.append(priceIcon,document.createTextNode(String(priceAmount)));}else price.textContent=locked||detail;
         plaque.append(name,price);
         item.append(plaque);
         shelf.append(item);
