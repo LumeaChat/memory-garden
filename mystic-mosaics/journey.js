@@ -246,6 +246,7 @@ function showHome(snapshot,feedback='',earned=false){
   const unstarted=Boolean(snapshot?.unstarted);
   $('home').classList.toggle('completed',completed);
   $('homeLevel').textContent=$('homeLevel').getAttribute('aria-label')||('Level '+entry.id+(completed?' Complete':''));
+  if(document.getElementById('realmMenu'))labelRealm($('homeLevel').getAttribute('aria-label')||$('homeLevel').textContent);
   const message=end?'End of preview':completed?'Mosaic restored':snapshot?'Welcome back':'Welcome';
   $('welcome').textContent=[message,feedback].filter(Boolean).join(' · ');
   highestLevel=Math.max(snapshot?.highestLevel||0,entry.id);
@@ -299,10 +300,21 @@ const realmArt=[
 ];
 realmMenu.innerHTML='<h2 id="realmMenuTitle">Mystic Realms</h2><div id="realmChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div><form method="dialog"><button>Back</button></form>';
 document.body.append(realmMenu);
+const realmChange=document.createElement('button');
+realmChange.type='button';
+realmChange.textContent='Change realm ▾';
+realmChange.style.cssText='display:block;margin:4px auto 0;padding:5px 14px;color:#fff0ce;background:#39271c;border:1px solid #bca77b;border-radius:12px;font-size:13px;';
+$('homeLevel').append(realmChange);
+$('homeLevel').style.cursor='pointer';
+$('homeLevel').onclick=()=>realmMenu.showModal();
+function labelRealm(name){
+  $('homeLevel').textContent=name;
+  $('homeLevel').append(realmChange);
+}
 function selectRealmArt(realm){
   document.documentElement.style.setProperty('--realm-art','url("'+realm[2]+'")');
   $('homeLevel').setAttribute('aria-label',realm[1]);
-  $('homeLevel').textContent=realm[1];
+  labelRealm(realm[1]);
   realmMenu.close();
 }
 for(const realm of realmArt){
