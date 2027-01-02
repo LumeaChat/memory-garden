@@ -100,3 +100,7 @@ dialog.illustrated-shop {
 .shop-plaque span{font-size:3.1cqw;line-height:1.12}
 .shop-item:has(.shop-art):not(:only-child) .shop-plaque{width:30cqw;max-width:none}
 .shop-item:has(.shop-art):only-child .shop-plaque{width:52cqw;max-width:none}
+
+.shop-plaque .shop-icon-price{display:flex;align-items:center;justify-content:center;gap:.8cqw;white-space:nowrap}
+.shop-icon-price svg{width:3.7cqw;height:3.7cqw;flex:none}
+.shop-item:has(.shop-art):not(:only-child) .shop-plaque{width:24cqw}
