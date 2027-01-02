@@ -300,17 +300,17 @@ const realmArt=[
 ];
 realmMenu.innerHTML='<h2 id="realmMenuTitle">Mystic Realms</h2><div id="realmChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div><form method="dialog"><button>Back</button></form>';
 document.body.append(realmMenu);
-const realmChange=document.createElement('button');
-realmChange.type='button';
-realmChange.textContent='Change realm ▾';
-realmChange.style.cssText='display:block;margin:4px auto 0;padding:5px 14px;color:#fff0ce;background:#39271c;border:1px solid #bca77b;border-radius:12px;font-size:13px;';
-$('homeLevel').append(realmChange);
-$('homeLevel').style.cursor='pointer';
-$('homeLevel').onclick=()=>realmMenu.showModal();
+const realmPlaque=$('homeLevel');
+realmPlaque.style.cursor='pointer';
+realmPlaque.setAttribute('role','button');
+realmPlaque.setAttribute('tabindex','0');
+realmPlaque.setAttribute('aria-haspopup','dialog');
+realmPlaque.onclick=()=>realmMenu.showModal();
+realmPlaque.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();realmMenu.showModal();}};
 function labelRealm(name){
-  $('homeLevel').textContent=name;
-  $('homeLevel').append(realmChange);
+  realmPlaque.textContent=name.replace(/ Realm$/,'')+' ▾';
 }
+labelRealm(realmPlaque.getAttribute('aria-label'));
 function selectRealmArt(realm){
   document.documentElement.style.setProperty('--realm-art','url("'+realm[2]+'")');
   $('homeLevel').setAttribute('aria-label',realm[1]);
