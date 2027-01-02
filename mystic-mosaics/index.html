@@ -3529,7 +3529,14 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="boosters.js?v=testwallet1"></script>
 <style>
 #purse{width:min(94vw,390px);max-height:90dvh;overflow:auto;padding:16px}
-#purse h2{margin:0}
+#purse h2{margin:0;color:#ffe4a5;text-align:center}
+#purse{background:linear-gradient(155deg,#51301f,#291b20 65%,#40251b);color:#fff1cf;border:2px solid #c8a05a;box-shadow:inset 0 0 0 4px #3c251d,0 12px 45px #0008}
+#purse .merchant-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-bottom:1px solid #b78c4d;padding-bottom:8px}
+#purse .merchant-tabs button{font-size:12px;padding:4px 1px;background:#39261f;color:#f4dba4;border:1px solid #a87e44;border-radius:8px}
+#purse .merchant-tabs button[aria-pressed=true]{background:#e5c27b;color:#352219}
+#purseChoices>button:not([hidden]){background:linear-gradient(#62432e,#3e291f);color:#fff1cf;border:1px solid #c29b5c;box-shadow:0 3px 0 #21150f}
+#purse .merchant-info{padding:14px;border:1px solid #b78c4d;border-radius:8px;line-height:1.5}
+#purseTotals{border:1px solid #c29b5c}
 #purse button{font-size:15px;margin:4px 0;width:100%;min-height:44px}
 #purse [hidden]{display:none}
 #purseTotals{background:#41264d;color:#ffe5a7;border-radius:20px;padding:10px;font-weight:bold}
@@ -3560,7 +3567,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="economy.js?v=treasures1"></script>
 <link rel="stylesheet" href="treasures.css?v=1">
 <script src="treasures.js?v=1"></script>
-<script src="wallet.js?v=treasures1"></script>
+<script src="wallet.js?v=merchant1"></script>
 <script src="skip.js?v=skip1"></script>
 <script src="journey.js?v=tool-speed1"></script><style>
 body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
