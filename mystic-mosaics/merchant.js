@@ -21,13 +21,13 @@ function mosaicsShop(){
   }
   function booster(k){
     const title=magicKinds[k][0],detail=MosaicEconomy.prices[k]+' Golden Gems';
-    return {title,detail,art:artwork(k),held:wallet.inventory[k],
+    return {title,detail,priceIcon:gem('gold'),priceAmount:MosaicEconomy.prices[k],priceLabel:detail,art:artwork(k),held:wallet.inventory[k],
       locked:magicUnlocked(k)?null:'Locked · Level '+unlockAt[k],
       onChoose:()=>review('buy',[k],'Buy 1 '+title+' for '+detail+'?')};
   }
   function bundle(){
     const available=kinds.filter(magicUnlocked);
-    return {title:'Choose two boosters',detail:'5 charges each · 1 Rare Gem',
+    return {title:'Choose two boosters',detail:'5 charges each · 1 Rare Gem',priceIcon:gem('rareTotal'),priceAmount:'1 · 5 charges each',priceLabel:'1 Rare Gem for 5 charges each',
       locked:available.length<2?'Unlock two boosters to buy':null,
       art:artwork('carpet','blast'),
       onChoose:()=>{
@@ -57,7 +57,7 @@ function mosaicsShop(){
     $('purseBack').textContent='Back to shop';
     purse.showModal();
   }
-  const offer=(action,title,detail,id)=>({title,detail,art:gem(id),
+  const offer=(action,title,detail,id)=>({title,detail,art:gem(id),priceIcon:gem(action==='crystal'?'gold':'rareTotal'),priceAmount:action==='crystal'?200:1,priceLabel:detail,
     onChoose:()=>review(action,[],title+' · '+detail)});
   const label=(title,detail)=>({title,detail});
   return createIllustratedShop({
