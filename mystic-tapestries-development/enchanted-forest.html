@@ -2460,6 +2460,7 @@ const turtlePlans=[
   [["0",22],["3",16],["3",30],["0",19],["0",25],["2",14],["1",32],["0",22],["0",16],["0",30],["0",19],["0",25],["3",14],["0",32],["1",22],["2",19],["1",24],["0",19],["3",17],["0",13]]
 ];
 function start(snapshot){
+  $('status').classList.toggle('restore-quiet',mode==='weave');
   resetWorkspaces();
   hoopFrame=requestAnimationFrame(idleHoop);
   reserved.clear();
@@ -3586,4 +3587,4 @@ body main.lower-docks .board-stage .hoop-stand::before{z-index:0!important;inset
 body main.lower-docks .board-stage .embroidery-hoop{position:relative;z-index:2!important}
 </style><style>
 body main.lower-docks .board-stage .hoop-stand::before{inset:-8%!important;z-index:0!important;background:radial-gradient(ellipse at center,var(--realm-focus-tone,rgba(10,27,42,.48)) 0%,var(--realm-focus-tone,rgba(10,27,42,.48)) 34%,var(--realm-focus-mid,rgba(10,27,42,.25)) 55%,transparent 76%)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);mask-image:radial-gradient(ellipse at center,#000 0%,#000 38%,#0009 58%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at center,#000 0%,#000 38%,#0009 58%,transparent 76%);pointer-events:none}
-</style></html>
+</style><style>main #status.restore-quiet{display:none!important;margin:0!important;min-height:0!important} </style></html>
