@@ -124,6 +124,7 @@ function walletOffer(action,picks,description){
     }catch(error){$('purseMessage').textContent=error.message}
   };
 }
+let shopTab='boosters';
 function openWallet(){
   if(!wallet||!writer)return;
   balances();
@@ -136,7 +137,7 @@ function openWallet(){
   $('purseMessage').textContent='1 Golden Gem = 1 Mystic Coin · 1 Rare Gem = 1 Rare Crystal';
   function offer(text,action,picks=[]){
     const b=document.createElement('button');
-    b.type='button';b.textContent=text;
+    b.type='button';b.textContent=text;b.dataset.shopSection=action==='buy'?'boosters':action==='fund'?'test':'exchange';
     b.onclick=()=>walletOffer(action,picks,text);
     choices.append(b);
     return b;
@@ -153,7 +154,7 @@ function openWallet(){
     button.append(owned);
   }
   if(kinds.length>=2){
-    const group=document.createElement('fieldset');
+    const group=document.createElement('fieldset');group.dataset.shopSection='boosters';
     group.innerHTML='<legend>1 Rare Gem for 5 charges each of two boosters</legend>';
     const pair=document.createElement('button');
     pair.textContent='Review booster pair';
@@ -171,7 +172,7 @@ function openWallet(){
     pair.onclick=()=>walletOffer('pair',[...selected],'1 Rare Gem → 5 charges each of '+[...selected].map(k=>magicKinds[k][0]).join(' and '));
     group.append(pair);choices.append(group);
   }else{
-    const note=document.createElement('p');
+    const note=document.createElement('p');note.dataset.shopSection='boosters';
     note.textContent='Booster pairs become available after two boosters unlock.';
     choices.append(note);
   }
@@ -180,13 +181,25 @@ function openWallet(){
     fund.id='testFunds';
     fund.style.gridColumn='1/-1';
   }
+  const tabs=document.createElement('nav');tabs.className='merchant-tabs';tabs.setAttribute('aria-label','Shop sections');
+  const sections=[['boosters','Boosters'],['exchange','Exchange'],['unlocks','Unlocks'],['games','Games']];
+  const info=document.createElement('p');info.className='merchant-info';choices.append(info);
+  function select(id){
+    shopTab=id;
+    for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));
+    for(const el of choices.querySelectorAll('[data-shop-section]'))el.hidden=el.dataset.shopSection!==id&&el.dataset.shopSection!=='test';
+    info.hidden=id==='boosters'||id==='exchange';
+    info.textContent=id==='unlocks'?'All four realms are available in this developer preview. Live unlocks are not enabled here.':id==='games'?'Mystic Mosaics · £2.49 full game. Paid full-game bonus: 100 Golden Gems + 5 Rare Gems. Checkout is disabled in this preview.':'';
+  }
+  for(const [id,label] of sections){const b=document.createElement('button');b.type='button';b.dataset.tab=id;b.textContent=label;b.onclick=()=>select(id);tabs.append(b)}
+  choices.prepend(tabs);select(shopTab);
   if(!purse.open)purse.showModal();
   purse.scrollTop=0;
 }
 $('purseBack').onclick=openWallet;
 $('purseClose').onclick=()=>purse.close();
 {
-  if(developerTest)$('purseTitle').textContent='Test gem wallet';
+  $('purseTitle').textContent=developerTest?'Mystic Shop · Preview':'Mystic Shop';
   for(const item of document.querySelectorAll('.currency-bar .currency')){
     item.tabIndex=0;
     item.setAttribute('role','button');
