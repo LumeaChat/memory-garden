@@ -2535,9 +2535,8 @@ function fitArtwork(){
 }
 if(developerTest){
   const finishButton=document.createElement('button');
-  finishButton.id='devFinishLevel';finishButton.type='button';finishButton.textContent='Finish Level';
-  finishButton.style.cssText='font-size:11px;padding:4px 8px;min-height:0;white-space:nowrap';
-  $('weinfo').append(finishButton);
+  finishButton.id='devFinishLevel';finishButton.type='button';finishButton.className='bar-button gamebar-only';finishButton.title='Finish Level (test)';finishButton.setAttribute('aria-label','Finish Level (test)');finishButton.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M4 22V3h16v12H4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h5v5H5m5 0h5v5h-5m5-10h4v5h-4" fill="currentColor"/></svg>';
+  $('settings').before(finishButton);
   finishButton.onclick=()=>{
     if(paused||won||!remaining)return;
     resetWorkspaces();peekToken++;reserved.clear();active=[];queue=[[],[],[],[]];
@@ -3556,7 +3555,11 @@ body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks
 body main.lower-docks .board-stage{--glass:min(98cqw,98cqh)!important;overflow:visible!important}
 body main.lower-docks .board-stage .hoop-stand{width:var(--glass)!important;transform:none!important}
 body main.lower-docks .board-stage .embroidery-hoop{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;transform:none!important}
-body main.lower-docks .board-stage #picture{filter:drop-shadow(0 2px 3px #092d34aa)}
+body main.lower-docks .board-stage #picture{filter:drop-shadow(0 0 2px #102e36) drop-shadow(0 2px 4px #09232dcc)}
 body main.lower-docks .crate{background:linear-gradient(180deg,#24463cdd,#18352df2)!important;border-radius:12px 12px 0 0!important;box-shadow:0 -1px 5px #163a35aa!important}
 body main.lower-docks #fabricToggle{display:none!important}
+body:has(> main:not([hidden])) #devFinishLevel{display:inline-flex!important;align-items:center;justify-content:center;min-width:28px;padding:2px;color:#ffe8b0}
+body:not(:has(> main:not([hidden]))) #devFinishLevel{display:none!important}
+body main.lower-docks .board-stage{--glass:min(99cqw,99cqh)!important}
+body main.lower-docks .instructions:has(#status:empty):not(:has(#peek:not([hidden]):not([style*="display: none"]))){padding-block:0}
 </style></html>
