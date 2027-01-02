@@ -291,9 +291,28 @@ const realmMenu=document.createElement('dialog');
 realmMenu.id='realmMenu';
 realmMenu.className='setup-panel';
 realmMenu.setAttribute('aria-labelledby','realmMenuTitle');
-realmMenu.innerHTML='<h2 id="realmMenuTitle">Mystic Realms</h2><button id="enterForest" style="min-height:110px;width:100%;background:linear-gradient(0deg,#102b23d9,#102b2340),url(https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg) center/cover;color:#fff0ce">Enchanted Forest Realm</button><form method="dialog"><button>Back</button></form>';
+const realmArt=[
+ ['forest','Enchanted Forest Realm','https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg'],
+ ['celestial','Celestial Realm','https://gcdn.picsart.com/pipeline-output/180e22af-444c-488b-b7a0-9d6351d9503d.png'],
+ ['crystal','Crystal Realm','https://gcdn.picsart.com/pipeline-output/2658a5b8-3dfd-48ed-9ad7-d797a6c76cf1.png'],
+ ['waters','Mystic Waters Realm','https://gcdn.picsart.com/pipeline-output/6d1e5b48-608c-4c95-8a04-cb4f32aa210a.png']
+];
+realmMenu.innerHTML='<h2 id="realmMenuTitle">Mystic Realms</h2><div id="realmChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></div><form method="dialog"><button>Back</button></form>';
 document.body.append(realmMenu);
-$('enterForest').onclick=()=>realmMenu.close();
+function selectRealmArt(realm){
+  document.documentElement.style.setProperty('--realm-art','url("'+realm[2]+'")');
+  $('homeLevel').setAttribute('aria-label',realm[1]);
+  $('homeLevel').textContent=realm[1];
+  realmMenu.close();
+}
+for(const realm of realmArt){
+  if(!developerTest&&realm[0]!=='forest')continue;
+  const button=document.createElement('button');
+  button.textContent=realm[1];
+  button.style.cssText='min-height:110px;width:100%;background:linear-gradient(0deg,#102b23d9,#102b2340),url("'+realm[2]+'") center/cover;color:#fff0ce';
+  button.onclick=()=>selectRealmArt(realm);
+  $('realmChoices').append(button);
+}
 
 // Mystic Games defaults to Memory Gardens. Its map has no view parameter.
 for(const button of $('menunav').querySelectorAll('button')){
