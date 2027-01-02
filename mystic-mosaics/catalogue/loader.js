@@ -52,3 +52,25 @@ function cataloguePalette(entry){
   const schedule=entry===relaxedEntry?relaxedPlans[entry.catalogId]:{plans,lanes};
   return {map,names:bases.map(i=>entry.names[i]),...schedule};
 }
+
+// Filter the frozen route without renumbering entries. Stage plans, opening
+// palettes, legacy cursors and economy receipts all depend on these identities.
+const themedPreview=developerTest&&!obstacleTest&&!relaxedEntry;
+const realmFamilies={
+  forest:'daisy woodland-leaf magical-mushroom mushroom-house tropical-parrot enchanted-rose woodland-fox majestic-elephant enchanted-stag tree-of-life mandala-bloom little-songbird owl sapphire-hummingbird',
+  celestial:'phoenix dreamcatcher mystical-wolf fairy celestial-hourglass unicorn pegasus sun-and-moon celestial-lion mystical-feather dragon',
+  crystal:'enchanted-heart royal-crown enchanted-key enchanted-lantern magical-harp magic-book celtic-knot crystal-geode alchemist-s-potion mystic-compass jewelled-chameleon crystal-castle',
+  waters:'sea-turtle lotus-bloom seashell magical-koi-fish enchanted-seahorse mystic-octopus royal-swan mermaid'
+};
+function realmOf(entry){
+  if(entry.id<=5)return entry.id===2?'celestial':'forest';
+  if(entry.catalogId==='daisy-original')return 'forest';
+  const family=entry.catalogId.replace(/-\d+$/,'');
+  return Object.keys(realmFamilies).find(key=>realmFamilies[key].split(' ').includes(family))||'forest';
+}
+const realmRoutes=Object.fromEntries(Object.keys(realmFamilies).map(key=>
+  [key,journeyLevels.filter(entry=>realmOf(entry)===key)]));
+let activeRealm='forest';
+function playableRoute(){
+  return themedPreview?realmRoutes[activeRealm]:journeyLevels;
+}

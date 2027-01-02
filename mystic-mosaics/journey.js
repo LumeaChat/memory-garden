@@ -1,12 +1,34 @@
 // The player preview and the developer sandbox never share saves or rewards.
-const lastPreviewLevel=journeyLevels.length;
+
 const inPreview=entry=>Boolean(entry.id&&levelForSave(entry));
 const journeyKey=relaxedEntry?'mtRelaxed1:'+trialKey:campaignSaveKey;
 let journeyClaims=[], paused=false, savedRound, revision=0;
 const panel=$('journey');
 
-function readJourney(){
+function readRecord(){
   return JSON.parse(localStorage.getItem(journeyKey)||'null');
+}
+// Keep the legacy forest board at the root. Other boards contain only
+// phase state. The wallet, receipts, revision and lock belong to the root.
+function freshBoard(realm){
+  const entry=realmRoutes[realm][0];
+  return {id:entry.id,catalogId:entry.catalogId,unstarted:true,mode:'unravel',
+    changed:[],mosaic:true,won:false};
+}
+function readJourney(record=readRecord(),realm=activeRealm){
+  if(!themedPreview||!record)return record;
+  const {realmBoards={},selectedRealm,wallet,revision,highestLevel,claims,routeVersion,...forest}=record;
+  const board=realm==='forest'?forest:realmBoards[realm]??freshBoard(realm);
+  return {...board,wallet,revision,highestLevel,claims:claims??[],routeVersion};
+}
+function packJourney(record,snapshot,selectedRealm){
+  if(!themedPreview)return snapshot;
+  const {wallet,revision,highestLevel,claims,routeVersion,...board}=snapshot;
+  const realmBoards={...record?.realmBoards};
+  if(activeRealm!=='forest')realmBoards[activeRealm]=board;
+  const forest=activeRealm==='forest'?board:readJourney(record,'forest');
+  return {...forest,realmBoards,selectedRealm,wallet,revision,claims,routeVersion,
+    highestLevel:Math.max(record?.highestLevel||0,highestLevel||0)};
 }
 function checkpoint(){
   if(paused)return false;
@@ -30,9 +52,10 @@ function checkpoint(){
   savedRound=snapshot;
   return storeJourney(snapshot);
 }
-function storeJourney(snapshot){
+function storeJourney(snapshot,selectedRealm=activeRealm){
   try{
-    if(!writer||(readJourney()?.revision??0)!==revision){
+    const record=readRecord();
+    if(!writer||(record?.revision??0)!==revision){
       paused=true;
       mosaicSound.leave();
       resetWorkspaces();
@@ -41,7 +64,7 @@ function storeJourney(snapshot){
     }
     delete snapshot.charges;
     snapshot.wallet??=wallet;
-    localStorage.setItem(journeyKey,JSON.stringify(snapshot));
+    localStorage.setItem(journeyKey,JSON.stringify(packJourney(record,snapshot,selectedRealm)));
   }catch{
     $('status').textContent='Saving unavailable. Keep this page open.';
     return false;
@@ -241,7 +264,9 @@ function showHome(snapshot,feedback='',earned=false){
     return '<div class="tile'+(visible||placeholder?'':' gone')+'">'+
       (visible?stitch(c,i,shapes[i],silkColors):placeholder?blank(i):'')+'</div>';
   }).join('');
-  const end=snapshot?.won&&(relaxedEntry||entry.id===lastPreviewLevel);
+  // Even a legacy board outside this theme finishes in place.
+  const following=playableRoute().find(candidate=>candidate.id>entry.id);
+  const end=snapshot?.won&&(relaxedEntry||!following);
   const completed=Boolean(snapshot?.won);
   const unstarted=Boolean(snapshot?.unstarted);
   $('home').classList.toggle('completed',completed);
@@ -268,7 +293,7 @@ function showHome(snapshot,feedback='',earned=false){
     else if(completed){
       if(end)return;
       // Commit the new level before showing it. Its queue is created only on Start.
-      const next={highestLevel,routeVersion,revision:revision+1,id:entry.id+1,catalogId:journeyLevels[entry.id].catalogId,mode:'unravel',unstarted:true,
+      const next={highestLevel,routeVersion,revision:revision+1,id:following.id,catalogId:following.catalogId,mode:'unravel',unstarted:true,
         won:false,claims:journeyClaims.slice(),mosaic:mosaicTest,changed:[]};
       if(storeJourney(next))showHome(next);
       else if(!panel.open)showPanel('error');
@@ -280,13 +305,6 @@ function showHome(snapshot,feedback='',earned=false){
   $('homeRestart').onclick=()=>confirmRestart(()=>proceed(true));
   $('homeHelp').onclick=()=>$('howDialog').showModal();
 }
-walletStartup(()=>{
-  const initial=readJourney();
-  if(initial&&inPreview(initial))revision=initial.revision;
-  wallet=migrateWallet(initial);
-  showHome(initial&&inPreview(initial)?initial:null);
-});
-
 // Realm navigation stays within Mystic Mosaics.
 const realmMenu=document.createElement('dialog');
 realmMenu.id='realmMenu';
@@ -317,12 +335,33 @@ function selectRealmArt(realm){
   labelRealm(realm[1]);
   realmMenu.close();
 }
+function switchRealm(realm){
+  const key=realm[0];
+  if(!themedPreview||key===activeRealm)return selectRealmArt(realm);
+  if(!writer||!paused||$('home').hidden)return;
+  realmMenu.close();
+  try{
+    const record=readRecord();
+    const current=readJourney(record)??{...freshBoard(activeRealm),claims:[]};
+    const target=readJourney(record,key);
+    if(target&&!levelForSave(target))throw Error('Unknown saved design');
+    // Commit selection and current board together before changing the UI.
+    if(!storeJourney({...current,highestLevel,routeVersion,revision:revision+1},key)){
+      if(!panel.open)showPanel('error');
+      return;
+    }
+    activeRealm=key;
+    savedRound=readJourney();
+    selectRealmArt(realm);
+    showHome(savedRound);
+  }catch{showPanel('conflict','Cannot read the saved realm. Reload to try again.')}
+}
 for(const realm of realmArt){
   if(!developerTest&&realm[0]!=='forest')continue;
   const button=document.createElement('button');
   button.textContent=realm[1];
   button.style.cssText='min-height:110px;width:100%;background:linear-gradient(0deg,#102b23d9,#102b2340),url("'+realm[2]+'") center/cover;color:#fff0ce';
-  button.onclick=()=>selectRealmArt(realm);
+  button.onclick=()=>switchRealm(realm);
   $('realmChoices').append(button);
 }
 
@@ -354,3 +393,15 @@ if(developerTest){
     previewEnding(entry,effect);
   }
 }
+
+walletStartup(()=>{
+  const record=readRecord();
+  if(themedPreview&&Object.hasOwn(realmRoutes,record?.selectedRealm)){
+    activeRealm=record.selectedRealm;
+    selectRealmArt(realmArt.find(([key])=>key===activeRealm));
+  }
+  const initial=readJourney(record);
+  if(initial&&inPreview(initial))revision=initial.revision;
+  wallet=migrateWallet(initial);
+  showHome(initial&&inPreview(initial)?initial:null);
+});

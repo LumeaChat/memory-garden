@@ -2814,7 +2814,7 @@ function showLevels(){
     label.append(select);
     container.append(label);
   }
-  group('Playable levels',(relaxedEntry?[relaxedEntry]:journeyLevels).map(entry=>['Level '+entry.id+(entry.catalogId?' — '+entry.name+' ('+entry.difficulty+')':''),()=>launchLevel(entry)]));
+  group('Playable levels',(relaxedEntry?[relaxedEntry]:playableRoute()).map(entry=>['Level '+entry.id+(entry.catalogId?' — '+entry.name+' ('+entry.difficulty+')':''),()=>launchLevel(entry)]));
   function testAnimation(entry){
     previewEnding(entry,mode==='weave'?'cascade':'shatter');
   }
@@ -3494,7 +3494,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 <script src="catalogue/variety.js?v=2"></script>
 <script src="catalogue/variety-stages.js?v=2"></script>
 <script src="catalogue/pace.js?v=3"></script>
-<script src="catalogue/loader.js?v=pace3"></script>
+<script src="catalogue/loader.js?v=realms1"></script>
 <script src="catalogue/intro-plans.js?v=lanes2"></script>
 <script src="finish.js?v=magic2"></script>
 <script src="catalogue/stages.js?v=stage1"></script>
@@ -3534,7 +3534,7 @@ main[hidden],#home[hidden],#home button[hidden]{display:none!important}
 </dialog>
 <script src="economy.js?v=testwallet1"></script>
 <script src="wallet.js?v=balancepreview1"></script>
-<script src="journey.js?v=realm-plaque-2"></script><style>
+<script src="journey.js?v=realms1"></script><style>
 body:has(> main:not([hidden])){background:#123d35 var(--realm-art,url("https://gcdn.picsart.com/picsart-mcp/13cc5e3c-ccd5-41bf-b54c-680c9dcdc6d1.jpeg")) center/cover no-repeat fixed!important}
 body:has(> main:not([hidden])) main.lower-docks{background:transparent!important;width:100%!important;max-width:920px!important}
 body main.lower-docks::before,body main.lower-docks::after,body main.lower-docks .board-stage::before,body main.lower-docks .board-stage::after,body main.lower-docks .mosaic-frame::after{display:none!important}
