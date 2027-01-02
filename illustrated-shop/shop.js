@@ -39,7 +39,7 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
     for(const row of departments[current]()){
       const shelf=document.createElement('div');
       shelf.className='shop-shelf';
-      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel} of row){
+      for(const {title,detail,art,held,onChoose,locked,priceIcon,priceAmount,priceLabel,hideTitle} of row){
         const item=document.createElement(onChoose?'button':'div');
         item.className='shop-item';
         if(onChoose){
@@ -62,6 +62,7 @@ function createIllustratedShop({departments,balances,funding,subtitle}){
         plaque.className='shop-plaque';
         const name=document.createElement('strong');
         name.textContent=title;
+        if(hideTitle){name.hidden=true;item.setAttribute('aria-label',title+' · '+(locked||priceLabel||detail));}
         const price=document.createElement('span');
         if(!locked&&priceIcon){price.className='shop-icon-price';price.setAttribute('aria-label',priceLabel||detail);price.append(priceIcon,document.createTextNode(String(priceAmount)));}else price.textContent=locked||detail;
         plaque.append(name,price);
